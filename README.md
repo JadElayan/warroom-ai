@@ -5,6 +5,10 @@
   </picture>
 </h1>
 
+<p align="center">
+  <img alt="Ana's agent logs a blue signup button, Ben's agent tries green, War Room flags the conflict before any file changes, and Ben resolves it" src="assets/demo/warroom-demo.gif" width="480">
+</p>
+
 A shared team brain for small teams (2 to 6 people) building with AI coding agents. War Room logs decisions, tracks who owns what, surfaces blockers, and flags conflicts between teammates instead of letting one agent silently pick a side.
 
 Everything lives in one file in your repo, `.warroom/log.jsonl`, shared through git. There's no server and no account.
