@@ -332,7 +332,7 @@ function term(x,y,w,h,title,lines,t,light=false,accent=false){
 // ---------- scenes ----------
 function sceneIntro(t){
   bg();
-  const lines = [['4 teammates.',0],['4 AI agents.',0.75],['0 shared memory.',1.5]];
+  const lines = [['Your whole team.',0],['Everyone’s AI agent.',0.75],['Zero shared memory.',1.5]];
   let cur = lines.filter(l=>t>=l[1]).pop();
   const lt = t-cur[1];
   const sc = 1 + 0.25*(1-eOut(clamp(lt/0.18)));
