@@ -9,11 +9,20 @@
   <img alt="Ana's agent logs a blue signup button, Ben's agent tries green, War Room flags the conflict before any file changes, and Ben resolves it" src="assets/demo/warroom-demo.gif" width="480">
 </p>
 
-A shared team brain for small teams (2 to 6 people) building with AI coding agents. War Room logs decisions, tracks who owns what, surfaces blockers, and flags conflicts between teammates instead of letting one agent silently pick a side.
+A shared team brain for teams of any size building with AI coding agents, from two friends to a full hackathon crew. War Room logs decisions, tracks who owns what, surfaces blockers, and flags conflicts between teammates instead of letting one agent silently pick a side.
 
 Everything lives in one file in your repo, `.warroom/log.jsonl`, shared through git. There's no server and no account.
 
 > Status: MVP. Decisions, owners, blockers, the brief, and conflict detection between teammates all work.
+
+**New here, or not technical?** Read [How War Room works, in plain words](docs/HOW-IT-WORKS.md). It explains the idea, the git words you'll see, a 2-minute setup, and what happens when two teammates disagree.
+
+## How it works in 30 seconds
+
+1. Everyone on the team installs the plugin once.
+2. When you make a choice ("make the signup button blue"), your agent writes it to `.warroom/log.jsonl` in the repo.
+3. Teammates get it the next time they pull the project from git.
+4. If someone's new choice contradicts an earlier one, their agent stops before touching any file and asks them to pick one with `/warroom:resolve`.
 
 ## Install in Claude Code
 
