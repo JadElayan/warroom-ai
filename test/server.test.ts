@@ -46,20 +46,38 @@ async function session(cwd: string, protocolVersion: string, calls: [string, obj
   return { init, list, results };
 }
 
-test("built server lists the M1 tools and writes to the log", { skip: !existsSync(server) && "run npm run build first" }, async () => {
+test("built server: tools, logging, and the no-key conflict check end to end", { skip: !existsSync(server) && "run npm run build first" }, async () => {
   const dir = tmp("server");
   git(dir, "init", "-b", "main");
   repo(dir, "Ana");
-  const { init, list, results } = await session(dir, "2025-06-18", [
+  const first = await session(dir, "2025-06-18", [
     ["owner", { area: "ui", person: "Ana" }],
     ["decide", { text: "Make the signup button blue", area: "ui" }],
+  ]);
+  assert.ok(first.init.result, `initialize succeeded: ${JSON.stringify(first.init.error)}`);
+  const names = first.list.result.tools.map((t: any) => t.name).sort();
+  assert.deepEqual(names, ["blocked", "brief", "conflicts", "decide", "goal", "owner", "record_check", "resolve", "unblock"]);
+  const firstDecision = first.results[1].result.content[0].text;
+  assert.match(firstDecision, /No conflict/, "nothing earlier to compare with");
+  const blueId = firstDecision.match(/Logged decision (d-[0-9a-f]+)/)![1];
+
+  // Ben, with no API key: the server hands the check to his own agent.
+  git(dir, "config", "user.name", "Ben");
+  const second = await session(dir, "2025-06-18", [["decide", { text: "Make the signup button green", area: "ui" }]]);
+  const packet = second.results[0].result.content[0].text;
+  assert.match(packet, /CONFLICT CHECK NEEDED/);
+  assert.match(packet, /You review decisions logged by a small software team/, "the prompt file was found next to dist/");
+  assert.match(packet, new RegExp(`<decision id="${blueId}" author="Ana"`));
+  const greenId = packet.match(/Logged decision (d-[0-9a-f]+)/)![1];
+
+  // The agent answers; the server records the conflict and lists it.
+  const third = await session(dir, "2025-06-18", [
+    ["record_check", { decision_id: greenId, reason: "Same button, blue vs green.", conflict: true, confidence: 0.95, conflicting_decision_id: blueId }],
+    ["conflicts", {}],
     ["brief", {}],
   ]);
-  assert.ok(init.result, `initialize succeeded: ${JSON.stringify(init.error)}`);
-  const names = list.result.tools.map((t: any) => t.name).sort();
-  assert.deepEqual(names, ["blocked", "brief", "decide", "goal", "owner", "unblock"]);
-  const brief = results[2].result.content[0].text;
-  assert.match(brief, /ui: Ana/);
-  assert.match(brief, /Make the signup button blue \(Ana, ui/);
+  assert.match(third.results[0].result.content[0].text, /^CONFLICT c-/);
+  assert.match(third.results[1].result.content[0].text, /A \(Ana\): Make the signup button blue\n  B \(Ben\): Make the signup button green/);
+  assert.match(third.results[2].result.content[0].text, /## Open questions\n- \[c-[0-9a-f]+\] Ana: "Make the signup button blue" vs Ben/);
   assert.ok(existsSync(join(dir, ".warroom", "log.jsonl")));
 });

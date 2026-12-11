@@ -10,7 +10,7 @@ const text = (t: string) => ({ content: [{ type: "text" as const, text: t }] });
 const root = () => repoRoot();
 
 serveStdio(() => {
-  const server = new McpServer({ name: "warroom", version: "0.1.0" }, { capabilities: { tools: {} } });
+  const server = new McpServer({ name: "warroom", version: "0.2.0" }, { capabilities: { tools: {} } });
 
   server.registerTool(
     "decide",
@@ -23,7 +23,46 @@ serveStdio(() => {
         source: z.enum(["decide", "agent"]).optional().describe("agent when you log something a teammate told you, decide for /decide"),
       }),
     },
-    async ({ text: t, area, source }) => text(tools.decide(root(), t, area, source)),
+    async ({ text: t, area, source }) => text(await tools.decide(root(), t, area, source)),
+  );
+
+  server.registerTool(
+    "record_check",
+    {
+      description:
+        "Report your verdict after War Room asked you to check a decision for conflicts (CONFLICT CHECK NEEDED). Follow the instructions it gave you.",
+      inputSchema: z.object({
+        decision_id: z.string(),
+        reason: z.string().describe("One sentence naming both claims"),
+        conflict: z.boolean(),
+        confidence: z.number().min(0).max(1),
+        conflicting_decision_id: z.string().nullable().describe("The exact id of the earlier decision, or null"),
+      }),
+    },
+    async ({ decision_id, ...verdict }) => text(tools.recordCheck(root(), decision_id, verdict)),
+  );
+
+  server.registerTool(
+    "conflicts",
+    {
+      description:
+        "Check decisions that were never compared (for example ones pulled from teammates through git), then list unresolved conflicts.",
+      inputSchema: z.object({}),
+    },
+    async () => text(await tools.conflicts(root())),
+  );
+
+  server.registerTool(
+    "resolve",
+    {
+      description: "Resolve a conflict by id: keep A, keep B, or other with new text. The outcome is saved as a team decision.",
+      inputSchema: z.object({
+        id: z.string(),
+        choice: z.enum(["A", "B", "other", "a", "b", "OTHER"]),
+        text: z.string().optional().describe("Required when choice is other"),
+      }),
+    },
+    async ({ id, choice, text: t }) => text(tools.resolve(root(), id, choice, t)),
   );
 
   server.registerTool(

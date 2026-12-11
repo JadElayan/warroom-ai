@@ -3,6 +3,12 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
+// Tests never call the real API: the checks use a fake model or the no-key path.
+delete process.env.ANTHROPIC_API_KEY;
+delete process.env.ANTHROPIC_AUTH_TOKEN;
+delete process.env.WARROOM_DIR;
+delete process.env.CLAUDE_PROJECT_DIR;
+
 export const tmp = (name: string) => mkdtempSync(join(tmpdir(), `warroom-${name}-`));
 
 export function git(cwd: string, ...args: string[]): string {

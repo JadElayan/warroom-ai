@@ -1,3 +1,4 @@
+import { pendingDecisions } from "./check.ts";
 import type { State } from "./log.ts";
 
 const day = (ts: string) => ts.slice(0, 16).replace("T", " ");
@@ -27,6 +28,8 @@ export function renderBrief(state: State, recent = 10): string {
     const b = state.decisions.get(c.decision_b);
     out.push(`- [${c.id}] ${a?.author ?? "?"}: "${a?.text ?? c.decision_a}" vs ${b?.author ?? "?"}: "${b?.text ?? c.decision_b}"`);
   }
+  const waiting = pendingDecisions(state).length;
+  if (waiting) out.push(`${waiting} decision${waiting === 1 ? "" : "s"} not checked for conflicts yet. Run /warroom:conflicts.`);
   out.push("");
 
   out.push("## Recent decisions");

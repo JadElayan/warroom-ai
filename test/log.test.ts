@@ -14,26 +14,26 @@ const fresh = (name = "Ana") => {
   return repo(dir, name);
 };
 
-test("author comes from git config user.name", () => {
+test("author comes from git config user.name", async () => {
   const dir = fresh("Priya");
-  assert.match(tools.decide(dir, "Use Supabase for auth", "backend"), /by Priya/);
+  assert.match(await tools.decide(dir, "Use Supabase for auth", "backend"), /by Priya/);
 });
 
-test("first write adds the union merge rule once", () => {
+test("first write adds the union merge rule once", async () => {
   const dir = fresh();
-  tools.decide(dir, "One");
-  tools.decide(dir, "Two");
+  await tools.decide(dir, "One");
+  await tools.decide(dir, "Two");
   const attrs = readFileSync(join(dir, ".gitattributes"), "utf8");
   assert.equal(attrs, ".warroom/log.jsonl merge=union\n");
 });
 
-test("replay drops duplicate lines and survives a garbage line", () => {
+test("replay drops duplicate lines and survives a garbage line", async () => {
   const dir = fresh();
-  tools.decide(dir, "Make the signup button blue", "ui");
-  const line = readFileSync(logPath(dir), "utf8");
-  appendFileSync(logPath(dir), line + "not json\n");
+  await tools.decide(dir, "Make the signup button blue", "ui");
+  const text = readFileSync(logPath(dir), "utf8");
+  appendFileSync(logPath(dir), text + "not json\n");
   const events = readEvents(dir);
-  assert.equal(events.length, 1);
+  assert.equal(events.length, 2, "the decision and its check, once each");
 });
 
 test("owner: assign, reassign, view one, view all", () => {
@@ -56,10 +56,10 @@ test("blockers: open ones show in the brief until cleared", () => {
   assert.doesNotMatch(tools.brief(dir), /API rate limited/);
 });
 
-test("ids are unique and typed by prefix", () => {
+test("ids are unique and typed by prefix", async () => {
   const dir = fresh();
-  for (let i = 0; i < 50; i++) tools.decide(dir, `Decision ${i}`);
-  const ids = readEvents(dir).map((e) => e.id);
+  for (let i = 0; i < 50; i++) await tools.decide(dir, `Decision ${i}`);
+  const ids = readEvents(dir).filter((e) => e.type === "decision").map((e) => e.id);
   assert.equal(new Set(ids).size, 50);
   assert.ok(ids.every((id) => /^d-[0-9a-f]{6}$/.test(id)));
 });

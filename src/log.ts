@@ -37,6 +37,8 @@ export type OwnerEvent = Base & { type: "owner"; area: string; person: string };
 export type BlockerEvent = Base & { type: "blocker"; text: string; area?: string };
 export type UnblockEvent = Base & { type: "unblock"; blocker_id: string };
 export type GoalEvent = Base & { type: "goal"; text: string };
+/** The same person changed their mind: the newer decision replaces the older one. */
+export type SupersedeEvent = Base & { type: "supersede"; decision_id: string; replaces: string };
 
 export type WarEvent =
   | DecisionEvent
@@ -46,7 +48,8 @@ export type WarEvent =
   | OwnerEvent
   | BlockerEvent
   | UnblockEvent
-  | GoalEvent;
+  | GoalEvent
+  | SupersedeEvent;
 
 type Body<T> = T extends WarEvent ? Omit<T, "id" | "author" | "ts"> : never;
 
@@ -59,6 +62,7 @@ const PREFIX: Record<WarEvent["type"], string> = {
   blocker: "b",
   unblock: "u",
   goal: "g",
+  supersede: "s",
 };
 
 export const logPath = (root: string) => join(root, ".warroom", "log.jsonl");
@@ -146,13 +150,17 @@ export function replay(events: WarEvent[]): State {
       case "goal":
         goal = e;
         break;
+      case "supersede":
+        superseded.add(e.replaces);
+        break;
     }
   }
 
+  const active = [...decisions.values()].filter((d) => !superseded.has(d.id));
   return {
     goal,
     decisions,
-    active: [...decisions.values()].filter((d) => !superseded.has(d.id)),
+    active,
     owners,
     openBlockers: [...blockers.values()].filter((b) => !unblocked.has(b.id)),
     conflicts,

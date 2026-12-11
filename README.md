@@ -4,7 +4,7 @@ A shared team brain for small teams (2 to 6 people) building with AI coding agen
 
 Everything lives in one file in your repo, `.warroom/log.jsonl`, shared through git. There's no server and no account.
 
-> Status: milestone 1 of 3. Decisions, owners, blockers, the goal and the brief work. Conflict detection arrives in milestone 2.
+> Status: MVP. Decisions, owners, blockers, the brief, and conflict detection between teammates all work.
 
 ## Install in Claude Code
 
@@ -12,6 +12,8 @@ Everything lives in one file in your repo, `.warroom/log.jsonl`, shared through 
 /plugin marketplace add JadElayan/warroom-ai
 /plugin install warroom@warroom-ai
 ```
+
+To try a branch before it's merged, add `@<branch>` to the repo, such as `JadElayan/warroom-ai@mvp`.
 
 Every teammate installs it once. The first write in a project creates `.warroom/log.jsonl` and adds this line to `.gitattributes`, so git keeps everyone's lines when you merge:
 
@@ -25,14 +27,49 @@ Commit both files.
 
 | Command | What it does |
 | --- | --- |
-| `/warroom:decide "<text>"` | Log a decision with your git name, the time and an area label |
+| `/warroom:decide "<text>"` | Log a decision with your git name, the time and an area label, then check it for conflicts |
 | `/warroom:owner <area> <person>` | Assign an owner. `/warroom:owner <area>` shows one, `/warroom:owner` shows all |
 | `/warroom:blocked "<text>"` | Log a blocker. Open blockers come first in every brief |
 | `/warroom:unblock <id>` | Clear a blocker |
 | `/warroom:goal "<text>"` | Set the one-line project goal |
 | `/warroom:brief` | A short brief (blockers, goal, owners, open questions, recent decisions) to paste into any agent |
+| `/warroom:conflicts` | Check anything not compared yet (such as decisions pulled from teammates), then list unresolved conflicts |
+| `/warroom:resolve <id> <A\|B\|other> [text]` | Settle a conflict. The outcome is saved as a decision that replaces both sides |
 
-Your name comes from `git config user.name`.
+Your name comes from `git config user.name`, then your git email, then your computer's account name.
+
+You don't have to type `/warroom:decide`. The plugin's `war-room` skill tells your agent to log choices you state ("make the signup button green") and check them before it starts coding.
+
+## How conflict checks work
+
+When a decision is logged, it's compared with every active decision nobody has compared it with yet. Area is only a label, so a clash between `backend` and `deploy` is still caught. A decision that a later one replaced is never compared.
+
+Nobody on the team needs an API key:
+
+- **Without a key** (the default), War Room hands the check to your own coding agent: the tool returns the prompt in `prompts/conflict-check.md` and the decisions, and the agent answers with the `record_check` tool. Each teammate's agent does their own checks.
+- **With `ANTHROPIC_API_KEY` set**, the server runs the check itself with structured outputs (`claude-opus-5-5` at low effort, about $0.01 to $0.02 a check). Set `WARROOM_MODEL` to try another model. Never commit a key to the repo.
+
+A conflict is created only when the verdict says so with confidence at or above the threshold (default 0.75) and names a decision that was actually shown. If the same person contradicts themselves, it's treated as a change of mind and the newer decision replaces the older one.
+
+After a `git pull`, decisions made on different branches haven't been compared. `/warroom:conflicts` (and the skill, after a pull) checks just those new pairs, and the brief says how many are waiting.
+
+Settings go in `.warroom/config.json`:
+
+```json
+{ "threshold": 0.75, "model": "claude-opus-5-5" }
+```
+
+## Eval
+
+`evals/cases.jsonl` holds 15 cases: the five ways the detector is most likely to be wrong (paraphrases, implicit conflicts, same words about different things, stale decisions, clashes across areas) and ten controls. Run it after any change to the prompt or threshold:
+
+```
+npm run eval               # the API if ANTHROPIC_API_KEY is set, otherwise your signed-in Claude Code
+npm run eval -- --claude   # force Claude Code, the path teammates without a key use
+npm run eval -- --only fm2-implicit --threshold 0.6
+```
+
+The pass bar is zero false alarms on the controls and at least 4 of the 5 failure-mode cases right. Add a case for every false alarm a real team hits.
 
 ## Cursor, Codex and other MCP clients
 
@@ -55,7 +92,8 @@ Needs Node 22.18 or later for the tests, which run TypeScript directly.
 ```
 npm install
 npm run build      # bundles src/ into dist/server.js, which is committed
-npm test           # unit tests, a two-clone git merge test, and a stdio test of the built server
+npm test           # unit tests, two-clone git merge tests, and a stdio test of the built server
+npm run eval       # the conflict-check eval (calls a model)
 npm run validate   # claude plugin validate .
 ```
 
