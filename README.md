@@ -1,4 +1,9 @@
-# War Room
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/brand/warroom-logo-dark.svg">
+    <img alt="War Room" src="assets/brand/warroom-logo-light.svg" height="64">
+  </picture>
+</h1>
 
 A shared team brain for small teams (2 to 6 people) building with AI coding agents. War Room logs decisions, tracks who owns what, surfaces blockers, and flags conflicts between teammates instead of letting one agent silently pick a side.
 
