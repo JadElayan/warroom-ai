@@ -47,10 +47,4 @@ The top of the main `README.md` uses this:
     <img alt="War Room" src="assets/brand/warroom-logo-light.svg" height="64">
   </picture>
 </h1>
-<p align="center">
-  Decisions, owners, blockers and conflicts, shared across every teammate's Claude Code.
-</p>
-<p align="center">
-  <code>/plugin marketplace add JadElayan/warroom-ai</code>
-</p>
 ```
