@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, appendFileSync } from "node:fs";
+import { userInfo } from "node:os";
 import { join } from "node:path";
 
 function git(cwd: string, args: string[]): string | null {
@@ -17,9 +18,22 @@ export function repoRoot(cwd = process.cwd()): string {
   return git(cwd, ["rev-parse", "--show-toplevel"]) || cwd;
 }
 
-/** Who is writing: git config user.name in the project. */
+/**
+ * Who is writing: git config user.name, then the name part of user.email,
+ * then the OS account (USERNAME on Windows, USER elsewhere).
+ */
 export function author(root: string): string {
-  return git(root, ["config", "user.name"]) || process.env.USER || "unknown";
+  const name = git(root, ["config", "user.name"]);
+  if (name) return name;
+  const email = git(root, ["config", "user.email"]);
+  if (email && email.includes("@")) return email.split("@")[0];
+  try {
+    const os = userInfo().username;
+    if (os) return os;
+  } catch {
+    // Some sandboxes have no passwd entry.
+  }
+  return process.env.USERNAME || process.env.USER || "unknown";
 }
 
 const UNION_RULE = ".warroom/log.jsonl merge=union";

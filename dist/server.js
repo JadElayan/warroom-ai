@@ -23125,6 +23125,7 @@ function toError(value) {
 // src/git.ts
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, appendFileSync } from "node:fs";
+import { userInfo } from "node:os";
 import { join } from "node:path";
 function git(cwd, args) {
   try {
@@ -23139,7 +23140,16 @@ function repoRoot(cwd = process.cwd()) {
   return git(cwd, ["rev-parse", "--show-toplevel"]) || cwd;
 }
 function author(root2) {
-  return git(root2, ["config", "user.name"]) || process.env.USER || "unknown";
+  const name = git(root2, ["config", "user.name"]);
+  if (name) return name;
+  const email3 = git(root2, ["config", "user.email"]);
+  if (email3 && email3.includes("@")) return email3.split("@")[0];
+  try {
+    const os = userInfo().username;
+    if (os) return os;
+  } catch {
+  }
+  return process.env.USERNAME || process.env.USER || "unknown";
 }
 var UNION_RULE = ".warroom/log.jsonl merge=union";
 function ensureGitattributes(root2) {

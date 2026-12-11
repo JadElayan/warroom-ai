@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { appendFileSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
+import { userInfo } from "node:os";
+import { author } from "../src/git.ts";
 import { logPath, readEvents, replay } from "../src/log.ts";
 import * as tools from "../src/tools.ts";
 import { git, repo, tmp } from "./helpers.ts";
@@ -68,4 +70,24 @@ test("superseded decisions are not active", () => {
     { id: "d-000002", type: "decision", author: "Ana", ts: "2026-12-12T14:00:00Z", text: "Use tRPC", source: "decide", supersedes: ["d-000001"] },
   ]);
   assert.deepEqual(state.active.map((d) => d.id), ["d-000002"]);
+});
+
+test("author falls back to the email name, then the OS account, when git has no user.name", () => {
+  const dir = tmp("noname");
+  git(dir, "init", "-b", "main");
+  const saved = { global: process.env.GIT_CONFIG_GLOBAL, system: process.env.GIT_CONFIG_NOSYSTEM };
+  process.env.GIT_CONFIG_GLOBAL = join(dir, "no-global-config");
+  process.env.GIT_CONFIG_NOSYSTEM = "1";
+  try {
+    assert.equal(author(dir), userInfo().username, "no name or email: the OS account");
+    git(dir, "config", "user.email", "priya.k@uci.edu");
+    assert.equal(author(dir), "priya.k", "email only: its name part");
+    git(dir, "config", "user.name", "Priya");
+    assert.equal(author(dir), "Priya");
+  } finally {
+    if (saved.global === undefined) delete process.env.GIT_CONFIG_GLOBAL;
+    else process.env.GIT_CONFIG_GLOBAL = saved.global;
+    if (saved.system === undefined) delete process.env.GIT_CONFIG_NOSYSTEM;
+    else process.env.GIT_CONFIG_NOSYSTEM = saved.system;
+  }
 });
