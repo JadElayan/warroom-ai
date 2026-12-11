@@ -1,0 +1,9 @@
+{
+  "name": "warroom",
+  "displayName": "War Room",
+  "description": "A shared team brain for small teams building with AI agents: decisions, owners, blockers, and conflicts between teammates, stored in your repo.",
+  "author": { "name": "Jad Elayan", "url": "https://github.com/JadElayan" },
+  "repository": "https://github.com/JadElayan/warroom-ai",
+  "license": "MIT",
+  "keywords": ["team", "decisions", "coordination", "hackathon", "mcp"]
+}
