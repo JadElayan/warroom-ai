@@ -55,8 +55,10 @@
   .lede { font-size: 19px; color: var(--muted); max-width: 34em; margin: 0 0 36px; }
   .lede b { color: var(--fg); font-weight: 500; }
 
-  .install { display: flex; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 6px 6px 6px 18px; max-width: 520px; }
-  .install code { flex: 1; font: 400 15px/1 var(--mono); white-space: nowrap; overflow-x: auto; padding: 12px 0; }
+  .install { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; max-width: 540px; }
+  .install .row { display: flex; align-items: center; padding: 6px 6px 6px 18px; }
+  .install .row + .row { border-top: 1px solid var(--line); }
+  .install code { flex: 1; min-width: 0; font: 400 15px/1.4 var(--mono); white-space: nowrap; overflow-x: auto; padding: 10px 12px 10px 0; }
   .install code .p { color: var(--muted); user-select: none; }
   .copy { flex: none; height: 36px; padding: 0 14px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); font: 500 13px/1 "Inter", sans-serif; cursor: pointer; }
   .copy:hover { border-color: #444; }
@@ -101,7 +103,7 @@
   td:last-child { color: var(--muted); }
 
   .final { text-align: center; }
-  .final .install { margin: 32px auto 20px; }
+  .final .install { margin: 32px auto 20px; text-align: left; }
   .final .ctas { justify-content: center; }
   footer { border-top: 1px solid var(--line); padding: 32px 0 48px; color: var(--muted); font-size: 13px; }
   footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
@@ -146,10 +148,10 @@
       <p class="lede">Every teammate's AI agent forgets what the others were told. <b>War Room gives them one shared memory</b> of decisions, owners and blockers, and stops two agents before they build opposite things.</p>
 
       <div class="install">
-        <code><span class="p">&gt; </span><span id="cmd1">/plugin install JadElayan/warroom-ai</span></code>
-        <button class="copy" data-copy="cmd1" type="button">Copy</button>
+        <div class="row"><code><span class="p">1 </span><span id="c1a">/plugin marketplace add JadElayan/warroom-ai</span></code><button class="copy" data-copy="c1a" type="button" aria-label="Copy step 1">Copy</button></div>
+        <div class="row"><code><span class="p">2 </span><span id="c1b">/plugin install warroom@warroom-ai</span></code><button class="copy" data-copy="c1b" type="button" aria-label="Copy step 2">Copy</button></div>
       </div>
-      <p class="note">Paste it into Claude Code. On an older version, run <code>/plugin marketplace add JadElayan/warroom-ai</code> first, then <code>/plugin install warroom@warroom-ai</code>.</p>
+      <p class="note">Paste each line into Claude Code and press Enter, in order. From a terminal, one command does both: <code>claude plugin install warroom --marketplace JadElayan/warroom-ai</code></p>
 
       <div class="ctas">
         <a class="btn primary" href="https://github.com/JadElayan/warroom-ai">View on GitHub</a>
@@ -223,8 +225,8 @@
       <h2>Get your team in one room.</h2>
       <p class="sub" style="margin:0 auto">Install it, then send this page to your teammates.</p>
       <div class="install">
-        <code><span class="p">&gt; </span><span id="cmd2">/plugin install JadElayan/warroom-ai</span></code>
-        <button class="copy" data-copy="cmd2" type="button">Copy</button>
+        <div class="row"><code><span class="p">1 </span><span id="c2a">/plugin marketplace add JadElayan/warroom-ai</span></code><button class="copy" data-copy="c2a" type="button" aria-label="Copy step 1">Copy</button></div>
+        <div class="row"><code><span class="p">2 </span><span id="c2b">/plugin install warroom@warroom-ai</span></code><button class="copy" data-copy="c2b" type="button" aria-label="Copy step 2">Copy</button></div>
       </div>
       <div class="ctas">
         <a class="btn primary" href="https://github.com/JadElayan/warroom-ai">Star on GitHub</a>
