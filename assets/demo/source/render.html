@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:SG;src:url(fonts/space-grotesk-latin-700-normal.woff2);font-weight:700}
+@font-face{font-family:SG;src:url(fonts/space-grotesk-latin-500-normal.woff2);font-weight:500}
+html,body{margin:0;background:#0A0A0A}
+canvas{display:block}
+</style></head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<img id="logo" src="warroom-logo-dark.svg" style="display:none">
+<script>
+const W = 1080, H = 1920, FPS = 30;
+const C = document.getElementById('c');
+const ctx = C.getContext('2d');
+const TMP = document.createElement('canvas'); TMP.width = W; TMP.height = H;
+const tctx = TMP.getContext('2d');
+
+const BLACK = '#0A0A0A', SURF = '#111111', LINE = '#262626', MUTED = '#A1A1A1', WHITE = '#FAFAFA', RED = '#FF4D4D';
+const MONO = '"JetBrains Mono", monospace', SG = 'SG, sans-serif', INTER = 'Inter, sans-serif';
+
+// ---------- helpers ----------
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const clamp = (x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const lerp = (a,b,t)=>a+(b-a)*t;
+const prog = (t,a,b)=>clamp((t-a)/(b-a));
+const eOut = x=>1-Math.pow(1-x,3);
+const eIn = x=>x*x*x;
+const eIO = x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const eBack = x=>{const c1=1.9,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};
+function hash(n){const r=mulberry(n*7919+13);return r()}
+function font(size, fam=MONO, weight=500){ctx.font = `${weight} ${size}px ${fam}`}
+function text(s,x,y,size,color=WHITE,fam=MONO,weight=500,align='left',base='alphabetic'){
+  font(size,fam,weight); ctx.fillStyle=color; ctx.textAlign=align; ctx.textBaseline=base; ctx.fillText(s,x,y);
+}
+function typed(s, t, t0, cps=45){ const n = Math.floor((t-t0)*cps); return n<=0?'':s.slice(0,Math.min(s.length,n)); }
+function cursorOn(t){ return Math.floor(t*4)%2===0; }
+
+// ---------- data ----------
+const R = mulberry(42);
+const FILES = ['Button.tsx','signup.tsx','theme.ts','auth.ts','db.ts','schema.sql','api/users.ts','deploy.yml','routes.ts','index.tsx','store.ts','page.tsx','Header.tsx','fly.toml','stripe.ts','checkout.tsx','layout.tsx','hooks.ts','utils.ts','env.ts','prisma.ts','Modal.tsx','tokens.css','README.md','server.ts','queue.ts','cache.ts','login.tsx','Nav.tsx','tests.spec.ts','seed.ts','vite.config.ts'];
+const STAGE = {x:0,y:230,w:W,h:1070};
+const CORE = {x:540,y:765};
+const WINS = [];
+for(let i=0;i<78;i++){
+  const w = 110+R()*150, h = 90+R()*150;
+  let x, y, tries=0;
+  do { x = 10+R()*(W-w-20); y = STAGE.y+10+R()*(STAGE.h-h-20); tries++; }
+  while (Math.hypot(x+w/2-CORE.x, y+h/2-CORE.y) < 230 && tries<40);
+  const lines=[]; const nl = 3+Math.floor(R()*9);
+  for(let k=0;k<nl;k++) lines.push({w:0.2+R()*0.75, dark:R()<0.25, ind:Math.floor(R()*3)});
+  WINS.push({x,y,w,h,name:FILES[i%FILES.length],lines,spawn:2.45+i*0.028+R()*0.15,vx:(R()-.5)*14,vy:(R()-.5)*14,chip:R()<0.55,bars:R()<0.3});
+}
+// orderly grid targets for montage
+WINS.forEach((wn,i)=>{
+  const cols=6, cw=W/cols, ch=150;
+  const col=i%cols, row=Math.floor(i/cols);
+  wn.gx = col*cw+10; wn.gy = STAGE.y + row*ch*0.55 + 10; wn.gw = cw-20; wn.gh = 70;
+});
+const PAIRS = [];
+for(let i=0;i<520;i++){
+  const a = Math.floor(R()*WINS.length), b = Math.floor(R()*WINS.length);
+  PAIRS.push({a,b,ox:(R()-.5)*500,oy:(R()-.5)*500,ph:R()*6.28,toCore:R()<0.85, s:R()});
+}
+const CHIPS = [
+  ['cam','db = postgres'],['ben','auth = magic link'],['dee','deploy = fly.io'],['ana','owner: frontend'],
+  ['cam','api = REST'],['dee','blocked: stripe keys'],['ana','css = tailwind'],['ben','tests = vitest'],
+  ['cam','owner: api'],['ana','goal: demo by 5pm'],['dee','images -> s3'],['ben','state = zustand'],
+  ['cam','ids = uuid v7'],['ana','font = inter'],['dee','owner: deploy'],['ben','owner: auth'],
+];
+CHIPS.forEach((c,i)=>{ const w = WINS[(i*5+3)%WINS.length]; c.from = w; c.t0 = 7.15 + i*0.27; c.id = (['d','d','d','o','d','b','d','d','o','g','d','d','d','d','o','o'][i])+'-'+Math.floor(hash(i)*0xffffff).toString(16).padStart(6,'0'); });
+
+const FILLER_TXT = ['read schema.sql','edit routes.ts','write Header.tsx','grep "auth"','edit store.ts','run tests','write api/users.ts','edit tokens.css','read fly.toml','edit Nav.tsx','write queue.ts','run lint','edit page.tsx','diff utils.ts'];
+const WHO = ['ana','ben','cam','dee'];
+
+// ---------- shared drawing ----------
+function bg(color=BLACK){ ctx.fillStyle=color; ctx.fillRect(0,0,W,H); }
+
+function drawWindow(wn, x, y, w, h, alpha, t, light=false){
+  ctx.globalAlpha = alpha;
+  const fg = light?BLACK:WHITE, bgc = light?'#FAFAFA':BLACK, mut = light?'#666':'#5c5c5c';
+  ctx.fillStyle = bgc; ctx.fillRect(x,y,w,h);
+  ctx.strokeStyle = fg; ctx.lineWidth = 1.5; ctx.strokeRect(x+.5,y+.5,w,h);
+  // title chip
+  font(13,MONO,700);
+  const tw = Math.min(w-8, ctx.measureText(wn.name).width+14);
+  if(wn.chip){ ctx.fillStyle=fg; ctx.fillRect(x,y,tw,20); ctx.fillStyle=bgc; ctx.textAlign='left'; ctx.textBaseline='middle'; ctx.fillText(wn.name,x+7,y+10.5); }
+  else { ctx.fillStyle=fg; ctx.textAlign='left'; ctx.textBaseline='middle'; ctx.fillText(wn.name,x+7,y+11); ctx.fillRect(x,y+21,w,1); }
+  // code lines
+  let ly = y+32;
+  for(const l of wn.lines){
+    if(ly>y+h-8) break;
+    ctx.fillStyle = l.dark?fg:mut;
+    const lw = (w-20-l.ind*12)*l.w;
+    ctx.fillRect(x+8+l.ind*12, ly, lw, wn.bars&&l.dark?9:4);
+    ly += wn.bars?13:10;
+  }
+  // corner handles
+  ctx.fillStyle=fg; [[x,y],[x+w,y],[x,y+h],[x+w,y+h]].forEach(([a,b])=>ctx.fillRect(a-2.5,b-2.5,5,5));
+  ctx.globalAlpha = 1;
+}
+
+function winPos(wn,t,orderP=0){
+  const dt = Math.max(0,t-wn.spawn);
+  let x = wn.x + wn.vx*dt, y = wn.y + wn.vy*dt;
+  let w = wn.w, h = wn.h;
+  if(orderP>0){ const e=eIO(orderP); x=lerp(x,wn.gx,e); y=lerp(y,wn.gy,e); w=lerp(w,wn.gw,e); h=lerp(h,wn.gh,e); }
+  return {x,y,w,h,cx:x+w/2,cy:y+h/2};
+}
+
+function drawLines(t, coreP, alpha, color='250,250,250', orderP=0){
+  ctx.lineWidth = 1;
+  for(let i=0;i<PAIRS.length;i++){
+    const p = PAIRS[i];
+    const A = WINS[p.a], B = WINS[p.b];
+    if(t < Math.max(A.spawn,B.spawn)+0.1) continue;
+    const pa = winPos(A,t,orderP), pb = winPos(B,t,orderP);
+    const k = p.toCore ? eIO(clamp(coreP*1.4 - p.s*0.4)) : 0;
+    const bx = lerp(pb.cx, CORE.x + Math.cos(p.ph)*30, k), by = lerp(pb.cy, CORE.y + Math.sin(p.ph)*30, k);
+    const wob = Math.sin(t*2+p.ph)*40;
+    const mx = (pa.cx+bx)/2 + (p.ox+wob)*(1-k*0.7), my = (pa.cy+by)/2 + (p.oy-wob)*(1-k*0.7);
+    ctx.strokeStyle = `rgba(${color},${alpha*(0.12+0.25*p.s)})`;
+    ctx.beginPath(); ctx.moveTo(pa.cx,pa.cy); ctx.quadraticCurveTo(mx,my,bx,by); ctx.stroke();
+  }
+}
+
+// War Room mark (from brand SVG geometry, 64 unit box)
+function drawMark(cx, cy, s, center=WHITE, bgcol=BLACK, fg=WHITE){
+  const u = v=>v*s;
+  ctx.save(); ctx.translate(cx-u(32), cy-u(32));
+  ctx.strokeStyle=fg; ctx.lineWidth=u(4); ctx.lineCap='round';
+  ctx.beginPath(); ctx.arc(u(32),u(32),u(20),0,Math.PI*2); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(u(32),u(3)); ctx.lineTo(u(32),u(9)); ctx.moveTo(u(32),u(55)); ctx.lineTo(u(32),u(61));
+  ctx.moveTo(u(3),u(32)); ctx.lineTo(u(9),u(32)); ctx.moveTo(u(55),u(32)); ctx.lineTo(u(61),u(32)); ctx.stroke();
+  const seats=[[17.9,17.9],[46.1,17.9],[17.9,46.1],[46.1,46.1]];
+  ctx.fillStyle=bgcol; seats.forEach(([a,b])=>{ctx.beginPath();ctx.arc(u(a),u(b),u(8.5),0,7);ctx.fill();});
+  ctx.fillStyle=fg; seats.forEach(([a,b])=>{ctx.beginPath();ctx.arc(u(a),u(b),u(5.5),0,7);ctx.fill();});
+  ctx.fillStyle=center; ctx.beginPath(); ctx.arc(u(32),u(32),u(6.5),0,7); ctx.fill();
+  ctx.restore();
+}
+
+const ORBIT_WORDS = ['decide','owner','blocked','brief','check','resolve','goal','pull','log','unblock','conflicts','record_check'];
+function drawCore(t, scale, alarm=0, appear=1){
+  const cx=CORE.x, cy=CORE.y;
+  ctx.save();
+  ctx.globalAlpha = appear;
+  // dark disk
+  ctx.fillStyle = 'rgba(10,10,10,0.92)';
+  ctx.beginPath(); ctx.arc(cx,cy,215*scale,0,7); ctx.fill();
+  // rings
+  ctx.strokeStyle = WHITE; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.arc(cx,cy,215*scale,0,7); ctx.stroke();
+  ctx.lineWidth=1; ctx.beginPath(); ctx.arc(cx,cy,200*scale,0,7); ctx.stroke();
+  // tick ring
+  for(let i=0;i<120;i++){
+    const a = i/120*Math.PI*2 + t*0.15;
+    const r1 = 188*scale, r2 = (i%5===0?172:180)*scale;
+    ctx.strokeStyle = i%10===0?WHITE:'rgba(250,250,250,0.45)';
+    ctx.beginPath(); ctx.moveTo(cx+Math.cos(a)*r1, cy+Math.sin(a)*r1); ctx.lineTo(cx+Math.cos(a)*r2, cy+Math.sin(a)*r2); ctx.stroke();
+  }
+  // dashed rotating ring
+  ctx.setLineDash([6,10]); ctx.lineDashOffset = -t*40; ctx.strokeStyle='rgba(250,250,250,0.6)';
+  ctx.beginPath(); ctx.arc(cx,cy,150*scale,0,7); ctx.stroke(); ctx.setLineDash([]);
+  // orbiting words
+  ORBIT_WORDS.forEach((w,i)=>{
+    const a = i/ORBIT_WORDS.length*Math.PI*2 - t*0.5*(i%2?1:-0.7);
+    const r = (115 + (i%3)*14)*scale;
+    const x = cx+Math.cos(a)*r, y = cy+Math.sin(a)*r;
+    font(13*scale,MONO,700);
+    const tw = ctx.measureText(w).width+10;
+    ctx.fillStyle = BLACK; ctx.fillRect(x-tw/2,y-10*scale,tw,20*scale);
+    ctx.strokeStyle = 'rgba(250,250,250,0.7)'; ctx.lineWidth=1; ctx.strokeRect(x-tw/2,y-10*scale,tw,20*scale);
+    ctx.fillStyle = WHITE; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(w,x,y+1);
+  });
+  // center mark
+  const red = alarm>0.01;
+  const pulse = red ? 1+0.12*Math.sin(t*22) : 1;
+  drawMark(cx, cy, 1.45*scale*pulse, red?RED:WHITE);
+  ctx.restore();
+  // red ripples
+  if(alarm>0){
+    for(let k=0;k<4;k++){
+      const ph = ((t*1.6 + k/4)%1);
+      ctx.strokeStyle = `rgba(255,77,77,${(1-ph)*0.9*alarm})`; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(cx,cy,(40+ph*420)*scale,0,7); ctx.stroke();
+    }
+  }
+}
+
+// ---------- HUD ----------
+function stats(t){
+  const dec = t<7?0: t<11.6? Math.floor(lerp(0,39,eOut(prog(t,7.1,11.6)))) : t<13.1?39: t<14.2?40: t<20.3?41: 42;
+  const own = t<8?0: t<11?Math.floor(lerp(0,4,prog(t,8,11))):4;
+  const blk = t<8.5?0:1;
+  const con = (t>=15.5 && t<20.3)?1:0;
+  const files = t<2.4?0: Math.min(78, Math.floor((t-2.4)/0.03)) + (t>9?Math.floor((t-9)*3):0);
+  return {dec,own,blk,con,files};
+}
+function drawHUD(t, light=false){
+  const fg = light?BLACK:WHITE, mut = light?'#666':MUTED, ln = light?'#E5E5E5':LINE, bgc= light?'#FAFAFA':BLACK;
+  ctx.fillStyle=bgc; ctx.fillRect(0,0,W,STAGE.y);
+  text('WAR ROOM / TEAM BRAIN', 40, 82, 36, fg, MONO, 700);
+  const s = stats(t);
+  text(`${s.files} FILES · 4 AGENTS · 1 LOG · .warroom/log.jsonl`, 40, 118, 17, mut, MONO, 500);
+  const cols = [['DECISIONS',s.dec],['OWNERS',s.own],['BLOCKERS',s.blk],['CONFLICTS',s.con]];
+  cols.forEach(([k,v],i)=>{
+    const x = 40 + i*250;
+    text(k, x, 165, 15, mut, MONO, 500);
+    const isC = k==='CONFLICTS' && v>0;
+    if(isC && cursorOn(t*2)){ ctx.fillStyle=RED; ctx.beginPath(); ctx.arc(x+52,197,8,0,7); ctx.fill(); }
+    text(String(v), x, 206, 34, isC?RED:fg, MONO, 700);
+  });
+  // progress line
+  ctx.fillStyle=ln; ctx.fillRect(0,STAGE.y-6,W,2);
+  ctx.fillStyle=fg; ctx.fillRect(0,STAGE.y-6,W*clamp(t/30),2);
+  ctx.fillRect(0,STAGE.y-1,W,1);
+}
+
+function logEntries(t){
+  const out=[];
+  // filler before decisions
+  const nf = Math.max(0, Math.floor((Math.min(t,7.1)-2.6)/0.16));
+  for(let i=0;i<nf;i++) out.push({id:'·', who:WHO[i%4], txt:FILLER_TXT[(i*7)%FILLER_TXT.length], dim:true});
+  CHIPS.forEach((c,i)=>{ if(t>c.t0+0.55) out.push({id:c.id, who:c[0], txt:c[1]}); });
+  if(t>13.1) out.push({id:'d-7c21e0', who:'ana', txt:'signup button = blue'});
+  if(t>14.2) out.push({id:'d-a40f3d', who:'ben', txt:'signup button = green'});
+  if(t>15.5) out.push({id:'c-91e4b2', who:'!!!', txt:'CONFLICT d-7c21e0 x d-a40f3d', red:true});
+  if(t>20.3) out.push({id:'d-e3b870', who:'ben', txt:'resolved: signup button = blue'});
+  return out;
+}
+
+function panel(x,y,w,h,title,light=false){
+  const fg = light?BLACK:WHITE, ln = light?'#D4D4D4':LINE, bgc= light?'#F2F2F2':SURF;
+  ctx.fillStyle=bgc; ctx.fillRect(x,y,w,h);
+  ctx.strokeStyle=ln; ctx.lineWidth=1.5; ctx.strokeRect(x+.5,y+.5,w,h);
+  text(title, x+18, y+32, 16, fg, MONO, 700);
+  ctx.fillStyle=ln; ctx.fillRect(x+18,y+44,w-36,1);
+}
+
+function drawBottom(t, light=false){
+  const fg = light?BLACK:WHITE, mut = light?'#666':MUTED, bgc= light?'#FAFAFA':BLACK;
+  ctx.fillStyle=bgc; ctx.fillRect(0,1450,W,H-1450);
+  const y0=1470, ph=210, gap=16, pw=(W-80-gap)/2;
+  // WRITE LOG
+  panel(40,y0,pw,ph,'WRITE LOG / log.jsonl',light);
+  const es = logEntries(t).slice(-6);
+  es.forEach((e,i)=>{
+    const yy = y0+72+i*24;
+    const col = e.red?RED:(e.dim?mut:fg);
+    text(e.id.padEnd(9), 58, yy, 15, e.red?RED:mut, MONO, 500);
+    text(e.who, 148, yy, 15, col, MONO, 700);
+    text(e.txt.slice(0,30), 196, yy, 15, col, MONO, 500);
+  });
+  // OWNERS
+  const x2 = 40+pw+gap;
+  panel(x2,y0,pw,ph,'OWNERS / 4',light);
+  const s = stats(t);
+  [['frontend','ana'],['api','cam'],['auth','ben'],['deploy','dee']].forEach(([a,p],i)=>{
+    const yy=y0+76+i*30; const on = i < s.own;
+    text(a, x2+18, yy, 16, mut, MONO, 500);
+    text(on?p:'—', x2+150, yy, 16, fg, MONO, 700);
+    ctx.fillStyle = on?fg:(light?'#ddd':'#222');
+    for(let k=0;k<10;k++){ const filled = on && hash(i*31+k+Math.floor(t*6))>0.35; ctx.fillStyle = filled?fg:(light?'#ddd':'#262626'); ctx.fillRect(x2+230+k*19, yy-13, 14, 14); }
+  });
+  // MATRIX
+  const y1 = y0+ph+gap;
+  panel(40,y1,pw,ph,'DECISION MATRIX / pairs checked',light);
+  const checked = Math.floor(s.dec*s.dec/2);
+  for(let r=0;r<6;r++) for(let c=0;c<20;c++){
+    const idx = r*20+c; const on = idx < checked/7;
+    const isRed = s.con>0 && r===3 && c===11;
+    ctx.fillStyle = isRed?RED:(on?(hash(idx+3)>0.3?fg:mut):(light?'#E5E5E5':'#1c1c1c'));
+    ctx.fillRect(58+c*23, y1+62+r*23, 18, 18);
+  }
+  // AGENT GATE
+  panel(x2,y1,pw,ph,'AGENT GATE',light);
+  const gate = [
+    ['ana · claude', t<13.1?'IDLE':(t<13.4?'CHECK':'EDIT')],
+    ['ben · claude', t<14.2?'IDLE':(t<15.5?'CHECK':(t<20.3?'HOLD':'EDIT'))],
+    ['cam · claude', t<6?'IDLE':'EDIT'],
+    ['dee · claude', t<8.5?'IDLE':'BLOCKED'],
+  ];
+  gate.forEach(([a,st],i)=>{
+    const yy=y1+76+i*30;
+    text(a, x2+18, yy, 16, fg, MONO, 500);
+    const col = st==='HOLD'?RED:(st==='IDLE'?mut:fg);
+    text(st, x2+pw-18, yy, 16, col, MONO, 700, 'right');
+  });
+}
+
+function caption(s, t, t0, light=false, y=1385){
+  if(!s) return;
+  const p = eOut(prog(t,t0,t0+0.25));
+  ctx.save();
+  ctx.globalAlpha = p;
+  const fg = light?BLACK:WHITE;
+  font(58,SG,700); ctx.textAlign='center'; ctx.textBaseline='middle';
+  // per-word stagger
+  const words = s.split(' ');
+  let full = ctx.measureText(s).width; let x = W/2 - full/2;
+  words.forEach((wd,i)=>{
+    const wp = eOut(prog(t, t0+i*0.05, t0+i*0.05+0.2));
+    const ww = ctx.measureText(wd+' ').width;
+    ctx.globalAlpha = wp;
+    ctx.fillStyle = fg; ctx.textAlign='left';
+    ctx.fillText(wd, x, y + (1-wp)*30);
+    x += ww;
+  });
+  ctx.restore();
+}
+
+// terminal pane
+function term(x,y,w,h,title,lines,t,light=false,accent=false){
+  const fg = light?BLACK:WHITE, mut= light?'#666':MUTED, bgc = light?'#FAFAFA':'#0d0d0d';
+  ctx.fillStyle=bgc; ctx.fillRect(x,y,w,h);
+  ctx.strokeStyle= accent?RED:fg; ctx.lineWidth=2; ctx.strokeRect(x+1,y+1,w-2,h-2);
+  ctx.fillStyle= accent?RED:fg; ctx.fillRect(x,y,w,40);
+  text(title, x+16, y+27, 18, bgc, MONO, 700);
+  [0,1,2].forEach(i=>{ctx.fillStyle=bgc; ctx.beginPath(); ctx.arc(x+w-24-i*22,y+20,6,0,7); ctx.fill();});
+  let yy = y+80;
+  lines.forEach(l=>{
+    if(l.t0!==undefined && t<l.t0) return;
+    let s = l.type? typed(l.s,t,l.t0,l.cps||40) : l.s;
+    const showCur = l.type && s.length<l.s.length;
+    const col = l.red?RED:(l.dim?mut:fg);
+    text(s, x+20, yy, l.size||22, col, MONO, l.bold?700:500);
+    if(showCur && cursorOn(t*2)){ font(l.size||22,MONO,500); ctx.fillStyle=fg; ctx.fillRect(x+20+ctx.measureText(s).width+2, yy-20, 12, 24); }
+    yy += (l.gap||36);
+  });
+}
+
+// ---------- scenes ----------
+function sceneIntro(t){
+  bg();
+  const lines = [['Your whole team.',0],['Everyone’s AI agent.',0.75],['Zero shared memory.',1.5]];
+  let cur = lines.filter(l=>t>=l[1]).pop();
+  const lt = t-cur[1];
+  const sc = 1 + 0.25*(1-eOut(clamp(lt/0.18)));
+  ctx.save(); ctx.translate(W/2,H/2); ctx.scale(sc,sc);
+  text(typed(cur[0], t, cur[1], 38), 0, 0, 92, WHITE, SG, 700, 'center','middle');
+  ctx.restore();
+  // ghost of previous in mono, tiny
+  text('> warroom --init', W/2, H/2+130, 24, MUTED, MONO, 500, 'center');
+  if(cursorOn(t*1.5)){ctx.fillStyle=WHITE; ctx.fillRect(W/2+118, H/2+108, 13, 26);}
+  // corner HUD bits
+  text('REC ●', 60, 90, 22, t%0.5<0.25?RED:MUTED, MONO, 700);
+  text('00:'+String(Math.floor(t*30)).padStart(4,'0'), W-60, 90, 22, MUTED, MONO, 500, 'right');
+  text('HACKATHON / DAY 1 / 11:42', 60, H-80, 20, MUTED, MONO, 500);
+  // last line: "0" glitch flicker red? no: red only for conflict. keep mono.
+}
+
+function sceneSwarm(t, coreP, coreAppear){
+  bg();
+  ctx.save(); ctx.beginPath(); ctx.rect(STAGE.x,STAGE.y,STAGE.w,STAGE.h); ctx.clip();
+  // background grid
+  ctx.strokeStyle='rgba(250,250,250,0.05)'; ctx.lineWidth=1;
+  for(let x=0;x<W;x+=60){ctx.beginPath();ctx.moveTo(x,STAGE.y);ctx.lineTo(x,STAGE.y+STAGE.h);ctx.stroke();}
+  for(let y=STAGE.y;y<STAGE.y+STAGE.h;y+=60){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+  const zoom = 1 + 0.06*prog(t,2.4,12);
+  ctx.translate(CORE.x,CORE.y); ctx.scale(zoom,zoom); ctx.translate(-CORE.x,-CORE.y);
+  drawLines(t, coreP, 1);
+  WINS.forEach(wn=>{
+    if(t<wn.spawn) return;
+    const a = eOut(prog(t,wn.spawn,wn.spawn+0.12));
+    const p = winPos(wn,t);
+    const pop = 1+0.3*(1-a);
+    drawWindow(wn, p.cx-p.w*pop/2, p.cy-p.h*pop/2, p.w*pop, p.h*pop, a, t);
+  });
+  if(coreAppear>0) drawCore(t, eBack(coreAppear), 0, clamp(coreAppear*2));
+  // chips flying to core
+  CHIPS.forEach(c=>{
+    const p = prog(t,c.t0,c.t0+0.55);
+    if(p<=0||p>=1) return;
+    const fp = winPos(c.from,t);
+    const e = eIn(p);
+    const x = lerp(fp.cx, CORE.x, e), y = lerp(fp.cy, CORE.y, e);
+    const s = `${c[0]} · ${c[1]}`;
+    font(20,MONO,700); const tw = ctx.measureText(s).width+24;
+    ctx.globalAlpha = 1-eIn(prog(p,0.8,1));
+    ctx.fillStyle=WHITE; ctx.fillRect(x-tw/2,y-17,tw,34);
+    ctx.fillStyle=BLACK; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(s,x,y+1);
+    // trail
+    ctx.strokeStyle='rgba(250,250,250,0.8)'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(fp.cx,fp.cy); ctx.lineTo(x,y); ctx.stroke();
+    ctx.globalAlpha=1;
+  });
+  // labels like reference
+  if(coreAppear>0.5){
+    const lx = CORE.x+235, ly = CORE.y-180;
+    ctx.fillStyle=WHITE; ctx.fillRect(lx,ly,210,52);
+    text('TEAM BRAIN', lx+12, ly+22, 16, BLACK, MONO, 700);
+    text(`${stats(t).dec} decisions · git`, lx+12, ly+42, 13, '#444', MONO, 500);
+  }
+  ctx.restore();
+}
+
+function sceneSplit(t){
+  // dim swarm behind
+  sceneSwarm(t, 1, 1);
+  ctx.fillStyle='rgba(10,10,10,0.78)'; ctx.fillRect(0,STAGE.y,W,STAGE.h);
+  const inA = eOut(prog(t,11.9,12.15)), inB = eOut(prog(t,13.15,13.4));
+  const y = STAGE.y+150;
+  ctx.save(); ctx.translate(-(1-inA)*600,0);
+  term(40, y, 490, 560, 'ana — claude', [
+    {s:'> make the signup button blue', type:1, t0:12.05, cps:55, bold:1},
+    {s:'● warroom · decide', t0:12.75, dim:1},
+    {s:'  signup button = blue', t0:12.85},
+    {s:'  area: signup', t0:12.9, dim:1},
+    {s:'✓ logged d-7c21e0', t0:13.1, bold:1},
+    {s:'  0 conflicts', t0:13.15, dim:1},
+    {s:'● Editing Button.tsx', t0:13.4},
+    {s:'  + bg-blue-600', t0:13.55, dim:1},
+  ], t, false, false);
+  ctx.restore();
+  if(t>13.15){
+    ctx.save(); ctx.translate((1-inB)*600,0);
+    term(550, y+60, 490, 560, 'ben — claude', [
+      {s:'> make the signup button green', type:1, t0:13.3, cps:55, bold:1},
+      {s:'● warroom · decide', t0:14.0, dim:1},
+      {s:'  signup button = green', t0:14.1},
+      {s:'  checking 41 decisions', t0:14.3, dim:1},
+      {s:'  '+'▮'.repeat(Math.floor(clamp((t-14.4)/1.0)*12))+'▯'.repeat(12-Math.floor(clamp((t-14.4)/1.0)*12)), t0:14.4},
+    ], t, false, false);
+    ctx.restore();
+  }
+}
+
+function sceneConflict(t){
+  const lt = t-15.5;
+  bg();
+  // shake
+  const sh = lt<0.7 ? (1-lt/0.7)*24 : 0;
+  ctx.save(); ctx.translate((hash(Math.floor(t*30))-.5)*sh, (hash(Math.floor(t*30)+99)-.5)*sh);
+  ctx.save(); ctx.beginPath(); ctx.rect(0,STAGE.y,W,STAGE.h); ctx.clip();
+  // frozen swarm faint
+  ctx.globalAlpha=0.25; drawLines(15.5,1,0.6); ctx.globalAlpha=1;
+  drawCore(t, 0.95, 1, 1);
+  // cards
+  const ca = eBack(prog(t,15.6,15.85)), cb = eBack(prog(t,15.7,15.95));
+  const cardY = CORE.y+250;
+  function card(x, who, id, val, sw, a){
+    ctx.save(); ctx.translate(x, cardY); ctx.scale(a,a);
+    ctx.fillStyle=BLACK; ctx.fillRect(-200,-90,400,180);
+    ctx.strokeStyle=WHITE; ctx.lineWidth=2; ctx.strokeRect(-200,-90,400,180);
+    ctx.fillStyle=WHITE; ctx.fillRect(-200,-90,400,36);
+    text(`${who} · ${id}`, -185, -65, 18, BLACK, MONO, 700);
+    text('signup button', -185, -15, 22, MUTED, MONO, 500);
+    text(`= ${val}`, -185, 30, 40, WHITE, SG, 700);
+    // swatch, drawn as outlined box with text (brand forbids extra colors? use actual blue/green swatch small)
+    ctx.fillStyle=sw; ctx.fillRect(110,0,60,40); ctx.strokeStyle=WHITE; ctx.strokeRect(110,0,60,40);
+    text('13:0'+(who==='ana'?'2':'4'), -185, 72, 16, MUTED, MONO, 500);
+    ctx.restore();
+  }
+  // connecting red line
+  if(t>15.85){
+    ctx.strokeStyle=RED; ctx.lineWidth=4;
+    ctx.beginPath(); ctx.moveTo(250,cardY);
+    for(let i=1;i<=20;i++){ const x=lerp(250,830,i/20); ctx.lineTo(x, cardY + (i<20?(hash(i+Math.floor(t*20))-.5)*30:0)); }
+    ctx.stroke();
+    ctx.fillStyle=RED; ctx.beginPath(); ctx.arc(540,cardY,14,0,7); ctx.fill();
+    text('×', 540, cardY+2, 26, BLACK, MONO, 700, 'center', 'middle');
+  }
+  card(270,'ana','d-7c21e0','blue','#3B82F6',ca);
+  card(810,'ben','d-a40f3d','green','#22C55E',cb);
+  ctx.restore();
+  // big word
+  const bw = eOut(prog(t,15.55,15.75));
+  ctx.save(); ctx.translate(W/2, STAGE.y+130); ctx.scale(1+0.6*(1-bw),1+0.6*(1-bw)); ctx.globalAlpha=bw;
+  text('CONFLICT', 0, 0, 150, RED, SG, 700, 'center', 'middle');
+  ctx.restore();
+  if(t>15.9) text('c-91e4b2 · confidence 0.94', W/2, STAGE.y+225, 22, MUTED, MONO, 500, 'center');
+  ctx.restore();
+  // ben's agent paused line
+  if(t>16.4){
+    const y=STAGE.y+STAGE.h-110;
+    ctx.fillStyle=SURF; ctx.fillRect(40,y,W-80,90); ctx.strokeStyle=RED; ctx.lineWidth=2; ctx.strokeRect(41,y+1,W-82,88);
+    text(typed('✗ ben’s agent paused before editing Button.tsx', t, 16.4, 70), 64, y+38, 22, WHITE, MONO, 700);
+    text(typed('  ana already decided blue. keep blue [A] or switch [B]?', t, 17.0, 70), 64, y+70, 19, MUTED, MONO, 500);
+  }
+}
+
+function sceneResolve(t){
+  bg();
+  ctx.save(); ctx.beginPath(); ctx.rect(0,STAGE.y,W,STAGE.h); ctx.clip();
+  ctx.globalAlpha=0.35; drawLines(t,1,0.6); ctx.globalAlpha=1;
+  const alarm = 1-prog(t,20.2,20.5);
+  drawCore(t, 0.8, alarm, 1);
+  // white burst at resolution
+  const bp = prog(t,20.3,21.0);
+  if(bp>0&&bp<1){ ctx.strokeStyle=`rgba(250,250,250,${1-bp})`; ctx.lineWidth=6; ctx.beginPath(); ctx.arc(CORE.x,CORE.y,60+bp*600,0,7); ctx.stroke(); }
+  const ty = CORE.y+200;
+  const a = eOut(prog(t,19.0,19.25));
+  ctx.save(); ctx.translate(0,(1-a)*200); ctx.globalAlpha=a;
+  term(60, ty, W-120, 330, 'ben — claude', [
+    {s:'> /warroom:resolve c-91e4b2 A', type:1, t0:19.25, cps:45, bold:1},
+    {s:'✓ resolved · signup button = blue', t0:20.3, bold:1},
+    {s:'  replaces d-7c21e0, d-a40f3d', t0:20.45, dim:1},
+    {s:'● all 4 agents now read: blue', t0:20.8},
+    {s:'● Editing Button.tsx  (bg-blue-600)', t0:21.3, dim:1},
+  ], t, false, false);
+  ctx.restore();
+  ctx.restore();
+}
+
+const MONTAGE = [
+  {t0:22.5, kind:'brief', light:true, cap:'DECISIONS.'},
+  {t0:23.08, kind:'owners', light:false, cap:'OWNERS.'},
+  {t0:23.66, kind:'pull', light:true, cap:'EVERY PULL.'},
+  {t0:24.24, kind:'blockers', light:false, cap:'BLOCKERS.'},
+  {t0:24.82, kind:'order', light:false, cap:'ONE BRAIN.'},
+];
+function sceneMontage(t){
+  let m = MONTAGE.filter(x=>t>=x.t0).pop();
+  const lt = t-m.t0, L=m.light;
+  const fg = L?BLACK:WHITE, mut = L?'#666':MUTED, bgc = L?'#FAFAFA':BLACK;
+  bg(bgc);
+  const punch = 1+0.08*(1-eOut(clamp(lt/0.2)));
+  ctx.save(); ctx.translate(W/2,STAGE.y+STAGE.h/2); ctx.scale(punch,punch); ctx.translate(-W/2,-(STAGE.y+STAGE.h/2));
+  if(m.kind==='brief'){
+    term(60, STAGE.y+90, W-120, 860, '/warroom:brief', [
+      {s:'BLOCKERS', bold:1, size:26},
+      {s:'  b-5e19aa  stripe keys        dee  2h', dim:0},
+      {s:'GOAL', bold:1, size:26, gap:44},
+      {s:'  demo signup → checkout by 5pm', },
+      {s:'OWNERS', bold:1, size:26, gap:44},
+      {s:'  frontend ana · api cam', },
+      {s:'  auth ben · deploy dee', },
+      {s:'DECISIONS (42)', bold:1, size:26, gap:44},
+      {s:'  signup button = blue     ben', },
+      {s:'  db = postgres            cam', },
+      {s:'  auth = magic link        ben', },
+      {s:'  deploy = fly.io          dee', },
+      {s:'  css = tailwind           ana', dim:1},
+      {s:'  … paste into any agent', dim:1},
+    ].map((l,i)=>({...l,t0:22.5+i*0.025})), t, true);
+  } else if(m.kind==='owners'){
+    const ppl=[['ana','frontend'],['cam','api'],['ben','auth'],['dee','deploy']];
+    ppl.forEach(([p,a],i)=>{
+      const x = 60+(i%2)*490, y = STAGE.y+90+Math.floor(i/2)*470;
+      const a2 = eOut(prog(t,m.t0+i*0.05,m.t0+i*0.05+0.15));
+      ctx.globalAlpha=a2;
+      ctx.strokeStyle=WHITE; ctx.lineWidth=2; ctx.strokeRect(x,y,470,440);
+      drawMark(x+235,y+170,3.2, WHITE);
+      // highlight this seat
+      text(p.toUpperCase(), x+235, y+340, 64, WHITE, SG, 700, 'center');
+      text('owns '+a, x+235, y+395, 24, MUTED, MONO, 500, 'center');
+      ctx.globalAlpha=1;
+    });
+  } else if(m.kind==='pull'){
+    text('$ git pull', 80, STAGE.y+150, 52, fg, MONO, 700);
+    text(typed('→ 12 new decisions from teammates', t, m.t0+0.05, 90), 80, STAGE.y+230, 30, mut, MONO, 500);
+    text(typed('→ 66 new pairs checked', t, m.t0+0.2, 90), 80, STAGE.y+280, 30, mut, MONO, 500);
+    text(typed('→ 0 conflicts', t, m.t0+0.32, 90), 80, STAGE.y+330, 30, fg, MONO, 700);
+    for(let r=0;r<14;r++) for(let c=0;c<20;c++){
+      const idx=r*20+c; const on = idx < (lt/0.5)*280;
+      ctx.fillStyle = on?(hash(idx)>0.4?BLACK:'#999'):'#E5E5E5';
+      if(c>r+6 || true) ctx.fillRect(80+c*46, STAGE.y+420+r*44, 38, 36);
+    }
+  } else if(m.kind==='blockers'){
+    text('BLOCKED', W/2, STAGE.y+330, 170, WHITE, SG, 700, 'center','middle');
+    ctx.strokeStyle=WHITE; ctx.lineWidth=2; ctx.strokeRect(100,STAGE.y+520,W-200,260);
+    text('b-5e19aa', 140, STAGE.y+590, 26, MUTED, MONO, 500);
+    text('stripe keys', 140, STAGE.y+670, 60, WHITE, SG, 700);
+    text('dee · open 2h · first in every brief', 140, STAGE.y+735, 24, MUTED, MONO, 500);
+  } else if(m.kind==='order'){
+    // chaos to order around core
+    const op = eIO(prog(t,m.t0,m.t0+0.6));
+    ctx.save(); ctx.beginPath(); ctx.rect(0,STAGE.y,W,STAGE.h); ctx.clip();
+    drawLines(14, 1-op, 0.7, '250,250,250', op);
+    WINS.forEach(wn=>{ const p = winPos(wn,14,op); drawWindow(wn,p.x,p.y,p.w,p.h,1,t); });
+    drawCore(t, 0.9+0.2*op, 0, 1);
+    ctx.restore();
+  }
+  ctx.restore();
+  drawHUD(t, L);
+  ctx.fillStyle=bgc; ctx.fillRect(0,STAGE.y+STAGE.h,W,1450-(STAGE.y+STAGE.h));
+  // big caption
+  const cp = eOut(clamp(lt/0.12));
+  ctx.save(); ctx.translate(W/2, 1385); ctx.scale(1+0.3*(1-cp),1+0.3*(1-cp));
+  text(m.cap, 0, 0, 72, fg, SG, 700, 'center', 'middle'); ctx.restore();
+  drawBottom(t, L);
+}
+
+function sceneEnd(t){
+  bg();
+  const lt = t-26;
+  const logo = document.getElementById('logo');
+  const a = eOut(prog(t,26.05,26.5));
+  // radiating lines converging
+  ctx.save();
+  for(let i=0;i<90;i++){
+    const ang = hash(i)*Math.PI*2, r0 = 1400*(1-eOut(prog(t,26,26.6))) + 260, r1 = r0+200+hash(i+5)*400;
+    ctx.strokeStyle=`rgba(250,250,250,${0.25*(1-prog(t,26.4,27))})`; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(W/2+Math.cos(ang)*r0, 820+Math.sin(ang)*r0); ctx.lineTo(W/2+Math.cos(ang)*r1, 820+Math.sin(ang)*r1); ctx.stroke();
+  }
+  ctx.restore();
+  const lw = 840, lh = lw*64/278.3;
+  ctx.save(); ctx.globalAlpha=a; ctx.translate(W/2, 820); const s=0.85+0.15*a; ctx.scale(s,s);
+  ctx.drawImage(logo, -lw/2, -lh/2, lw, lh);
+  ctx.restore();
+  // red dot pulse once (covers logo's red dot position: mark center at x=32/278.3)
+  const dotX = W/2 - lw/2 + lw*32/278.3, dotY = 820;
+  const pp = prog(t,26.7,27.6);
+  if(pp>0&&pp<1){ ctx.strokeStyle=`rgba(255,77,77,${1-pp})`; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(dotX,dotY,20+pp*160,0,7); ctx.stroke(); }
+  const b = eOut(prog(t,26.8,27.2));
+  ctx.globalAlpha=b;
+  text('One brain for the whole team.', W/2, 1010+(1-b)*20, 50, WHITE, SG, 500, 'center');
+  ctx.globalAlpha=eOut(prog(t,27.2,27.5));
+  text('Decisions · owners · blockers · conflicts', W/2, 1070, 26, MUTED, INTER, 500, 'center');
+  const c = eOut(prog(t,27.5,27.8));
+  ctx.globalAlpha=c;
+  const cmd = '/plugin marketplace add JadElayan/warroom-ai';
+  font(28,MONO,500); const cw = ctx.measureText(cmd).width+60;
+  ctx.fillStyle=SURF; ctx.fillRect(W/2-cw/2, 1160, cw, 76); ctx.strokeStyle=LINE; ctx.lineWidth=2; ctx.strokeRect(W/2-cw/2,1160,cw,76);
+  text(typed(cmd,t,27.5,60), W/2-cw/2+30, 1208, 28, WHITE, MONO, 500);
+  ctx.globalAlpha=eOut(prog(t,28.2,28.5));
+  text('open source · Claude Code plugin + MCP · one file in git', W/2, 1300, 22, MUTED, MONO, 500, 'center');
+  ctx.globalAlpha=1;
+}
+
+// ---------- post fx ----------
+const CUTS = [0.75,1.5,2.4,7.0,11.9,15.5,19.0,22.5,23.08,23.66,24.24,24.82,26.0];
+function postFX(t){
+  // glitch slices right after a cut
+  const since = Math.min(...CUTS.map(c=>t>=c?t-c:99));
+  if(since < 0.1){
+    tctx.drawImage(C,0,0);
+    const rr = mulberry(Math.floor(t*30)*31);
+    const k = 1-since/0.1;
+    for(let i=0;i<14;i++){
+      const y = rr()*H, h = 10+rr()*90, dx = (rr()-.5)*160*k;
+      ctx.drawImage(TMP, 0,y,W,h, dx,y,W,h);
+    }
+    if(since<0.034){ ctx.fillStyle = t>=15.5&&t<15.54 ? 'rgba(255,77,77,0.85)' : 'rgba(250,250,250,0.35)'; ctx.fillRect(0,0,W,H); }
+  }
+  // scanlines + grain
+  ctx.fillStyle='rgba(0,0,0,0.12)';
+  for(let y=0;y<H;y+=4) ctx.fillRect(0,y,W,1);
+  const rr = mulberry(Math.floor(t*30)+7);
+  ctx.fillStyle='rgba(250,250,250,0.05)';
+  for(let i=0;i<500;i++) ctx.fillRect(rr()*W, rr()*H, 2, 2);
+  // vignette
+  const g = ctx.createRadialGradient(W/2,H/2,H*0.3,W/2,H/2,H*0.75);
+  g.addColorStop(0,'rgba(0,0,0,0)'); g.addColorStop(1,'rgba(0,0,0,0.45)');
+  ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+}
+
+function renderFrame(t){
+  ctx.setTransform(1,0,0,1,0,0); ctx.globalAlpha=1;
+  if(t<2.4){ sceneIntro(t); }
+  else if(t<22.5){
+    if(t<11.9) sceneSwarm(t, prog(t,7.0,11.5), eOut(prog(t,6.9,7.3)));
+    else if(t<15.5) sceneSplit(t);
+    else if(t<19.0) sceneConflict(t);
+    else sceneResolve(t);
+    drawHUD(t);
+    ctx.fillStyle=BLACK; ctx.fillRect(0,STAGE.y+STAGE.h,W,1450-(STAGE.y+STAGE.h));
+    const caps = [[2.4,'Everyone’s agent is shipping.'],[7.0,'War Room logs every decision.'],[11.9,'Ana says blue. Ben says green.'],[15.5,'Caught before a file changes.'],[19.0,'Settle it once. Every agent knows.']];
+    const cp = caps.filter(c=>t>=c[0]).pop();
+    caption(cp[1], t, cp[0]);
+    drawBottom(t);
+  }
+  else if(t<26){ sceneMontage(t); }
+  else sceneEnd(t);
+  postFX(t);
+}
+window.renderFrame = renderFrame;
+window.ready = (async()=>{ await document.fonts.load('700 40px SG'); await document.fonts.load('500 40px SG'); await document.fonts.load('500 20px "JetBrains Mono"'); await document.fonts.load('700 20px "JetBrains Mono"'); await document.fonts.load('500 20px Inter'); const l=document.getElementById('logo'); if(!l.complete) await new Promise(r=>l.onload=r); return true; })();
+</script>
+</body></html>

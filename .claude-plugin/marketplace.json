@@ -1,0 +1,12 @@
+{
+  "name": "warroom-ai",
+  "owner": { "name": "Jad Elayan", "url": "https://github.com/JadElayan" },
+  "description": "War Room: shared decisions, owners, blockers and conflicts for teams building with AI agents",
+  "plugins": [
+    {
+      "name": "warroom",
+      "source": "./",
+      "description": "Log decisions, owners and blockers in the repo, and flag conflicts between teammates"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "name": "warroom-ai",
+  "version": "1.0.0",
+  "description": "War Room: a shared team brain for teams building with AI coding agents. Logs decisions, owners and blockers, and flags conflicts between teammates.",
+  "type": "module",
+  "license": "MIT",
+  "repository": "https://github.com/JadElayan/warroom-ai",
+  "scripts": {
+    "build": "esbuild src/server.ts --bundle --platform=node --format=esm --target=node20 --outfile=dist/server.js --banner:js=\"import{createRequire}from'module';const require=createRequire(import.meta.url);\"",
+    "typecheck": "tsc",
+    "test": "node --test test/*.test.ts",
+    "validate": "claude plugin validate .",
+    "eval": "node evals/run.ts"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
+    "@modelcontextprotocol/server": "^2.5.0",
+    "@types/node": "^22.20.8",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.0.2",
+    "zod": "^4.6.7"
+  }
+}
