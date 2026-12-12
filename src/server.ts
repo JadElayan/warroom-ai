@@ -8,7 +8,7 @@ import * as tools from "./tools.ts";
 const text = (t: string) => ({ content: [{ type: "text" as const, text: t }] });
 
 serveStdio(() => {
-  const server = new McpServer({ name: "warroom", version: "1.1.0" }, { capabilities: { tools: {} } });
+  const server = new McpServer({ name: "warroom", version: "1.2.0" }, { capabilities: { tools: {} } });
 
   // Resolved per call, so a long-running server follows the project it is launched for,
   // and records which agent (Claude, Codex...) wrote each line.
