@@ -9,11 +9,37 @@
   <img alt="Ana's agent logs a blue signup button, Ben's agent tries green, War Room flags the conflict before any file changes, and Ben resolves it" src="assets/demo/warroom-demo.gif" width="480">
 </p>
 
-A shared team brain for teams of any size building with AI coding agents, from two friends to a full hackathon crew. War Room logs decisions, tracks who owns what, surfaces blockers, and flags conflicts between teammates instead of letting one agent silently pick a side.
+<h3 align="center">One brain for the whole team.</h3>
 
-Everything lives in one file in your repo, `.warroom/log.jsonl`, shared through git. There's no server and no account.
+<p align="center">
+  War Room is a Claude Code plugin that gives every teammate's AI agent the same memory: decisions, owners and blockers.<br>
+  When two agents are about to build opposite things, it stops them before any code changes.
+</p>
 
-> Status: MVP. Decisions, owners, blockers, the brief, and conflict detection between teammates all work.
+<p align="center">
+  <a href="https://jadelayan.github.io/warroom-ai/"><b>Website</b></a> ·
+  <a href="docs/HOW-IT-WORKS.md"><b>Plain-language guide</b></a> ·
+  <a href="https://github.com/JadElayan/warroom-ai/releases/latest"><b>Latest release</b></a>
+</p>
+
+## Install
+
+In Claude Code, type:
+
+```
+/plugin install JadElayan/warroom-ai
+```
+
+On an older Claude Code that doesn't accept that, use two lines:
+
+```
+/plugin marketplace add JadElayan/warroom-ai
+/plugin install warroom@warroom-ai
+```
+
+From a terminal or a setup script: `claude plugin install warroom --marketplace JadElayan/warroom-ai`.
+
+Works for teams of any size, from two friends to a full hackathon crew. Everything lives in one file in your repo, `.warroom/log.jsonl`, shared through git. There's no server, no account and no API key.
 
 **New here, or not technical?** Read [How War Room works, in plain words](docs/HOW-IT-WORKS.md). It explains the idea, the git words you'll see, a 2-minute setup, and what happens when two teammates disagree.
 
@@ -24,14 +50,7 @@ Everything lives in one file in your repo, `.warroom/log.jsonl`, shared through 
 3. Teammates get it the next time they pull the project from git.
 4. If someone's new choice contradicts an earlier one, their agent stops before touching any file and asks them to pick one with `/warroom:resolve`.
 
-## Install in Claude Code
-
-```
-/plugin marketplace add JadElayan/warroom-ai
-/plugin install warroom@warroom-ai
-```
-
-To try a branch before it's merged, add `@<branch>` to the repo, such as `JadElayan/warroom-ai@mvp`.
+## Team setup
 
 Every teammate installs it once. The first write in a project creates `.warroom/log.jsonl` and adds this line to `.gitattributes`, so git keeps everyone's lines when you merge:
 
@@ -40,6 +59,8 @@ Every teammate installs it once. The first write in a project creates `.warroom/
 ```
 
 Commit both files.
+
+To get a new version, run `claude plugin update warroom@warroom-ai` in a terminal, or turn on auto-update for the `warroom-ai` marketplace under `/plugin` → **Marketplaces**. Third-party marketplaces don't auto-update by default.
 
 ## Commands
 
@@ -116,3 +137,7 @@ npm run validate   # claude plugin validate .
 ```
 
 Try the plugin from a checkout without installing it: `claude --plugin-dir /path/to/warroom-ai`.
+
+## License
+
+MIT. See [LICENSE](LICENSE).

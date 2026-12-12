@@ -10,7 +10,7 @@ const text = (t: string) => ({ content: [{ type: "text" as const, text: t }] });
 const root = () => repoRoot();
 
 serveStdio(() => {
-  const server = new McpServer({ name: "warroom", version: "0.2.0" }, { capabilities: { tools: {} } });
+  const server = new McpServer({ name: "warroom", version: "1.0.0" }, { capabilities: { tools: {} } });
 
   server.registerTool(
     "decide",

@@ -1,6 +1,6 @@
 {
   "name": "warroom-ai",
-  "version": "0.2.0",
+  "version": "1.0.0",
   "description": "War Room: a shared team brain for teams building with AI coding agents. Logs decisions, owners and blockers, and flags conflicts between teammates.",
   "type": "module",
   "license": "MIT",
