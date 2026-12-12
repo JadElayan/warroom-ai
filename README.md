@@ -24,20 +24,16 @@
 
 ## Install
 
-In Claude Code, type:
-
-```
-/plugin install JadElayan/warroom-ai
-```
-
-On an older Claude Code that doesn't accept that, use two lines:
+In Claude Code, run these two lines, one at a time:
 
 ```
 /plugin marketplace add JadElayan/warroom-ai
 /plugin install warroom@warroom-ai
 ```
 
-From a terminal or a setup script: `claude plugin install warroom --marketplace JadElayan/warroom-ai`.
+The first tells Claude Code where to find War Room. The second installs it.
+
+From a terminal or a setup script, one command does both: `claude plugin install warroom --marketplace JadElayan/warroom-ai`.
 
 Works for teams of any size, from two friends to a full hackathon crew. Everything lives in one file in your repo, `.warroom/log.jsonl`, shared through git. There's no server, no account and no API key.
 
