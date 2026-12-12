@@ -8,6 +8,7 @@ delete process.env.ANTHROPIC_API_KEY;
 delete process.env.ANTHROPIC_AUTH_TOKEN;
 delete process.env.WARROOM_DIR;
 delete process.env.CLAUDE_PROJECT_DIR;
+delete process.env.WARROOM_AGENT;
 
 export const tmp = (name: string) => mkdtempSync(join(tmpdir(), `warroom-${name}-`));
 

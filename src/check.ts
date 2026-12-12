@@ -2,7 +2,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { append, loadState, pairKey, type DecisionEvent, type State } from "./log.ts";
+import { append, loadState, pairKey, who, type DecisionEvent, type State } from "./log.ts";
 
 /** The four fields of a verdict, `reason` first so the model explains before it answers. */
 export const VERDICT_SCHEMA = {
@@ -69,7 +69,7 @@ export function earlierDecisions(state: State, decision: DecisionEvent): Decisio
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 function tag(name: string, d: DecisionEvent, withId: boolean): string {
-  const attrs = [withId ? `id="${d.id}"` : "", `author="${esc(d.author)}"`, `date="${d.ts.slice(0, 10)}"`, d.area ? `area="${esc(d.area)}"` : ""];
+  const attrs = [withId ? `id="${d.id}"` : "", `author="${esc(who(d))}"`, `date="${d.ts.slice(0, 10)}"`, d.area ? `area="${esc(d.area)}"` : ""];
   return `<${name} ${attrs.filter(Boolean).join(" ")}>${esc(d.text)}</${name}>`;
 }
 
@@ -112,6 +112,15 @@ export function flags(v: Verdict | null, earlierIds: string[], threshold: number
   return v.conflicting_decision_id;
 }
 
+/**
+ * Same person with the same agent: a contradiction means they changed their mind.
+ * The same person's Claude and Codex disagreeing is a real conflict. Lines from before agents were
+ * recorded match any agent of that person.
+ */
+function sameWriter(a: DecisionEvent, b: DecisionEvent): boolean {
+  return a.author === b.author && (!a.agent || !b.agent || a.agent === b.agent);
+}
+
 /** Save a verdict (from the API or from the teammate's own agent) and act on it. Returns text for the agent. */
 export function recordVerdict(root: string, decisionId: string, raw: unknown, model: string): string {
   const state = loadState(root);
@@ -134,9 +143,9 @@ export function recordVerdict(root: string, decisionId: string, raw: unknown, mo
   }
 
   const other = state.decisions.get(hit)!;
-  if (other.author === decision.author) {
+  if (sameWriter(other, decision)) {
     append(root, { type: "supersede", decision_id: decisionId, replaces: hit });
-    return `${decision.author} changed their mind: ${decisionId} replaces ${hit} ("${other.text}").`;
+    return `${who(decision)} changed their mind: ${decisionId} replaces ${hit} ("${other.text}").`;
   }
 
   const c = append(root, {
@@ -148,8 +157,8 @@ export function recordVerdict(root: string, decisionId: string, raw: unknown, mo
   });
   return [
     `CONFLICT ${c.id}: this contradicts an earlier decision. Tell the user before acting on either one.`,
-    `A (${other.author}, ${other.ts.slice(0, 10)}): ${other.text}`,
-    `B (${decision.author}): ${decision.text}`,
+    `A (${who(other)}, ${other.ts.slice(0, 10)}): ${other.text}`,
+    `B (${who(decision)}): ${decision.text}`,
     `Why: ${verdict.reason}`,
     `Resolve with /warroom:resolve ${c.id} A|B|other`,
   ].join("\n");

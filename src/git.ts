@@ -11,11 +11,33 @@ function git(cwd: string, args: string[]): string | null {
   }
 }
 
-/** The project the log belongs to: WARROOM_DIR, then Claude Code's project dir, then the git root of the cwd. */
+/**
+ * The project the log belongs to: WARROOM_DIR, then Claude Code's project dir, then the git root of the cwd
+ * (Codex and most other agents start the server in the project folder), then the cwd itself.
+ */
 export function repoRoot(cwd = process.cwd()): string {
   const explicit = process.env.WARROOM_DIR || process.env.CLAUDE_PROJECT_DIR;
   if (explicit) return explicit;
   return git(cwd, ["rev-parse", "--show-toplevel"]) || cwd;
+}
+
+const AGENTS: [RegExp, string][] = [
+  [/codex/i, "Codex"],
+  [/claude/i, "Claude"],
+  [/cursor/i, "Cursor"],
+  [/gemini/i, "Gemini"],
+  [/copilot|vscode|visual studio code/i, "Copilot"],
+];
+
+/**
+ * Which coding agent is writing: WARROOM_AGENT when set (the Claude plugin and the Codex installer set it),
+ * else a name recognised in the MCP client's own name, else nothing.
+ */
+export function agentName(clientName?: string): string | undefined {
+  const explicit = process.env.WARROOM_AGENT?.trim();
+  if (explicit) return explicit;
+  if (!clientName) return undefined;
+  return AGENTS.find(([re]) => re.test(clientName))?.[1];
 }
 
 /**
