@@ -12,7 +12,7 @@
 <h3 align="center">One brain for the whole team.</h3>
 
 <p align="center">
-  War Room is a Claude Code plugin that gives every teammate's AI agent the same memory: decisions, owners and blockers.<br>
+  War Room is a plugin for Claude Code and Codex that gives every teammate's AI agent the same memory: decisions, owners and blockers.<br>
   When two agents are about to build opposite things, it stops them before any code changes.
 </p>
 
@@ -110,19 +110,41 @@ npm run eval -- --only fm2-implicit --threshold 0.6
 
 The pass bar is zero false alarms on the controls and at least 4 of the 5 failure-mode cases right. Add a case for every false alarm a real team hits.
 
-## Cursor, Codex and other MCP clients
+## Codex
 
-Clone this repo, then point your client's MCP config at the bundled server:
+War Room works in OpenAI Codex (CLI, IDE extension and app) too, and Claude Code and Codex can share one War Room on the same repo. Run this once in a terminal (needs Node 20+ and git):
+
+```
+npx -y github:JadElayan/warroom-ai codex
+```
+
+Then restart Codex. It does three things:
+
+1. Copies the War Room server to `~/.warroom/`.
+2. Adds it to Codex's `~/.codex/config.toml` as `[mcp_servers.warroom]`.
+3. Installs the `war-room` skill to `~/.agents/skills/`, so Codex logs and checks decisions on its own, the way the Claude Code plugin does.
+
+In Codex, the slash commands become `$war-room <command>`: `$war-room brief`, `$war-room decide "Use Postgres"`, `$war-room conflicts`, `$war-room resolve <id> A|B|other`, and so on. Or just tell Codex a decision in plain words.
+
+Run the same command again to update, or add `--uninstall` to remove it. To put the War Room rules in your repo's `AGENTS.md` too, so every teammate's Codex sees them, run `npx -y github:JadElayan/warroom-ai agents-md` in the project and commit the file.
+
+### Claude and Codex on one repo
+
+Both agents read and write the same `.warroom/log.jsonl`, and each line records which agent wrote it, so the brief shows `Jad (Claude)` and `Jad (Codex)`. If your Claude and your Codex log decisions that contradict each other, that's flagged as a conflict like any two teammates would be. (When the same agent contradicts itself, the newer decision just replaces the older one.)
+
+## Cursor and other MCP clients
+
+Run the server with any MCP client:
 
 ```json
 {
   "mcpServers": {
-    "warroom": { "command": "node", "args": ["/path/to/warroom-ai/dist/server.js"] }
+    "warroom": { "command": "npx", "args": ["-y", "github:JadElayan/warroom-ai", "serve"] }
   }
 }
 ```
 
-The server writes to the git root of the folder it runs in. Set `WARROOM_DIR` to choose another project folder. You get the same tools; only the slash commands are Claude Code's.
+Or clone this repo and use `"command": "node", "args": ["/path/to/warroom-ai/dist/server.js"]`, which starts faster. The server writes to the git root of the folder it runs in. Set `WARROOM_DIR` to choose another project folder, and `WARROOM_AGENT` to name the agent in the log (it's detected for Claude Code, Codex, Cursor, Gemini and Copilot). You get the same tools; only the slash commands are Claude Code's.
 
 ## Develop
 

@@ -3,7 +3,17 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { author, ensureGitattributes } from "./git.ts";
 
-type Base = { id: string; author: string; ts: string };
+/** agent: which coding agent wrote it (Claude, Codex...), when known. Older lines have none. */
+type Base = { id: string; author: string; agent?: string; ts: string };
+
+/** "Jad (Codex)", or just "Jad" when the agent is unknown. */
+export const who = (e: { author: string; agent?: string }) => (e.agent ? `${e.author} (${e.agent})` : e.author);
+
+let currentAgent: string | undefined;
+/** The server sets this once it knows which agent it is talking to. */
+export function setAgent(agent: string | undefined): void {
+  currentAgent = agent;
+}
 
 export type DecisionEvent = Base & {
   type: "decision";
@@ -51,7 +61,7 @@ export type WarEvent =
   | GoalEvent
   | SupersedeEvent;
 
-type Body<T> = T extends WarEvent ? Omit<T, "id" | "author" | "ts"> : never;
+type Body<T> = T extends WarEvent ? Omit<T, "id" | "author" | "agent" | "ts"> : never;
 
 const PREFIX: Record<WarEvent["type"], string> = {
   decision: "d",
@@ -74,6 +84,7 @@ export function append<E extends Body<WarEvent>>(root: string, body: E, now = ne
   const event = {
     id: `${PREFIX[body.type]}-${randomBytes(3).toString("hex")}`,
     author: author(root),
+    ...(currentAgent ? { agent: currentAgent } : {}),
     ts: now.toISOString(),
     ...body,
   };

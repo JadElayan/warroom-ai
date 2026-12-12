@@ -150,8 +150,14 @@ You can open `.warroom/log.jsonl` in any editor. Each line is one event (a decis
 **What if someone doesn't have the plugin installed?**
 Their agent won't log or check decisions, so they're flying blind. Everyone on the team should install it.
 
-**Does it work outside Claude Code?**
-Yes, in Cursor, Codex and other tools that support MCP (a standard way for AI tools to plug in extra features). You get the same tools, without the slash commands. See [the main README](../README.md#cursor-codex-and-other-mcp-clients) for setup.
+**Does it work with Codex?**
+Yes. Run `npx -y github:JadElayan/warroom-ai codex` once in a terminal, then restart Codex. In Codex you type `$war-room brief`, `$war-room decide "..."` and so on instead of the slash commands, or just say the decision. See [Codex in the README](../README.md#codex).
+
+**Can I use Claude Code and Codex together on one project?**
+Yes, and that's a good way to run your own war room. Install War Room in both. They share the same notebook in the repo, every entry says which agent wrote it, like "Jad (Claude)" or "Jad (Codex)", and if your Claude and your Codex log opposite decisions, War Room flags it just like it would for two teammates.
+
+**Does it work in other tools?**
+Yes, in Cursor and other tools that support MCP (a standard way for AI tools to plug in extra features). You get the same tools, without the slash commands. See [the main README](../README.md#cursor-and-other-mcp-clients) for setup.
 
 **Does it cost anything?**
 No. Without an API key, the checks run on the AI plan each teammate already has. With a key, each check costs about one or two cents.
@@ -171,3 +177,5 @@ Choices the team should stick to: colors, libraries, the data model, what's in o
 | Catch up | `/warroom:brief` |
 | Check for clashes after pulling | `/warroom:conflicts` |
 | Settle a clash | `/warroom:resolve <id> A\|B\|other ["new choice"]` |
+
+In Codex, swap `/warroom:` for `$war-room ` (with a space): `$war-room brief`, `$war-room decide "..."`.
