@@ -115,6 +115,11 @@
   .msg.blocker .kind { color: #FBBF24; }
   .msg.unblock .kind, .msg.resolution .kind { color: #4ADE80; }
   .msg.goal .kind { color: var(--fg); }
+  .msg.activity .kind { color: #38BDF8; }
+  .msg.activity .body { color: var(--muted); }
+  .msg.activity .files { font: 500 11px/1.4 var(--mono); color: var(--muted); }
+  .roomcode { font: 600 11px/1 var(--mono); letter-spacing: .14em; color: #38BDF8; border: 1px solid #38BDF855; border-radius: 999px; padding: 4px 9px; margin-left: 8px; }
+  .roomcode.err { color: #FBBF24; border-color: #FBBF2455; }
   .feed-foot { border-top: 1px solid var(--line); padding: 10px 16px; font: 400 11px/1.4 var(--mono); color: var(--dim); display: flex; justify-content: space-between; gap: 12px; }
   .jump { position: sticky; bottom: 8px; margin: 0 auto; display: none; width: max-content; }
   .jump.show { display: block; }
@@ -132,7 +137,7 @@
       <span>war<span class="room">room</span></span>
     </div>
     <span class="proj" id="proj">…</span>
-    <span class="live" id="live"><i></i><span id="liveText">connecting</span></span>
+    <span class="live" id="live"><i></i><span id="liveText">connecting</span></span><span class="roomcode" id="roomcode" hidden></span>
     <div class="stats">
       <div class="stat" title="People and agents in the room"><b id="sPeople">0</b>in room</div>
       <div class="stat" title="Decisions in force"><b id="sDec">0</b>decisions</div>
@@ -151,12 +156,13 @@
       <div class="core-label" id="coreLabel">war room</div>
       <div id="seats"></div>
       <div class="alarm" id="alarm" role="status"></div>
-      <div class="empty" id="empty" hidden><div>No decisions logged here yet.<br>Log one from Claude Code with <code>/warroom:decide</code>, or tell Codex a decision.<br><br>Want to see it in action? <a href="?demo">Open the demo room</a>.</div></div>
+      <div class="empty" id="empty" hidden><div>Nothing here yet.<br>Start a live room with <code>/warroom:create</code>, log a decision with <code>/warroom:decide</code>, or tell Codex a decision.<br><br>Want to see it in action? <a href="?demo">Open the demo room</a>.</div></div>
     </section>
     <section class="feed" aria-label="Live feed">
       <div class="feed-head">
         <h2>Live feed</h2>
         <button class="chip on" data-f="all">All</button>
+        <button class="chip" data-f="activity">Live</button>
         <button class="chip" data-f="decision">Decisions</button>
         <button class="chip red" data-f="conflict">Conflicts</button>
         <button class="chip" data-f="blocker">Blockers</button>
@@ -283,7 +289,7 @@
 
   // ---------- feed ----------
   let filter = "all";
-  const FILTER = { decision: ["decision", "supersede", "goal"], conflict: ["conflict", "resolution"], blocker: ["blocker", "unblock"], owner: ["owner"] };
+  const FILTER = { activity: ["activity"], decision: ["decision", "supersede", "goal"], conflict: ["conflict", "resolution"], blocker: ["blocker", "unblock"], owner: ["owner"] };
   const dshort = (id) => { const d = S.byId.get(id); return d ? d.text : id; };
   const fmtTime = (ts) => new Date(ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
   const fmtDay = (ts) => new Date(ts).toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" });
@@ -297,6 +303,18 @@
       case "unblock": { const b = S.byId.get(e.blocker_id); return { kind: "unblocked", html: esc(b ? b.text : e.blocker_id), bubble: "Unblocked" }; }
       case "supersede": return { kind: "changed mind", html: `${esc(dshort(e.decision_id))} <span class="id">replaces</span> <s style="color:var(--dim)">${esc(dshort(e.replaces))}</s>`, bubble: "Changed my mind" };
       case "resolution": { const c = S.conflicts.get(e.conflict_id); return { kind: "resolved conflict", html: `picked <b>${esc(e.choice === "other" ? "a new option" : e.choice)}</b>: ${esc(dshort(e.decision_id))}`, bubble: "Conflict resolved" }; }
+      case "activity": {
+        const files = (e.files || []).map(esc).join(", ");
+        switch (e.kind) {
+          case "status": return { kind: "working on", html: esc(e.text), bubble: e.text };
+          case "prompt": return { kind: "asked", html: `“${esc(e.text)}”`, bubble: e.text };
+          case "edit": return { kind: "editing", html: `<span class="files">${files}</span>`, bubble: "Editing " + (e.files || []).join(", ") };
+          case "done": return { kind: "finished", html: esc(e.text), bubble: "Done: " + e.text };
+          case "join": return { kind: "joined", html: "joined the room", bubble: "Joined the room" };
+          case "leave": return { kind: "left", html: "left the room", bubble: "Left" };
+        }
+        return null;
+      }
       case "conflict": {
         const a = S.byId.get(e.decision_a), b = S.byId.get(e.decision_b);
         const row = (l, d, id) => `<div class="row"><b>${l}</b><span>${d ? `<em>${esc(d.text)}</em> · ${esc(d.author)}${d.agent ? " (" + esc(d.agent) + ")" : ""}` : esc(id)}</span></div>`;
@@ -493,6 +511,13 @@
   const live = $("live"), liveText = $("liveText");
   function setStatus(s) {
     $("proj").textContent = s.project + (s.demo ? " · demo" : "");
+    const rc = $("roomcode");
+    if (s.room) {
+      rc.hidden = false;
+      rc.textContent = "ROOM " + s.room.code;
+      rc.classList.toggle("err", !!s.room.error);
+      rc.title = s.room.error ? "Relay unreachable: " + s.room.error : "Live room: teammates join with /warroom:join " + s.room.code;
+    } else rc.hidden = true;
     $("path").textContent = s.remoteRef ? "+ " + s.remoteRef : (s.fetching ? "no remote log yet" : "local only");
     if (s.lastSync) $("sync").textContent = "synced " + new Date(s.lastSync).toLocaleTimeString();
     else $("sync").textContent = "watching .warroom/log.jsonl";
@@ -511,7 +536,7 @@
   // ---------- demo room (nothing is written anywhere) ----------
   function runDemo() {
     live.className = "live on"; liveText.textContent = "demo";
-    setStatus({ project: "demo-app", demo: true });
+    setStatus({ project: "demo-app", demo: true, room: { code: "K7Q2XM" } });
     $("sync").textContent = "simulated team · nothing is written";
     let n = 0; const id = (p) => `${p}-${(++n).toString(16).padStart(6, "0")}`;
     const t0 = Date.now() - 60 * 60 * 1000;
@@ -530,15 +555,26 @@
     const priya = d("Priya", "Cursor", "Tailwind + shadcn for every new screen", "ui");
     const sam = d("Sam", null, "Deploy on Fly.io, one region for now", "infra");
     const leo2 = d("Leo", "Codex", "Store sessions in a Postgres table, JWT in localStorage", "auth");
-    script.push(priya, sam, mk("Priya", "Cursor", { type: "owner", area: "ui", person: "Priya" }), leo2);
+    const act = (who, agent, kind, body) => mk(who, agent, { type: "activity", kind, ...body });
+    script.push(
+      act("Maya", "Claude", "status", { text: "Building the login form and session cookies" }),
+      act("Leo", "Codex", "prompt", { text: "add a sessions table and a JWT helper for the API" }),
+      priya,
+      act("Leo", "Codex", "edit", { files: ["src/auth/session.ts", "db/schema.ts"] }),
+      sam,
+      act("Maya", "Claude", "edit", { files: ["src/auth/session.ts"] }),
+      mk("Priya", "Cursor", { type: "owner", area: "ui", person: "Priya" }),
+      leo2,
+    );
     const maya0 = history[3];
+    const conflictAt = script.length;
     script.push(mk("Leo", "Codex", { type: "conflict", decision_a: maya0.id, decision_b: leo2.id, confidence: 0.93, reason: "Maya's agent keeps sessions in httpOnly cookies; Leo's agent is putting a JWT in localStorage. Both are building auth right now." }));
     const blk = mk("Sam", null, { type: "blocker", text: "Need the Fly.io org invite before I can deploy", area: "infra" });
     script.push(blk);
     script.push(d("Maya", "Claude", "Rate-limit /login to 5 tries a minute per IP", "auth"));
     const settle = mk("Jad", null, { type: "decision", text: "httpOnly cookies win; sessions live in Postgres", area: "auth", source: "resolve", supersedes: [] });
     script.push(settle);
-    script.push(mk("Jad", null, { type: "resolution", conflict_id: script[4].id, choice: "other", decision_id: settle.id }));
+    script.push(mk("Jad", null, { type: "resolution", conflict_id: script[conflictAt].id, choice: "other", decision_id: settle.id }));
     script.push(mk("Jad", null, { type: "unblock", blocker_id: blk.id }));
     script.push(d("Priya", "Claude", "Dark mode only for the demo", "ui"));
     script.push(d("Sam", "Codex", "Health check at /healthz, 10s interval", "infra"));

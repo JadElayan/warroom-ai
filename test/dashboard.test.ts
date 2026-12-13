@@ -17,8 +17,9 @@ test("dashboard: parseLog skips bad lines and duplicate ids", () => {
 
 test("dashboard: parseArgs", () => {
   assert.deepEqual(parseArgs(["--port", "9000", "--no-open", "--demo", "--no-fetch"]), {
-    dir: undefined, port: 9000, open: false, fetch: false, demo: true, interval: 10,
+    dir: undefined, port: 9000, open: false, fetch: false, demo: true, interval: 10, room: undefined, relay: undefined,
   });
+  assert.equal(parseArgs(["--room", "K7Q2XM"]).room, "K7Q2XM");
 });
 
 test("dashboard: serves the page and streams new log lines as they are written", async () => {

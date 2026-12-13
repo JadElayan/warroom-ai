@@ -14,6 +14,30 @@ import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const LOG = ".warroom/log.jsonl";
+const ROOM = ".warroom/local/room.json";
+const hosted = JSON.parse(readFileSync(join(here, "..", "relay", "hosted.json"), "utf8"));
+
+/** Read a live room's events straight from the relay (read-only: it never moves your agent's cursor). */
+export async function pullRoom(relay, code, after) {
+  const headers = { "content-type": "application/json" };
+  if (relay.key) {
+    headers.apikey = relay.key;
+    if (relay.key.startsWith("eyJ")) headers.authorization = `Bearer ${relay.key}`;
+  }
+  const res = await fetch(`${relay.url}/rest/v1/rpc/warroom_pull`, {
+    method: "POST",
+    headers,
+    body: JSON.stringify({ p_code: code, p_after: after, p_limit: 500 }),
+    signal: AbortSignal.timeout(5000),
+  });
+  const text = await res.text();
+  if (!res.ok) {
+    let message = text;
+    try { message = JSON.parse(text).message || text; } catch {}
+    throw new Error(message);
+  }
+  return JSON.parse(text);
+}
 
 function gitOut(cwd, args, timeout = 20000) {
   return new Promise((resolve) => {
@@ -41,7 +65,7 @@ export const sortEvents = (events) =>
   [...events].sort((a, b) => String(a.ts).localeCompare(String(b.ts)) || a.id.localeCompare(b.id));
 
 export function parseArgs(argv) {
-  const opts = { dir: undefined, port: 7420, open: true, fetch: true, demo: false, interval: 10 };
+  const opts = { dir: undefined, port: 7420, open: true, fetch: true, demo: false, interval: 10, room: undefined, relay: undefined };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === "--dir") opts.dir = argv[++i];
@@ -50,6 +74,8 @@ export function parseArgs(argv) {
     else if (a === "--no-open") opts.open = false;
     else if (a === "--no-fetch") opts.fetch = false;
     else if (a === "--demo") opts.demo = true;
+    else if (a === "--room") opts.room = argv[++i];
+    else if (a === "--relay") opts.relay = argv[++i];
   }
   return opts;
 }
@@ -77,12 +103,24 @@ export async function startDashboard(options = {}) {
   let lastSync = null;
   let events = [];
   const clients = new Set();
+  // Live room: joined through /warroom:create or /warroom:join, or watched with --room CODE.
+  const roomEvents = new Map();
+  let room = null; // { code, relay: {url, key}, cursor, error }
 
   const send = (res, name, data) => res.write(`event: ${name}\ndata: ${JSON.stringify(data)}\n\n`);
-  const status = () => ({ project, root, remoteRef, lastSync, fetching: opts.fetch, demo: opts.demo });
+  const status = () => ({
+    project,
+    root,
+    remoteRef,
+    lastSync,
+    fetching: opts.fetch,
+    demo: opts.demo,
+    room: room ? { code: room.code, error: room.error || null, lastPull: room.lastPull || null, member: room.member || null } : null,
+  });
 
   function rebuild() {
     const merged = parseLog(remote, parseLog(local));
+    for (const [id, e] of roomEvents) if (!merged.has(id)) merged.set(id, e);
     const next = sortEvents(merged.values());
     const known = new Set(events.map((e) => e.id));
     const fresh = next.filter((e) => !known.has(e.id));
@@ -115,7 +153,49 @@ export async function startDashboard(options = {}) {
     rebuild();
   }
 
+  function currentRoom() {
+    let joined = null;
+    try {
+      joined = JSON.parse(readFileSync(join(root, ROOM), "utf8"));
+    } catch {}
+    const code = (opts.room || joined?.code || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+    if (!code) return null;
+    const url = (opts.relay || process.env.WARROOM_RELAY_URL || (code === joined?.code ? joined?.relay : "") || hosted.url).replace(/\/+$/, "");
+    const key = process.env.WARROOM_RELAY_KEY || (code === joined?.code ? joined?.key : undefined) || (url === hosted.url ? hosted.key : undefined);
+    return { code, relay: { url, key }, member: code === joined?.code ? joined.member : null };
+  }
+
+  async function syncRoom() {
+    const next = currentRoom();
+    if (!next) {
+      if (room) { room = null; roomEvents.clear(); rebuild(); }
+      return;
+    }
+    if (!room || room.code !== next.code || room.relay.url !== next.relay.url) {
+      room = { ...next, cursor: 0 };
+      roomEvents.clear();
+    }
+    try {
+      for (let page = 0; page < 10; page++) {
+        const rows = await pullRoom(room.relay, room.code, room.cursor);
+        for (const r of rows) {
+          const { member, ...e } = r.event || {};
+          if (e && typeof e.id === "string" && typeof e.type === "string") roomEvents.set(e.id, { ...e, ...(member && member === room.member ? { mine: true } : {}) });
+        }
+        if (rows.length) room.cursor = rows[rows.length - 1].seq;
+        if (rows.length < 500) break;
+      }
+      room.error = null;
+    } catch (err) {
+      room.error = err.message;
+    }
+    room.lastPull = new Date().toISOString();
+    rebuild();
+  }
+
   readLocal();
+  syncRoom();
+  const roomPoll = setInterval(syncRoom, 2000);
   let debounce;
   const onChange = () => {
     clearTimeout(debounce);
@@ -181,13 +261,14 @@ export async function startDashboard(options = {}) {
   const close = () => {
     clearInterval(poll);
     clearInterval(fetcher);
+    clearInterval(roomPoll);
     clearTimeout(debounce);
     watchers.forEach((w) => w.close());
     for (const res of clients) res.end();
     server.close();
     server.closeAllConnections?.();
   };
-  return { url, port, root, close, server };
+  return { url, port, root, close, server, room: currentRoom()?.code };
 }
 
 const isMain = process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1];
@@ -197,7 +278,7 @@ export async function runCli(argv) {
   const opts = parseArgs(argv);
   const d = await startDashboard(opts);
   console.log(`War Room dashboard is live: ${d.url}
-  Watching: ${join(d.root, LOG)}${opts.fetch ? `\n  Also fetching teammates' pushes every ${opts.interval}s (read-only, your files are not changed)` : ""}
+  Watching: ${join(d.root, LOG)}${d.room ? `\n  Live room: ${d.room}` : ""}${opts.fetch ? `\n  Also fetching teammates' pushes every ${opts.interval}s (read-only, your files are not changed)` : ""}
   Press Ctrl+C to stop.`);
   if (opts.open) openBrowser(d.url);
 }

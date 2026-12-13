@@ -61,7 +61,7 @@ test("built server: tools, logging, and the no-key conflict check end to end", {
   ]);
   assert.ok(first.init.result, `initialize succeeded: ${JSON.stringify(first.init.error)}`);
   const names = first.list.result.tools.map((t: any) => t.name).sort();
-  assert.deepEqual(names, ["blocked", "brief", "conflicts", "decide", "goal", "owner", "record_check", "resolve", "unblock"]);
+  assert.deepEqual(names, ["blocked", "brief", "conflicts", "decide", "goal", "owner", "record_check", "resolve", "room", "room_create", "room_join", "room_leave", "status", "unblock"]);
   const firstDecision = first.results[1].result.content[0].text;
   assert.match(firstDecision, /No conflict/, "nothing earlier to compare with");
   const blueId = firstDecision.match(/Logged decision (d-[0-9a-f]+)/)![1];
