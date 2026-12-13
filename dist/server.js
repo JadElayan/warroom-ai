@@ -60255,7 +60255,7 @@ function brief(root) {
 // src/server.ts
 var text = (t) => ({ content: [{ type: "text", text: t }] });
 serveStdio(() => {
-  const server = new McpServer({ name: "warroom", version: "1.1.0" }, { capabilities: { tools: {} } });
+  const server = new McpServer({ name: "warroom", version: "1.2.0" }, { capabilities: { tools: {} } });
   const root = () => {
     setAgent(agentName(server.server.getClientVersion()?.name));
     return repoRoot();

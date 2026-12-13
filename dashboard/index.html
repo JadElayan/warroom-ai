@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>War Room · live</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230A0A0A'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='%23FAFAFA' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23FF4D4D'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0A0A0A; --panel: #111111; --panel2: #161616; --line: #262626; --line2: #333;
+    --muted: #8A8A8A; --dim: #5C5C5C; --fg: #FAFAFA; --red: #FF4D4D; --redbg: rgba(255,77,77,.08);
+    --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --head: "Space Grotesk", "Inter", system-ui, sans-serif;
+    --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 400 14px/1.5 var(--sans); -webkit-font-smoothing: antialiased; overflow: hidden; }
+  .app { display: grid; grid-template-rows: 56px 1fr; height: 100vh; }
+
+  header { display: flex; align-items: center; gap: 16px; padding: 0 20px; border-bottom: 1px solid var(--line); background: rgba(10,10,10,.9); }
+  .brand { display: flex; align-items: center; gap: 10px; font: 700 17px/1 var(--head); letter-spacing: -.02em; }
+  .brand svg { width: 24px; height: 24px; }
+  .brand .room { color: var(--muted); }
+  .proj { font: 500 12px/1 var(--mono); color: var(--muted); padding: 6px 10px; border: 1px solid var(--line); border-radius: 6px; }
+  .live { display: inline-flex; align-items: center; gap: 7px; font: 500 11px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .live i { width: 7px; height: 7px; border-radius: 50%; background: #3a3a3a; }
+  .live.on i { background: #4ADE80; box-shadow: 0 0 0 0 rgba(74,222,128,.6); animation: ping 2s infinite; }
+  .live.off i { background: var(--red); }
+  @keyframes ping { 0% { box-shadow: 0 0 0 0 rgba(74,222,128,.5); } 70% { box-shadow: 0 0 0 8px rgba(74,222,128,0); } 100% { box-shadow: 0 0 0 0 rgba(74,222,128,0); } }
+  .stats { margin-left: auto; display: flex; gap: 6px; }
+  .stat { display: flex; align-items: baseline; gap: 6px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 6px; font: 500 12px/1 var(--mono); color: var(--muted); }
+  .stat b { color: var(--fg); font-weight: 500; font-size: 13px; }
+  .stat.alert { border-color: rgba(255,77,77,.5); color: var(--red); background: var(--redbg); }
+  .stat.alert b { color: var(--red); }
+  .overseer { font: 500 11px/1 var(--mono); color: var(--dim); letter-spacing: .06em; text-transform: uppercase; padding-left: 8px; }
+
+  main { display: grid; grid-template-columns: minmax(0, 1fr) 460px; min-height: 0; }
+
+  /* ---------- the room ---------- */
+  .room { position: relative; min-height: 0; overflow: hidden; border-right: 1px solid var(--line);
+    background: radial-gradient(ellipse at 50% 50%, #121212 0%, #0A0A0A 65%); }
+  .room::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .22;
+    background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 48px 48px; mask-image: radial-gradient(circle at 50% 50%, #000 0%, transparent 70%); }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .core { position: absolute; width: 132px; height: 132px; transform: translate(-50%, -50%); pointer-events: none; }
+  .core svg { width: 100%; height: 100%; overflow: visible; }
+  .core .dot { transition: fill .4s; }
+  .core.hit { animation: hit .6s ease-out; }
+  @keyframes hit { 0% { transform: translate(-50%,-50%) scale(1); } 30% { transform: translate(-50%,-50%) scale(1.07); } 100% { transform: translate(-50%,-50%) scale(1); } }
+  .core-label { position: absolute; transform: translate(-50%, 0); font: 500 10px/1 var(--mono); letter-spacing: .18em; text-transform: uppercase; color: var(--dim); white-space: nowrap; pointer-events: none; }
+
+  .seat { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 6px; transition: left .8s cubic-bezier(.2,.8,.2,1), top .8s cubic-bezier(.2,.8,.2,1), opacity .4s; }
+  .seat .bot { width: 58px; height: 58px; filter: drop-shadow(0 0 14px var(--glow)); transition: transform .2s; }
+  .seat.talk .bot { animation: bob .5s ease-out 2; }
+  @keyframes bob { 50% { transform: translateY(-5px); } }
+  .seat .name { font: 500 12px/1.2 var(--sans); color: var(--fg); white-space: nowrap; text-align: center; }
+  .seat .tag { display: inline-block; font: 500 9.5px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; padding: 3px 5px; border-radius: 4px; border: 1px solid; margin-top: 3px; }
+  .seat .owns { font: 400 10.5px/1.2 var(--mono); color: var(--muted); max-width: 140px; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bubble { position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translate(-50%, 6px); opacity: 0; max-width: 240px; width: max-content;
+    background: var(--panel2); border: 1px solid var(--line2); border-radius: 10px; padding: 7px 10px; font: 400 12px/1.35 var(--sans); color: var(--fg); transition: opacity .25s, transform .25s; pointer-events: none; }
+  .bubble.show { opacity: 1; transform: translate(-50%, 0); }
+  .bubble.red { border-color: rgba(255,77,77,.6); background: #1a0d0d; }
+
+  [hidden] { display: none !important; }
+  .goalbar { position: absolute; top: 16px; left: 20px; right: 20px; display: flex; gap: 10px; align-items: baseline; font-size: 13px; color: var(--muted); pointer-events: none; }
+  .goalbar b { font: 500 10px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--dim); }
+  .goalbar span { color: var(--fg); }
+  .alarm { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); display: none; align-items: center; gap: 10px; padding: 9px 14px; border-radius: 8px;
+    border: 1px solid rgba(255,77,77,.55); background: #170b0b; color: var(--red); font: 500 12px/1.2 var(--mono); max-width: calc(100% - 40px); }
+  .alarm.show { display: flex; animation: alarm 1.6s ease-in-out infinite; }
+  @keyframes alarm { 50% { box-shadow: 0 0 0 4px rgba(255,77,77,.12), 0 0 28px rgba(255,77,77,.25); } }
+  .empty { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+  .empty div { margin-top: 320px; text-align: center; color: var(--muted); font-size: 13px; max-width: 420px; }
+  .empty code { font-family: var(--mono); color: var(--fg); background: var(--panel); border: 1px solid var(--line); padding: 2px 6px; border-radius: 4px; }
+  .empty a { color: var(--fg); }
+
+  /* ---------- the feed ---------- */
+  .feed { display: grid; grid-template-rows: auto 1fr auto; min-height: 0; background: var(--bg); }
+  .feed-head { display: flex; align-items: center; gap: 6px; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+  .feed-head h2 { white-space: nowrap; margin: 0 auto 0 4px; font: 500 11px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  .chip { font: 500 11px/1 var(--mono); color: var(--muted); background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 6px 9px; cursor: pointer; }
+  .chip:hover { color: var(--fg); border-color: var(--line2); }
+  .chip.on { color: var(--bg); background: var(--fg); border-color: var(--fg); }
+  .chip.red.on { background: var(--red); border-color: var(--red); color: #fff; }
+  .chip:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+  .msgs { overflow-y: auto; padding: 10px 6px 24px; scroll-behavior: smooth; }
+  .msgs::-webkit-scrollbar { width: 8px; } .msgs::-webkit-scrollbar-thumb { background: #222; border-radius: 4px; }
+  .day { text-align: center; font: 500 10px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--dim); margin: 14px 0 6px; }
+  .msg { display: grid; grid-template-columns: 36px 1fr; gap: 10px; padding: 8px 10px; border-radius: 10px; }
+  .msg:hover { background: #0f0f0f; }
+  .msg.new { animation: slide .45s cubic-bezier(.2,.8,.2,1); }
+  @keyframes slide { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  .msg .av { width: 36px; height: 36px; }
+  .msg .top { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .msg .who { font-weight: 600; font-size: 13.5px; }
+  .msg .via { font: 500 9.5px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; padding: 3px 5px; border-radius: 4px; border: 1px solid; }
+  .msg time { font: 400 11px/1 var(--mono); color: var(--dim); margin-left: auto; }
+  .msg .body { margin-top: 3px; color: #E5E5E5; font-size: 13.5px; overflow-wrap: anywhere; }
+  .kind { font: 500 10px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-right: 6px; }
+  .area { font: 400 11px/1 var(--mono); color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 2px 5px; margin-left: 6px; white-space: nowrap; }
+  .id { font: 400 11px/1 var(--mono); color: var(--dim); }
+  .card { margin-top: 6px; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; background: var(--panel); font-size: 12.5px; color: var(--muted); }
+  .card .row { display: grid; grid-template-columns: 16px 1fr; gap: 6px; margin: 3px 0; }
+  .card .row b { font: 500 11px/1.5 var(--mono); color: var(--fg); }
+  .card .row span em { font-style: normal; color: var(--fg); }
+  .msg.conflict { background: var(--redbg); border: 1px solid rgba(255,77,77,.35); margin: 4px 0; }
+  .msg.conflict .kind { color: var(--red); }
+  .msg.conflict .card { border-color: rgba(255,77,77,.3); background: #140a0a; }
+  .msg.resolved-c .kind::after { content: " · resolved"; color: #4ADE80; }
+  .msg.blocker .kind { color: #FBBF24; }
+  .msg.unblock .kind, .msg.resolution .kind { color: #4ADE80; }
+  .msg.goal .kind { color: var(--fg); }
+  .feed-foot { border-top: 1px solid var(--line); padding: 10px 16px; font: 400 11px/1.4 var(--mono); color: var(--dim); display: flex; justify-content: space-between; gap: 12px; }
+  .jump { position: sticky; bottom: 8px; margin: 0 auto; display: none; width: max-content; }
+  .jump.show { display: block; }
+
+  @media (max-width: 1000px) { main { grid-template-columns: 1fr; grid-template-rows: 55vh 1fr; } .room { border-right: 0; border-bottom: 1px solid var(--line); } .overseer { display: none; } }
+  @media (max-width: 700px) { .stats .stat:nth-child(n+3) { display: none; } .proj { display: none; } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><mask id="hm" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64"><rect width="64" height="64" fill="#fff"/><circle cx="17.9" cy="17.9" r="8.5"/><circle cx="46.1" cy="17.9" r="8.5"/><circle cx="17.9" cy="46.1" r="8.5"/><circle cx="46.1" cy="46.1" r="8.5"/></mask><g mask="url(#hm)" fill="none" stroke="#FAFAFA" stroke-width="4" stroke-linecap="round"><circle cx="32" cy="32" r="20"/><path d="M32 3v6M32 55v6M3 32h6M55 32h6"/></g><g fill="#FAFAFA"><circle cx="17.9" cy="17.9" r="5.5"/><circle cx="46.1" cy="17.9" r="5.5"/><circle cx="17.9" cy="46.1" r="5.5"/><circle cx="46.1" cy="46.1" r="5.5"/></g><circle id="hdot" cx="32" cy="32" r="6.5" fill="#FAFAFA"/></svg>
+      <span>war<span class="room">room</span></span>
+    </div>
+    <span class="proj" id="proj">…</span>
+    <span class="live" id="live"><i></i><span id="liveText">connecting</span></span>
+    <div class="stats">
+      <div class="stat" title="People and agents in the room"><b id="sPeople">0</b>in room</div>
+      <div class="stat" title="Decisions in force"><b id="sDec">0</b>decisions</div>
+      <div class="stat" id="stBlk" title="Open blockers"><b id="sBlk">0</b>blockers</div>
+      <div class="stat" id="stCon" title="Open conflicts"><b id="sCon">0</b>conflicts</div>
+    </div>
+    <span class="overseer">● overseer view</span>
+  </header>
+  <main>
+    <section class="room" id="room" aria-label="The room: every teammate and agent, streaming into the War Room">
+      <canvas id="cv"></canvas>
+      <div class="goalbar" id="goal" hidden><b>Goal</b><span id="goalText"></span></div>
+      <div class="core" id="core">
+        <svg viewBox="0 0 64 64" aria-hidden="true"><mask id="cm" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64"><rect width="64" height="64" fill="#fff"/><circle cx="17.9" cy="17.9" r="8.5"/><circle cx="46.1" cy="17.9" r="8.5"/><circle cx="17.9" cy="46.1" r="8.5"/><circle cx="46.1" cy="46.1" r="8.5"/></mask><g mask="url(#cm)" fill="none" stroke="#FAFAFA" stroke-width="3" stroke-linecap="round"><circle cx="32" cy="32" r="20"/><path d="M32 3v6M32 55v6M3 32h6M55 32h6"/></g><g fill="#FAFAFA"><circle cx="17.9" cy="17.9" r="5.5"/><circle cx="46.1" cy="17.9" r="5.5"/><circle cx="17.9" cy="46.1" r="5.5"/><circle cx="46.1" cy="46.1" r="5.5"/></g><circle class="dot" id="cdot" cx="32" cy="32" r="6.5" fill="#FAFAFA"/></svg>
+      </div>
+      <div class="core-label" id="coreLabel">war room</div>
+      <div id="seats"></div>
+      <div class="alarm" id="alarm" role="status"></div>
+      <div class="empty" id="empty" hidden><div>No decisions logged here yet.<br>Log one from Claude Code with <code>/warroom:decide</code>, or tell Codex a decision.<br><br>Want to see it in action? <a href="?demo">Open the demo room</a>.</div></div>
+    </section>
+    <section class="feed" aria-label="Live feed">
+      <div class="feed-head">
+        <h2>Live feed</h2>
+        <button class="chip on" data-f="all">All</button>
+        <button class="chip" data-f="decision">Decisions</button>
+        <button class="chip red" data-f="conflict">Conflicts</button>
+        <button class="chip" data-f="blocker">Blockers</button>
+        <button class="chip" data-f="owner">Owners</button>
+      </div>
+      <div class="msgs" id="msgs" aria-live="polite">
+        <button class="chip jump" id="jump">↓ new activity</button>
+      </div>
+      <div class="feed-foot"><span id="sync">—</span><span id="path"></span></div>
+    </section>
+  </main>
+</div>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // ---------- identities & mascots ----------
+  // Red is reserved for conflicts, so no teammate ever gets it.
+  const PALETTE = ["#38BDF8", "#A3E635", "#C084FC", "#FBBF24", "#F472B6", "#2DD4BF", "#818CF8", "#FB923C", "#E879F9", "#4ADE80", "#FACC15", "#67E8F9"];
+  const people = new Map(); // key -> {key, author, agent, color, idx, el, x, y, lastTs, owns:Set}
+  const hash = (s) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
+  const keyOf = (e) => e.author + (e.agent ? " · " + e.agent : "");
+  const usedColors = new Set();
+  function colorFor(key) {
+    let i = hash(key) % PALETTE.length;
+    for (let n = 0; n < PALETTE.length && usedColors.has(PALETTE[i]); n++) i = (i + 1) % PALETTE.length;
+    usedColors.add(PALETTE[i]);
+    return PALETTE[i];
+  }
+
+  // An original War Room mascot: a little round-shouldered field operator with a visor.
+  // Agents get an antenna with a signal light; humans get a headset.
+  function mascot(color, isAgent, seed = 0) {
+    const eye = seed % 3; // tiny variation so two bots never look identical
+    const eyes = eye === 0
+      ? `<rect x="23" y="27" width="5" height="7" rx="2.5" fill="#0A0A0A"/><rect x="36" y="27" width="5" height="7" rx="2.5" fill="#0A0A0A"/>`
+      : eye === 1
+        ? `<circle cx="25.5" cy="30.5" r="3.2" fill="#0A0A0A"/><circle cx="38.5" cy="30.5" r="3.2" fill="#0A0A0A"/>`
+        : `<path d="M22.5 31.5q3-4 6 0M35.5 31.5q3-4 6 0" stroke="#0A0A0A" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
+    const top = isAgent
+      ? `<path d="M32 13V6" stroke="${color}" stroke-width="2.4" stroke-linecap="round"/><circle cx="32" cy="5" r="3.2" fill="${color}"><animate attributeName="opacity" values="1;.35;1" dur="1.6s" repeatCount="indefinite"/></circle>`
+      : `<path d="M14 29a18 18 0 0 1 36 0" stroke="${color}" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".9"/><rect x="11" y="27" width="5" height="9" rx="2" fill="${color}"/><rect x="48" y="27" width="5" height="9" rx="2" fill="${color}"/>`;
+    return `<svg viewBox="0 0 64 64" aria-hidden="true">
+      <path d="M12 62c0-10 8.9-15 20-15s20 5 20 15" fill="${color}" opacity=".9"/>
+      <path d="M26 50l6 5 6-5" stroke="#0A0A0A" stroke-width="2" fill="none" opacity=".55"/>
+      ${top}
+      <rect x="15" y="13" width="34" height="32" rx="12" fill="#141414" stroke="${color}" stroke-width="2.4"/>
+      <rect x="19" y="22" width="26" height="15" rx="7.5" fill="${color}"/>
+      ${eyes}
+      <rect x="21" y="23.5" width="8" height="2.2" rx="1.1" fill="#fff" opacity=".35"/>
+    </svg>`;
+  }
+
+  function person(e) {
+    const key = keyOf(e);
+    let p = people.get(key);
+    if (p) return p;
+    p = { key, author: e.author, agent: e.agent, color: colorFor(key), idx: people.size, owns: new Set(), lastTs: 0, x: 0, y: 0 };
+    const el = document.createElement("div");
+    el.className = "seat";
+    el.style.setProperty("--glow", p.color + "55");
+    el.innerHTML = `<div class="bubble"></div><div class="bot">${mascot(p.color, !!e.agent, hash(key))}</div>
+      <div class="name">${esc(e.author)}${e.agent ? `<br><span class="tag" style="color:${p.color};border-color:${p.color}55">${esc(e.agent)}</span>` : ""}</div>
+      <div class="owns"></div>`;
+    el.style.opacity = 0;
+    $("seats").appendChild(el);
+    p.el = el;
+    people.set(key, p);
+    layout();
+    requestAnimationFrame(() => (el.style.opacity = 1));
+    return p;
+  }
+
+  // Map a plain name (as typed in an owner event) to a seat, when we can.
+  const findByName = (name) => [...people.values()].find((p) => p.author.toLowerCase() === String(name).toLowerCase());
+
+  // ---------- state (mirrors src/log.ts replay) ----------
+  const S = { events: [], byId: new Map(), decisions: new Map(), superseded: new Set(), owners: new Map(), blockers: new Map(), unblocked: new Set(), conflicts: new Map(), resolved: new Set(), goal: null };
+  function apply(e) {
+    S.byId.set(e.id, e);
+    switch (e.type) {
+      case "decision": S.decisions.set(e.id, e); (e.supersedes || []).forEach((id) => S.superseded.add(id)); break;
+      case "supersede": S.superseded.add(e.replaces); break;
+      case "owner": S.owners.set(String(e.area).toLowerCase(), e); break;
+      case "blocker": S.blockers.set(e.id, e); break;
+      case "unblock": S.unblocked.add(e.blocker_id); break;
+      case "conflict": S.conflicts.set(e.id, e); break;
+      case "resolution": S.resolved.add(e.conflict_id); break;
+      case "goal": S.goal = e; break;
+    }
+  }
+  const openConflicts = () => [...S.conflicts.values()].filter((c) => !S.resolved.has(c.id));
+
+  function refreshStats() {
+    const active = [...S.decisions.values()].filter((d) => !S.superseded.has(d.id)).length;
+    const blk = [...S.blockers.values()].filter((b) => !S.unblocked.has(b.id)).length;
+    const con = openConflicts();
+    $("sPeople").textContent = people.size;
+    $("sDec").textContent = active;
+    $("sBlk").textContent = blk;
+    $("sCon").textContent = con.length;
+    $("stCon").classList.toggle("alert", con.length > 0);
+    $("cdot").setAttribute("fill", con.length ? "#FF4D4D" : "#FAFAFA");
+    $("hdot").setAttribute("fill", con.length ? "#FF4D4D" : "#FAFAFA");
+    document.title = (con.length ? `(${con.length}) conflict · ` : "") + "War Room · live";
+    if (S.goal) { $("goal").hidden = false; $("goalText").textContent = S.goal.text; }
+    const alarm = $("alarm");
+    if (con.length) {
+      const c = con[con.length - 1];
+      alarm.innerHTML = `● ${con.length} open conflict${con.length > 1 ? "s" : ""}: ${esc(c.reason || `${c.decision_a} vs ${c.decision_b}`)}`;
+      alarm.classList.add("show");
+    } else alarm.classList.remove("show");
+    // owners under each mascot
+    for (const p of people.values()) p.owns.clear();
+    for (const o of S.owners.values()) { const p = findByName(o.person); if (p) p.owns.add(o.area); }
+    for (const p of people.values()) p.el.querySelector(".owns").textContent = p.owns.size ? "owns " + [...p.owns].join(", ") : "";
+    // resolved conflicts in the feed
+    document.querySelectorAll(".msg.conflict").forEach((m) => m.classList.toggle("resolved-c", S.resolved.has(m.dataset.id)));
+    $("empty").hidden = S.events.length > 0;
+  }
+
+  // ---------- feed ----------
+  let filter = "all";
+  const FILTER = { decision: ["decision", "supersede", "goal"], conflict: ["conflict", "resolution"], blocker: ["blocker", "unblock"], owner: ["owner"] };
+  const dshort = (id) => { const d = S.byId.get(id); return d ? d.text : id; };
+  const fmtTime = (ts) => new Date(ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  const fmtDay = (ts) => new Date(ts).toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" });
+
+  function describe(e) {
+    switch (e.type) {
+      case "decision": return { kind: e.source === "resolve" ? "settled" : "decided", html: `${esc(e.text)}${e.area ? `<span class="area">${esc(e.area)}</span>` : ""}`, bubble: e.text };
+      case "goal": return { kind: "set the goal", html: esc(e.text), bubble: "Goal: " + e.text };
+      case "owner": return { kind: "owner", html: `<em style="font-style:normal">${esc(e.person)}</em> now owns <span class="area">${esc(e.area)}</span>`, bubble: `${e.person} owns ${e.area}` };
+      case "blocker": return { kind: "blocked", html: `${esc(e.text)}${e.area ? `<span class="area">${esc(e.area)}</span>` : ""}`, bubble: "Blocked: " + e.text };
+      case "unblock": { const b = S.byId.get(e.blocker_id); return { kind: "unblocked", html: esc(b ? b.text : e.blocker_id), bubble: "Unblocked" }; }
+      case "supersede": return { kind: "changed mind", html: `${esc(dshort(e.decision_id))} <span class="id">replaces</span> <s style="color:var(--dim)">${esc(dshort(e.replaces))}</s>`, bubble: "Changed my mind" };
+      case "resolution": { const c = S.conflicts.get(e.conflict_id); return { kind: "resolved conflict", html: `picked <b>${esc(e.choice === "other" ? "a new option" : e.choice)}</b>: ${esc(dshort(e.decision_id))}`, bubble: "Conflict resolved" }; }
+      case "conflict": {
+        const a = S.byId.get(e.decision_a), b = S.byId.get(e.decision_b);
+        const row = (l, d, id) => `<div class="row"><b>${l}</b><span>${d ? `<em>${esc(d.text)}</em> · ${esc(d.author)}${d.agent ? " (" + esc(d.agent) + ")" : ""}` : esc(id)}</span></div>`;
+        return { kind: "conflict", html: `${esc(e.reason)}<div class="card">${row("A", a, e.decision_a)}${row("B", b, e.decision_b)}<div class="row"><b></b><span class="id">${e.id} · ${Math.round((e.confidence || 0) * 100)}% sure · /warroom:resolve ${e.id}</span></div></div>`, bubble: "Conflict! " + (e.reason || "") };
+      }
+    }
+    return null;
+  }
+
+  let lastDay = "";
+  function addMsg(e, animate) {
+    const d = describe(e);
+    if (!d) return null;
+    const p = person(e);
+    const box = $("msgs");
+    const day = fmtDay(e.ts);
+    if (day !== lastDay) { lastDay = day; const dd = document.createElement("div"); dd.className = "day"; dd.textContent = day; box.insertBefore(dd, $("jump")); }
+    const m = document.createElement("div");
+    m.className = `msg ${e.type}${animate ? " new" : ""}`;
+    m.dataset.type = e.type; m.dataset.id = e.id;
+    m.innerHTML = `<div class="av">${mascot(p.color, !!e.agent, hash(p.key))}</div><div>
+      <div class="top"><span class="who" style="color:${p.color}">${esc(e.author)}</span>${e.agent ? `<span class="via" style="color:${p.color};border-color:${p.color}55">${esc(e.agent)}</span>` : ""}<time datetime="${esc(e.ts)}">${fmtTime(e.ts)}</time></div>
+      <div class="body"><span class="kind">${esc(d.kind)}</span>${d.html}</div></div>`;
+    applyFilter(m);
+    const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 120;
+    box.insertBefore(m, $("jump"));
+    if (nearBottom || !animate) box.scrollTop = box.scrollHeight; else $("jump").classList.add("show");
+    return { p, d };
+  }
+  function applyFilter(m) { m.hidden = filter !== "all" && !FILTER[filter].includes(m.dataset.type); }
+  document.querySelectorAll(".chip[data-f]").forEach((b) => b.addEventListener("click", () => {
+    filter = b.dataset.f;
+    document.querySelectorAll(".chip[data-f]").forEach((x) => x.classList.toggle("on", x === b));
+    document.querySelectorAll(".msg").forEach(applyFilter);
+    $("msgs").scrollTop = $("msgs").scrollHeight;
+  }));
+  $("msgs").addEventListener("scroll", () => { const b = $("msgs"); if (b.scrollHeight - b.scrollTop - b.clientHeight < 60) $("jump").classList.remove("show"); });
+  $("jump").addEventListener("click", () => { $("msgs").scrollTop = $("msgs").scrollHeight; $("jump").classList.remove("show"); });
+
+  function say(p, text, red) {
+    const b = p.el.querySelector(".bubble");
+    b.textContent = text.length > 110 ? text.slice(0, 107) + "…" : text;
+    b.classList.toggle("red", !!red);
+    b.classList.add("show");
+    p.el.classList.remove("talk"); void p.el.offsetWidth; p.el.classList.add("talk");
+    clearTimeout(p.bt); p.bt = setTimeout(() => b.classList.remove("show"), 4200);
+  }
+
+  // ---------- ingest ----------
+  function ingest(list, live) {
+    for (const e of list) {
+      if (S.byId.has(e.id) || e.type === "check") { if (e.type === "check" && live && !S.byId.has(e.id)) { S.byId.set(e.id, e); burst(person(e), 6, null); } continue; }
+      S.events.push(e);
+      apply(e);
+      const r = addMsg(e, live);
+      if (!r) continue;
+      r.p.lastTs = Date.now();
+      if (live) {
+        const red = e.type === "conflict";
+        say(r.p, r.d.bubble, red);
+        burst(r.p, red ? 46 : 26, red ? "#FF4D4D" : r.p.color);
+        if (red) conflictLink(e);
+      }
+    }
+    refreshStats();
+  }
+
+  // ---------- the room: canvas streams ----------
+  const cv = $("cv"), ctx = cv.getContext("2d"), room = $("room");
+  let W = 0, H = 0, CX = 0, CY = 0, R = 0, DPR = 1;
+  function layout() {
+    const r = room.getBoundingClientRect();
+    DPR = Math.min(devicePixelRatio || 1, 2);
+    W = r.width; H = r.height;
+    cv.width = W * DPR; cv.height = H * DPR;
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    CX = W / 2; CY = H / 2 + 8;
+    R = Math.max(130, Math.min(W, H) * 0.36);
+    const core = $("core"); core.style.left = CX + "px"; core.style.top = CY + "px";
+    const size = Math.max(96, Math.min(150, R * 0.5)); core.style.width = core.style.height = size + "px";
+    $("coreLabel").style.left = CX + "px"; $("coreLabel").style.top = CY + size / 2 + 14 + "px";
+    const list = [...people.values()];
+    list.forEach((p, i) => {
+      const a = -Math.PI / 2 + (i / Math.max(list.length, 1)) * Math.PI * 2 + (list.length === 2 ? Math.PI / 2 : 0);
+      p.a = a;
+      p.x = CX + Math.cos(a) * R * (W > H ? 1.18 : 1);
+      p.y = CY + Math.sin(a) * R;
+      p.el.style.left = p.x + "px"; p.el.style.top = p.y + "px";
+    });
+  }
+  addEventListener("resize", layout);
+
+  const particles = [];
+  const links = [];
+  // Bezier from a seat to the core, bent so streams curve like they are being pulled in.
+  function curve(p) {
+    const sx = p.x, sy = p.y - 6, ex = CX, ey = CY;
+    const mx = (sx + ex) / 2, my = (sy + ey) / 2, dx = ex - sx, dy = ey - sy;
+    return [sx, sy, mx - dy * 0.22, my + dx * 0.22, ex, ey];
+  }
+  const bez = (c, t) => { const u = 1 - t; return [u * u * c[0] + 2 * u * t * c[2] + t * t * c[4], u * u * c[1] + 2 * u * t * c[3] + t * t * c[5]]; };
+  function spawn(p, color, speed, size, jitter) {
+    particles.push({ p, color, t: 0, v: speed, s: size, j: (Math.random() - 0.5) * jitter, life: 1 });
+  }
+  function burst(p, n, color) {
+    if (reduced) return;
+    for (let i = 0; i < n; i++) setTimeout(() => spawn(p, color || p.color, 0.009 + Math.random() * 0.01, 1.6 + Math.random() * 2, 26), i * 28);
+    setTimeout(() => { const c = $("core"); c.classList.remove("hit"); void c.offsetWidth; c.classList.add("hit"); pulses.push({ r: 0, color: color || p.color }); }, 900);
+  }
+  const pulses = [];
+  function conflictLink(e) {
+    const a = S.byId.get(e.decision_a), b = S.byId.get(e.decision_b);
+    if (!a || !b) return;
+    links.push({ a: person(a), b: person(b), t: 0 });
+    pulses.push({ r: 0, color: "#FF4D4D" }, { r: -30, color: "#FF4D4D" });
+  }
+
+  let rot = 0, last = performance.now();
+  function frame(now) {
+    const dt = Math.min(50, now - last) / 16.67; last = now;
+    rot += 0.0025 * dt;
+    ctx.clearRect(0, 0, W, H);
+    const hot = openConflicts().length > 0;
+
+    // HUD rings around the core
+    ctx.save(); ctx.translate(CX, CY);
+    ctx.strokeStyle = "rgba(255,255,255,.06)"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2); ctx.stroke();
+    ctx.setLineDash([2, 10]); ctx.strokeStyle = "rgba(255,255,255,.14)";
+    ctx.beginPath(); ctx.arc(0, 0, R * 0.62, rot, rot + Math.PI * 2); ctx.stroke();
+    ctx.setLineDash([24, 14]); ctx.strokeStyle = hot ? "rgba(255,77,77,.28)" : "rgba(255,255,255,.09)";
+    ctx.beginPath(); ctx.arc(0, 0, R * 0.42, -rot * 1.6, -rot * 1.6 + Math.PI * 2); ctx.stroke();
+    ctx.setLineDash([]);
+    for (let i = 0; i < 72; i++) { // tick marks
+      const a = (i / 72) * Math.PI * 2 + rot * 0.4, long = i % 6 === 0;
+      ctx.strokeStyle = long ? "rgba(255,255,255,.18)" : "rgba(255,255,255,.07)";
+      ctx.beginPath(); ctx.moveTo(Math.cos(a) * (R * 0.8), Math.sin(a) * (R * 0.8)); ctx.lineTo(Math.cos(a) * (R * 0.8 + (long ? 9 : 4)), Math.sin(a) * (R * 0.8 + (long ? 9 : 4))); ctx.stroke();
+    }
+    const g = ctx.createRadialGradient(0, 0, 0, 0, 0, R * 0.5);
+    g.addColorStop(0, hot ? "rgba(255,77,77,.16)" : "rgba(255,255,255,.07)"); g.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, R * 0.5, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
+    // a stream for every seat: faint rail + trickle of data
+    for (const p of people.values()) {
+      const c = curve(p);
+      const recent = Math.max(0, 1 - (Date.now() - p.lastTs) / 6000);
+      ctx.strokeStyle = p.color; ctx.globalAlpha = 0.1 + recent * 0.35; ctx.lineWidth = 1 + recent * 1.5;
+      ctx.setLineDash([3, 7]); ctx.lineDashOffset = -now / 40;
+      ctx.beginPath(); ctx.moveTo(c[0], c[1]); ctx.quadraticCurveTo(c[2], c[3], c[4], c[5]); ctx.stroke();
+      ctx.setLineDash([]); ctx.globalAlpha = 1;
+      if (!reduced && Math.random() < 0.035 * dt) spawn(p, p.color, 0.006 + Math.random() * 0.004, 1.2, 6);
+    }
+
+    // particles travelling in
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const q = particles[i];
+      q.t += q.v * dt * (0.6 + q.t); // speed up as they get sucked in
+      if (q.t >= 1) { particles.splice(i, 1); continue; }
+      const c = curve(q.p);
+      const [x, y] = bez(c, q.t);
+      const [x2, y2] = bez(c, Math.max(0, q.t - 0.06));
+      const nx = -(y - y2), ny = x - x2, nl = Math.hypot(nx, ny) || 1, off = q.j * (1 - q.t);
+      ctx.strokeStyle = q.color; ctx.globalAlpha = 0.9 * Math.min(1, (1 - q.t) * 3);
+      ctx.lineWidth = q.s; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(x2 + (nx / nl) * off, y2 + (ny / nl) * off); ctx.lineTo(x + (nx / nl) * off, y + (ny / nl) * off); ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+
+    // conflict lightning between the two sides
+    for (let i = links.length - 1; i >= 0; i--) {
+      const L = links[i]; L.t += 0.006 * dt;
+      if (L.t > 1) { links.splice(i, 1); continue; }
+      ctx.strokeStyle = "#FF4D4D"; ctx.globalAlpha = (1 - L.t) * (0.6 + Math.random() * 0.4); ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(L.a.x, L.a.y);
+      for (let k = 1; k < 10; k++) { const t = k / 10; ctx.lineTo(L.a.x + (L.b.x - L.a.x) * t + (Math.random() - 0.5) * 14, L.a.y + (L.b.y - L.a.y) * t + (Math.random() - 0.5) * 14); }
+      ctx.lineTo(L.b.x, L.b.y); ctx.stroke(); ctx.globalAlpha = 1;
+    }
+
+    // shockwaves from the core
+    for (let i = pulses.length - 1; i >= 0; i--) {
+      const P = pulses[i]; P.r += 3 * dt;
+      if (P.r > R * 0.9) { pulses.splice(i, 1); continue; }
+      if (P.r < 0) continue;
+      ctx.strokeStyle = P.color; ctx.globalAlpha = 0.5 * (1 - P.r / (R * 0.9)); ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(CX, CY, 30 + P.r, 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = 1;
+    }
+    requestAnimationFrame(frame);
+  }
+  layout();
+  requestAnimationFrame(frame);
+
+  // ---------- connection ----------
+  const live = $("live"), liveText = $("liveText");
+  function setStatus(s) {
+    $("proj").textContent = s.project + (s.demo ? " · demo" : "");
+    $("path").textContent = s.remoteRef ? "+ " + s.remoteRef : (s.fetching ? "no remote log yet" : "local only");
+    if (s.lastSync) $("sync").textContent = "synced " + new Date(s.lastSync).toLocaleTimeString();
+    else $("sync").textContent = "watching .warroom/log.jsonl";
+  }
+  const isDemo = new URLSearchParams(location.search).has("demo");
+  if (isDemo) runDemo();
+  else {
+    const es = new EventSource("stream");
+    let first = true;
+    es.addEventListener("status", (m) => setStatus(JSON.parse(m.data)));
+    es.addEventListener("events", (m) => { ingest(JSON.parse(m.data), !first); first = false; });
+    es.onopen = () => { live.className = "live on"; liveText.textContent = "live"; };
+    es.onerror = () => { live.className = "live off"; liveText.textContent = "reconnecting"; first = false; };
+  }
+
+  // ---------- demo room (nothing is written anywhere) ----------
+  function runDemo() {
+    live.className = "live on"; liveText.textContent = "demo";
+    setStatus({ project: "demo-app", demo: true });
+    $("sync").textContent = "simulated team · nothing is written";
+    let n = 0; const id = (p) => `${p}-${(++n).toString(16).padStart(6, "0")}`;
+    const t0 = Date.now() - 60 * 60 * 1000;
+    let clock = t0;
+    const mk = (who, agent, body) => ({ id: id(body.type[0]), author: who, ...(agent ? { agent } : {}), ts: new Date((clock += 90000)).toISOString(), ...body });
+    const history = [
+      mk("Jad", null, { type: "goal", text: "Ship the hackathon demo: sign-up, team rooms, live feed" }),
+      mk("Maya", "Claude", { type: "owner", area: "auth", person: "Maya" }),
+      mk("Leo", "Codex", { type: "owner", area: "database", person: "Leo" }),
+      mk("Maya", "Claude", { type: "decision", text: "Sessions are httpOnly cookies, 7 day expiry", area: "auth", source: "agent", supersedes: [] }),
+      mk("Leo", "Codex", { type: "decision", text: "Use Postgres with Drizzle for the data layer", area: "database", source: "agent", supersedes: [] }),
+    ];
+    ingest(history, false);
+    const d = (who, agent, text, area) => mk(who, agent, { type: "decision", text, area, source: "agent", supersedes: [] });
+    const script = [];
+    const priya = d("Priya", "Cursor", "Tailwind + shadcn for every new screen", "ui");
+    const sam = d("Sam", null, "Deploy on Fly.io, one region for now", "infra");
+    const leo2 = d("Leo", "Codex", "Store sessions in a Postgres table, JWT in localStorage", "auth");
+    script.push(priya, sam, mk("Priya", "Cursor", { type: "owner", area: "ui", person: "Priya" }), leo2);
+    const maya0 = history[3];
+    script.push(mk("Leo", "Codex", { type: "conflict", decision_a: maya0.id, decision_b: leo2.id, confidence: 0.93, reason: "Maya's agent keeps sessions in httpOnly cookies; Leo's agent is putting a JWT in localStorage. Both are building auth right now." }));
+    const blk = mk("Sam", null, { type: "blocker", text: "Need the Fly.io org invite before I can deploy", area: "infra" });
+    script.push(blk);
+    script.push(d("Maya", "Claude", "Rate-limit /login to 5 tries a minute per IP", "auth"));
+    const settle = mk("Jad", null, { type: "decision", text: "httpOnly cookies win; sessions live in Postgres", area: "auth", source: "resolve", supersedes: [] });
+    script.push(settle);
+    script.push(mk("Jad", null, { type: "resolution", conflict_id: script[4].id, choice: "other", decision_id: settle.id }));
+    script.push(mk("Jad", null, { type: "unblock", blocker_id: blk.id }));
+    script.push(d("Priya", "Claude", "Dark mode only for the demo", "ui"));
+    script.push(d("Sam", "Codex", "Health check at /healthz, 10s interval", "infra"));
+    let i = 0;
+    const tick = () => {
+      if (i >= script.length) return;
+      const e = { ...script[i++], ts: new Date().toISOString() };
+      ingest([e], true);
+      setTimeout(tick, e.type === "conflict" ? 6500 : 2600 + Math.random() * 1400);
+    };
+    setTimeout(tick, 1400);
+  }
+})();
+</script>
+</body>
+</html>

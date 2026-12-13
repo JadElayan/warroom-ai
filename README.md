@@ -74,10 +74,25 @@ To get a new version, run `claude plugin update warroom@warroom-ai` in a termina
 | `/warroom:brief` | A short brief (blockers, goal, owners, open questions, recent decisions) to paste into any agent |
 | `/warroom:conflicts` | Check anything not compared yet (such as decisions pulled from teammates), then list unresolved conflicts |
 | `/warroom:resolve <id> <A\|B\|other> [text]` | Settle a conflict. The outcome is saved as a decision that replaces both sides |
+| `/warroom:dashboard` | Open the live dashboard in your browser (below) |
 
 Your name comes from `git config user.name`, then your git email, then your computer's account name.
 
 You don't have to type `/warroom:decide`. The plugin's `war-room` skill tells your agent to log choices you state ("make the signup button green") and check them before it starts coding.
+
+## Live dashboard
+
+Watch the whole team in one dark room: every teammate and agent gets their own colored mascot, their decisions stream into the War Room mark in the middle, and conflicts light up red. A chat-style feed on the right shows every decision, owner, blocker and conflict as it lands.
+
+From your project folder:
+
+```
+npx -y github:JadElayan/warroom-ai dashboard
+```
+
+or type `/warroom:dashboard` in Claude Code. It starts a local page at http://localhost:7420 and opens your browser. It watches `.warroom/log.jsonl` and, every 10 seconds, runs `git fetch` and reads the log from your upstream branch, so you see what teammates pushed before you pull. It never changes your files.
+
+Options: `--demo` (a simulated team, nothing written), `--port 8000`, `--no-open`, `--no-fetch`, `--interval 5`, `--dir path/to/repo`. Add `?demo` to the page address to show the demo room any time.
 
 ## How conflict checks work
 
