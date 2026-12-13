@@ -10,6 +10,14 @@ type Base = { id: string; author: string; agent?: string; ts: string };
 export const who = (e: { author: string; agent?: string }) => (e.agent ? `${e.author} (${e.agent})` : e.author);
 
 let currentAgent: string | undefined;
+export const getAgent = () => currentAgent;
+
+type Listener = (root: string, event: WarEvent) => void;
+const listeners: Listener[] = [];
+/** Called after every append; the live room uses it to queue events for teammates. */
+export function onAppend(fn: Listener): void {
+  listeners.push(fn);
+}
 /** The server sets this once it knows which agent it is talking to. */
 export function setAgent(agent: string | undefined): void {
   currentAgent = agent;
@@ -97,6 +105,13 @@ export function append<E extends Body<WarEvent>>(root: string, body: E, now = ne
     ...body,
   };
   appendFileSync(logPath(root), JSON.stringify(event) + "\n");
+  for (const fn of listeners) {
+    try {
+      fn(root, event as unknown as WarEvent);
+    } catch {
+      // the room is best effort; the log line is already written
+    }
+  }
   return event;
 }
 

@@ -162,11 +162,11 @@ var init_error = __esm({
     })();
     APIError = /* @__PURE__ */ (() => {
       class APIError2 extends AnthropicError {
-        constructor(status, error2, message, headers, type, options) {
+        constructor(status2, error2, message, headers, type, options) {
           const request2 = withoutCredentials(options?.request);
-          super(`${APIError2.makeMessage(status, error2, message, headers, request2)}`);
+          super(`${APIError2.makeMessage(status2, error2, message, headers, request2)}`);
           _APIError_request.set(this, void 0);
-          this.status = status;
+          this.status = status2;
           this.headers = headers;
           this.requestID = headers?.get("request-id");
           this.workspaceID = headers?.get("anthropic-workspace-id");
@@ -189,7 +189,7 @@ var init_error = __esm({
         get request() {
           return __classPrivateFieldGet(this, _APIError_request, "f");
         }
-        static makeMessage(status, error2, message, headers, request2) {
+        static makeMessage(status2, error2, message, headers, request2) {
           const body = error2 ?? {};
           const apiMessage = body.error?.message;
           const msg = typeof apiMessage === "string" && apiMessage ? apiMessage : error2?.message ? typeof error2.message === "string" ? error2.message : JSON.stringify(error2.message) : error2 ? JSON.stringify(error2) : message;
@@ -205,30 +205,30 @@ var init_error = __esm({
           const suffix = msg === apiMessage && hasMoreThanCode ? `${brackets}
 
 ${JSON.stringify(details, null, 2)}` : brackets;
-          if (status && msg) {
-            return `${status} ${msg}${suffix}`;
+          if (status2 && msg) {
+            return `${status2} ${msg}${suffix}`;
           }
-          if (status) {
-            return `${status} status code (no body)${suffix}`;
+          if (status2) {
+            return `${status2} status code (no body)${suffix}`;
           }
           if (msg) {
             return `${msg}${suffix}`;
           }
           return `(no status code or body)${suffix}`;
         }
-        static generate(status, errorResponse, message, headers, options) {
-          if (!status || !headers) {
+        static generate(status2, errorResponse, message, headers, options) {
+          if (!status2 || !headers) {
             return new APIConnectionError({ message, cause: castToError(errorResponse) });
           }
           const error2 = errorResponse;
-          const errorClass = STATUS_ERROR_CLASSES.get(status);
+          const errorClass = STATUS_ERROR_CLASSES.get(status2);
           if (errorClass) {
-            return new errorClass(status, error2, message, headers, void 0, options);
+            return new errorClass(status2, error2, message, headers, void 0, options);
           }
-          if (status >= 500) {
-            return new InternalServerError(status, error2, message, headers, void 0, options);
+          if (status2 >= 500) {
+            return new InternalServerError(status2, error2, message, headers, void 0, options);
           }
-          return new APIError2(status, error2, message, headers, void 0, options);
+          return new APIError2(status2, error2, message, headers, void 0, options);
         }
       }
       _APIError_request = /* @__PURE__ */ new WeakMap();
@@ -2789,9 +2789,9 @@ function endApiCallSpanWhenStreamEnds(span, stream2, props) {
   });
 }
 function setResponseStatusCode(span, result) {
-  const status = result.response?.status ?? (result.status === "error" && result.error instanceof APIError ? result.error.status : void 0);
-  if (status !== void 0) {
-    span.setAttribute(ATTR_HTTP_RESPONSE_STATUS_CODE, status);
+  const status2 = result.response?.status ?? (result.status === "error" && result.error instanceof APIError ? result.error.status : void 0);
+  if (status2 !== void 0) {
+    span.setAttribute(ATTR_HTTP_RESPONSE_STATUS_CODE, status2);
   }
 }
 function setResponseHeaderAttributes(span, response2) {
@@ -10288,11 +10288,11 @@ var init_memories = __esm({
             await withDeadline(UPLOAD_AFTER_COMMAND_TIMEOUT_MS, async (deadline) => {
               const stop2 = new AbortController();
               const unlink = [linkAbort(opts.signal, stop2), linkAbort(deadline, stop2)];
-              const flush = async () => {
+              const flush2 = async () => {
                 await Promise.all(__classPrivateFieldGet(this, _SessionMemoryStores_stores, "f").map((store) => __classPrivateFieldGet(this, _SessionMemoryStores_instances, "m", _SessionMemoryStores_flushStore).call(this, store, stop2.signal, deadline, { alwaysList: false })));
                 unsaved = await __classPrivateFieldGet(this, _SessionMemoryStores_instances, "m", _SessionMemoryStores_findUnsaved).call(this);
               };
-              await opts.inTurn(flush, stop2.signal).catch(() => {
+              await opts.inTurn(flush2, stop2.signal).catch(() => {
               });
               for (const cleanup of unlink)
                 cleanup();
@@ -11856,10 +11856,10 @@ ${quoted}
 }
 __ant_status=$?'; }`;
           const run = `${evaluate} </dev/null >&30 2>&31; ! \\builtin : "\${__ant_status=$?}"`;
-          const status = "__ant_status=${__ant_status-$?}";
+          const status2 = "__ant_status=${__ant_status-$?}";
           const report = `\\builtin printf '\\n%s%s%d\\n' ${__classPrivateFieldGet(this, _RunningCommand_sentinel, "f").slice(0, 8)} ${__classPrivateFieldGet(this, _RunningCommand_sentinel, "f").slice(8)}`;
           return `${run}
-${status} && ${report} "$__ant_status" >&31 && ${report} 0 >&30 || \\builtin exit
+${status2} && ${report} "$__ant_status" >&31 && ${report} 0 >&30 || \\builtin exit
 `;
         }
         append(stream2, chunk) {
@@ -12417,8 +12417,8 @@ var init_worker = __esm({
           ...worker.requestOptions !== void 0 ? { requestOptions: worker.requestOptions } : {},
           signal: stopSignal
         });
-        const sync = async (serving) => memory?.syncIfDue(serving);
-        const flush = (serving) => withDeadline(MEMORY_FLUSH_TIMEOUT_MS2, async (deadline) => {
+        const sync2 = async (serving) => memory?.syncIfDue(serving);
+        const flush2 = (serving) => withDeadline(MEMORY_FLUSH_TIMEOUT_MS2, async (deadline) => {
           const stop2 = new AbortController();
           const unlink = [linkAbort(serving, stop2), linkAbort(deadline, stop2)];
           await memory?.flushWrites(stop2.signal, deadline);
@@ -12428,13 +12428,13 @@ var init_worker = __esm({
         runner._worker = {
           sendRetryWindowMs: () => this.lease.ttlMs,
           leaseLost: this.lease.lost,
-          onIdle: () => saves.add(flush),
+          onIdle: () => saves.add(flush2),
           // A stopped call can have moved memory files away and not put them back.
           onCallStopped: async () => memory?.restoreMissing()
         };
         try {
           for await (const _ of runner)
-            saves.add(sync);
+            saves.add(sync2);
         } finally {
           await saves.interrupt();
         }
@@ -14538,13 +14538,13 @@ var init_BetaMessageStream = __esm({
          * @internal Sends the request with `create`, as `createMessage()` does with `messages.create()`. `onRequestEnd` is
          * called once the request has ended, whether or not it failed, before the final events fire.
          */
-        _start(create, params, options, onRequestEnd) {
+        _start(create3, params, options, onRequestEnd) {
           for (const message of params.messages) {
             this._addMessageParam(message);
           }
           const client = __classPrivateFieldGet(this, _BetaMessageStream_client, "f");
           __classPrivateFieldSet(this, _BetaMessageStream_client, void 0, "f");
-          const send = (body, options2) => create(body, options2)._thenUnwrap((stream2, { options: sent }) => {
+          const send = (body, options2) => create3(body, options2)._thenUnwrap((stream2, { options: sent }) => {
             __classPrivateFieldSet(this, _BetaMessageStream_client, client, "f");
             __classPrivateFieldSet(this, _BetaMessageStream_span, sent.__span, "f");
             __classPrivateFieldSet(this, _BetaMessageStream_spanBody, sent.body, "f");
@@ -14567,7 +14567,7 @@ var init_BetaMessageStream = __esm({
             this._emit("message", message);
           }
         }
-        async _createMessage(create, params, options) {
+        async _createMessage(create3, params, options) {
           const signal = options?.signal;
           let abortHandler;
           if (signal) {
@@ -14579,7 +14579,7 @@ var init_BetaMessageStream = __esm({
           try {
             __classPrivateFieldGet(this, _BetaMessageStream_instances, "m", _BetaMessageStream_beginRequest).call(this);
             __classPrivateFieldSet(this, _BetaMessageStream_span, options?.__span ?? (__classPrivateFieldGet(this, _BetaMessageStream_client, "f") && startMessagesStreamSpan(__classPrivateFieldGet(this, _BetaMessageStream_client, "f"), params, options)), "f");
-            const { response: response2, data: stream2 } = await create({ ...params, stream: true }, { ...options, __span: __classPrivateFieldGet(this, _BetaMessageStream_span, "f"), signal: this.controller.signal }).withResponse();
+            const { response: response2, data: stream2 } = await create3({ ...params, stream: true }, { ...options, __span: __classPrivateFieldGet(this, _BetaMessageStream_span, "f"), signal: this.controller.signal }).withResponse();
             try {
               this._connected(response2);
             } catch (error2) {
@@ -14638,8 +14638,8 @@ var init_BetaMessageStream = __esm({
          * @returns this MessageStream, so that calls can be chained
          */
         on(event, listener) {
-          const listeners = __classPrivateFieldGet(this, _BetaMessageStream_listeners, "f")[event] || (__classPrivateFieldGet(this, _BetaMessageStream_listeners, "f")[event] = []);
-          listeners.push({ listener });
+          const listeners2 = __classPrivateFieldGet(this, _BetaMessageStream_listeners, "f")[event] || (__classPrivateFieldGet(this, _BetaMessageStream_listeners, "f")[event] = []);
+          listeners2.push({ listener });
           return this;
         }
         /**
@@ -14650,12 +14650,12 @@ var init_BetaMessageStream = __esm({
          * @returns this MessageStream, so that calls can be chained
          */
         off(event, listener) {
-          const listeners = __classPrivateFieldGet(this, _BetaMessageStream_listeners, "f")[event];
-          if (!listeners)
+          const listeners2 = __classPrivateFieldGet(this, _BetaMessageStream_listeners, "f")[event];
+          if (!listeners2)
             return this;
-          const index = listeners.findIndex((l) => l.listener === listener);
+          const index = listeners2.findIndex((l) => l.listener === listener);
           if (index >= 0)
-            listeners.splice(index, 1);
+            listeners2.splice(index, 1);
           return this;
         }
         /**
@@ -14664,8 +14664,8 @@ var init_BetaMessageStream = __esm({
          * @returns this MessageStream, so that calls can be chained
          */
         once(event, listener) {
-          const listeners = __classPrivateFieldGet(this, _BetaMessageStream_listeners, "f")[event] || (__classPrivateFieldGet(this, _BetaMessageStream_listeners, "f")[event] = []);
-          listeners.push({ listener, once: true });
+          const listeners2 = __classPrivateFieldGet(this, _BetaMessageStream_listeners, "f")[event] || (__classPrivateFieldGet(this, _BetaMessageStream_listeners, "f")[event] = []);
+          listeners2.push({ listener, once: true });
           return this;
         }
         /**
@@ -14719,14 +14719,14 @@ var init_BetaMessageStream = __esm({
             __classPrivateFieldSet(this, _BetaMessageStream_ended, true, "f");
             __classPrivateFieldGet(this, _BetaMessageStream_resolveEndPromise, "f").call(this);
           }
-          const listeners = __classPrivateFieldGet(this, _BetaMessageStream_listeners, "f")[event];
-          if (listeners) {
-            __classPrivateFieldGet(this, _BetaMessageStream_listeners, "f")[event] = listeners.filter((l) => !l.once);
-            listeners.forEach(({ listener }) => listener(...args));
+          const listeners2 = __classPrivateFieldGet(this, _BetaMessageStream_listeners, "f")[event];
+          if (listeners2) {
+            __classPrivateFieldGet(this, _BetaMessageStream_listeners, "f")[event] = listeners2.filter((l) => !l.once);
+            listeners2.forEach(({ listener }) => listener(...args));
           }
           if (event === "abort") {
             const error2 = args[0];
-            if (!__classPrivateFieldGet(this, _BetaMessageStream_catchingPromiseCreated, "f") && !listeners?.length) {
+            if (!__classPrivateFieldGet(this, _BetaMessageStream_catchingPromiseCreated, "f") && !listeners2?.length) {
               Promise.reject(error2);
             }
             __classPrivateFieldGet(this, _BetaMessageStream_rejectConnectedPromise, "f").call(this, error2);
@@ -14736,7 +14736,7 @@ var init_BetaMessageStream = __esm({
           }
           if (event === "error") {
             const error2 = args[0];
-            if (!__classPrivateFieldGet(this, _BetaMessageStream_catchingPromiseCreated, "f") && !listeners?.length) {
+            if (!__classPrivateFieldGet(this, _BetaMessageStream_catchingPromiseCreated, "f") && !listeners2?.length) {
               Promise.reject(error2);
             }
             __classPrivateFieldGet(this, _BetaMessageStream_rejectConnectedPromise, "f").call(this, error2);
@@ -29548,8 +29548,8 @@ var init_MessageStream = __esm({
          * @returns this MessageStream, so that calls can be chained
          */
         on(event, listener) {
-          const listeners = __classPrivateFieldGet(this, _MessageStream_listeners, "f")[event] || (__classPrivateFieldGet(this, _MessageStream_listeners, "f")[event] = []);
-          listeners.push({ listener });
+          const listeners2 = __classPrivateFieldGet(this, _MessageStream_listeners, "f")[event] || (__classPrivateFieldGet(this, _MessageStream_listeners, "f")[event] = []);
+          listeners2.push({ listener });
           return this;
         }
         /**
@@ -29560,12 +29560,12 @@ var init_MessageStream = __esm({
          * @returns this MessageStream, so that calls can be chained
          */
         off(event, listener) {
-          const listeners = __classPrivateFieldGet(this, _MessageStream_listeners, "f")[event];
-          if (!listeners)
+          const listeners2 = __classPrivateFieldGet(this, _MessageStream_listeners, "f")[event];
+          if (!listeners2)
             return this;
-          const index = listeners.findIndex((l) => l.listener === listener);
+          const index = listeners2.findIndex((l) => l.listener === listener);
           if (index >= 0)
-            listeners.splice(index, 1);
+            listeners2.splice(index, 1);
           return this;
         }
         /**
@@ -29574,8 +29574,8 @@ var init_MessageStream = __esm({
          * @returns this MessageStream, so that calls can be chained
          */
         once(event, listener) {
-          const listeners = __classPrivateFieldGet(this, _MessageStream_listeners, "f")[event] || (__classPrivateFieldGet(this, _MessageStream_listeners, "f")[event] = []);
-          listeners.push({ listener, once: true });
+          const listeners2 = __classPrivateFieldGet(this, _MessageStream_listeners, "f")[event] || (__classPrivateFieldGet(this, _MessageStream_listeners, "f")[event] = []);
+          listeners2.push({ listener, once: true });
           return this;
         }
         /**
@@ -29629,14 +29629,14 @@ var init_MessageStream = __esm({
             __classPrivateFieldSet(this, _MessageStream_ended, true, "f");
             __classPrivateFieldGet(this, _MessageStream_resolveEndPromise, "f").call(this);
           }
-          const listeners = __classPrivateFieldGet(this, _MessageStream_listeners, "f")[event];
-          if (listeners) {
-            __classPrivateFieldGet(this, _MessageStream_listeners, "f")[event] = listeners.filter((l) => !l.once);
-            listeners.forEach(({ listener }) => listener(...args));
+          const listeners2 = __classPrivateFieldGet(this, _MessageStream_listeners, "f")[event];
+          if (listeners2) {
+            __classPrivateFieldGet(this, _MessageStream_listeners, "f")[event] = listeners2.filter((l) => !l.once);
+            listeners2.forEach(({ listener }) => listener(...args));
           }
           if (event === "abort") {
             const error2 = args[0];
-            if (!__classPrivateFieldGet(this, _MessageStream_catchingPromiseCreated, "f") && !listeners?.length) {
+            if (!__classPrivateFieldGet(this, _MessageStream_catchingPromiseCreated, "f") && !listeners2?.length) {
               Promise.reject(error2);
             }
             __classPrivateFieldGet(this, _MessageStream_rejectConnectedPromise, "f").call(this, error2);
@@ -29646,7 +29646,7 @@ var init_MessageStream = __esm({
           }
           if (event === "error") {
             const error2 = args[0];
-            if (!__classPrivateFieldGet(this, _MessageStream_catchingPromiseCreated, "f") && !listeners?.length) {
+            if (!__classPrivateFieldGet(this, _MessageStream_catchingPromiseCreated, "f") && !listeners2?.length) {
               Promise.reject(error2);
             }
             __classPrivateFieldGet(this, _MessageStream_rejectConnectedPromise, "f").call(this, error2);
@@ -35994,14 +35994,14 @@ var init_client = __esm({
         getUserAgent() {
           return `Anthropic/JS ${VERSION2}`;
         }
-        makeStatusError(status, error2, message, headers, options) {
+        makeStatusError(status2, error2, message, headers, options) {
           const body = error2 ?? {};
           const errorCode = body.error?.details?.error_code;
-          const errorClass = typeof errorCode === "string" ? ERROR_CODE_CLASSES.get(`${status} ${errorCode}`) : void 0;
+          const errorClass = typeof errorCode === "string" ? ERROR_CODE_CLASSES.get(`${status2} ${errorCode}`) : void 0;
           if (errorClass) {
-            return new errorClass(status, error2, message, headers, void 0, options);
+            return new errorClass(status2, error2, message, headers, void 0, options);
           }
-          return APIError.generate(status, error2, message, headers, options);
+          return APIError.generate(status2, error2, message, headers, options);
         }
         buildURL(path3, query, defaultBaseURL) {
           const baseURL = !__classPrivateFieldGet(this, _BaseAnthropic_instances, "m", _BaseAnthropic_baseURLOverridden).call(this) && defaultBaseURL || this.baseURL;
@@ -53307,42 +53307,42 @@ var require_fast_uri = /* @__PURE__ */ __commonJSMin(((exports, module) => {
     schemelessOptions.skipEscape = true;
     return serialize2(resolved, schemelessOptions);
   }
-  function resolveComponent(base, relative, options, skipNormalization) {
+  function resolveComponent(base, relative2, options, skipNormalization) {
     const target = {};
     if (!skipNormalization) {
       base = parse2(serialize2(base, options), options);
-      relative = parse2(serialize2(relative, options), options);
+      relative2 = parse2(serialize2(relative2, options), options);
     }
     options = options || {};
-    if (!options.tolerant && relative.scheme) {
-      target.scheme = relative.scheme;
-      target.userinfo = relative.userinfo;
-      target.host = relative.host;
-      target.port = relative.port;
-      target.path = removeDotSegments(relative.path || "");
-      target.query = relative.query;
+    if (!options.tolerant && relative2.scheme) {
+      target.scheme = relative2.scheme;
+      target.userinfo = relative2.userinfo;
+      target.host = relative2.host;
+      target.port = relative2.port;
+      target.path = removeDotSegments(relative2.path || "");
+      target.query = relative2.query;
     } else {
-      if (relative.userinfo !== void 0 || relative.host !== void 0 || relative.port !== void 0) {
-        target.userinfo = relative.userinfo;
-        target.host = relative.host;
-        target.port = relative.port;
-        target.path = removeDotSegments(relative.path || "");
-        target.query = relative.query;
+      if (relative2.userinfo !== void 0 || relative2.host !== void 0 || relative2.port !== void 0) {
+        target.userinfo = relative2.userinfo;
+        target.host = relative2.host;
+        target.port = relative2.port;
+        target.path = removeDotSegments(relative2.path || "");
+        target.query = relative2.query;
       } else {
-        if (!relative.path) {
+        if (!relative2.path) {
           target.path = base.path;
-          if (relative.query !== void 0) target.query = relative.query;
+          if (relative2.query !== void 0) target.query = relative2.query;
           else target.query = base.query;
         } else {
-          if (relative.path[0] === "/") target.path = removeDotSegments(relative.path);
+          if (relative2.path[0] === "/") target.path = removeDotSegments(relative2.path);
           else {
             const baseHasAuthority = base.userinfo !== void 0 || base.host !== void 0 || base.port !== void 0;
-            if (baseHasAuthority && !base.path) target.path = "/" + relative.path;
-            else if (!base.path) target.path = relative.path;
-            else target.path = base.path.slice(0, base.path.lastIndexOf("/") + 1) + relative.path;
+            if (baseHasAuthority && !base.path) target.path = "/" + relative2.path;
+            else if (!base.path) target.path = relative2.path;
+            else target.path = base.path.slice(0, base.path.lastIndexOf("/") + 1) + relative2.path;
             target.path = base.scheme === void 0 && !baseHasAuthority && target.path[0] !== "/" ? removeDotSegmentsRelative(target.path) : removeDotSegments(target.path);
           }
-          target.query = relative.query;
+          target.query = relative2.query;
         }
         target.userinfo = base.userinfo;
         target.host = base.host;
@@ -53350,7 +53350,7 @@ var require_fast_uri = /* @__PURE__ */ __commonJSMin(((exports, module) => {
       }
       target.scheme = base.scheme;
     }
-    target.fragment = relative.fragment;
+    target.fragment = relative2.fragment;
     return target;
   }
   function equal(uriA, uriB, options) {
@@ -59839,6 +59839,11 @@ import { appendFileSync as appendFileSync2, existsSync as existsSync2, mkdirSync
 import { join as join2 } from "node:path";
 var who = (e) => e.agent ? `${e.author} (${e.agent})` : e.author;
 var currentAgent;
+var getAgent = () => currentAgent;
+var listeners = [];
+function onAppend(fn) {
+  listeners.push(fn);
+}
 function setAgent(agent) {
   currentAgent = agent;
 }
@@ -59867,6 +59872,12 @@ function append(root, body, now = /* @__PURE__ */ new Date()) {
     ...body
   };
   appendFileSync2(logPath(root), JSON.stringify(event) + "\n");
+  for (const fn of listeners) {
+    try {
+      fn(root, event);
+    } catch {
+    }
+  }
   return event;
 }
 function readEvents(root) {
@@ -59951,38 +59962,434 @@ function replay(events2) {
 }
 var loadState = (root) => replay(readEvents(root));
 
+// src/room.ts
+import { randomBytes as randomBytes2 } from "node:crypto";
+import { appendFileSync as appendFileSync3, existsSync as existsSync3, mkdirSync as mkdirSync2, readFileSync as readFileSync3, renameSync, rmSync, writeFileSync } from "node:fs";
+import { join as join3, relative, isAbsolute } from "node:path";
+
+// relay/hosted.json
+var hosted_default = {
+  url: "https://jvcwnllfbtyxsegnxsef.supabase.co",
+  key: "sb_publishable_0vOhyurQYFiJ4CJY3z3kiQ_4uh6rfUV",
+  note: "The hosted War Room relay. The key is a Supabase publishable key: safe to ship, it can only call the three room functions in supabase/rooms.sql."
+};
+
+// src/room.ts
+var HOSTED_RELAY = { url: hosted_default.url, key: hosted_default.key };
+var DEFAULT_SHARE = { prompts: true, replies: true, files: true };
+var localDir = (root) => join3(root, ".warroom", "local");
+var roomFile = (root) => join3(localDir(root), "room.json");
+var feedFile = (root) => join3(localDir(root), "feed.jsonl");
+var outboxFile = (root) => join3(localDir(root), "outbox.jsonl");
+function ensureLocal(root) {
+  mkdirSync2(localDir(root), { recursive: true });
+  const ignore = join3(localDir(root), ".gitignore");
+  if (!existsSync3(ignore)) writeFileSync(ignore, "# War Room: your room membership and live feed cache. Not shared through git.\n*\n");
+}
+function readRoom(root) {
+  try {
+    const c = JSON.parse(readFileSync3(roomFile(root), "utf8"));
+    return c && c.code ? { ...c, share: { ...DEFAULT_SHARE, ...c.share || {} } } : null;
+  } catch {
+    return null;
+  }
+}
+function writeRoom(root, c) {
+  ensureLocal(root);
+  writeFileSync(roomFile(root), JSON.stringify(c, null, 2) + "\n");
+}
+function patchRoom(root, patch) {
+  const c = readRoom(root);
+  if (!c) return null;
+  const next = { ...c, ...patch(c) };
+  writeRoom(root, next);
+  return next;
+}
+var normalizeCode = (code) => code.toUpperCase().replace(/[^A-Z0-9]/g, "");
+var SECRETS = [
+  /-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?(-----END [A-Z ]*PRIVATE KEY-----|$)/g,
+  /\b(sk|pk|rk)[-_](live|test|proj|ant)?[-_]?[A-Za-z0-9_-]{12,}/g,
+  /\b(ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{20,}/g,
+  /\bgithub_pat_[A-Za-z0-9_]{20,}/g,
+  /\bxox[abposr]-[A-Za-z0-9-]{10,}/g,
+  /\bAKIA[0-9A-Z]{16}\b/g,
+  /\bAIza[0-9A-Za-z_-]{30,}/g,
+  /\bsb_(secret|publishable)_[A-Za-z0-9_-]{10,}/g,
+  /\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{5,}/g,
+  /\b[a-z][a-z0-9+.-]*:\/\/[^\s:@/]+:[^\s@/]+@/gi,
+  // credentials in URLs
+  /\b(password|passwd|pwd|secret|token|api[_-]?key|access[_-]?key|auth)\b(\s*[:=]\s*|\s+is\s+)("[^"]*"|'[^']*'|\S+)/gi,
+  /\b[A-Fa-f0-9]{32,}\b/g,
+  /\b[A-Za-z0-9+_-]{40,}={0,2}/g
+];
+function scrub(text2) {
+  let out = text2;
+  for (const re3 of SECRETS) {
+    out = out.replace(re3, (m, ...groups) => {
+      if (/^(password|passwd|pwd|secret|token|api|access|auth)/i.test(m) && typeof groups[1] === "string") {
+        return `${groups[0]}${groups[1]}[redacted]`;
+      }
+      return "[redacted]";
+    });
+  }
+  return out;
+}
+function gist(text2, max = 180) {
+  const cleaned = text2.replace(/```[\s\S]*?(```|$)/g, " [code] ").replace(/<[^>\n]{1,40}>[\s\S]*?<\/[^>\n]{1,40}>/g, " ").replace(/\s+/g, " ").trim();
+  const safe = scrub(cleaned);
+  if (safe.length <= max) return safe;
+  const cut = safe.slice(0, max);
+  const stop2 = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf("? "), cut.lastIndexOf("! "));
+  return (stop2 > max * 0.5 ? cut.slice(0, stop2 + 1) : cut.replace(/\s+\S*$/, "")) + (stop2 > max * 0.5 ? "" : "\u2026");
+}
+function relayFor(root) {
+  const room = root ? readRoom(root) : null;
+  const url2 = process.env.WARROOM_RELAY_URL || room?.relay || HOSTED_RELAY.url;
+  const key = process.env.WARROOM_RELAY_KEY || room?.key || (url2 === HOSTED_RELAY.url ? HOSTED_RELAY.key : void 0);
+  return url2 ? { url: url2.replace(/\/+$/, ""), key: key || void 0 } : null;
+}
+var RelayError = class extends Error {
+};
+async function rpc(relay, fn, args, timeoutMs = 4e3) {
+  const headers = { "content-type": "application/json" };
+  if (relay.key) {
+    headers.apikey = relay.key;
+    if (relay.key.startsWith("eyJ")) headers.authorization = `Bearer ${relay.key}`;
+  }
+  let res;
+  try {
+    res = await fetch(`${relay.url}/rest/v1/rpc/${fn}`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify(args),
+      signal: AbortSignal.timeout(timeoutMs)
+    });
+  } catch (err) {
+    throw new RelayError(`Can't reach the War Room relay at ${relay.url} (${err.message}).`);
+  }
+  const body = await res.text();
+  if (!res.ok) {
+    let message = body;
+    try {
+      message = JSON.parse(body).message || body;
+    } catch {
+    }
+    throw new RelayError(message || `Relay answered ${res.status}.`);
+  }
+  return body ? JSON.parse(body) : null;
+}
+var relayCreate = (relay, name) => rpc(relay, "warroom_create", { p_name: name ?? null });
+var relayPush = (relay, code, events2) => rpc(relay, "warroom_push", { p_code: code, p_events: events2 });
+var relayPull = (relay, code, after, limit2 = 200) => rpc(relay, "warroom_pull", { p_code: code, p_after: after, p_limit: limit2 });
+function readFeed(root) {
+  if (!existsSync3(feedFile(root))) return [];
+  const out = [];
+  for (const line of readFileSync3(feedFile(root), "utf8").split("\n")) {
+    if (!line.trim()) continue;
+    try {
+      out.push(JSON.parse(line));
+    } catch {
+    }
+  }
+  return out;
+}
+function addToFeed(root, events2) {
+  if (!events2.length) return;
+  ensureLocal(root);
+  appendFileSync3(feedFile(root), events2.map((e) => JSON.stringify(e)).join("\n") + "\n");
+  const all = readFeed(root);
+  if (all.length > 800) writeFileSync(feedFile(root), all.slice(-500).map((e) => JSON.stringify(e)).join("\n") + "\n");
+}
+function enqueue(root, event) {
+  const room = readRoom(root);
+  if (!room) return;
+  ensureLocal(root);
+  appendFileSync3(outboxFile(root), JSON.stringify({ ...event, member: room.member }) + "\n");
+}
+function activity(root, kind, body = {}, agent, now = /* @__PURE__ */ new Date()) {
+  const e = {
+    id: `a-${randomBytes2(4).toString("hex")}`,
+    type: "activity",
+    kind,
+    author: author(root),
+    ...agent ? { agent } : {},
+    ts: now.toISOString(),
+    ...body.text ? { text: scrub(body.text) } : {},
+    ...body.files?.length ? { files: body.files.slice(0, 10) } : {}
+  };
+  enqueue(root, e);
+  return e;
+}
+async function flush(root) {
+  const room = readRoom(root);
+  const relay = relayFor(root);
+  if (!room || !relay || !existsSync3(outboxFile(root))) return 0;
+  const claimed = `${outboxFile(root)}.${process.pid}.${Date.now()}`;
+  try {
+    renameSync(outboxFile(root), claimed);
+  } catch {
+    return 0;
+  }
+  const events2 = readFileSync3(claimed, "utf8").split("\n").filter((l) => l.trim()).flatMap((l) => {
+    try {
+      return [JSON.parse(l)];
+    } catch {
+      return [];
+    }
+  });
+  try {
+    for (let i = 0; i < events2.length; i += 50) await relayPush(relay, room.code, events2.slice(i, i + 50));
+    rmSync(claimed, { force: true });
+    return events2.length;
+  } catch (err) {
+    appendFileSync3(outboxFile(root), readFileSync3(claimed, "utf8"));
+    rmSync(claimed, { force: true });
+    throw err;
+  }
+}
+onAppend(enqueue);
+var DURABLE = /* @__PURE__ */ new Set(["kickoff", "progress", "decision", "check", "conflict", "resolution", "owner", "blocker", "unblock", "goal", "supersede"]);
+async function pull(root) {
+  const room = readRoom(root);
+  const relay = relayFor(root);
+  if (!room || !relay) return [];
+  const fresh = [];
+  let cursor = room.cursor;
+  for (let page = 0; page < 20; page++) {
+    const rows = await relayPull(relay, room.code, cursor, 200);
+    for (const r of rows)
+      fresh.push({
+        ...r.event,
+        id: r.event?.id || `a-r${r.seq}`,
+        author: r.event?.author || "Project room",
+        ts: r.event?.ts || (/* @__PURE__ */ new Date()).toISOString(),
+        seq: r.seq
+      });
+    if (rows.length) cursor = rows[rows.length - 1].seq;
+    if (rows.length < 200) break;
+  }
+  if (!fresh.length) return [];
+  const known = new Set(readEvents(root).map((e) => e.id));
+  const toLog = fresh.filter((e) => DURABLE.has(e.type) && !known.has(e.id) && e.member !== room.member);
+  if (toLog.length) {
+    mkdirSync2(join3(root, ".warroom"), { recursive: true });
+    appendFileSync3(
+      logPath(root),
+      toLog.map(({ member: _m, seq: _s, ...e }) => JSON.stringify(e)).join("\n") + "\n"
+    );
+  }
+  addToFeed(root, fresh);
+  patchRoom(root, (c) => ({ cursor: Math.max(c.cursor, cursor) }));
+  return fresh;
+}
+async function sync(root) {
+  if (!readRoom(root)) return { fresh: [] };
+  let error2;
+  try {
+    await flush(root);
+  } catch (err) {
+    error2 = err.message;
+  }
+  try {
+    return { fresh: await pull(root), error: error2 };
+  } catch (err) {
+    return { fresh: [], error: err.message };
+  }
+}
+async function create(root, agent, relayUrl) {
+  const relay = relayUrl ? { url: relayUrl.replace(/\/+$/, "") } : relayFor();
+  if (!relay) throw new RelayError(NO_RELAY);
+  const code = await relayCreate(relay, author(root));
+  return join_(root, code, relay, agent);
+}
+async function joinRoom(root, code, agent, relayUrl) {
+  const relay = relayUrl ? { url: relayUrl.replace(/\/+$/, "") } : relayFor();
+  if (!relay) throw new RelayError(NO_RELAY);
+  return join_(root, normalizeCode(code), relay, agent);
+}
+async function join_(root, code, relay, agent) {
+  await relayPull(relay, code, 0, 1);
+  const previous = readRoom(root);
+  const config2 = {
+    code,
+    relay: relay.url,
+    ...relay.key && relay.key !== HOSTED_RELAY.key ? { key: relay.key } : {},
+    member: previous?.code === code ? previous.member : `m-${randomBytes2(4).toString("hex")}`,
+    joined: (/* @__PURE__ */ new Date()).toISOString(),
+    cursor: 0,
+    seen: 0,
+    share: previous?.share ?? DEFAULT_SHARE
+  };
+  writeRoom(root, config2);
+  rmSync(feedFile(root), { force: true });
+  for (const e of readEvents(root)) enqueue(root, e);
+  activity(root, "join", { text: "joined the room" }, agent);
+  await flush(root);
+  await pull(root);
+  patchRoom(root, (c) => ({ seen: c.cursor }));
+  return readRoom(root);
+}
+async function leave(root, agent) {
+  const room = readRoom(root);
+  if (!room) return null;
+  activity(root, "leave", { text: "left the room" }, agent);
+  try {
+    await flush(root);
+  } catch {
+  }
+  for (const f of [roomFile(root), feedFile(root), outboxFile(root)]) rmSync(f, { force: true });
+  return room.code;
+}
+var NO_RELAY = "No War Room relay is set up. Ask a teammate to run `npx -y github:JadElayan/warroom-ai relay` and set WARROOM_RELAY_URL to the address it prints, or pass it to create/join.";
+var ago = (ts, now) => {
+  const m = Math.max(0, Math.round((now - Date.parse(ts)) / 6e4));
+  return m < 1 ? "just now" : m < 60 ? `${m}m ago` : `${Math.round(m / 60)}h ago`;
+};
+function describe2(e, decisions) {
+  const by = who(e);
+  switch (e.type) {
+    case "activity":
+      switch (e.kind) {
+        case "status":
+          return `${by} is working on: ${e.text}`;
+        case "prompt":
+          return `${by} asked their agent: "${e.text}"`;
+        case "edit":
+          return `${by} edited ${(e.files || []).join(", ")}`;
+        case "done":
+          return `${by}'s agent finished: ${e.text}`;
+        case "join":
+          return `${by} joined the room`;
+        case "leave":
+          return `${by} left the room`;
+      }
+      return `${by}: ${e.text ?? ""}`;
+    case "decision":
+      return `${by} decided${e.area ? ` (${e.area})` : ""}: ${e.text} [${e.id}]`;
+    case "conflict": {
+      const a = decisions?.get(e.decision_a)?.text ?? e.decision_a;
+      const b = decisions?.get(e.decision_b)?.text ?? e.decision_b;
+      return `CONFLICT ${e.id}: ${e.reason} ("${a}" vs "${b}"). Settle with /warroom:resolve ${e.id} A|B|other`;
+    }
+    case "resolution":
+      return `${by} resolved conflict ${e.conflict_id} (${e.choice})`;
+    case "owner":
+      return `${by} set owner: ${e.person} owns ${e.area}`;
+    case "blocker":
+      return `${by} is blocked: ${e.text} [${e.id}]`;
+    case "unblock":
+      return `${by} cleared blocker ${e.blocker_id}`;
+    case "goal":
+      return `${by} set the goal: ${e.text}`;
+    case "supersede":
+      return `${by} replaced decision ${e.replaces} with ${e.decision_id}`;
+    default:
+      return "";
+  }
+}
+function teammatesNow(feed, member, now = Date.now()) {
+  const people = /* @__PURE__ */ new Map();
+  for (const e of feed) {
+    if (e.member === member || !e.member) continue;
+    const key = who(e);
+    const p = people.get(key) ?? { who: key, last: e.ts, files: [] };
+    if (e.ts > p.last) p.last = e.ts;
+    if (e.type === "activity") {
+      if (e.kind === "status" || e.kind === "prompt") p.working = e.text;
+      if (e.kind === "edit") p.files = [.../* @__PURE__ */ new Set([...e.files || [], ...p.files])].slice(0, 5);
+      if (e.kind === "leave") people.delete(key);
+      else people.set(key, p);
+    } else people.set(key, p);
+  }
+  return [...people.values()].filter((p) => now - Date.parse(p.last) < 3 * 36e5).sort((a, b) => b.last.localeCompare(a.last)).map((p) => ({ ...p, ago: ago(p.last, now) }));
+}
+function renderNow(feed, member, now = Date.now()) {
+  const people = teammatesNow(feed, member, now);
+  if (!people.length) return ["No teammates active in the last 3 hours."];
+  return people.map(
+    (p) => `- ${p.who} (${p.ago}): ${p.working ? `working on "${p.working}"` : "active"}${p.files.length ? `; editing ${p.files.join(", ")}` : ""}`
+  );
+}
+function unseen(root, limit2 = 15) {
+  const room = readRoom(root);
+  if (!room) return { lines: [], latest: 0 };
+  const decisions = new Map(readEvents(root).flatMap((e) => e.type === "decision" ? [[e.id, e]] : []));
+  const events2 = readFeed(root).filter((e) => (e.seq ?? 0) > room.seen && e.member !== room.member && e.type !== "check");
+  const latest = Math.max(room.seen, ...readFeed(root).map((e) => e.seq ?? 0));
+  const lines = [];
+  let lastEditBy = "";
+  for (const e of events2) {
+    if (e.type === "activity" && e.kind === "edit") {
+      if (lastEditBy === who(e)) {
+        const prev = lines.pop();
+        const files = /* @__PURE__ */ new Set([...prev.replace(/^.* edited /, "").split(", "), ...e.files || []]);
+        lines.push(`${who(e)} edited ${[...files].slice(0, 8).join(", ")}`);
+        continue;
+      }
+      lastEditBy = who(e);
+    } else lastEditBy = "";
+    const line = describe2(e, decisions);
+    if (line) lines.push(line);
+  }
+  const shown = lines.slice(-limit2);
+  if (lines.length > shown.length) shown.unshift(`(${lines.length - shown.length} earlier updates not shown)`);
+  return { lines: shown, latest };
+}
+function markSeen(root, seq) {
+  patchRoom(root, (c) => ({ seen: Math.max(c.seen, seq) }));
+}
+function sharingSummary(share2) {
+  const on = [
+    "a one-line status when your agent sets one",
+    share2.prompts ? "a short gist of each prompt you send (first sentence or two, code and secrets stripped)" : null,
+    share2.files ? "the names of files your agent edits (paths only, never contents)" : null,
+    share2.replies ? "a one-line gist of what your agent finished" : null,
+    "every War Room decision, owner, blocker, goal and conflict"
+  ].filter(Boolean);
+  const off = [
+    !share2.prompts ? "prompts" : null,
+    !share2.files ? "file names" : null,
+    !share2.replies ? "reply gists" : null
+  ].filter(Boolean);
+  return [
+    `Shared with the room: ${on.join("; ")}.`,
+    "Never shared: full transcripts, code, file contents, tool output, or anything that looks like a key or password.",
+    off.length ? `Turned off: ${off.join(", ")}.` : "Turn any of these off with /warroom:live share prompts off (Codex: $war-room live share prompts off)."
+  ].join("\n");
+}
+
 // src/rooms.ts
 import { createHash, randomUUID as randomUUID2 } from "node:crypto";
-import { existsSync as existsSync4, mkdirSync as mkdirSync3, readFileSync as readFileSync4, renameSync as renameSync2, writeFileSync as writeFileSync2 } from "node:fs";
+import { existsSync as existsSync5, mkdirSync as mkdirSync4, readFileSync as readFileSync5, renameSync as renameSync3, writeFileSync as writeFileSync3 } from "node:fs";
 import { homedir as homedir2 } from "node:os";
 import { execFileSync as execFileSync2 } from "node:child_process";
-import { basename, dirname, join as join4, resolve } from "node:path";
+import { basename, dirname, join as join5, resolve } from "node:path";
 
 // src/room-repository.ts
-import { existsSync as existsSync3, readFileSync as readFileSync3, mkdirSync as mkdirSync2, writeFileSync, renameSync } from "node:fs";
+import { existsSync as existsSync4, readFileSync as readFileSync4, mkdirSync as mkdirSync3, writeFileSync as writeFileSync2, renameSync as renameSync2 } from "node:fs";
 import { homedir } from "node:os";
-import { join as join3 } from "node:path";
+import { join as join4 } from "node:path";
 import { randomUUID } from "node:crypto";
-var links = () => join3(process.env.WARROOM_DATA || join3(homedir(), ".warroom-projects"), "repositories");
+var links = () => join4(process.env.WARROOM_DATA || join4(homedir(), ".warroom-projects"), "repositories");
 function linkRepository(room, root) {
   if (!/^[a-f0-9]{16}$/.test(room)) throw new Error("Invalid room ID.");
-  mkdirSync2(links(), { recursive: true, mode: 448 });
-  const file = join3(links(), room + ".json");
+  mkdirSync3(links(), { recursive: true, mode: 448 });
+  const file = join4(links(), room + ".json");
   const temp = file + "." + randomUUID();
-  writeFileSync(temp, JSON.stringify(root), { mode: 384 });
-  renameSync(temp, file);
+  writeFileSync2(temp, JSON.stringify(root), { mode: 384 });
+  renameSync2(temp, file);
 }
 
 // src/rooms.ts
 var response = (value) => ({ content: [{ type: "text", text: typeof value === "string" ? value : JSON.stringify(value) }] });
 function bindingFile(root) {
   const hash = createHash("sha256").update(resolve(root)).digest("hex");
-  return join4(process.env.WARROOM_CONNECTIONS || join4(homedir2(), ".warroom-connections"), hash + ".json");
+  return join5(process.env.WARROOM_CONNECTIONS || join5(homedir2(), ".warroom-connections"), hash + ".json");
 }
 function readBinding(root) {
   const file = bindingFile(root);
-  if (!existsSync4(file)) throw new Error("Start or join a project with /warroom:room first.");
-  return JSON.parse(readFileSync4(file, "utf8"));
+  if (!existsSync5(file)) throw new Error("Start or join a project with /warroom:room first.");
+  return JSON.parse(readFileSync5(file, "utf8"));
 }
 async function request(origin, path3, body, token) {
   const result = await fetch(origin + "/api/rooms" + path3, {
@@ -60026,7 +60433,7 @@ function registerRooms(server, root) {
   }, async (args) => {
     const dir = root(), file = bindingFile(dir);
     let binding;
-    if (existsSync4(file) && !args.switch_room) {
+    if (existsSync5(file) && !args.switch_room) {
       binding = readBinding(dir);
       const invited = args.invite ? new URL(args.invite) : void 0;
       const differentRoom = invited && (invited.origin !== binding.origin || new URLSearchParams(invited.hash.slice(1)).get("room") !== binding.room);
@@ -60041,10 +60448,10 @@ function registerRooms(server, root) {
       const person = args.person || author(dir);
       const session = args.invite ? await request(url2.origin, "/" + id + "/join", { invite: params.get("invite"), person }) : await request(url2.origin, "", { person, name: args.name || args.goal.slice(0, 64), goal: args.goal, deadline: args.deadline, repo: args.repo, template: args.template || "empty" });
       binding = { origin: url2.origin, room: session.room, member: session.member, token: session.token };
-      mkdirSync3(dirname(file), { recursive: true, mode: 448 });
+      mkdirSync4(dirname(file), { recursive: true, mode: 448 });
       const temp = file + "." + randomUUID2();
-      writeFileSync2(temp, JSON.stringify(binding), { mode: 384 });
-      renameSync2(temp, file);
+      writeFileSync3(temp, JSON.stringify(binding), { mode: 384 });
+      renameSync3(temp, file);
     }
     if (args.share_repository) {
       if (!["127.0.0.1", "localhost", "[::1]"].includes(new URL(binding.origin).hostname)) throw new Error("Link the repository from a checkout on the room host.");
@@ -60068,10 +60475,96 @@ function registerRooms(server, root) {
   });
 }
 
+// src/roomtools.ts
+var share = (code) => `Teammates join with:  /warroom:join ${code}   (Codex: $war-room join ${code})`;
+async function create2(root, agent, relay) {
+  try {
+    const c = await create(root, agent, relay);
+    return [
+      `Created live room ${c.code}.`,
+      share(c.code),
+      "",
+      sharingSummary(c.share)
+    ].join("\n");
+  } catch (err) {
+    return `Could not create a room: ${err.message}`;
+  }
+}
+async function join6(root, code, agent, relay) {
+  if (!normalizeCode(code)) return "Give the room code, such as /warroom:join K7Q2XM.";
+  try {
+    const c = await joinRoom(root, code, agent, relay);
+    const feed = readFeed(root);
+    return [
+      `Joined live room ${c.code}. Teammates' updates now reach this agent as they happen.`,
+      "",
+      "Right now:",
+      ...renderNow(feed, c.member),
+      "",
+      sharingSummary(c.share)
+    ].join("\n");
+  } catch (err) {
+    const msg = err.message;
+    return /not found/i.test(msg) ? `No room ${normalizeCode(code)}. Check the code with whoever created it.` : `Could not join: ${msg}`;
+  }
+}
+async function leave2(root, agent) {
+  const code = await leave(root, agent);
+  return code ? `Left room ${code}. Decisions stay in .warroom/log.jsonl; share them through git as before.` : "You're not in a live room.";
+}
+async function status(root, text2, agent) {
+  const c = readRoom(root);
+  if (!c) return "Not in a live room, so the status was not shared. Create one with /warroom:create or join with /warroom:join CODE.";
+  const e = activity(root, "status", { text: gist(text2, 200) }, agent);
+  const { error: error2 } = await sync(root);
+  return error2 ? `Status queued for room ${c.code} (relay unreachable, it will be sent later): ${e.text}` : `Shared with room ${c.code}: ${e.text}`;
+}
+async function show(root, opts = {}) {
+  let c = readRoom(root);
+  if (!c) return "Not in a live room. Create one with /warroom:create, or join a teammate's with /warroom:join CODE.";
+  if (opts.share && Object.keys(opts.share).length) {
+    c = { ...c, share: { ...c.share, ...opts.share } };
+    writeRoom(root, c);
+  }
+  const { error: error2 } = await sync(root);
+  const feed = readFeed(root);
+  const decisions = new Map(readEvents(root).flatMap((e) => e.type === "decision" ? [[e.id, e]] : []));
+  const recent = feed.filter((e) => e.type !== "check").slice(-(opts.limit ?? 20)).map((e) => `- ${e.ts.slice(11, 16)} ${describe2(e, decisions)}`);
+  markSeen(root, Math.max(0, ...feed.map((e) => e.seq ?? 0)));
+  return [
+    `# Live room ${c.code}`,
+    share(c.code),
+    ...error2 ? [`(Relay unreachable right now: ${error2} Showing the last known feed.)`] : [],
+    "",
+    "## Right now",
+    ...renderNow(feed, c.member),
+    "",
+    "## Recent",
+    ...recent.length ? recent : ["Nothing yet."],
+    "",
+    "## Privacy",
+    sharingSummary(c.share)
+  ].join("\n");
+}
+async function briefSection(root) {
+  const c = readRoom(root);
+  if (!c) return "";
+  const { error: error2 } = await sync(root);
+  const { lines, latest } = unseen(root, 10);
+  markSeen(root, latest);
+  return [
+    "",
+    `## Live room ${c.code}`,
+    ...error2 ? [`Relay unreachable: ${error2}`] : [],
+    ...renderNow(readFeed(root), c.member),
+    ...lines.length ? ["", "New since last look:", ...lines.map((l) => `- ${l}`)] : []
+  ].join("\n");
+}
+
 // src/check.ts
 init_sdk();
-import { existsSync as existsSync5, readFileSync as readFileSync5 } from "node:fs";
-import { join as join5 } from "node:path";
+import { existsSync as existsSync6, readFileSync as readFileSync6 } from "node:fs";
+import { join as join7 } from "node:path";
 import { fileURLToPath } from "node:url";
 var VERDICT_SCHEMA = {
   type: "object",
@@ -60087,17 +60580,17 @@ var VERDICT_SCHEMA = {
 var MAX_EARLIER = 150;
 var PROMPT_PATH = fileURLToPath(new URL("../prompts/conflict-check.md", import.meta.url));
 function loadPrompt(path3 = PROMPT_PATH) {
-  const raw = readFileSync5(path3, "utf8").replace(/\r\n/g, "\n");
+  const raw = readFileSync6(path3, "utf8").replace(/\r\n/g, "\n");
   const [head, ...rest] = raw.split("\n---\n");
   const version2 = head.match(/version:\s*(\S+)/)?.[1] ?? "unknown";
   return { version: version2, system: rest.join("\n---\n").trim() };
 }
 function loadConfig(root) {
-  const path3 = join5(root, ".warroom", "config.json");
+  const path3 = join7(root, ".warroom", "config.json");
   let file = {};
-  if (existsSync5(path3)) {
+  if (existsSync6(path3)) {
     try {
-      file = JSON.parse(readFileSync5(path3, "utf8"));
+      file = JSON.parse(readFileSync6(path3, "utf8"));
     } catch {
     }
   }
@@ -60389,8 +60882,12 @@ function brief(root) {
 
 // src/server.ts
 var text = (t) => ({ content: [{ type: "text", text: t }] });
+async function live(root, t) {
+  await sync(root);
+  return text(t);
+}
 serveStdio(() => {
-  const server = new McpServer({ name: "warroom", version: "1.2.0" }, { capabilities: { tools: {} } });
+  const server = new McpServer({ name: "warroom", version: "1.3.0" }, { capabilities: { tools: {} } });
   const root = () => {
     setAgent(agentName(server.server.getClientVersion()?.name));
     return repoRoot();
@@ -60405,7 +60902,11 @@ serveStdio(() => {
         source: _enum(["decide", "agent"]).optional().describe("agent when you log something a teammate told you, decide for /decide")
       })
     },
-    async ({ text: t, area, source }) => text(await decide(root(), t, area, source))
+    async ({ text: t, area, source }) => {
+      const r = root();
+      await sync(r);
+      return live(r, await decide(r, t, area, source));
+    }
   );
   server.registerTool(
     "record_check",
@@ -60419,7 +60920,10 @@ serveStdio(() => {
         conflicting_decision_id: string2().nullable().describe("The exact id of the earlier decision, or null")
       })
     },
-    async ({ decision_id, ...verdict }) => text(recordCheck(root(), decision_id, verdict))
+    async ({ decision_id, ...verdict }) => {
+      const r = root();
+      return live(r, await recordCheck(r, decision_id, verdict));
+    }
   );
   server.registerTool(
     "conflicts",
@@ -60427,7 +60931,11 @@ serveStdio(() => {
       description: "Check decisions that were never compared (for example ones pulled from teammates through git), then list unresolved conflicts.",
       inputSchema: object({})
     },
-    async () => text(await conflicts(root()))
+    async () => {
+      const r = root();
+      await sync(r);
+      return live(r, await conflicts(r));
+    }
   );
   server.registerTool(
     "resolve",
@@ -60439,7 +60947,10 @@ serveStdio(() => {
         text: string2().optional().describe("Required when choice is other")
       })
     },
-    async ({ id, choice, text: t }) => text(resolve2(root(), id, choice, t))
+    async ({ id, choice, text: t }) => {
+      const r = root();
+      return live(r, await resolve2(r, id, choice, t));
+    }
   );
   server.registerTool(
     "owner",
@@ -60447,7 +60958,10 @@ serveStdio(() => {
       description: "Assign an owner to an area of the project (area and person), or view owners (area only, or nothing for all).",
       inputSchema: object({ area: string2().optional(), person: string2().optional() })
     },
-    async ({ area, person }) => text(owner(root(), area, person))
+    async ({ area, person }) => {
+      const r = root();
+      return live(r, await owner(r, area, person));
+    }
   );
   server.registerTool(
     "blocked",
@@ -60455,7 +60969,10 @@ serveStdio(() => {
       description: "Log a blocker. Open blockers appear first in every brief.",
       inputSchema: object({ text: string2().min(1), area: string2().optional() })
     },
-    async ({ text: t, area }) => text(blocked(root(), t, area))
+    async ({ text: t, area }) => {
+      const r = root();
+      return live(r, await blocked(r, t, area));
+    }
   );
   server.registerTool(
     "unblock",
@@ -60463,7 +60980,10 @@ serveStdio(() => {
       description: "Clear an open blocker by its id (such as b-1a2b3c).",
       inputSchema: object({ id: string2() })
     },
-    async ({ id }) => text(unblock(root(), id))
+    async ({ id }) => {
+      const r = root();
+      return live(r, await unblock(r, id));
+    }
   );
   server.registerTool(
     "goal",
@@ -60471,7 +60991,10 @@ serveStdio(() => {
       description: "Set the project goal in one line, or read it when no text is given.",
       inputSchema: object({ text: string2().optional() })
     },
-    async ({ text: t }) => text(goal(root(), t))
+    async ({ text: t }) => {
+      const r = root();
+      return live(r, await goal(r, t));
+    }
   );
   server.registerTool(
     "brief",
@@ -60479,7 +61002,75 @@ serveStdio(() => {
       description: "Short project brief: blockers, goal, owners, open questions, recent decisions. Read it before making product or design changes.",
       inputSchema: object({})
     },
-    async () => text(brief(root()))
+    async () => {
+      const r = root();
+      const live2 = await briefSection(r);
+      return text(brief(r) + live2);
+    }
+  );
+  server.registerTool(
+    "live_create",
+    {
+      description: "Create a live War Room for the team and get a short code teammates join with. From then on every teammate's agent shares a distilled live feed (what each person is working on, files being edited, decisions, blockers, conflicts) in real time, not only through git.",
+      inputSchema: object({
+        relay: string2().optional().describe("Only for a self-hosted relay: its address, such as http://192.168.1.20:7422")
+      })
+    },
+    async ({ relay }) => {
+      const r = root();
+      return text(await create2(r, getAgent(), relay));
+    }
+  );
+  server.registerTool(
+    "live_join",
+    {
+      description: "Join a teammate's live War Room by its code (such as K7Q2XM).",
+      inputSchema: object({
+        code: string2().min(1),
+        relay: string2().optional().describe("Only for a self-hosted relay: its address")
+      })
+    },
+    async ({ code, relay }) => {
+      const r = root();
+      return text(await join6(r, code, getAgent(), relay));
+    }
+  );
+  server.registerTool(
+    "live_leave",
+    { description: "Leave the live War Room. The git log keeps working as before.", inputSchema: object({}) },
+    async () => {
+      const r = root();
+      return text(await leave2(r, getAgent()));
+    }
+  );
+  server.registerTool(
+    "live",
+    {
+      description: "Show the live War Room: who is working on what right now, the recent feed, and exactly what this person shares. Can also turn sharing of prompts, replies or file names on or off.",
+      inputSchema: object({
+        share_prompts: boolean2().optional(),
+        share_replies: boolean2().optional(),
+        share_files: boolean2().optional(),
+        limit: number2().int().min(1).max(100).optional()
+      })
+    },
+    async ({ share_prompts, share_replies, share_files, limit: limit2 }) => {
+      const share2 = Object.fromEntries(
+        Object.entries({ prompts: share_prompts, replies: share_replies, files: share_files }).filter(([, v]) => v !== void 0)
+      );
+      return text(await show(root(), { share: share2, limit: limit2 }));
+    }
+  );
+  server.registerTool(
+    "status",
+    {
+      description: "Tell the live room, in one short line, what you are working on now (for example 'Moving auth to Clerk, touching src/auth'). Call it when you start a substantial task. No code, no secrets.",
+      inputSchema: object({ text: string2().min(1).max(300) })
+    },
+    async ({ text: t }) => {
+      const r = root();
+      return text(await status(r, t, getAgent()));
+    }
   );
   const label = string2().trim().min(1).max(240);
   server.registerTool("kickoff", {
@@ -60498,13 +61089,13 @@ serveStdio(() => {
   server.registerTool("order_progress", {
     description: "Mark an assigned work order active before starting or done after verifying its acceptance criterion.",
     inputSchema: object({ id: label, status: _enum(["active", "done"]) })
-  }, async ({ id, status }) => {
+  }, async ({ id, status: status2 }) => {
     const dir = root();
     const order = loadState(dir).orders.get(id);
     if (!order) return text("Unknown work order. Read brief for current IDs.");
-    if (order.status === "done" || order.status === status) return text(`${id} is already ${order.status}.`);
-    append(dir, { type: "progress", order_id: id, status });
-    return text(`${id} \xB7 ${status} \xB7 ${order.title}`);
+    if (order.status === "done" || order.status === status2) return text(`${id} is already ${order.status}.`);
+    append(dir, { type: "progress", order_id: id, status: status2 });
+    return text(`${id} \xB7 ${status2} \xB7 ${order.title}`);
   });
   registerRooms(server, root);
   return server;

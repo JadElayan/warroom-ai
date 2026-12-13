@@ -121,6 +121,7 @@ else if (cmd === "agents-md") agentsMd();
 else if (cmd === "serve") await import("../dist/server.js");
 else if (cmd === "rooms") (await import("../rooms/server.js")).launch();
 else if (cmd === "dashboard") await (await import("../dashboard/server.js")).runCli(rest);
+else if (cmd === "relay") await (await import("../relay/server.js")).runCli(rest);
 else {
   console.log(`War Room ${version}: a shared team brain for AI coding agents.
 
@@ -131,7 +132,10 @@ Usage:
   npx -y github:JadElayan/warroom-ai agents-md          Add War Room rules to this repo's AGENTS.md
   npx -y github:JadElayan/warroom-ai serve              Run the MCP server on stdio (for any MCP client)
   npx -y github:JadElayan/warroom-ai dashboard          Open the live War Room dashboard for this repo
-                                                         (--demo for a simulated team, --port N, --no-open, --no-fetch)
+                                                         (--demo for a simulated team, --room CODE to watch a live room,
+                                                          --port N, --no-open, --no-fetch)
+  npx -y github:JadElayan/warroom-ai relay              Run your own live-room relay (no cloud account needed;
+                                                         --port N, --memory, --file path)
 
 Claude Code users install the plugin instead:
   /plugin marketplace add JadElayan/warroom-ai
