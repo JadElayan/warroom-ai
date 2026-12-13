@@ -201,7 +201,7 @@ function render(previousCount) {
 }
 async function update(body){await api("/"+room.id+"/act",body);await refresh(generation);}
 async function showConnect(){
-  modal("Connect your agent",`<label>In Claude Code with the War Room plugin, run this in your project<textarea readonly>/warroom:room Join ${esc(location.origin)}/#room=${room.id}&amp;invite=${room.invite} and link this repository to the dashboard.</textarea></label><p>Or generate a private setup command for your project. A new key replaces your previous agent connection.</p><label>Agent<select id="client"><option>Claude Code</option><option>Codex</option></select></label><label>Shell<select id="shell"><option>PowerShell</option><option>bash / zsh</option></select></label><button type="button" id="generate">Generate setup</button><div id="setup"></div>`,"",null);
+  modal("Connect your agent",`<label>In Claude Code with the War Room plugin, run this in your project<textarea readonly>/warroom:room Join ${esc(location.origin)}/#room=${room.id}&amp;invite=${room.invite}${/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?" and link this repository to the dashboard":""}.</textarea></label><p>Or generate a private setup command for your project. A new key replaces your previous agent connection.</p><label>Agent<select id="client"><option>Claude Code</option><option>Codex</option></select></label><label>Shell<select id="shell"><option>PowerShell</option><option>bash / zsh</option></select></label><button type="button" id="generate">Generate setup</button><div id="setup"></div>`,"",null);
   $("generate").onclick=async()=>{
     try {
       const {token}=await api("/"+room.id+"/pair",{}),url=location.origin+"/api/rooms/"+room.id+"/mcp";

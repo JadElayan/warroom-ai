@@ -29,7 +29,7 @@ Launch this checkout with `claude --plugin-dir .` from the repository root, then
 
 ## Open a project room
 
-Run `npm run rooms` from this checkout and open **http://127.0.0.1:7421**. Enter the goal and your name. The room name, deadline and repository are optional. Choose **Build & record a demo** to start with a preview, a shot list, and a recording that waits for the preview.
+Use the hosted board at **https://warroom-ai-flax.vercel.app**, or run your own with `npm run rooms` from this checkout and open **http://127.0.0.1:7421**. Enter the goal and your name. The room name, deadline and repository are optional. Choose **Build & record a demo** to start with a preview, a shot list, and a recording that waits for the preview.
 
 Use **Invite people** to bring teammates into the browser. For separate computers, run a single room host on a trusted network (PowerShell: `$env:WARROOM_HOST = '0.0.0.0'` before startup), then open its reachable LAN address on port 7421 before copying an invitation. A localhost link only works on the host computer. Use an HTTPS reverse proxy for remote teams. The host stores projects in `~/.warroom-projects`. Set `WARROOM_DATA` to choose a persistent directory and `PORT` to change the port. Run one server process per data directory. This prototype allows visitors to create rooms and uses private invite links for membership.
 
@@ -53,6 +53,40 @@ From a terminal or a setup script, one command does both: `claude plugin install
 Works for teams of any size, from two friends to a full hackathon crew. Decisions live in one file in your repo, `.warroom/log.jsonl`, shared through git. Add a **live room** (below) and teammates' agents see each other's work the moment it happens, with no push or pull. No account and no API key either way.
 
 **New here, or not technical?** Read [How War Room works, in plain words](docs/HOW-IT-WORKS.md). It explains the idea, the git words you'll see, a 2-minute setup, and what happens when two teammates disagree.
+
+## Get your team in a room (free, no API keys)
+
+Everything runs on free tiers. Live rooms relay through a free Supabase database, the shared project board at **https://warroom-ai-flax.vercel.app** runs on Vercel's free plan, and conflict checks run inside each teammate's own Claude Code or Codex, so nobody needs an `ANTHROPIC_API_KEY` (it stays optional, for a stricter server-side check).
+
+**1. Each teammate installs War Room once.**
+
+Claude Code, typed in Claude Code one line at a time:
+
+```
+/plugin marketplace add JadElayan/warroom-ai
+/plugin install warroom@warroom-ai
+```
+
+Codex, in a terminal (Node 20+), then restart Codex:
+
+```
+npx -y github:JadElayan/warroom-ai codex
+```
+
+On Windows PowerShell, use `npx.cmd -y github:JadElayan/warroom-ai codex` instead. Plain `npx` runs `npx.ps1`, which the default execution policy blocks ("running scripts is disabled on this system"); `npx.cmd` does the same thing without the script. The same goes for `npm.cmd`.
+
+**2. One person creates a room, everyone joins with the code.**
+
+| | Create | Join |
+| --- | --- | --- |
+| Claude Code | `/warroom:create` | `/warroom:join K7Q2XM` |
+| Codex | `$war-room create` | `$war-room join K7Q2XM` |
+
+From then on every agent sees what the others are working on, which files they're editing, and every decision, and clashing decisions are flagged as they happen. `/warroom:live` (Codex: `$war-room live`) shows the feed.
+
+**3. Optional: a shared board in the browser.** Open https://warroom-ai-flax.vercel.app, enter the goal and your name, and use **Invite people**. Teammates open the invite link. **Connect agent** prints a one-line `claude mcp add …` or `codex mcp add …` command that connects your agent straight to that board's work orders, with no plugin needed.
+
+**Keep secrets out.** A room code or invite link is the only key to a room: anyone who has it can read it. Share it like a meeting link, and don't paste passwords or API keys into prompts in a room (War Room also redacts the common ones before sharing).
 
 ## Start a team workflow
 
@@ -183,6 +217,8 @@ War Room works in OpenAI Codex (CLI, IDE extension and app) too, and Claude Code
 npx -y github:JadElayan/warroom-ai codex
 ```
 
+(Windows PowerShell: `npx.cmd -y github:JadElayan/warroom-ai codex`, because the default execution policy blocks `npx.ps1`.)
+
 Then restart Codex. It does three things:
 
 1. Copies the War Room server to `~/.warroom/`.
@@ -230,3 +266,7 @@ Try the plugin from a checkout without installing it: `claude --plugin-dir /path
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+## Hosting your own board
+
+The board at warroom-ai-flax.vercel.app is this repo deployed on Vercel's free plan: `vercel.json` builds the static app and serves `api/rooms.js`, which stores projects in Supabase through the functions in [supabase/projects.sql](supabase/projects.sql). To run your own copy, apply [supabase/rooms.sql](supabase/rooms.sql) then [supabase/projects.sql](supabase/projects.sql) to a free Supabase project, insert a random `host_secret` into `warroom_config` (see the end of projects.sql), and set three environment variables on the host: `SUPABASE_URL`, `SUPABASE_KEY` (the publishable key) and `WARROOM_HOST_SECRET`. No service-role key is needed. The same code also runs as a Cloudflare Worker (`wrangler.toml`).

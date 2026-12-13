@@ -11,3 +11,4 @@ run_worker_first = ["/api/*"]
 
 [vars]
 SUPABASE_URL = "https://jvcwnllfbtyxsegnxsef.supabase.co"
+# Secrets: wrangler secret put SUPABASE_KEY (publishable key) and WARROOM_HOST_SECRET
