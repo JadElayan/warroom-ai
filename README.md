@@ -19,6 +19,7 @@
 <p align="center">
   <a href="https://jadelayan.github.io/warroom-ai/"><b>Website</b></a> ·
   <a href="docs/HOW-IT-WORKS.md"><b>Plain-language guide</b></a> ·
+  <a href="REVIEW.md"><b>Project review brief</b></a> ·
   <a href="https://github.com/JadElayan/warroom-ai/releases/latest"><b>Latest release</b></a>
 </p>
 
