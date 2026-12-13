@@ -80,7 +80,10 @@
   .empty a { color: var(--fg); }
 
   /* ---------- the feed ---------- */
-  .feed { display: grid; grid-template-rows: auto 1fr auto; min-height: 0; background: var(--bg); }
+  .feed { display: grid; grid-template-rows: auto auto 1fr auto; min-height: 0; background: var(--bg); }
+  .orders { padding: 12px 16px; max-height: 30vh; overflow: auto; border-bottom: 1px solid var(--line); }
+  .orders summary { cursor: pointer; font-weight: 600; }
+  .orders p { margin: 8px 0; font-size: 14px; }
   .feed-head { display: flex; align-items: center; gap: 6px; padding: 12px 14px; border-bottom: 1px solid var(--line); }
   .feed-head h2 { white-space: nowrap; margin: 0 auto 0 4px; font: 500 11px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
   .chip { font: 500 11px/1 var(--mono); color: var(--muted); background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 6px 9px; cursor: pointer; }
@@ -127,6 +130,27 @@
   @media (max-width: 1000px) { main { grid-template-columns: 1fr; grid-template-rows: 55vh 1fr; } .room { border-right: 0; border-bottom: 1px solid var(--line); } .overseer { display: none; } }
   @media (max-width: 700px) { .stats .stat:nth-child(n+3) { display: none; } .proj { display: none; } }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+  /* The repo's room and its event history share one vertical axis. */
+  body { overflow:auto; }
+  .app { display:block; height:auto; }
+  header { min-height:56px; }
+  main { display:block; }
+  section.room { height:clamp(350px,57vh,610px); border:0; }
+  section.room::after { content:""; position:absolute; top:50%; bottom:0; left:50%; width:1px; background:var(--line); pointer-events:none; }
+  .core { z-index:2; }
+  .feed { display:flex; flex-direction:column; max-width:920px; margin:auto; }
+  .orders { order:2; }
+  .feed-foot { order:3; }
+  .feed-head { justify-content:center; flex-wrap:wrap; }
+  .feed-head h2 { margin:0 8px; }
+  .msgs { background:linear-gradient(var(--line),var(--line)) center/1px 100% no-repeat; overflow:visible; }
+  .msgs .msg { position:relative; width:calc(50% - 12px); border:1px solid var(--line); background:var(--panel); margin:12px 0; }
+  .msgs .msg.right-card { margin-left:auto; }
+  .msgs .msg::before { content:""; position:absolute; left:100%; top:22px; width:13px; border-top:1px solid var(--line2); }
+  .msgs .msg.right-card::before { left:auto; right:100%; }
+  .msgs .msg.conflict { border-color:#773030; }
+  .day { background:var(--bg); padding:5px; }
+  @media(max-width:650px){ .msg { grid-template-columns:1fr; } .msg .av { display:none; } }
 </style>
 </head>
 <body>
@@ -159,6 +183,9 @@
       <div class="empty" id="empty" hidden><div>Nothing here yet.<br>Start a live room with <code>/warroom:create</code>, log a decision with <code>/warroom:decide</code>, or tell Codex a decision.<br><br>Want to see it in action? <a href="?demo">Open the demo room</a>.</div></div>
     </section>
     <section class="feed" aria-label="Live feed">
+      <details class="orders" open><summary>Work orders</summary>
+        <div id="workOrders"><p>Ask your agent to kick off a team workflow.</p></div>
+      </details>
       <div class="feed-head">
         <h2>Live feed</h2>
         <button class="chip on" data-f="all">All</button>
@@ -244,6 +271,7 @@
 
   // ---------- state (mirrors src/log.ts replay) ----------
   const S = { events: [], byId: new Map(), decisions: new Map(), superseded: new Set(), owners: new Map(), blockers: new Map(), unblocked: new Set(), conflicts: new Map(), resolved: new Set(), goal: null };
+  const orders = new Map(), progress = new Map();
   function apply(e) {
     S.byId.set(e.id, e);
     switch (e.type) {
@@ -254,12 +282,26 @@
       case "unblock": S.unblocked.add(e.blocker_id); break;
       case "conflict": S.conflicts.set(e.id, e); break;
       case "resolution": S.resolved.add(e.conflict_id); break;
+      case "kickoff":
+        e.orders.forEach((order, i) => orders.set(`${e.id}/${i + 1}`, order));
+        S.goal = e;
+        break;
+      case "progress":
+        if (progress.get(e.order_id) !== "done") progress.set(e.order_id, e.status);
+        break;
       case "goal": S.goal = e; break;
     }
   }
   const openConflicts = () => [...S.conflicts.values()].filter((c) => !S.resolved.has(c.id));
 
   function refreshStats() {
+    if (orders.size) {
+      $("workOrders").replaceChildren(...Array.from(orders, ([id, order]) => {
+        const row = document.createElement("p");
+        row.textContent = `${progress.get(id) || "ready"} · ${order.assignee} · ${order.title} — ${order.acceptance}`;
+        return row;
+      }));
+    }
     const active = [...S.decisions.values()].filter((d) => !S.superseded.has(d.id)).length;
     const blk = [...S.blockers.values()].filter((b) => !S.unblocked.has(b.id)).length;
     const con = openConflicts();
@@ -297,6 +339,8 @@
   function describe(e) {
     switch (e.type) {
       case "decision": return { kind: e.source === "resolve" ? "settled" : "decided", html: `${esc(e.text)}${e.area ? `<span class="area">${esc(e.area)}</span>` : ""}`, bubble: e.text };
+      case "kickoff": return { kind: "kickoff", html: esc(e.text), bubble: "Workflow started" };
+      case "progress": return { kind: "order", html: esc(`${orders.get(e.order_id)?.title || e.order_id} · ${e.status}`), bubble: e.status };
       case "goal": return { kind: "set the goal", html: esc(e.text), bubble: "Goal: " + e.text };
       case "owner": return { kind: "owner", html: `<em style="font-style:normal">${esc(e.person)}</em> now owns <span class="area">${esc(e.area)}</span>`, bubble: `${e.person} owns ${e.area}` };
       case "blocker": return { kind: "blocked", html: `${esc(e.text)}${e.area ? `<span class="area">${esc(e.area)}</span>` : ""}`, bubble: "Blocked: " + e.text };
@@ -333,7 +377,7 @@
     const day = fmtDay(e.ts);
     if (day !== lastDay) { lastDay = day; const dd = document.createElement("div"); dd.className = "day"; dd.textContent = day; box.insertBefore(dd, $("jump")); }
     const m = document.createElement("div");
-    m.className = `msg ${e.type}${animate ? " new" : ""}`;
+    m.className = `msg ${box.querySelectorAll(".msg").length%2 ? "right-card" : ""} ${e.type}${animate ? " new" : ""}`;
     m.dataset.type = e.type; m.dataset.id = e.id;
     m.innerHTML = `<div class="av">${mascot(p.color, !!e.agent, hash(p.key))}</div><div>
       <div class="top"><span class="who" style="color:${p.color}">${esc(e.author)}</span>${e.agent ? `<span class="via" style="color:${p.color};border-color:${p.color}55">${esc(e.agent)}</span>` : ""}<time datetime="${esc(e.ts)}">${fmtTime(e.ts)}</time></div>

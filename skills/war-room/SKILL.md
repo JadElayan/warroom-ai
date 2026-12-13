@@ -30,6 +30,10 @@ Don't log routine implementation details (variable names, refactors, bug fixes) 
 
 After a `git pull` or merge that touched `.warroom/log.jsonl`, call the `conflicts` tool so decisions made on other branches get checked against each other.
 
+## Coordinating assigned work
+
+When the user asks to kick off a team workflow, read the brief, translate their goal and assignments into deliverables with observable acceptance criteria, and call kickoff. Ask for missing assignments. Before starting an assigned order, read the brief and mark it active with order_progress. Verify its criterion before marking it done. Report blockers with the order ID using blocked.
+
 ## Live room
 
 When the project is in a live War Room (a teammate ran `/warroom:create` and others joined with the code), teammates' agents share what they're working on in real time, and War Room adds their updates to your context as "Live War Room updates".

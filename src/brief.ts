@@ -14,6 +14,12 @@ export function renderBrief(state: State, recent = 10): string {
 
   out.push("## Goal", state.goal ? state.goal.text : "Not set. Use /warroom:goal to set one.", "");
 
+  if (state.orders.size) {
+    out.push("## Work orders");
+    for (const [id, o] of state.orders) out.push(`- [${id}] ${o.status} · ${o.assignee} · ${o.title} — Done when: ${o.acceptance}`);
+    out.push("");
+  }
+
   out.push("## Owners");
   if (state.owners.size === 0) out.push("None assigned.");
   for (const o of [...state.owners.values()].sort((a, b) => a.area.localeCompare(b.area))) {

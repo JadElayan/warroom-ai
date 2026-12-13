@@ -2,8 +2,9 @@ import { McpServer } from "@modelcontextprotocol/server";
 import { serveStdio } from "@modelcontextprotocol/server/stdio";
 import * as z from "zod/v4";
 import { agentName, repoRoot } from "./git.ts";
-import { getAgent, setAgent } from "./log.ts";
+import { append, getAgent, loadState, readEvents, setAgent } from "./log.ts";
 import { sync } from "./room.ts";
+import { registerRooms } from "./rooms.ts";
 import * as roomTools from "./roomtools.ts";
 import * as tools from "./tools.ts";
 
@@ -129,12 +130,12 @@ serveStdio(() => {
   );
 
   server.registerTool(
-    "room_create",
+    "live_create",
     {
       description:
         "Create a live War Room for the team and get a short code teammates join with. From then on every teammate's agent shares a distilled live feed (what each person is working on, files being edited, decisions, blockers, conflicts) in real time, not only through git.",
       inputSchema: z.object({
-        relay: z.string().optional().describe("Only for a self-hosted relay: its address, such as http://192.168.1.20:7421"),
+        relay: z.string().optional().describe("Only for a self-hosted relay: its address, such as http://192.168.1.20:7422"),
       }),
     },
     async ({ relay }) => {
@@ -144,7 +145,7 @@ serveStdio(() => {
   );
 
   server.registerTool(
-    "room_join",
+    "live_join",
     {
       description: "Join a teammate's live War Room by its code (such as K7Q2XM).",
       inputSchema: z.object({
@@ -159,7 +160,7 @@ serveStdio(() => {
   );
 
   server.registerTool(
-    "room_leave",
+    "live_leave",
     { description: "Leave the live War Room. The git log keeps working as before.", inputSchema: z.object({}) },
     async () => {
       const r = root();
@@ -168,7 +169,7 @@ serveStdio(() => {
   );
 
   server.registerTool(
-    "room",
+    "live",
     {
       description:
         "Show the live War Room: who is working on what right now, the recent feed, and exactly what this person shares. Can also turn sharing of prompts, replies or file names on or off.",
@@ -200,5 +201,32 @@ serveStdio(() => {
     },
   );
 
+  const label = z.string().trim().min(1).max(240);
+  server.registerTool("kickoff", {
+    description: "Set the project goal and create assigned work orders in one call. Read the brief first.",
+    inputSchema: z.object({ goal: label, orders: z.array(z.object({
+      title: label, assignee: label, acceptance: label.describe("Observable completion criterion"),
+    })).min(1).max(20) }),
+  }, async ({ goal, orders }) => {
+    const dir = root();
+    const previous = readEvents(dir).find(e => e.type === "kickoff" && e.text === goal &&
+      JSON.stringify(e.orders) === JSON.stringify(orders));
+    const plan = previous ?? append(dir, { type: "kickoff", text: goal, orders });
+    return text(orders.map((o, i) => `${plan.id}/${i + 1} · ${o.assignee} · ${o.title}`).join("\n"));
+  });
+
+  server.registerTool("order_progress", {
+    description: "Mark an assigned work order active before starting or done after verifying its acceptance criterion.",
+    inputSchema: z.object({ id: label, status: z.enum(["active", "done"]) }),
+  }, async ({ id, status }) => {
+    const dir = root();
+    const order = loadState(dir).orders.get(id);
+    if (!order) return text("Unknown work order. Read brief for current IDs.");
+    if (order.status === "done" || order.status === status) return text(`${id} is already ${order.status}.`);
+    append(dir, { type: "progress", order_id: id, status });
+    return text(`${id} · ${status} · ${order.title}`);
+  });
+
+  registerRooms(server, root);
   return server;
 });

@@ -55,7 +55,7 @@ function updatesBlock(root: string, c: room.RoomConfig, heading: string): string
     out.push("An open War Room conflict means the team has not agreed yet: the user settles it with /warroom:resolve before either side is built.");
   if (hasDecision && pendingChecks(root))
     out.push("Teammate decisions above have not been compared with this team's other decisions yet; the War Room `conflicts` tool does that.");
-  out.push(`(Live room ${c.code}. Full feed: /warroom:room.)`);
+  out.push(`(Live room ${c.code}. Full feed: /warroom:live.)`);
   return out.join("\n");
 }
 

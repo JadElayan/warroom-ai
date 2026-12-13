@@ -261,7 +261,7 @@ async function flush(root) {
   }
 }
 onAppend(enqueue);
-var DURABLE = /* @__PURE__ */ new Set(["decision", "check", "conflict", "resolution", "owner", "blocker", "unblock", "goal", "supersede"]);
+var DURABLE = /* @__PURE__ */ new Set(["kickoff", "progress", "decision", "check", "conflict", "resolution", "owner", "blocker", "unblock", "goal", "supersede"]);
 async function pull(root) {
   const room = readRoom(root);
   const relay = relayFor(root);
@@ -270,7 +270,14 @@ async function pull(root) {
   let cursor = room.cursor;
   for (let page = 0; page < 20; page++) {
     const rows = await relayPull(relay, room.code, cursor, 200);
-    for (const r of rows) fresh.push({ ...r.event, seq: r.seq });
+    for (const r of rows)
+      fresh.push({
+        ...r.event,
+        id: r.event?.id || `a-r${r.seq}`,
+        author: r.event?.author || "Project room",
+        ts: r.event?.ts || (/* @__PURE__ */ new Date()).toISOString(),
+        seq: r.seq
+      });
     if (rows.length) cursor = rows[rows.length - 1].seq;
     if (rows.length < 200) break;
   }
@@ -439,7 +446,7 @@ function updatesBlock(root, c, heading) {
     out.push("An open War Room conflict means the team has not agreed yet: the user settles it with /warroom:resolve before either side is built.");
   if (hasDecision && pendingChecks(root))
     out.push("Teammate decisions above have not been compared with this team's other decisions yet; the War Room `conflicts` tool does that.");
-  out.push(`(Live room ${c.code}. Full feed: /warroom:room.)`);
+  out.push(`(Live room ${c.code}. Full feed: /warroom:live.)`);
   return out.join("\n");
 }
 async function run(event2, input) {

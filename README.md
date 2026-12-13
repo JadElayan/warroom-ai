@@ -19,29 +19,46 @@
 <p align="center">
   <a href="https://jadelayan.github.io/warroom-ai/"><b>Website</b></a> ·
   <a href="docs/HOW-IT-WORKS.md"><b>Plain-language guide</b></a> ·
+  <a href="REVIEW.md"><b>Project review brief</b></a> ·
   <a href="https://github.com/JadElayan/warroom-ai/releases/latest"><b>Latest release</b></a>
 </p>
 
+## Use the room from Claude Code
+
+Launch this checkout with `claude --plugin-dir .` from the repository root, then use `/warroom:room`. For example: “Create Friday demo, link this repository to the dashboard, and plan the UI preview before recording.” Claude can start or join the room, read assignments, and record a handoff inside chat. Use the invitation to open the optional visual view. For the host checkout, linking shares its War Room events and owners with room members. Remote teammates join the host using a reachable invite. Credentials stay outside the Git checkout.
+
+## Open a project room
+
+Run `npm run rooms` from this checkout and open **http://127.0.0.1:7421**. Enter the goal and your name. The room name, deadline and repository are optional. Choose **Build & record a demo** to start with a preview, a shot list, and a recording that waits for the preview.
+
+Use **Invite people** to bring teammates into the browser. For separate computers, run a single room host on a trusted network (PowerShell: `$env:WARROOM_HOST = '0.0.0.0'` before startup), then open its reachable LAN address on port 7421 before copying an invitation. A localhost link only works on the host computer. Use an HTTPS reverse proxy for remote teams. The host stores projects in `~/.warroom-projects`. Set `WARROOM_DATA` to choose a persistent directory and `PORT` to change the port. Run one server process per data directory. This prototype allows visitors to create rooms and uses private invite links for membership.
+
+Choose **Connect agent**, select your client and shell, then run the private setup command in your project folder. For Codex, launch it from the shell containing the token. Ask your agent to read `room_brief` and use `room_update` to create orders, claim work and deliver handoffs. Generating another key revokes your previous agent connection. Browser membership is saved in the current browser profile.
+
+Room activity refreshes about every two seconds. Agents get current context when they call a room tool. The project room and repository log are independent workflows. Repository decision conflict checks run through the original plugin.
+
 ## Install
 
-In Claude Code, type:
-
-```
-/plugin install JadElayan/warroom-ai
-```
-
-On an older Claude Code that doesn't accept that, use two lines:
+In Claude Code, run these two lines, one at a time:
 
 ```
 /plugin marketplace add JadElayan/warroom-ai
 /plugin install warroom@warroom-ai
 ```
 
-From a terminal or a setup script: `claude plugin install warroom --marketplace JadElayan/warroom-ai`.
+The first tells Claude Code where to find War Room. The second installs it.
+
+From a terminal or a setup script, one command does both: `claude plugin install warroom --marketplace JadElayan/warroom-ai`.
 
 Works for teams of any size, from two friends to a full hackathon crew. Decisions live in one file in your repo, `.warroom/log.jsonl`, shared through git. Add a **live room** (below) and teammates' agents see each other's work the moment it happens, with no push or pull. No account and no API key either way.
 
 **New here, or not technical?** Read [How War Room works, in plain words](docs/HOW-IT-WORKS.md). It explains the idea, the git words you'll see, a 2-minute setup, and what happens when two teammates disagree.
+
+## Start a team workflow
+
+Tell your agent “Kick off our hackathon demo. Ana owns the signup screen and Ben owns the API. We need a visitor to register and see a confirmation.” In Claude Code you can also use `/warroom:kickoff` with the same description.
+
+The agent turns the goal into assigned deliverables with a completion check for each. Ask “What is my order?” to read the brief. When you start an order, your agent marks it active. After checking the result, it marks it done. Open `/warroom:dashboard` to see assignments and progress. Sessions in one checkout read the same log. Separate clones exchange updates through git.
 
 ## How it works in 30 seconds
 
@@ -51,6 +68,8 @@ Works for teams of any size, from two friends to a full hackathon crew. Decision
 4. If someone's new choice contradicts an earlier one, their agent stops before touching any file and asks them to pick one with `/warroom:resolve`.
 
 ## Live rooms: real-time, no git needed
+
+(This is separate from `/warroom:room`, the project-rooms web app above: live rooms need no host, just a code.)
 
 One teammate types:
 
@@ -70,13 +89,13 @@ Your agent gets teammates' news with each message you send (and at session start
 | --- | --- |
 | `/warroom:create` | Create a room and get its code |
 | `/warroom:join <CODE>` | Join a teammate's room |
-| `/warroom:room` | Who's on what right now, the recent feed, and exactly what you share |
-| `/warroom:room share prompts off` | Stop sharing prompt gists (also `replies`, `files`) |
+| `/warroom:live` | Who's on what right now, the recent feed, and exactly what you share |
+| `/warroom:live share prompts off` | Stop sharing prompt gists (also `replies`, `files`) |
 | `/warroom:leave` | Leave the room |
 
 **What's shared, and what never is.** Shared: one-line statuses, a gist of each prompt (first sentence or two, code blocks dropped), file paths your agent edits, a one-line gist of what your agent finished, and War Room events. Never shared: full transcripts, code, file contents, tool output. Everything is run through a secret filter first (API keys, tokens, JWTs, passwords, private keys, credentials in URLs are replaced with `[redacted]`). Anyone with the room code can read the room, so share it like a meeting link. Idle rooms are deleted after 14 days.
 
-**Where it goes.** By default, through the hosted War Room relay (a small Supabase database whose public key can only create, push to and read rooms you know the code of; see [supabase/rooms.sql](supabase/rooms.sql)). To keep everything on your own network instead, one teammate runs `npx -y github:JadElayan/warroom-ai relay` and everyone creates and joins with the address it prints: `/warroom:create http://192.168.1.20:7421`, `/warroom:join K7Q2XM http://192.168.1.20:7421`. You can also host [rooms.sql](supabase/rooms.sql) on your own Supabase project and set `WARROOM_RELAY_URL` and `WARROOM_RELAY_KEY`.
+**Where it goes.** By default, through the hosted War Room relay (a small Supabase database whose public key can only create, push to and read rooms you know the code of; see [supabase/rooms.sql](supabase/rooms.sql)). To keep everything on your own network instead, one teammate runs `npx -y github:JadElayan/warroom-ai relay` and everyone creates and joins with the address it prints: `/warroom:create http://192.168.1.20:7422`, `/warroom:join K7Q2XM http://192.168.1.20:7422`. You can also host [rooms.sql](supabase/rooms.sql) on your own Supabase project and set `WARROOM_RELAY_URL` and `WARROOM_RELAY_KEY`.
 
 The git log stays the durable copy: teammates' decisions from the room are written into your `.warroom/log.jsonl` too, so committing it works exactly as before, and if the relay is unreachable everything queues and sends later.
 
@@ -105,7 +124,7 @@ To get a new version, run `claude plugin update warroom@warroom-ai` in a termina
 | `/warroom:conflicts` | Check anything not compared yet (such as decisions pulled from teammates), then list unresolved conflicts |
 | `/warroom:resolve <id> <A\|B\|other> [text]` | Settle a conflict. The outcome is saved as a decision that replaces both sides |
 | `/warroom:dashboard` | Open the live dashboard in your browser (below) |
-| `/warroom:create`, `/warroom:join`, `/warroom:room`, `/warroom:leave` | Live rooms (above) |
+| `/warroom:create`, `/warroom:join`, `/warroom:live`, `/warroom:leave` | Live rooms (above) |
 
 Your name comes from `git config user.name`, then your git email, then your computer's account name.
 
@@ -172,7 +191,7 @@ Then restart Codex. It does three things:
 
 In Codex, the slash commands become `$war-room <command>`: `$war-room brief`, `$war-room decide "Use Postgres"`, `$war-room conflicts`, `$war-room resolve <id> A|B|other`, and so on. Or just tell Codex a decision in plain words.
 
-In a live room, Codex uses the same rooms: `$war-room create`, `$war-room join K7Q2XM`, `$war-room room`, `$war-room status "..."`. Codex has no hooks for War Room to use, so instead of hearing teammates' news with every message, Codex checks the room at the start of each task (the skill tells it to) and whenever it reads the brief; its decisions and statuses reach teammates instantly.
+In a live room, Codex uses the same rooms: `$war-room create`, `$war-room join K7Q2XM`, `$war-room live`, `$war-room status "..."`. Codex has no hooks for War Room to use, so instead of hearing teammates' news with every message, Codex checks the room at the start of each task (the skill tells it to) and whenever it reads the brief; its decisions and statuses reach teammates instantly.
 
 Run the same command again to update, or add `--uninstall` to remove it. To put the War Room rules in your repo's `AGENTS.md` too, so every teammate's Codex sees them, run `npx -y github:JadElayan/warroom-ai agents-md` in the project and commit the file.
 

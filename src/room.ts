@@ -297,7 +297,7 @@ export async function flush(root: string): Promise<number> {
 
 onAppend(enqueue);
 
-const DURABLE = new Set(["decision", "check", "conflict", "resolution", "owner", "blocker", "unblock", "goal", "supersede"]);
+const DURABLE = new Set(["kickoff", "progress", "decision", "check", "conflict", "resolution", "owner", "blocker", "unblock", "goal", "supersede"]);
 
 /**
  * Pull everything new from the room. Teammates' decisions, owners, blockers and conflicts are merged into
@@ -311,7 +311,15 @@ export async function pull(root: string): Promise<RoomEvent[]> {
   let cursor = room.cursor;
   for (let page = 0; page < 20; page++) {
     const rows = await relayPull(relay, room.code, cursor, 200);
-    for (const r of rows) fresh.push({ ...r.event, seq: r.seq });
+    // Events mirrored in from other sources (such as the project-rooms host) may lack an id or author.
+    for (const r of rows)
+      fresh.push({
+        ...r.event,
+        id: r.event?.id || `a-r${r.seq}`,
+        author: r.event?.author || "Project room",
+        ts: r.event?.ts || new Date().toISOString(),
+        seq: r.seq,
+      } as RoomEvent);
     if (rows.length) cursor = rows[rows.length - 1].seq;
     if (rows.length < 200) break;
   }
@@ -543,6 +551,6 @@ export function sharingSummary(share: Share): string {
   return [
     `Shared with the room: ${on.join("; ")}.`,
     "Never shared: full transcripts, code, file contents, tool output, or anything that looks like a key or password.",
-    off.length ? `Turned off: ${off.join(", ")}.` : "Turn any of these off with the room tool's share settings (/warroom:room share prompts off).",
+    off.length ? `Turned off: ${off.join(", ")}.` : "Turn any of these off with /warroom:live share prompts off (Codex: $war-room live share prompts off).",
   ].join("\n");
 }

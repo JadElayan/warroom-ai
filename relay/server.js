@@ -1,10 +1,10 @@
 // A self-hosted War Room relay: the same three calls as the hosted one (create, push, pull), for teams
 // that want rooms without any cloud account, such as everyone on one hackathon Wi-Fi.
 //
-//   npx -y github:JadElayan/warroom-ai relay              (port 7421, saves to ~/.warroom/relay.json)
-//   node relay/server.js --port 7421 --file rooms.json --memory
+//   npx -y github:JadElayan/warroom-ai relay              (port 7422, saves to ~/.warroom/relay.json)
+//   node relay/server.js --port 7422 --file rooms.json --memory
 //
-// Teammates then create or join with this relay's address:  /warroom:create http://<your-ip>:7421
+// Teammates then create or join with this relay's address:  /warroom:create http://<your-ip>:7422
 // Plain JavaScript, no dependencies.
 import { randomBytes } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -20,7 +20,7 @@ const MAX_EVENTS = 20000;
 const IDLE_MS = 14 * 24 * 3600_000;
 
 export function parseArgs(argv) {
-  const opts = { port: 7421, host: "0.0.0.0", file: join(homedir(), ".warroom", "relay.json"), memory: false };
+  const opts = { port: 7422, host: "0.0.0.0", file: join(homedir(), ".warroom", "relay.json"), memory: false };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === "--port") opts.port = Number(argv[++i]);

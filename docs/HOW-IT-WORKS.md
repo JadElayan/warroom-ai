@@ -48,17 +48,11 @@ War Room is a shared notebook that every teammate's agent reads and writes. When
 **1. Everyone on the team installs the plugin once.** Open Claude Code and type:
 
 ```
-/plugin install JadElayan/warroom-ai
-```
-
-That's it. There's no account, no API key and no server to set up.
-
-If Claude Code says it doesn't recognize that, your version is older. Use these two lines instead: the first tells Claude Code where to find War Room, the second installs it.
-
-```
 /plugin marketplace add JadElayan/warroom-ai
 /plugin install warroom@warroom-ai
 ```
+
+Type them one at a time. The first line tells Claude Code where to find War Room. The second installs it. There's no account, no API key and no server to set up.
 
 **2. Open your team's project and make your first decision.**
 
