@@ -50,7 +50,13 @@ export type GoalEvent = Base & { type: "goal"; text: string };
 /** The same person changed their mind: the newer decision replaces the older one. */
 export type SupersedeEvent = Base & { type: "supersede"; decision_id: string; replaces: string };
 
+export type Order = { title: string; assignee: string; acceptance: string };
+type Kickoff = Base & { type: "kickoff"; text: string; orders: Order[] };
+type Progress = Base & { type: "progress"; order_id: string; status: "active" | "done" };
+
 export type WarEvent =
+  | Kickoff
+  | Progress
   | DecisionEvent
   | CheckEvent
   | ConflictEvent
@@ -71,6 +77,8 @@ const PREFIX: Record<WarEvent["type"], string> = {
   owner: "o",
   blocker: "b",
   unblock: "u",
+  kickoff: "w",
+  progress: "p",
   goal: "g",
   supersede: "s",
 };
@@ -110,7 +118,8 @@ export function readEvents(root: string): WarEvent[] {
 }
 
 export type State = {
-  goal?: GoalEvent;
+  orders: Map<string, Order & { status: "ready" | "active" | "done" }>;
+  goal?: GoalEvent | Kickoff;
   decisions: Map<string, DecisionEvent>;
   active: DecisionEvent[];
   owners: Map<string, OwnerEvent>;
@@ -132,7 +141,9 @@ export function replay(events: WarEvent[]): State {
   const conflicts = new Map<string, ConflictEvent>();
   const resolved = new Set<string>();
   const checkedPairs = new Set<string>();
-  let goal: GoalEvent | undefined;
+  let goal: State["goal"];
+  const orders: State["orders"] = new Map();
+  const progress = new Map<string, Progress["status"]>();
 
   for (const e of events) {
     switch (e.type) {
@@ -158,6 +169,13 @@ export function replay(events: WarEvent[]): State {
       case "unblock":
         unblocked.add(e.blocker_id);
         break;
+      case "progress":
+        if (progress.get(e.order_id) !== "done") progress.set(e.order_id, e.status);
+        break;
+      case "kickoff":
+        e.orders.forEach((order, i) => orders.set(`${e.id}/${i + 1}`, { ...order, status: "ready" }));
+        goal = e;
+        break;
       case "goal":
         goal = e;
         break;
@@ -168,7 +186,9 @@ export function replay(events: WarEvent[]): State {
   }
 
   const active = [...decisions.values()].filter((d) => !superseded.has(d.id));
+  for (const [id, order] of orders) order.status = progress.get(id) ?? "ready";
   return {
+    orders,
     goal,
     decisions,
     active,
