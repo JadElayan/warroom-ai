@@ -1,16 +1,21 @@
 import { McpServer } from "@modelcontextprotocol/server";
 import { serveStdio } from "@modelcontextprotocol/server/stdio";
 import * as z from "zod/v4";
-import { repoRoot } from "./git.ts";
+import { agentName, repoRoot } from "./git.ts";
+import { setAgent } from "./log.ts";
 import * as tools from "./tools.ts";
 
 const text = (t: string) => ({ content: [{ type: "text" as const, text: t }] });
 
-// Resolved per call, so a long-running server follows the project it is launched for.
-const root = () => repoRoot();
-
 serveStdio(() => {
-  const server = new McpServer({ name: "warroom", version: "1.0.0" }, { capabilities: { tools: {} } });
+  const server = new McpServer({ name: "warroom", version: "1.1.0" }, { capabilities: { tools: {} } });
+
+  // Resolved per call, so a long-running server follows the project it is launched for,
+  // and records which agent (Claude, Codex...) wrote each line.
+  const root = () => {
+    setAgent(agentName(server.server.getClientVersion()?.name));
+    return repoRoot();
+  };
 
   server.registerTool(
     "decide",

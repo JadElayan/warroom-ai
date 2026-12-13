@@ -2,7 +2,12 @@
   "mcpServers": {
     "warroom": {
       "command": "node",
-      "args": ["${CLAUDE_PLUGIN_ROOT}/dist/server.js"]
+      "args": [
+        "${CLAUDE_PLUGIN_ROOT}/dist/server.js"
+      ],
+      "env": {
+        "WARROOM_AGENT": "Claude"
+      }
     }
   }
 }

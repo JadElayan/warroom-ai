@@ -6277,7 +6277,7 @@ var require_base64 = __commonJS({
 // node_modules/fast-sha256/sha256.js
 var require_sha256 = __commonJS({
   "node_modules/fast-sha256/sha256.js"(exports, module) {
-    (function(root2, factory) {
+    (function(root, factory) {
       var exports2 = {};
       factory(exports2);
       var sha2562 = exports2["default"];
@@ -6291,7 +6291,7 @@ var require_sha256 = __commonJS({
           return sha2562;
         });
       } else {
-        root2.sha256 = sha2562;
+        root.sha256 = sha2562;
       }
     })(exports, function(exports2) {
       "use strict";
@@ -9013,29 +9013,29 @@ var init_node2 = __esm({
 });
 
 // node_modules/@anthropic-ai/sdk/tools/agent-toolset/fs-util.mjs
-function isWithin(root2, p) {
-  const from = path2.resolve(root2);
+function isWithin(root, p) {
+  const from = path2.resolve(root);
   const to = path2.resolve(p);
   return to === from || to.startsWith(from.endsWith(path2.sep) ? from : from + path2.sep);
 }
-function isWithinAnyCase(root2, p) {
-  const rel = path2.relative(root2, p);
+function isWithinAnyCase(root, p) {
+  const rel = path2.relative(root, p);
   return rel === "" || !rel.startsWith(".." + path2.sep) && rel !== ".." && !path2.isAbsolute(rel);
 }
-function isWithinFolded(root2, p) {
+function isWithinFolded(root, p) {
   const names = (dir) => path2.resolve(dir).split(path2.sep).map(fold).filter((name) => name !== "" && name !== ".");
-  const [outer, inner] = [names(root2), names(p)];
-  return isWithin(root2, p) || [...outer, ...inner].includes("..") || outer.every((name, i) => name === inner[i]);
+  const [outer, inner] = [names(root), names(p)];
+  return isWithin(root, p) || [...outer, ...inner].includes("..") || outer.every((name, i) => name === inner[i]);
 }
 function fold(name) {
   return name.replace(IGNORED_BY_HFS, "").toLowerCase().toUpperCase().normalize("NFC");
 }
-async function isInside(root2, p, configuredRoot = root2) {
-  if (isWithinAnyCase(root2, p))
+async function isInside(root, p, configuredRoot = root) {
+  if (isWithinAnyCase(root, p))
     return true;
   try {
     for (let folder = p; ; folder = path2.dirname(folder)) {
-      if (await isSameFile(folder, root2))
+      if (await isSameFile(folder, root))
         return true;
       if (folder === path2.dirname(folder))
         return false;
@@ -9074,9 +9074,9 @@ async function fileID(p) {
   }
 }
 async function containingRoot(roots, target, contains = isWithin) {
-  for (const root2 of roots) {
-    if (await contains(await canonicalize(path2.resolve(root2)), target, root2))
-      return root2;
+  for (const root of roots) {
+    if (await contains(await canonicalize(path2.resolve(root)), target, root))
+      return root;
   }
   return void 0;
 }
@@ -9119,9 +9119,9 @@ async function canonicalize(abs) {
     return tail.length ? path2.join(real, ...tail.reverse()) : real;
   }
 }
-async function confineToRoot(root2, p, opts) {
+async function confineToRoot(root, p, opts) {
   const allowedRoots = opts?.allowedRoots ?? [];
-  const realRoot = await canonicalize(path2.resolve(root2));
+  const realRoot = await canonicalize(path2.resolve(root));
   let real;
   try {
     real = await canonicalize(path2.resolve(realRoot, p));
@@ -9592,11 +9592,11 @@ async function makeDirAndAncestors(dir) {
     }
   }
 }
-async function makeDirsBelowRoot(root2, dir) {
-  const below = path2.relative(root2, dir);
+async function makeDirsBelowRoot(root, dir) {
+  const below = path2.relative(root, dir);
   if (below === "")
     return;
-  let current = root2;
+  let current = root;
   for (const part of below.split(path2.sep)) {
     current = path2.join(current, part);
     try {
@@ -9664,19 +9664,19 @@ async function hashFile(full) {
   }
   return digest.digest("hex");
 }
-async function filenamesInDir(root2, under, base) {
+async function filenamesInDir(root, under, base) {
   if (!await requireDir(under, base))
     return [];
   const out = [];
   await walk(base, (full, entry) => {
     if (entry.isFile())
-      out.push([path2.relative(root2, full).split(path2.sep).join("/"), full]);
+      out.push([path2.relative(root, full).split(path2.sep).join("/"), full]);
   });
   out.sort();
   return out;
 }
-async function symlinksInDir(root2, under, base) {
-  const relOf = (full) => path2.relative(root2, full).split(path2.sep).join("/");
+async function symlinksInDir(root, under, base) {
+  const relOf = (full) => path2.relative(root, full).split(path2.sep).join("/");
   let st;
   try {
     st = await fsp.lstat(base, { bigint: true });
@@ -9770,26 +9770,26 @@ var init_file_store = __esm({
     FileStore = /* @__PURE__ */ (() => {
       class FileStore2 {
         /** @internal — use {@link FileStore.open} / {@link openFileStore}. */
-        constructor(root2, removedOnDispose, utf8Only = false) {
+        constructor(root, removedOnDispose, utf8Only = false) {
           this.hashes = /* @__PURE__ */ new Map();
-          this.rootPath = root2;
+          this.rootPath = root;
           this.removedOnDispose = removedOnDispose;
           this.decoder = utf8Only ? new TextDecoder("utf-8", { fatal: true }) : void 0;
         }
         /** Resolve `root`; creates nothing — only {@link createRoot} makes the folder. */
-        static async open(root2, opts) {
+        static async open(root, opts) {
           if (!platformSupported()) {
             throw new Error("FileStore requires O_NOFOLLOW support on this platform");
           }
           let removedOnDispose = false;
           try {
-            await fsp.lstat(root2);
+            await fsp.lstat(root);
           } catch (e) {
             if (e.code !== "ENOENT")
               throw e;
             removedOnDispose = true;
           }
-          return new FileStore2(path2.resolve(root2), removedOnDispose, opts?.utf8 ?? false);
+          return new FileStore2(path2.resolve(root), removedOnDispose, opts?.utf8 ?? false);
         }
         /** Create the root directory and any missing ancestors; already existing is fine. */
         async createRoot() {
@@ -10017,10 +10017,10 @@ ${memoryStoreId}`);
 function sha256(text2) {
   return crypto2.createHash("sha256").update(text2, "utf-8").digest("hex");
 }
-async function pathOnDisk(root2, rel) {
+async function pathOnDisk(root, rel) {
   const names = rel.split("/");
   for (const [depth, name] of names.entries()) {
-    const dir = path2.join(root2, ...names.slice(0, depth));
+    const dir = path2.join(root, ...names.slice(0, depth));
     if (name === "" || await fileID(path2.join(dir, name)) === "missing")
       break;
     const listed = await fs.promises.readdir(dir);
@@ -10154,14 +10154,14 @@ var init_memories = __esm({
           for (const resource of session.resources) {
             if (resource.type !== "memory_store")
               continue;
-            const root2 = __classPrivateFieldGet(this, _SessionMemoryStores_instances, "m", _SessionMemoryStores_storeRoot).call(this, resource);
+            const root = __classPrivateFieldGet(this, _SessionMemoryStores_instances, "m", _SessionMemoryStores_storeRoot).call(this, resource);
             let store;
             try {
               store = {
                 memoryStoreId: resource.memory_store_id,
                 // utf8: a binary file is refused at put/get, not mid-sync.
-                files: await LocalFileStore.open(root2, { utf8: true }),
-                folder: await canonicalize(root2),
+                files: await LocalFileStore.open(root, { utf8: true }),
+                folder: await canonicalize(root),
                 readOnly: resource.access === "read_only",
                 baseline: /* @__PURE__ */ new Map(),
                 ids: /* @__PURE__ */ new Map(),
@@ -10173,14 +10173,14 @@ var init_memories = __esm({
                 shasBeforeWrite: /* @__PURE__ */ new Map()
               };
               if (!store.files.root().removedOnDispose) {
-                throw new SessionMemoryError(`something already exists at the memory store's path: ${root2} (memory_store_id=${resource.memory_store_id}); it must not exist when the session starts`);
+                throw new SessionMemoryError(`something already exists at the memory store's path: ${root} (memory_store_id=${resource.memory_store_id}); it must not exist when the session starts`);
               }
               try {
                 await store.files.createRoot();
               } catch (e) {
                 if (!isErrno(e))
                   throw e;
-                throw new SessionMemoryError(`cannot create the memory store's folder: ${root2} (memory_store_id=${resource.memory_store_id}): ${e}; the worker host must make this mount path writable`, e);
+                throw new SessionMemoryError(`cannot create the memory store's folder: ${root} (memory_store_id=${resource.memory_store_id}): ${e}; the worker host must make this mount path writable`, e);
               }
               await __classPrivateFieldGet(this, _SessionMemoryStores_instances, "m", _SessionMemoryStores_stampAndPull).call(this, store, { signal });
               __classPrivateFieldGet(this, _SessionMemoryStores_log, "f").info("downloaded memories", {
@@ -10236,10 +10236,10 @@ var init_memories = __esm({
           const store = __classPrivateFieldGet(this, _SessionMemoryStores_stores, "f").find(({ folder }) => isWithin(folder, file));
           if (!store) {
             for (const { folder, files } of __classPrivateFieldGet(this, _SessionMemoryStores_stores, "f")) {
-              const root2 = files.root().path;
-              if (!await isInside(folder, file, root2))
+              const root = files.root().path;
+              if (!await isInside(folder, file, root))
                 continue;
-              throw new ToolError(`${NOT_SAVED}: the path of this memory folder is ${root2}.`);
+              throw new ToolError(`${NOT_SAVED}: the path of this memory folder is ${root}.`);
             }
             return false;
           }
@@ -10323,12 +10323,12 @@ var init_memories = __esm({
          */
         async dispose() {
           for (const store of __classPrivateFieldGet(this, _SessionMemoryStores_stores, "f")) {
-            const root2 = store.files.root();
+            const root = store.files.root();
             try {
               const scan = await __classPrivateFieldGet(this, _SessionMemoryStores_instances, "m", _SessionMemoryStores_scanMarker).call(this, store);
               if (!scan.markerOk && Object.keys(scan.files).length > 0) {
                 __classPrivateFieldGet(this, _SessionMemoryStores_log, "f").warn(`${scan.distrustReason}; leaving the memory store folder on disk`, {
-                  root: root2.path,
+                  root: root.path,
                   memory_store_id: store.memoryStoreId
                 });
                 continue;
@@ -10344,9 +10344,9 @@ var init_memories = __esm({
               });
               continue;
             }
-            if (root2.removedOnDispose) {
+            if (root.removedOnDispose) {
               __classPrivateFieldGet(this, _SessionMemoryStores_log, "f").info("removed memory store dir", {
-                dest: root2.path,
+                dest: root.path,
                 memory_store_id: store.memoryStoreId
               });
             }
@@ -10472,10 +10472,10 @@ var init_memories = __esm({
       }, _SessionMemoryStores_findUnsaved = async function _SessionMemoryStores_findUnsaved2() {
         const unsaved = [];
         for (const store of __classPrivateFieldGet(this, _SessionMemoryStores_stores, "f")) {
-          const root2 = store.files.root().path;
+          const root = store.files.root().path;
           const files = await store.files.hashtree().catch(() => void 0);
           if (!files) {
-            unsaved.push({ file: root2, why: "the folder or a file in it cannot be read, so it cannot sync" });
+            unsaved.push({ file: root, why: "the folder or a file in it cannot be read, so it cannot sync" });
             continue;
           }
           for (const [rel, sha] of Object.entries(files)) {
@@ -10483,7 +10483,7 @@ var init_memories = __esm({
               continue;
             const error2 = store.uploadErrors.get(rel);
             const why = store.readOnly ? "the memory store is read-only" : files[MARKER_PATH] !== markerSha(store.memoryStoreId) ? `the folder cannot sync without its original ${MARKER_PATH} file` : rel.includes("\\") ? "a path with a backslash cannot sync" : error2?.sha === sha ? error2.why : void 0;
-            unsaved.push({ file: path2.join(root2, rel), sha, why });
+            unsaved.push({ file: path2.join(root, rel), sha, why });
           }
         }
         return unsaved;
@@ -11348,13 +11348,13 @@ function betaGlobTool(ctx) {
       if (patternCanAscend(pattern)) {
         throw new ToolError('glob: ".." is not permitted in the pattern');
       }
-      const root2 = searchPath ? await refusedBy("glob", resolvePath(ctx, searchPath)) : path2.resolve(ctx.workdir);
-      const realRoot = searchPath ? root2 : await canonicalize(root2);
+      const root = searchPath ? await refusedBy("glob", resolvePath(ctx, searchPath)) : path2.resolve(ctx.workdir);
+      const realRoot = searchPath ? root : await canonicalize(root);
       const matches = [];
       let remaining = WALK_MAX_ENTRIES;
       try {
         for await (const entry of fsGlob(pattern, {
-          cwd: root2,
+          cwd: root,
           withFileTypes: true,
           exclude: (d) => d.name === ".git" || d.name === "node_modules"
         })) {
@@ -11452,7 +11452,7 @@ function runRipgrep(rg, pattern, searchPath, signal) {
     });
   });
 }
-async function runWalkGrep(pattern, root2, signal) {
+async function runWalkGrep(pattern, root, signal) {
   let re3;
   try {
     re3 = new RegExp(pattern);
@@ -11479,10 +11479,10 @@ async function runWalkGrep(pattern, root2, signal) {
   const unlink = linkAbort(signal, stop2);
   const timer = setTimeout(() => stop2.abort(), GREP_TIMEOUT_MS);
   const match = lineMatcher(re3, stop2.signal);
-  const grepPath = (rel) => grepFile(path2.join(root2, rel), match, push, stop2.signal);
+  const grepPath = (rel) => grepFile(path2.join(root, rel), match, push, stop2.signal);
   const search = async () => {
-    const stat = await fs3.stat(root2).catch(() => null);
-    return stat?.isFile() ? grepPath("") : walk2(root2, "", grepPath, stop2.signal);
+    const stat = await fs3.stat(root).catch(() => null);
+    return stat?.isFile() ? grepPath("") : walk2(root, "", grepPath, stop2.signal);
   };
   try {
     await Promise.race([search(), events.once(stop2.signal, "abort")]);
@@ -11603,7 +11603,7 @@ function lineMatcher(re3, signal) {
     return matched;
   };
 }
-async function walk2(root2, rel, fn, signal) {
+async function walk2(root, rel, fn, signal) {
   let remaining = WALK_MAX_ENTRIES;
   async function inner(rel2, depth) {
     if (depth > WALK_MAX_DEPTH)
@@ -11612,7 +11612,7 @@ async function walk2(root2, rel, fn, signal) {
       return false;
     let entries;
     try {
-      entries = await fs3.readdir(path2.join(root2, rel2), { withFileTypes: true });
+      entries = await fs3.readdir(path2.join(root, rel2), { withFileTypes: true });
     } catch {
       return true;
     }
@@ -41123,8 +41123,8 @@ function encodeJSONPointerSegment(segment) {
   return segment.replace(/~/g, "~0").replace(/\//g, "~1");
 }
 function extractDefs(ctx, schema) {
-  const root2 = ctx.seen.get(schema);
-  if (!root2)
+  const root = ctx.seen.get(schema);
+  if (!root)
     throw new Error("Unprocessed schema. This is a bug in Zod.");
   if (ctx.external && ctx.sharedDefsExtractedFor === ctx.external)
     return;
@@ -41153,7 +41153,7 @@ function extractDefs(ctx, schema) {
     }
     const uriPrefix = `#`;
     const defUriPrefix = `${uriPrefix}/${defsSegment}/`;
-    if (entry[1] === root2 && !entry[1].schema.id) {
+    if (entry[1] === root && !entry[1].schema.id) {
       return { ref: uriPrefix };
     }
     const defId = entry[1].schema.id ?? `__schema${ctx.counter++}`;
@@ -41324,8 +41324,8 @@ function foldIntersection(json) {
   assignProps(json, folded);
 }
 function finalize(ctx, schema) {
-  const root2 = ctx.seen.get(schema);
-  if (!root2)
+  const root = ctx.seen.get(schema);
+  if (!root)
     throw new Error("Unprocessed schema. This is a bug in Zod.");
   const flattenRef = (zodSchema) => {
     const seen = ctx.seen.get(zodSchema);
@@ -41436,7 +41436,7 @@ function finalize(ctx, schema) {
       throw new Error("Schema is missing an `id` property");
     result.$id = ctx.external.uri(id);
   }
-  assignProps(result, root2.defId ? root2.schema : root2.def ?? root2.schema);
+  assignProps(result, root.defId ? root.schema : root.def ?? root.schema);
   const rootMetaId = ctx.metadataRegistry.get(schema)?.id;
   if (rootMetaId !== void 0 && result.id === rootMetaId)
     delete result.id;
@@ -44844,8 +44844,8 @@ var contextApi = ContextAPI.getInstance();
 var NoopTracer = class {
   // startSpan starts a noop span.
   startSpan(name, options, context3 = contextApi.active()) {
-    const root2 = Boolean(options === null || options === void 0 ? void 0 : options.root);
-    if (root2) {
+    const root = Boolean(options === null || options === void 0 ? void 0 : options.root);
+    if (root) {
       return new NonRecordingSpan();
     }
     const parentFromContext = context3 && getSpanContext(context3);
@@ -48223,17 +48223,17 @@ function standardSchemaToJsonSchema(schema, io = "input", logger = console) {
   };
 }
 var LOCAL_DEFINITION_REF = /^#\/(\$defs|definitions)\/([^/~%]+)$/;
-function isProvablyObjectShapedRoot(schema, root2 = schema) {
+function isProvablyObjectShapedRoot(schema, root = schema) {
   if ("properties" in schema || "patternProperties" in schema || "additionalProperties" in schema || "required" in schema) return true;
   const ref = typeof schema.$ref === "string" && LOCAL_DEFINITION_REF.exec(schema.$ref);
-  if (ref && root2[ref[1]]?.[ref[2]]?.type === "object") return true;
+  if (ref && root[ref[1]]?.[ref[2]]?.type === "object") return true;
   for (const key of [
     "oneOf",
     "anyOf",
     "allOf"
   ]) {
     const members2 = schema[key];
-    if (Array.isArray(members2) && members2.length > 0) return members2.every((m) => m !== null && typeof m === "object" && (m.type === "object" || isProvablyObjectShapedRoot(m, "$id" in m ? {} : root2)));
+    if (Array.isArray(members2) && members2.length > 0) return members2.every((m) => m !== null && typeof m === "object" && (m.type === "object" || isProvablyObjectShapedRoot(m, "$id" in m ? {} : root)));
   }
   return false;
 }
@@ -52544,24 +52544,24 @@ var require_compile = /* @__PURE__ */ __commonJSMin(((exports) => {
     }
   }
   exports.compileSchema = compileSchema;
-  function resolveRef(root2, baseId, ref) {
+  function resolveRef(root, baseId, ref) {
     var _a4;
     ref = (0, resolve_1.resolveUrl)(this.opts.uriResolver, baseId, ref);
-    const schOrFunc = root2.refs[ref];
+    const schOrFunc = root.refs[ref];
     if (schOrFunc) return schOrFunc;
-    let _sch = resolve2.call(this, root2, ref);
+    let _sch = resolve2.call(this, root, ref);
     if (_sch === void 0) {
-      const schema = (_a4 = root2.localRefs) === null || _a4 === void 0 ? void 0 : _a4[ref];
+      const schema = (_a4 = root.localRefs) === null || _a4 === void 0 ? void 0 : _a4[ref];
       const { schemaId } = this.opts;
       if (schema) _sch = new SchemaEnv({
         schema,
         schemaId,
-        root: root2,
+        root,
         baseId
       });
     }
     if (_sch === void 0) return;
-    return root2.refs[ref] = inlineOrCompile.call(this, _sch);
+    return root.refs[ref] = inlineOrCompile.call(this, _sch);
   }
   exports.resolveRef = resolveRef;
   function inlineOrCompile(sch) {
@@ -52575,20 +52575,20 @@ var require_compile = /* @__PURE__ */ __commonJSMin(((exports) => {
   function sameSchemaEnv(s1, s2) {
     return s1.schema === s2.schema && s1.root === s2.root && s1.baseId === s2.baseId;
   }
-  function resolve2(root2, ref) {
+  function resolve2(root, ref) {
     let sch;
     while (typeof (sch = this.refs[ref]) == "string") ref = sch;
-    return sch || this.schemas[ref] || resolveSchema.call(this, root2, ref);
+    return sch || this.schemas[ref] || resolveSchema.call(this, root, ref);
   }
-  function resolveSchema(root2, ref) {
+  function resolveSchema(root, ref) {
     const p = this.opts.uriResolver.parse(ref);
     const refPath = (0, resolve_1._getFullPath)(this.opts.uriResolver, p);
-    let baseId = (0, resolve_1.getFullPath)(this.opts.uriResolver, root2.baseId, void 0);
-    if (Object.keys(root2.schema).length > 0 && refPath === baseId) return getJsonPointer.call(this, p, root2);
+    let baseId = (0, resolve_1.getFullPath)(this.opts.uriResolver, root.baseId, void 0);
+    if (Object.keys(root.schema).length > 0 && refPath === baseId) return getJsonPointer.call(this, p, root);
     const id = (0, resolve_1.normalizeId)(refPath);
     const schOrRef = this.refs[id] || this.schemas[id];
     if (typeof schOrRef == "string") {
-      const sch = resolveSchema.call(this, root2, schOrRef);
+      const sch = resolveSchema.call(this, root, schOrRef);
       if (typeof (sch === null || sch === void 0 ? void 0 : sch.schema) !== "object") return;
       return getJsonPointer.call(this, p, sch);
     }
@@ -52602,7 +52602,7 @@ var require_compile = /* @__PURE__ */ __commonJSMin(((exports) => {
       return new SchemaEnv({
         schema,
         schemaId,
-        root: root2,
+        root,
         baseId
       });
     }
@@ -52616,7 +52616,7 @@ var require_compile = /* @__PURE__ */ __commonJSMin(((exports) => {
     "dependencies",
     "definitions"
   ]);
-  function getJsonPointer(parsedRef, { baseId, schema, root: root2 }) {
+  function getJsonPointer(parsedRef, { baseId, schema, root }) {
     var _a4;
     if (((_a4 = parsedRef.fragment) === null || _a4 === void 0 ? void 0 : _a4[0]) !== "/") return;
     for (const part of parsedRef.fragment.slice(1).split("/")) {
@@ -52630,13 +52630,13 @@ var require_compile = /* @__PURE__ */ __commonJSMin(((exports) => {
     let env;
     if (typeof schema != "boolean" && schema.$ref && !(0, util_1.schemaHasRulesButRef)(schema, this.RULES)) {
       const $ref = (0, resolve_1.resolveUrl)(this.opts.uriResolver, baseId, schema.$ref);
-      env = resolveSchema.call(this, root2, $ref);
+      env = resolveSchema.call(this, root, $ref);
     }
     const { schemaId } = this.opts;
     env = env || new SchemaEnv({
       schema,
       schemaId,
-      root: root2,
+      root,
       baseId
     });
     if (env.schema !== env.root.schema) return env;
@@ -53893,11 +53893,11 @@ var require_core$3 = /* @__PURE__ */ __commonJSMin(((exports) => {
       while (typeof (sch = getSchEnv.call(this, keyRef)) == "string") keyRef = sch;
       if (sch === void 0) {
         const { schemaId } = this.opts;
-        const root2 = new compile_1.SchemaEnv({
+        const root = new compile_1.SchemaEnv({
           schema: {},
           schemaId
         });
-        sch = compile_1.resolveSchema.call(this, root2, keyRef);
+        sch = compile_1.resolveSchema.call(this, root, keyRef);
         if (!sch) return;
         this.refs[keyRef] = sch;
       }
@@ -54202,16 +54202,16 @@ var require_ref = /* @__PURE__ */ __commonJSMin(((exports) => {
     code(cxt) {
       const { gen, schema: $ref, it } = cxt;
       const { baseId, schemaEnv: env, validateName, opts, self: self2 } = it;
-      const { root: root2 } = env;
-      if (($ref === "#" || $ref === "#/") && baseId === root2.baseId) return callRootRef();
-      const schOrEnv = compile_1.resolveRef.call(self2, root2, baseId, $ref);
+      const { root } = env;
+      if (($ref === "#" || $ref === "#/") && baseId === root.baseId) return callRootRef();
+      const schOrEnv = compile_1.resolveRef.call(self2, root, baseId, $ref);
       if (schOrEnv === void 0) throw new ref_error_1.default(it.opts.uriResolver, baseId, $ref);
       if (schOrEnv instanceof compile_1.SchemaEnv) return callValidate(schOrEnv);
       return inlineRefSchema(schOrEnv);
       function callRootRef() {
-        if (env === root2) return callRef(cxt, validateName, env, env.$async);
-        const rootName = gen.scopeValue("root", { ref: root2 });
-        return callRef(cxt, (0, codegen_1._)`${rootName}.validate`, root2, root2.$async);
+        if (env === root) return callRef(cxt, validateName, env, env.$async);
+        const rootName = gen.scopeValue("root", { ref: root });
+        return callRef(cxt, (0, codegen_1._)`${rootName}.validate`, root, root.$async);
       }
       function callValidate(sch) {
         callRef(cxt, getValidate(cxt, sch), sch, sch.$async);
@@ -55926,12 +55926,12 @@ var require_dynamicAnchor = /* @__PURE__ */ __commonJSMin(((exports) => {
   exports.dynamicAnchor = dynamicAnchor;
   function _getValidate(cxt) {
     const { schemaEnv, schema, self: self2 } = cxt.it;
-    const { root: root2, baseId, localRefs, meta: meta2 } = schemaEnv.root;
+    const { root, baseId, localRefs, meta: meta2 } = schemaEnv.root;
     const { schemaId } = self2.opts;
     const sch = new compile_1.SchemaEnv({
       schema,
       schemaId,
-      root: root2,
+      root,
       baseId,
       localRefs,
       meta: meta2
@@ -59798,10 +59798,23 @@ function repoRoot(cwd = process.cwd()) {
   if (explicit) return explicit;
   return git(cwd, ["rev-parse", "--show-toplevel"]) || cwd;
 }
-function author(root2) {
-  const name = git(root2, ["config", "user.name"]);
+var AGENTS = [
+  [/codex/i, "Codex"],
+  [/claude/i, "Claude"],
+  [/cursor/i, "Cursor"],
+  [/gemini/i, "Gemini"],
+  [/copilot|vscode|visual studio code/i, "Copilot"]
+];
+function agentName(clientName) {
+  const explicit = process.env.WARROOM_AGENT?.trim();
+  if (explicit) return explicit;
+  if (!clientName) return void 0;
+  return AGENTS.find(([re3]) => re3.test(clientName))?.[1];
+}
+function author(root) {
+  const name = git(root, ["config", "user.name"]);
   if (name) return name;
-  const email3 = git(root2, ["config", "user.email"]);
+  const email3 = git(root, ["config", "user.email"]);
   if (email3 && email3.includes("@")) return email3.split("@")[0];
   try {
     const os2 = userInfo().username;
@@ -59811,8 +59824,8 @@ function author(root2) {
   return process.env.USERNAME || process.env.USER || "unknown";
 }
 var UNION_RULE = ".warroom/log.jsonl merge=union";
-function ensureGitattributes(root2) {
-  const path3 = join(root2, ".gitattributes");
+function ensureGitattributes(root) {
+  const path3 = join(root, ".gitattributes");
   const current = existsSync(path3) ? readFileSync(path3, "utf8") : "";
   if (current.split("\n").some((line) => line.trim() === UNION_RULE)) return;
   const prefix = current && !current.endsWith("\n") ? "\n" : "";
@@ -59820,16 +59833,15 @@ function ensureGitattributes(root2) {
 `);
 }
 
-// src/check.ts
-init_sdk();
-import { existsSync as existsSync3, readFileSync as readFileSync3 } from "node:fs";
-import { join as join3 } from "node:path";
-import { fileURLToPath } from "node:url";
-
 // src/log.ts
 import { randomBytes } from "node:crypto";
 import { appendFileSync as appendFileSync2, existsSync as existsSync2, mkdirSync, readFileSync as readFileSync2 } from "node:fs";
 import { join as join2 } from "node:path";
+var who = (e) => e.agent ? `${e.author} (${e.agent})` : e.author;
+var currentAgent;
+function setAgent(agent) {
+  currentAgent = agent;
+}
 var PREFIX = {
   decision: "d",
   check: "k",
@@ -59841,21 +59853,22 @@ var PREFIX = {
   goal: "g",
   supersede: "s"
 };
-var logPath = (root2) => join2(root2, ".warroom", "log.jsonl");
-function append(root2, body, now = /* @__PURE__ */ new Date()) {
-  mkdirSync(join2(root2, ".warroom"), { recursive: true });
-  ensureGitattributes(root2);
+var logPath = (root) => join2(root, ".warroom", "log.jsonl");
+function append(root, body, now = /* @__PURE__ */ new Date()) {
+  mkdirSync(join2(root, ".warroom"), { recursive: true });
+  ensureGitattributes(root);
   const event = {
     id: `${PREFIX[body.type]}-${randomBytes(3).toString("hex")}`,
-    author: author(root2),
+    author: author(root),
+    ...currentAgent ? { agent: currentAgent } : {},
     ts: now.toISOString(),
     ...body
   };
-  appendFileSync2(logPath(root2), JSON.stringify(event) + "\n");
+  appendFileSync2(logPath(root), JSON.stringify(event) + "\n");
   return event;
 }
-function readEvents(root2) {
-  const path3 = logPath(root2);
+function readEvents(root) {
+  const path3 = logPath(root);
   if (!existsSync2(path3)) return [];
   const seen = /* @__PURE__ */ new Map();
   for (const line of readFileSync2(path3, "utf8").split("\n")) {
@@ -59923,9 +59936,13 @@ function replay(events2) {
     checkedPairs
   };
 }
-var loadState = (root2) => replay(readEvents(root2));
+var loadState = (root) => replay(readEvents(root));
 
 // src/check.ts
+init_sdk();
+import { existsSync as existsSync3, readFileSync as readFileSync3 } from "node:fs";
+import { join as join3 } from "node:path";
+import { fileURLToPath } from "node:url";
 var VERDICT_SCHEMA = {
   type: "object",
   properties: {
@@ -59945,8 +59962,8 @@ function loadPrompt(path3 = PROMPT_PATH) {
   const version2 = head.match(/version:\s*(\S+)/)?.[1] ?? "unknown";
   return { version: version2, system: rest.join("\n---\n").trim() };
 }
-function loadConfig(root2) {
-  const path3 = join3(root2, ".warroom", "config.json");
+function loadConfig(root) {
+  const path3 = join3(root, ".warroom", "config.json");
   let file = {};
   if (existsSync3(path3)) {
     try {
@@ -59964,7 +59981,7 @@ function earlierDecisions(state, decision) {
 }
 var esc2 = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 function tag(name, d, withId) {
-  const attrs = [withId ? `id="${d.id}"` : "", `author="${esc2(d.author)}"`, `date="${d.ts.slice(0, 10)}"`, d.area ? `area="${esc2(d.area)}"` : ""];
+  const attrs = [withId ? `id="${d.id}"` : "", `author="${esc2(who(d))}"`, `date="${d.ts.slice(0, 10)}"`, d.area ? `area="${esc2(d.area)}"` : ""];
   return `<${name} ${attrs.filter(Boolean).join(" ")}>${esc2(d.text)}</${name}>`;
 }
 function renderUserMessage(earlier, decision) {
@@ -60001,16 +60018,19 @@ function flags(v, earlierIds, threshold) {
   if (!v.conflicting_decision_id || !earlierIds.includes(v.conflicting_decision_id)) return null;
   return v.conflicting_decision_id;
 }
-function recordVerdict(root2, decisionId, raw, model) {
-  const state = loadState(root2);
+function sameWriter(a, b) {
+  return a.author === b.author && (!a.agent || !b.agent || a.agent === b.agent);
+}
+function recordVerdict(root, decisionId, raw, model) {
+  const state = loadState(root);
   const decision = state.decisions.get(decisionId);
   if (!decision) return `No decision ${decisionId}.`;
   const earlier = earlierDecisions(state, decision);
   const ids = earlier.map((d) => d.id);
   const verdict = normalize(raw);
   const { version: version2 } = loadPrompt();
-  const { threshold } = loadConfig(root2);
-  append(root2, { type: "check", decision_id: decisionId, against: verdict ? ids : [], model, prompt_version: version2, result: raw });
+  const { threshold } = loadConfig(root);
+  append(root, { type: "check", decision_id: decisionId, against: verdict ? ids : [], model, prompt_version: version2, result: raw });
   if (!verdict) return `The check for ${decisionId} returned something unusable, so it stays unchecked.`;
   const hit = flags(verdict, ids, threshold);
   if (!hit) {
@@ -60018,11 +60038,11 @@ function recordVerdict(root2, decisionId, raw, model) {
     return `No conflict for ${decisionId}.`;
   }
   const other = state.decisions.get(hit);
-  if (other.author === decision.author) {
-    append(root2, { type: "supersede", decision_id: decisionId, replaces: hit });
-    return `${decision.author} changed their mind: ${decisionId} replaces ${hit} ("${other.text}").`;
+  if (sameWriter(other, decision)) {
+    append(root, { type: "supersede", decision_id: decisionId, replaces: hit });
+    return `${who(decision)} changed their mind: ${decisionId} replaces ${hit} ("${other.text}").`;
   }
-  const c = append(root2, {
+  const c = append(root, {
     type: "conflict",
     decision_a: hit,
     decision_b: decisionId,
@@ -60031,8 +60051,8 @@ function recordVerdict(root2, decisionId, raw, model) {
   });
   return [
     `CONFLICT ${c.id}: this contradicts an earlier decision. Tell the user before acting on either one.`,
-    `A (${other.author}, ${other.ts.slice(0, 10)}): ${other.text}`,
-    `B (${decision.author}): ${decision.text}`,
+    `A (${who(other)}, ${other.ts.slice(0, 10)}): ${other.text}`,
+    `B (${who(decision)}): ${decision.text}`,
     `Why: ${verdict.reason}`,
     `Resolve with /warroom:resolve ${c.id} A|B|other`
   ].join("\n");
@@ -60051,28 +60071,28 @@ var callAnthropic = async (system, user, model) => {
   const block = res.content.find((b) => b.type === "text");
   return block && "text" in block ? block.text : null;
 };
-async function checkWithApi(root2, decisionId, call = callAnthropic) {
-  const state = loadState(root2);
+async function checkWithApi(root, decisionId, call = callAnthropic) {
+  const state = loadState(root);
   const decision = state.decisions.get(decisionId);
   if (!decision) return `No decision ${decisionId}.`;
   const earlier = earlierDecisions(state, decision);
-  if (earlier.length === 0) return recordVerdict(root2, decisionId, { reason: "Nothing earlier", conflict: false, confidence: 0, conflicting_decision_id: null }, "none");
+  if (earlier.length === 0) return recordVerdict(root, decisionId, { reason: "Nothing earlier", conflict: false, confidence: 0, conflicting_decision_id: null }, "none");
   const { system } = loadPrompt();
-  const { model } = loadConfig(root2);
+  const { model } = loadConfig(root);
   try {
     const raw = await call(system, renderUserMessage(earlier, decision), model);
     if (raw === null) return `The model declined to check ${decisionId}; it stays unchecked.`;
-    return recordVerdict(root2, decisionId, raw, model);
+    return recordVerdict(root, decisionId, raw, model);
   } catch (err) {
     return `Couldn't run the conflict check for ${decisionId} (${err.message}). It stays unchecked; /warroom:conflicts retries it.`;
   }
 }
-function reviewRequest(root2, decisionId) {
-  const state = loadState(root2);
+function reviewRequest(root, decisionId) {
+  const state = loadState(root);
   const decision = state.decisions.get(decisionId);
   if (!decision) return `No decision ${decisionId}.`;
   const earlier = earlierDecisions(state, decision);
-  if (earlier.length === 0) return recordVerdict(root2, decisionId, { reason: "Nothing earlier", conflict: false, confidence: 0, conflicting_decision_id: null }, "none");
+  if (earlier.length === 0) return recordVerdict(root, decisionId, { reason: "Nothing earlier", conflict: false, confidence: 0, conflicting_decision_id: null }, "none");
   const { system } = loadPrompt();
   return [
     `CONFLICT CHECK NEEDED for ${decisionId}. Judge it yourself using the instructions below, then call the War Room \`record_check\` tool with decision_id "${decisionId}" and your verdict. Do this before continuing with other work.`,
@@ -60084,8 +60104,8 @@ function reviewRequest(root2, decisionId) {
     renderUserMessage(earlier, decision)
   ].join("\n");
 }
-async function check(root2, decisionId, call) {
-  return hasApiKey() || call ? checkWithApi(root2, decisionId, call) : reviewRequest(root2, decisionId);
+async function check(root, decisionId, call) {
+  return hasApiKey() || call ? checkWithApi(root, decisionId, call) : reviewRequest(root, decisionId);
 }
 function pendingDecisions(state) {
   const covered = /* @__PURE__ */ new Set();
@@ -60104,7 +60124,7 @@ function renderBrief(state, recent = 10) {
   const out = ["# War Room brief", ""];
   out.push("## Blockers");
   if (state.openBlockers.length === 0) out.push("None.");
-  for (const b of state.openBlockers) out.push(`- [${b.id}] ${b.text} (${b.author}${b.area ? `, ${b.area}` : ""})`);
+  for (const b of state.openBlockers) out.push(`- [${b.id}] ${b.text} (${who(b)}${b.area ? `, ${b.area}` : ""})`);
   out.push("");
   out.push("## Goal", state.goal ? state.goal.text : "Not set. Use /warroom:goal to set one.", "");
   out.push("## Owners");
@@ -60118,7 +60138,7 @@ function renderBrief(state, recent = 10) {
   for (const c of state.openConflicts) {
     const a = state.decisions.get(c.decision_a);
     const b = state.decisions.get(c.decision_b);
-    out.push(`- [${c.id}] ${a?.author ?? "?"}: "${a?.text ?? c.decision_a}" vs ${b?.author ?? "?"}: "${b?.text ?? c.decision_b}"`);
+    out.push(`- [${c.id}] ${a ? who(a) : "?"}: "${a?.text ?? c.decision_a}" vs ${b ? who(b) : "?"}: "${b?.text ?? c.decision_b}"`);
   }
   const waiting = pendingDecisions(state).length;
   if (waiting) out.push(`${waiting} decision${waiting === 1 ? "" : "s"} not checked for conflicts yet. Run /warroom:conflicts.`);
@@ -60126,38 +60146,38 @@ function renderBrief(state, recent = 10) {
   out.push("## Recent decisions");
   const latest = state.active.slice(-recent).reverse();
   if (latest.length === 0) out.push("None yet.");
-  for (const d of latest) out.push(`- [${d.id}] ${d.text} (${d.author}${d.area ? `, ${d.area}` : ""}, ${day(d.ts)})`);
+  for (const d of latest) out.push(`- [${d.id}] ${d.text} (${who(d)}${d.area ? `, ${d.area}` : ""}, ${day(d.ts)})`);
   return out.join("\n");
 }
 
 // src/tools.ts
-async function decide(root2, text2, area, source = "decide", call) {
-  const d = append(root2, { type: "decision", text: text2, area: area || void 0, source, supersedes: [] });
-  const logged = `Logged decision ${d.id} by ${d.author}${d.area ? ` (${d.area})` : ""}: ${d.text}`;
+async function decide(root, text2, area, source = "decide", call) {
+  const d = append(root, { type: "decision", text: text2, area: area || void 0, source, supersedes: [] });
+  const logged = `Logged decision ${d.id} by ${who(d)}${d.area ? ` (${d.area})` : ""}: ${d.text}`;
   return `${logged}
 
-${await check(root2, d.id, call)}`;
+${await check(root, d.id, call)}`;
 }
-function recordCheck(root2, decisionId, verdict) {
-  return recordVerdict(root2, decisionId, verdict, "agent");
+function recordCheck(root, decisionId, verdict) {
+  return recordVerdict(root, decisionId, verdict, "agent");
 }
-async function conflicts(root2, call, maxChecks = 10) {
+async function conflicts(root, call, maxChecks = 10) {
   const notes = [];
   const useApi = hasApiKey() || Boolean(call);
   for (let i = 0; i < maxChecks; i++) {
-    const next = pendingDecisions(loadState(root2))[0];
+    const next = pendingDecisions(loadState(root))[0];
     if (!next) break;
     if (!useApi) {
-      const remaining = pendingDecisions(loadState(root2)).length;
+      const remaining = pendingDecisions(loadState(root)).length;
       return [
-        reviewRequest(root2, next.id),
+        reviewRequest(root, next.id),
         "",
         `After record_check, call the War Room \`conflicts\` tool again (${remaining} decision${remaining === 1 ? "" : "s"} waiting for a check, this one included).`
       ].join("\n");
     }
-    notes.push(await check(root2, next.id, call));
+    notes.push(await check(root, next.id, call));
   }
-  const state = loadState(root2);
+  const state = loadState(root);
   const lines = [];
   if (state.openConflicts.length === 0) lines.push("No open conflicts.");
   for (const c of state.openConflicts) {
@@ -60165,8 +60185,8 @@ async function conflicts(root2, call, maxChecks = 10) {
     const b = state.decisions.get(c.decision_b);
     lines.push(
       `${c.id} (confidence ${c.confidence}): ${c.reason}`,
-      `  A (${a?.author}): ${a?.text}`,
-      `  B (${b?.author}): ${b?.text}`,
+      `  A (${a ? who(a) : "?"}): ${a?.text}`,
+      `  B (${b ? who(b) : "?"}): ${b?.text}`,
       `  Resolve with /warroom:resolve ${c.id} A|B|other`
     );
   }
@@ -60175,8 +60195,8 @@ async function conflicts(root2, call, maxChecks = 10) {
   const checked = notes.filter((n) => n.startsWith("CONFLICT"));
   return [...checked, ...checked.length ? [""] : [], ...lines].join("\n");
 }
-function resolve(root2, conflictId, choice, text2) {
-  const state = loadState(root2);
+function resolve(root, conflictId, choice, text2) {
+  const state = loadState(root);
   const c = state.conflicts.get(conflictId);
   if (!c) return `No conflict ${conflictId}.`;
   if (!state.openConflicts.some((o) => o.id === conflictId)) return `Conflict ${conflictId} is already resolved.`;
@@ -60188,7 +60208,7 @@ function resolve(root2, conflictId, choice, text2) {
   else if (pick2 === "B") outcome = b.text;
   else if (pick2 === "OTHER" && text2?.trim()) outcome = text2.trim();
   else return "Choose A, B, or other with the text of the new decision.";
-  const d = append(root2, {
+  const d = append(root, {
     type: "decision",
     text: outcome,
     area: a.area ?? b.area,
@@ -60196,47 +60216,50 @@ function resolve(root2, conflictId, choice, text2) {
     supersedes: [a.id, b.id]
   });
   const choiceLabel = pick2 === "OTHER" ? "other" : pick2;
-  append(root2, { type: "resolution", conflict_id: conflictId, choice: choiceLabel, decision_id: d.id });
+  append(root, { type: "resolution", conflict_id: conflictId, choice: choiceLabel, decision_id: d.id });
   return `Resolved ${conflictId} (${choiceLabel}). The team decision is now ${d.id}: ${outcome}`;
 }
-function owner(root2, area, person) {
+function owner(root, area, person) {
   if (area && person) {
-    const o = append(root2, { type: "owner", area, person });
-    return `${o.person} now owns ${o.area} (set by ${o.author}).`;
+    const o = append(root, { type: "owner", area, person });
+    return `${o.person} now owns ${o.area} (set by ${who(o)}).`;
   }
-  const owners = [...loadState(root2).owners.values()].sort((a, b) => a.area.localeCompare(b.area));
+  const owners = [...loadState(root).owners.values()].sort((a, b) => a.area.localeCompare(b.area));
   const shown = area ? owners.filter((o) => o.area.toLowerCase() === area.toLowerCase()) : owners;
   if (shown.length === 0) return area ? `Nobody owns ${area} yet.` : "No owners assigned yet.";
   return shown.map((o) => `${o.area}: ${o.person}`).join("\n");
 }
-function blocked(root2, text2, area) {
-  const b = append(root2, { type: "blocker", text: text2, area: area || void 0 });
-  return `Blocker ${b.id} logged by ${b.author}: ${b.text}`;
+function blocked(root, text2, area) {
+  const b = append(root, { type: "blocker", text: text2, area: area || void 0 });
+  return `Blocker ${b.id} logged by ${who(b)}: ${b.text}`;
 }
-function unblock(root2, blockerId) {
-  const state = loadState(root2);
+function unblock(root, blockerId) {
+  const state = loadState(root);
   const open2 = state.openBlockers.find((b) => b.id === blockerId);
   if (!open2) {
     const ids = state.openBlockers.map((b) => b.id).join(", ") || "none";
     return `No open blocker ${blockerId}. Open blockers: ${ids}.`;
   }
-  append(root2, { type: "unblock", blocker_id: blockerId });
+  append(root, { type: "unblock", blocker_id: blockerId });
   return `Cleared blocker ${blockerId}: ${open2.text}`;
 }
-function goal(root2, text2) {
-  if (!text2) return loadState(root2).goal?.text ?? "No goal set yet.";
-  const g = append(root2, { type: "goal", text: text2 });
-  return `Goal set by ${g.author}: ${g.text}`;
+function goal(root, text2) {
+  if (!text2) return loadState(root).goal?.text ?? "No goal set yet.";
+  const g = append(root, { type: "goal", text: text2 });
+  return `Goal set by ${who(g)}: ${g.text}`;
 }
-function brief(root2) {
-  return renderBrief(loadState(root2));
+function brief(root) {
+  return renderBrief(loadState(root));
 }
 
 // src/server.ts
 var text = (t) => ({ content: [{ type: "text", text: t }] });
-var root = () => repoRoot();
 serveStdio(() => {
-  const server = new McpServer({ name: "warroom", version: "1.0.0" }, { capabilities: { tools: {} } });
+  const server = new McpServer({ name: "warroom", version: "1.1.0" }, { capabilities: { tools: {} } });
+  const root = () => {
+    setAgent(agentName(server.server.getClientVersion()?.name));
+    return repoRoot();
+  };
   server.registerTool(
     "decide",
     {

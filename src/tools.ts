@@ -1,6 +1,6 @@
 import { renderBrief } from "./brief.ts";
 import { check, hasApiKey, pendingDecisions, recordVerdict, reviewRequest, type ModelCall } from "./check.ts";
-import { append, loadState } from "./log.ts";
+import { append, loadState, who } from "./log.ts";
 
 // Each function is one MCP tool. They take the project root and return text for the agent to show.
 
@@ -13,7 +13,7 @@ export async function decide(
   call?: ModelCall,
 ): Promise<string> {
   const d = append(root, { type: "decision", text, area: area || undefined, source, supersedes: [] });
-  const logged = `Logged decision ${d.id} by ${d.author}${d.area ? ` (${d.area})` : ""}: ${d.text}`;
+  const logged = `Logged decision ${d.id} by ${who(d)}${d.area ? ` (${d.area})` : ""}: ${d.text}`;
   return `${logged}\n\n${await check(root, d.id, call)}`;
 }
 
@@ -48,8 +48,8 @@ export async function conflicts(root: string, call?: ModelCall, maxChecks = 10):
     const b = state.decisions.get(c.decision_b);
     lines.push(
       `${c.id} (confidence ${c.confidence}): ${c.reason}`,
-      `  A (${a?.author}): ${a?.text}`,
-      `  B (${b?.author}): ${b?.text}`,
+      `  A (${a ? who(a) : "?"}): ${a?.text}`,
+      `  B (${b ? who(b) : "?"}): ${b?.text}`,
       `  Resolve with /warroom:resolve ${c.id} A|B|other`,
     );
   }
@@ -89,7 +89,7 @@ export function resolve(root: string, conflictId: string, choice: string, text?:
 export function owner(root: string, area?: string, person?: string): string {
   if (area && person) {
     const o = append(root, { type: "owner", area, person });
-    return `${o.person} now owns ${o.area} (set by ${o.author}).`;
+    return `${o.person} now owns ${o.area} (set by ${who(o)}).`;
   }
   const owners = [...loadState(root).owners.values()].sort((a, b) => a.area.localeCompare(b.area));
   const shown = area ? owners.filter((o) => o.area.toLowerCase() === area.toLowerCase()) : owners;
@@ -99,7 +99,7 @@ export function owner(root: string, area?: string, person?: string): string {
 
 export function blocked(root: string, text: string, area?: string): string {
   const b = append(root, { type: "blocker", text, area: area || undefined });
-  return `Blocker ${b.id} logged by ${b.author}: ${b.text}`;
+  return `Blocker ${b.id} logged by ${who(b)}: ${b.text}`;
 }
 
 export function unblock(root: string, blockerId: string): string {
@@ -116,7 +116,7 @@ export function unblock(root: string, blockerId: string): string {
 export function goal(root: string, text?: string): string {
   if (!text) return loadState(root).goal?.text ?? "No goal set yet.";
   const g = append(root, { type: "goal", text });
-  return `Goal set by ${g.author}: ${g.text}`;
+  return `Goal set by ${who(g)}: ${g.text}`;
 }
 
 export function brief(root: string): string {

@@ -3,7 +3,7 @@ import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { earlierDecisions, flags, normalize, pendingDecisions, type ModelCall } from "../src/check.ts";
-import { loadState } from "../src/log.ts";
+import { loadState, setAgent } from "../src/log.ts";
 import * as tools from "../src/tools.ts";
 import { git, repo, tmp } from "./helpers.ts";
 
@@ -81,6 +81,33 @@ test("the same person changing their mind supersedes instead of conflicting", as
   const state = loadState(dir);
   assert.equal(state.openConflicts.length, 0);
   assert.ok(!state.active.some((d) => d.id === rest), "the old decision is no longer active");
+});
+
+test("the same person's Claude and Codex disagreeing is a conflict that names both agents", async () => {
+  const dir = fresh("Jad");
+  try {
+    setAgent("Claude");
+    await tools.decide(dir, "Use REST for the API", "backend", "decide", noConflict);
+    setAgent("Codex");
+    const out = await tools.decide(dir, "Switch the API to tRPC", "backend", "decide", flagFirst(0.95));
+    assert.match(out, /CONFLICT c-/);
+    assert.match(out, /A \(Jad \(Claude\), [0-9-]+\): Use REST for the API\nB \(Jad \(Codex\)\): Switch the API to tRPC/);
+    assert.equal(loadState(dir).openConflicts.length, 1);
+  } finally {
+    setAgent(undefined);
+  }
+});
+
+test("a decision from before agents were recorded still counts as the same person", async () => {
+  const dir = fresh("Ana");
+  await tools.decide(dir, "Use REST for the API", "backend", "decide", noConflict);
+  setAgent("Codex");
+  try {
+    const out = await tools.decide(dir, "Switch the API to tRPC", "backend", "decide", flagFirst(0.95));
+    assert.match(out, /Ana \(Codex\) changed their mind/);
+  } finally {
+    setAgent(undefined);
+  }
 });
 
 test("resolve A, B and other each save a decision that replaces both sides", async () => {

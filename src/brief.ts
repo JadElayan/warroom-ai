@@ -1,5 +1,5 @@
 import { pendingDecisions } from "./check.ts";
-import type { State } from "./log.ts";
+import { who, type State } from "./log.ts";
 
 const day = (ts: string) => ts.slice(0, 16).replace("T", " ");
 
@@ -9,7 +9,7 @@ export function renderBrief(state: State, recent = 10): string {
 
   out.push("## Blockers");
   if (state.openBlockers.length === 0) out.push("None.");
-  for (const b of state.openBlockers) out.push(`- [${b.id}] ${b.text} (${b.author}${b.area ? `, ${b.area}` : ""})`);
+  for (const b of state.openBlockers) out.push(`- [${b.id}] ${b.text} (${who(b)}${b.area ? `, ${b.area}` : ""})`);
   out.push("");
 
   out.push("## Goal", state.goal ? state.goal.text : "Not set. Use /warroom:goal to set one.", "");
@@ -26,7 +26,7 @@ export function renderBrief(state: State, recent = 10): string {
   for (const c of state.openConflicts) {
     const a = state.decisions.get(c.decision_a);
     const b = state.decisions.get(c.decision_b);
-    out.push(`- [${c.id}] ${a?.author ?? "?"}: "${a?.text ?? c.decision_a}" vs ${b?.author ?? "?"}: "${b?.text ?? c.decision_b}"`);
+    out.push(`- [${c.id}] ${a ? who(a) : "?"}: "${a?.text ?? c.decision_a}" vs ${b ? who(b) : "?"}: "${b?.text ?? c.decision_b}"`);
   }
   const waiting = pendingDecisions(state).length;
   if (waiting) out.push(`${waiting} decision${waiting === 1 ? "" : "s"} not checked for conflicts yet. Run /warroom:conflicts.`);
@@ -35,7 +35,7 @@ export function renderBrief(state: State, recent = 10): string {
   out.push("## Recent decisions");
   const latest = state.active.slice(-recent).reverse();
   if (latest.length === 0) out.push("None yet.");
-  for (const d of latest) out.push(`- [${d.id}] ${d.text} (${d.author}${d.area ? `, ${d.area}` : ""}, ${day(d.ts)})`);
+  for (const d of latest) out.push(`- [${d.id}] ${d.text} (${who(d)}${d.area ? `, ${d.area}` : ""}, ${day(d.ts)})`);
 
   return out.join("\n");
 }
