@@ -19,14 +19,16 @@
     ".claude-plugin",
     ".mcp.json",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "rooms"
   ],
   "scripts": {
-    "build": "esbuild src/server.ts --bundle --platform=node --format=esm --target=node20 --outfile=dist/server.js --banner:js=\"import{createRequire}from'module';const require=createRequire(import.meta.url);\"",
+    "build": "node bin/build.js",
     "typecheck": "tsc",
     "test": "node --test test/*.test.ts",
     "validate": "claude plugin validate .",
-    "eval": "node evals/run.ts"
+    "eval": "node evals/run.ts",
+    "rooms": "node rooms/server.js"
   },
   "engines": {
     "node": ">=20"
@@ -37,6 +39,7 @@
     "@types/node": "^22.20.8",
     "esbuild": "^0.28.2",
     "typescript": "^7.0.2",
+    "wrangler": "^4.173.1",
     "zod": "^4.6.7"
   }
 }

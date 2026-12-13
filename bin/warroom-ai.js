@@ -119,11 +119,13 @@ if (cmd === "codex" && rest.includes("--uninstall")) uninstallCodex();
 else if (cmd === "codex") installCodex();
 else if (cmd === "agents-md") agentsMd();
 else if (cmd === "serve") await import("../dist/server.js");
+else if (cmd === "rooms") (await import("../rooms/server.js")).launch();
 else if (cmd === "dashboard") await (await import("../dashboard/server.js")).runCli(rest);
 else {
   console.log(`War Room ${version}: a shared team brain for AI coding agents.
 
 Usage:
+  warroom-ai rooms                                      Start the project web app on port 7421
   npx -y github:JadElayan/warroom-ai codex              Install (or update) War Room for OpenAI Codex
   npx -y github:JadElayan/warroom-ai codex --uninstall  Remove it from Codex
   npx -y github:JadElayan/warroom-ai agents-md          Add War Room rules to this repo's AGENTS.md

@@ -2,7 +2,8 @@ import { McpServer } from "@modelcontextprotocol/server";
 import { serveStdio } from "@modelcontextprotocol/server/stdio";
 import * as z from "zod/v4";
 import { agentName, repoRoot } from "./git.ts";
-import { setAgent } from "./log.ts";
+import { append, loadState, readEvents, setAgent } from "./log.ts";
+import { registerRooms } from "./rooms.ts";
 import * as tools from "./tools.ts";
 
 const text = (t: string) => ({ content: [{ type: "text" as const, text: t }] });
@@ -116,5 +117,32 @@ serveStdio(() => {
     async () => text(tools.brief(root())),
   );
 
+  const label = z.string().trim().min(1).max(240);
+  server.registerTool("kickoff", {
+    description: "Set the project goal and create assigned work orders in one call. Read the brief first.",
+    inputSchema: z.object({ goal: label, orders: z.array(z.object({
+      title: label, assignee: label, acceptance: label.describe("Observable completion criterion"),
+    })).min(1).max(20) }),
+  }, async ({ goal, orders }) => {
+    const dir = root();
+    const previous = readEvents(dir).find(e => e.type === "kickoff" && e.text === goal &&
+      JSON.stringify(e.orders) === JSON.stringify(orders));
+    const plan = previous ?? append(dir, { type: "kickoff", text: goal, orders });
+    return text(orders.map((o, i) => `${plan.id}/${i + 1} · ${o.assignee} · ${o.title}`).join("\n"));
+  });
+
+  server.registerTool("order_progress", {
+    description: "Mark an assigned work order active before starting or done after verifying its acceptance criterion.",
+    inputSchema: z.object({ id: label, status: z.enum(["active", "done"]) }),
+  }, async ({ id, status }) => {
+    const dir = root();
+    const order = loadState(dir).orders.get(id);
+    if (!order) return text("Unknown work order. Read brief for current IDs.");
+    if (order.status === "done" || order.status === status) return text(`${id} is already ${order.status}.`);
+    append(dir, { type: "progress", order_id: id, status });
+    return text(`${id} · ${status} · ${order.title}`);
+  });
+
+  registerRooms(server, root);
   return server;
 });

@@ -23,6 +23,20 @@
   <a href="https://github.com/JadElayan/warroom-ai/releases/latest"><b>Latest release</b></a>
 </p>
 
+## Use the room from Claude Code
+
+Launch this checkout with `claude --plugin-dir .` from the repository root, then use `/warroom:room`. For example: “Create Friday demo, link this repository to the dashboard, and plan the UI preview before recording.” Claude can start or join the room, read assignments, and record a handoff inside chat. Use the invitation to open the optional visual view. For the host checkout, linking shares its War Room events and owners with room members. Remote teammates join the host using a reachable invite. Credentials stay outside the Git checkout.
+
+## Open a project room
+
+Run `npm run rooms` from this checkout and open **http://127.0.0.1:7421**. Enter the goal and your name. The room name, deadline and repository are optional. Choose **Build & record a demo** to start with a preview, a shot list, and a recording that waits for the preview.
+
+Use **Invite people** to bring teammates into the browser. For separate computers, run a single room host on a trusted network (PowerShell: `$env:WARROOM_HOST = '0.0.0.0'` before startup), then open its reachable LAN address on port 7421 before copying an invitation. A localhost link only works on the host computer. Use an HTTPS reverse proxy for remote teams. The host stores projects in `~/.warroom-projects`. Set `WARROOM_DATA` to choose a persistent directory and `PORT` to change the port. Run one server process per data directory. This prototype allows visitors to create rooms and uses private invite links for membership.
+
+Choose **Connect agent**, select your client and shell, then run the private setup command in your project folder. For Codex, launch it from the shell containing the token. Ask your agent to read `room_brief` and use `room_update` to create orders, claim work and deliver handoffs. Generating another key revokes your previous agent connection. Browser membership is saved in the current browser profile.
+
+Room activity refreshes about every two seconds. Agents get current context when they call a room tool. The project room and repository log are independent workflows. Repository decision conflict checks run through the original plugin.
+
 ## Install
 
 In Claude Code, run these two lines, one at a time:
@@ -39,6 +53,12 @@ From a terminal or a setup script, one command does both: `claude plugin install
 Works for teams of any size, from two friends to a full hackathon crew. Everything lives in one file in your repo, `.warroom/log.jsonl`, shared through git. There's no server, no account and no API key.
 
 **New here, or not technical?** Read [How War Room works, in plain words](docs/HOW-IT-WORKS.md). It explains the idea, the git words you'll see, a 2-minute setup, and what happens when two teammates disagree.
+
+## Start a team workflow
+
+Tell your agent “Kick off our hackathon demo. Ana owns the signup screen and Ben owns the API. We need a visitor to register and see a confirmation.” In Claude Code you can also use `/warroom:kickoff` with the same description.
+
+The agent turns the goal into assigned deliverables with a completion check for each. Ask “What is my order?” to read the brief. When you start an order, your agent marks it active. After checking the result, it marks it done. Open `/warroom:dashboard` to see assignments and progress. Sessions in one checkout read the same log. Separate clones exchange updates through git.
 
 ## How it works in 30 seconds
 
