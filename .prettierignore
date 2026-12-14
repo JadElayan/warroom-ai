@@ -3,10 +3,5 @@ node_modules/
 package-lock.json
 assets/
 docs/media/
-rooms/
-dashboard/
-relay/
-api/
-hosting/
 docs/index.html
 evals/cases.jsonl

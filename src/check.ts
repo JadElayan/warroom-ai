@@ -2,7 +2,8 @@ import Anthropic from "@anthropic-ai/sdk";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { append, loadState, pairKey, who, type DecisionEvent, type State } from "./log.ts";
+import { pairKey, who, type DecisionEvent, type State } from "./events.ts";
+import { append, loadState } from "./room.ts";
 
 /** The four fields of a verdict, `reason` first so the model explains before it answers. */
 export const VERDICT_SCHEMA = {
@@ -56,7 +57,7 @@ function loadConfig(root: string): Config {
 
 /**
  * The active decisions this one has never been compared with, newest first.
- * For a new decision that's all of them. After a git pull it's only the ones that arrived from teammates.
+ * For a new decision that's all of them. For one pulled from a teammate it's only the ones it was never checked against.
  * Area is only a label, so it doesn't filter.
  */
 export function earlierDecisions(state: State, decision: DecisionEvent): DecisionEvent[] {

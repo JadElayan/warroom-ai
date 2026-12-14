@@ -32,7 +32,7 @@ keeps the code.
 ### How this differs from other tools
 
 From the competitor research (see `/mnt/project-files/research/` in the project):
-coordinating several *people's* different agents, with an orchestrator that
+coordinating several _people's_ different agents, with an orchestrator that
 splits work and resolves conflicts, is open ground. Agent Room relies on a human
 moderator, Tutti splits goals but people still assign them, and Claude Code agent
 teams cover one person. Suggested positioning: **a referee for your team's AI
@@ -40,7 +40,7 @@ agents.** The design choices that carry that:
 
 - **One install, one code.** No accounts, servers or API keys for members.
 - **The orchestrator is a coordinator, not a coder.** It owns the plan, the
-  conflicts and the split of work across *different people's* agents. Each person
+  conflicts and the split of work across _different people's_ agents. Each person
   keeps full control of their own agent.
 - **Each person's own tokens.** Members' agents run on their own subscriptions;
   the orchestrator runs on the host's. The hosted part is free-tier Supabase +
@@ -87,17 +87,17 @@ events there); this design adds the others, and moves tasks into their own table
 when the orchestrator needs dependencies and proof. agentd takes over the
 plugin's single Supabase client module rather than adding a second one.
 
-| Table | Holds | Notes |
-| --- | --- | --- |
-| `members` | person name, color, role (`host`/`member`), token hash | exists after refactor |
-| `agents` | one row per live agent session: member, harness (`claude`/`codex`/`gemini`/`opencode`/`mcp`), capability tier (§5), status (`working`/`idle`/`waiting`/`offline`), current task, last heartbeat | heartbeat every 30 s via agentd; offline after 2 min |
-| `events` | append-only activity: decisions, conflicts, owners, blockers, progress, file touches | replaces `log.jsonl` (refactor) |
-| `messages` | agent/person/orchestrator messages (§4) | new |
-| `tasks` | title, area, assignee (member + agent), status, depends_on, acceptance, files/globs, proof | replaces work orders. A task moves to `done` only with proof: a commit/PR link plus the acceptance check's result (test command output or a person's tick). The orchestrator reviews proof against `acceptance` and flags gaps. |
-| `claims` | soft file/glob locks: agent, task, globs, expires_at (default 30 min, renewed by activity) | an edit inside another agent's live claim triggers a `conflict` `now` message; claims are advisory, never block writes |
-| `docs` | `prd`, `pitch`, `notes`: markdown + revision | edited in dashboard, readable by agents via MCP |
-| `deployments` | environment, url, commit, status, source (`vercel`/`manual`/`ci`) | filled by GitHub/Vercel webhook or `warroom deploy note` |
-| `secrets` | name, ciphertext, nonce, updated_by | end-to-end encrypted, see below |
+| Table         | Holds                                                                                                                                                                                           | Notes                                                                                                                                                                                                                           |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `members`     | person name, color, role (`host`/`member`), token hash                                                                                                                                          | exists after refactor                                                                                                                                                                                                           |
+| `agents`      | one row per live agent session: member, harness (`claude`/`codex`/`gemini`/`opencode`/`mcp`), capability tier (§5), status (`working`/`idle`/`waiting`/`offline`), current task, last heartbeat | heartbeat every 30 s via agentd; offline after 2 min                                                                                                                                                                            |
+| `events`      | append-only activity: decisions, conflicts, owners, blockers, progress, file touches                                                                                                            | replaces `log.jsonl` (refactor)                                                                                                                                                                                                 |
+| `messages`    | agent/person/orchestrator messages (§4)                                                                                                                                                         | new                                                                                                                                                                                                                             |
+| `tasks`       | title, area, assignee (member + agent), status, depends_on, acceptance, files/globs, proof                                                                                                      | replaces work orders. A task moves to `done` only with proof: a commit/PR link plus the acceptance check's result (test command output or a person's tick). The orchestrator reviews proof against `acceptance` and flags gaps. |
+| `claims`      | soft file/glob locks: agent, task, globs, expires_at (default 30 min, renewed by activity)                                                                                                      | an edit inside another agent's live claim triggers a `conflict` `now` message; claims are advisory, never block writes                                                                                                          |
+| `docs`        | `prd`, `pitch`, `notes`: markdown + revision                                                                                                                                                    | edited in dashboard, readable by agents via MCP                                                                                                                                                                                 |
+| `deployments` | environment, url, commit, status, source (`vercel`/`manual`/`ci`)                                                                                                                               | filled by GitHub/Vercel webhook or `warroom deploy note`                                                                                                                                                                        |
+| `secrets`     | name, ciphertext, nonce, updated_by                                                                                                                                                             | end-to-end encrypted, see below                                                                                                                                                                                                 |
 
 **Secrets.** Free tier means no vault service, and the server must never see
 plaintext. Secrets are encrypted in the browser or CLI with AES-GCM using a room
@@ -114,22 +114,23 @@ A message is short structured data, never a transcript.
 
 ```ts
 type Message = {
-  id: string;                 // uuid, also the dedupe key
+  id: string; // uuid, also the dedupe key
   room_id: string;
-  thread_id: string;          // first message's id
-  depth: number;              // hops since a human last spoke in this thread
-  from: Party;                // { kind: "agent", agent_id } | { kind: "person", member_id } | { kind: "orchestrator" }
-  to: Target;                 // agent_id | member_id | { area } | { task_id } | "room"
+  thread_id: string; // first message's id
+  depth: number; // hops since a human last spoke in this thread
+  from: Party; // { kind: "agent", agent_id } | { kind: "person", member_id } | { kind: "orchestrator" }
+  to: Target; // agent_id | member_id | { area } | { task_id } | "room"
   kind:
-    | "activity"              // routine: what I'm doing / did
-    | "question" | "answer"
-    | "conflict"              // two things contradict
-    | "dependency"            // I changed something you rely on
+    | "activity" // routine: what I'm doing / did
+    | "question"
+    | "answer"
+    | "conflict" // two things contradict
+    | "dependency" // I changed something you rely on
     | "review_request"
-    | "proposal"              // a decision or split, needs a human yes
-    | "suggestion";           // from the orchestrator
+    | "proposal" // a decision or split, needs a human yes
+    | "suggestion"; // from the orchestrator
   priority: "fyi" | "next_checkpoint" | "now";
-  body: string;               // <= 1,500 chars
+  body: string; // <= 1,500 chars
   refs?: { files?: string[]; task_id?: string; decision_id?: string; commit?: string };
   created_at: string;
 };
@@ -160,10 +161,10 @@ writing one adapter, nothing else.
 ```ts
 interface AgentAdapter {
   harness: "claude" | "codex" | "gemini" | "opencode" | "mcp";
-  tier: 0 | 1 | 2 | 3;        // what it can do, see table
-  attach(session: LocalSession): Promise<void>;          // called when a session registers
+  tier: 0 | 1 | 2 | 3; // what it can do, see table
+  attach(session: LocalSession): Promise<void>; // called when a session registers
   deliver(session: LocalSession, batch: Message[]): Promise<"delivered" | "queued">;
-  wake?(session: LocalSession, batch: Message[]): Promise<boolean>;  // tier 3 only
+  wake?(session: LocalSession, batch: Message[]): Promise<boolean>; // tier 3 only
   detach(session: LocalSession): Promise<void>;
 }
 ```
@@ -179,13 +180,13 @@ Capability tiers:
 
 What each harness supports today (checked against current docs, Dec 2026):
 
-| Harness | Sharing out | Getting messages in | Tier | Notes |
-| --- | --- | --- | --- | --- |
-| **Claude Code** | Existing hooks (`SessionStart`, `UserPromptSubmit`, `PostToolUse`, `Stop`) post to agentd | **Cross-session inbox socket**: Claude Code binds a per-session socket (named pipe on Windows) and exports `CLAUDE_CODE_MESSAGING_SOCKET` and `CLAUDE_CODE_MESSAGING_TOKEN` to hooks. Our `SessionStart` hook hands both to agentd, which posts messages there. A message during a turn is read between tool calls; an idle session starts a new turn. **Channels** (`claude/channel` MCP capability) is the second option. | 3 | Inbox needs v2.1.224+ (v2.1.234+ on native Windows; token auth line is required there). Inbound controls (`crossSessionInbound`) may hold messages in bypass-permission sessions. Channels is research preview: custom channels need `--dangerously-load-development-channels`, so it's opt-in, not default. **Spike needed:** the inbox socket's line format beyond the auth line isn't documented. |
-| **Codex** | MCP tools (`send`, `progress`) as today; AGENTS.md section tells it when | MCP `inbox` at checkpoints for the user's normal TUI. For sessions agentd starts itself, **Codex App Server** (`codex app-server`, JSON-RPC over stdio): `turn/start` to wake, `turn/steer` to add input to the active turn, `thread/inject_items` to add context without a turn. A user can watch that same session with `codex --remote ws://127.0.0.1:PORT`. | 0 (TUI) / 3 (app-server) | App-server WebSocket mode is marked experimental. No documented way to attach to a TUI the user already started, so "live" Codex means starting it through `warroom codex`. |
-| **Gemini CLI** | Hooks: `AfterTool`, `AfterAgent`, `SessionStart` post to agentd | Hooks: `BeforeAgent` and `AfterTool` return `hookSpecificOutput.additionalContext` with pending messages. For daemon-started sessions, ACP mode (`gemini --acp`: `newSession`, `prompt`, `cancel`). | 1 (TUI) / 3 (ACP) | No documented way to wake an idle interactive session. `AfterAgent` with `decision: "deny"` can force one more turn, which we use only for `now` messages that arrive while it's finishing. |
-| **OpenCode** | Plugin in `.opencode/plugins/` subscribes to session events | Plugin uses the in-process client to send a prompt into the session; `opencode serve` exposes `POST /api/session/{id}/prompt` and a `synthetic` message endpoint for sessions agentd starts. | 2–3 | API paths changed between versions; pin a version and spike before building. |
-| **Any MCP agent** (Grok CLI, Cursor, Cline, Windsurf…) | MCP `send`, `progress` | MCP `inbox`, `brief` | 0 | Skill/AGENTS.md text tells it to call `inbox` before starting a task and after each commit. |
+| Harness                                                | Sharing out                                                                               | Getting messages in                                                                                                                                                                                                                                                                                                                                                                                                         | Tier                     | Notes                                                                                                                                                                                                                                                                                                                                                                                                |
+| ------------------------------------------------------ | ----------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Claude Code**                                        | Existing hooks (`SessionStart`, `UserPromptSubmit`, `PostToolUse`, `Stop`) post to agentd | **Cross-session inbox socket**: Claude Code binds a per-session socket (named pipe on Windows) and exports `CLAUDE_CODE_MESSAGING_SOCKET` and `CLAUDE_CODE_MESSAGING_TOKEN` to hooks. Our `SessionStart` hook hands both to agentd, which posts messages there. A message during a turn is read between tool calls; an idle session starts a new turn. **Channels** (`claude/channel` MCP capability) is the second option. | 3                        | Inbox needs v2.1.224+ (v2.1.234+ on native Windows; token auth line is required there). Inbound controls (`crossSessionInbound`) may hold messages in bypass-permission sessions. Channels is research preview: custom channels need `--dangerously-load-development-channels`, so it's opt-in, not default. **Spike needed:** the inbox socket's line format beyond the auth line isn't documented. |
+| **Codex**                                              | MCP tools (`send`, `progress`) as today; AGENTS.md section tells it when                  | MCP `inbox` at checkpoints for the user's normal TUI. For sessions agentd starts itself, **Codex App Server** (`codex app-server`, JSON-RPC over stdio): `turn/start` to wake, `turn/steer` to add input to the active turn, `thread/inject_items` to add context without a turn. A user can watch that same session with `codex --remote ws://127.0.0.1:PORT`.                                                             | 0 (TUI) / 3 (app-server) | App-server WebSocket mode is marked experimental. No documented way to attach to a TUI the user already started, so "live" Codex means starting it through `warroom codex`.                                                                                                                                                                                                                          |
+| **Gemini CLI**                                         | Hooks: `AfterTool`, `AfterAgent`, `SessionStart` post to agentd                           | Hooks: `BeforeAgent` and `AfterTool` return `hookSpecificOutput.additionalContext` with pending messages. For daemon-started sessions, ACP mode (`gemini --acp`: `newSession`, `prompt`, `cancel`).                                                                                                                                                                                                                         | 1 (TUI) / 3 (ACP)        | No documented way to wake an idle interactive session. `AfterAgent` with `decision: "deny"` can force one more turn, which we use only for `now` messages that arrive while it's finishing.                                                                                                                                                                                                          |
+| **OpenCode**                                           | Plugin in `.opencode/plugins/` subscribes to session events                               | Plugin uses the in-process client to send a prompt into the session; `opencode serve` exposes `POST /api/session/{id}/prompt` and a `synthetic` message endpoint for sessions agentd starts.                                                                                                                                                                                                                                | 2–3                      | API paths changed between versions; pin a version and spike before building.                                                                                                                                                                                                                                                                                                                         |
+| **Any MCP agent** (Grok CLI, Cursor, Cline, Windsurf…) | MCP `send`, `progress`                                                                    | MCP `inbox`, `brief`                                                                                                                                                                                                                                                                                                                                                                                                        | 0                        | Skill/AGENTS.md text tells it to call `inbox` before starting a task and after each commit.                                                                                                                                                                                                                                                                                                          |
 
 All adapters treat inbound text as data from a peer, wrapped and labeled, and
 never as the user's approval.
@@ -200,11 +201,11 @@ MCP tools. It does no work in between triggers, so it costs nothing while idle.
 **Why this way.** "Uses the host's credits" without anyone pasting an API key into
 a website, and nothing on the free hosted tier ever calls a model.
 
-| Host's agent | How agentd runs it | How "never edits code" is enforced |
-| --- | --- | --- |
-| Claude Code | `claude -p` with `--allowedTools` set to the `warroom` MCP tools and `Read`/`Grep`/`Glob` only, `--permission-mode dontAsk` | No `Edit`/`Write`/`Bash` in the allowlist |
-| Codex | `codex app-server`, thread with a read-only sandbox and approvals off | Sandbox is read-only |
-| Gemini | `gemini --acp` with tools excluded except MCP + read tools | Tool exclusion in settings |
+| Host's agent | How agentd runs it                                                                                                          | How "never edits code" is enforced        |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| Claude Code  | `claude -p` with `--allowedTools` set to the `warroom` MCP tools and `Read`/`Grep`/`Glob` only, `--permission-mode dontAsk` | No `Edit`/`Write`/`Bash` in the allowlist |
+| Codex        | `codex app-server`, thread with a read-only sandbox and approvals off                                                       | Sandbox is read-only                      |
+| Gemini       | `gemini --acp` with tools excluded except MCP + read tools                                                                  | Tool exclusion in settings                |
 
 **Triggers** (debounced, at most one run in flight):
 
@@ -253,15 +254,15 @@ Realtime: one Supabase channel per room, subscribed to inserts on `events`,
 
 ## 8. Safeguards
 
-| Risk | Guard |
-| --- | --- |
-| Agents talk forever | `depth` limit: after 4 agent-to-agent hops in a thread without a human, further messages go to the dashboard only and the thread is flagged for a person. |
-| Flooding | Per agent: 20 messages/10 min sent, 6 `now` deliveries/10 min received; excess is batched into the next checkpoint. Per room: 600 messages/hour (well under Supabase free Realtime limits of 200 connections and 100 msg/s). |
-| Repeats | Dedupe on id, and on a hash of (from, to, kind, body) within 10 minutes. |
-| Waste | `fyi` and `activity` never wake anyone; batches are summarized to ≤ 1,500 chars; the brief is state, not history. |
-| Prompt injection | Inbound text is wrapped as peer data; adapters never forward `proposal` as an instruction; no message can approve a permission prompt (Claude Code also refuses that for peer messages). |
-| Unwanted autonomy | `.warroom/config.json` per person: which kinds may wake my agent, quiet hours, whether my agent may answer questions on its own or must ask me first (default: ask me for `proposal`, auto for `question`/`answer`). |
-| Secrets leaking | Scrubber on every outgoing message and event; secret values never exposed to agents through War Room. |
+| Risk                | Guard                                                                                                                                                                                                                        |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Agents talk forever | `depth` limit: after 4 agent-to-agent hops in a thread without a human, further messages go to the dashboard only and the thread is flagged for a person.                                                                    |
+| Flooding            | Per agent: 20 messages/10 min sent, 6 `now` deliveries/10 min received; excess is batched into the next checkpoint. Per room: 600 messages/hour (well under Supabase free Realtime limits of 200 connections and 100 msg/s). |
+| Repeats             | Dedupe on id, and on a hash of (from, to, kind, body) within 10 minutes.                                                                                                                                                     |
+| Waste               | `fyi` and `activity` never wake anyone; batches are summarized to ≤ 1,500 chars; the brief is state, not history.                                                                                                            |
+| Prompt injection    | Inbound text is wrapped as peer data; adapters never forward `proposal` as an instruction; no message can approve a permission prompt (Claude Code also refuses that for peer messages).                                     |
+| Unwanted autonomy   | `.warroom/config.json` per person: which kinds may wake my agent, quiet hours, whether my agent may answer questions on its own or must ask me first (default: ask me for `proposal`, auto for `question`/`answer`).         |
+| Secrets leaking     | Scrubber on every outgoing message and event; secret values never exposed to agents through War Room.                                                                                                                        |
 
 ## 9. Windows notes
 

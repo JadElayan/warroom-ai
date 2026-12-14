@@ -1,5 +1,5 @@
 import { pendingDecisions } from "./check.ts";
-import { who, type State } from "./log.ts";
+import { who, type State } from "./events.ts";
 
 const day = (ts: string) => ts.slice(0, 16).replace("T", " ");
 
@@ -14,10 +14,13 @@ export function renderBrief(state: State, recent = 10): string {
 
   out.push("## Goal", state.goal ? state.goal.text : "Not set. Use /warroom:goal to set one.", "");
 
-  if (state.orders.size) {
-    out.push("## Work orders");
-    for (const [id, o] of state.orders)
-      out.push(`- [${id}] ${o.status} · ${o.assignee} · ${o.title} — Done when: ${o.acceptance}`);
+  const open = [...state.tasks.values()].filter((t) => t.status !== "done");
+  if (open.length) {
+    out.push("## Tasks");
+    for (const t of open)
+      out.push(
+        `- [${t.id}] ${t.status} · ${t.assignee ?? "unassigned"} · ${t.title}${t.acceptance ? ` (done when: ${t.acceptance})` : ""}`,
+      );
     out.push("");
   }
 

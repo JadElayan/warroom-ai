@@ -4,172 +4,221 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { git, repo, tmp } from "./helpers.ts";
-// @ts-ignore plain JS module
-import { startRelay } from "../relay/server.js";
-// @ts-ignore plain JS module
-import { pullRoom } from "../dashboard/server.js";
-import * as tools from "../src/tools.ts";
-import * as roomTools from "../src/roomtools.ts";
+import { replay } from "../src/events.ts";
+import { gist, scrub } from "../src/privacy.ts";
 import * as room from "../src/room.ts";
-import { readEvents } from "../src/log.ts";
+import { normalizeCode } from "../src/supabase.ts";
+import * as tools from "../src/tools.ts";
+import { startFakeSupabase, type FakeSupabase } from "./fake-supabase.ts";
+import { teammate } from "./helpers.ts";
 
 const hook = fileURLToPath(new URL("../dist/hook.js", import.meta.url));
-let relay: { url: string; close: () => void };
+let supabase: FakeSupabase;
 
 before(async () => {
-  delete process.env.WARROOM_RELAY_URL;
-  delete process.env.WARROOM_RELAY_KEY;
-  relay = await startRelay({ port: 0, host: "127.0.0.1", memory: true });
+  supabase = await startFakeSupabase();
+  process.env.WARROOM_SUPABASE_URL = supabase.url;
+  process.env.WARROOM_SUPABASE_KEY = supabase.key;
 });
-after(() => relay.close());
+after(async () => {
+  delete process.env.WARROOM_SUPABASE_URL;
+  delete process.env.WARROOM_SUPABASE_KEY;
+  await supabase.close();
+});
 
-function teammate(name: string): string {
-  const dir = tmp(name.toLowerCase());
-  git(dir, "init", "-b", "main");
-  return repo(dir, name);
-}
-
-/** Run a hook the way Claude Code does: JSON on stdin, context JSON on stdout. Async, so the relay keeps serving. */
+/** Run a hook the way Claude Code does: JSON on stdin, context JSON on stdout. */
 function runHook(root: string, event: string, input: object): Promise<string> {
   return new Promise((resolve, reject) => {
     const child = spawn("node", [hook, event], { env: { ...process.env, WARROOM_DIR: root } });
     let out = "";
     let err = "";
-    child.stdout.on("data", (c) => (out += c));
-    child.stderr.on("data", (c) => (err += c));
+    child.stdout.on("data", (c: Buffer) => (out += c.toString()));
+    child.stderr.on("data", (c: Buffer) => (err += c.toString()));
     child.on("error", reject);
     child.on("close", (code) => {
-      if (code !== 0) return reject(new Error(`hook exited ${code}: ${err}`));
-      resolve(out.trim() ? JSON.parse(out).hookSpecificOutput.additionalContext : "");
+      if (code !== 0) {
+        reject(new Error(`hook exited ${code ?? "?"}: ${err}`));
+        return;
+      }
+      resolve(
+        out.trim()
+          ? (JSON.parse(out) as { hookSpecificOutput: { additionalContext: string } }).hookSpecificOutput
+              .additionalContext
+          : "",
+      );
     });
-    child.stdin.end(JSON.stringify({ hook_event_name: event, cwd: root, ...input }));
+    child.stdin.end(JSON.stringify({ cwd: root, ...input }));
   });
 }
 
+const codeOf = (text: string) => {
+  const code = /War Room ([A-Z0-9]{6})/.exec(text)?.[1];
+  assert.ok(code, text);
+  return code;
+};
+
 test("scrub removes secrets and gist keeps prompts short", () => {
-  const s = room.scrub(
+  const s = scrub(
     "use key sk-ant-api03-abcdefghijklmnopqrstuv and ghp_abcdefghijklmnopqrstuvwxyz123456, password: hunter2, postgres://me:pw@db.example.com/x",
   );
   assert.doesNotMatch(s, /sk-ant|ghp_|hunter2|me:pw/);
   assert.match(s, /\[redacted\]/);
-  assert.match(room.scrub("edit src/components/dashboard/widgets/RevenueChartPanel.tsx"), /RevenueChartPanel/);
-  const g = room.gist(
-    "Make the signup button blue. Then also refactor every form on the site, " + "and more ".repeat(40),
-  );
+  assert.match(scrub("edit src/components/dashboard/widgets/RevenueChartPanel.tsx"), /RevenueChartPanel/);
+  const g = gist("Make the signup button blue. Then also refactor every form on the site, " + "and more ".repeat(40));
   assert.ok(g.length <= 181, g);
-  assert.equal(room.gist("fix this:\n```js\nconst apiKey = 'x'\n```\nplease"), "fix this: [code] please");
-  assert.match(room.newCode(), /^[A-HJ-NP-Z2-9]{6}$/);
-  assert.equal(room.normalizeCode(" k7q-2xm "), "K7Q2XM");
+  assert.equal(gist("fix this:\n```js\nconst apiKey = 'x'\n```\nplease"), "fix this: [code] please");
+  assert.equal(normalizeCode(" k7q-2xm "), "K7Q2XM");
+});
+
+test("tools refuse to write outside a room", () => {
+  const dir = teammate("Ana");
+  assert.throws(() => tools.goal(dir, "Ship it"), room.NotInRoom);
+  assert.equal(room.readRoom(dir), null);
+});
+
+test("joining a code that doesn't exist says so", async () => {
+  assert.match(await tools.joinRoom(teammate("Ben"), "nope99"), /No room NP99|6-character/);
+  assert.match(await tools.joinRoom(teammate("Ben"), "ZZZZZZ"), /No room ZZZZZZ/);
 });
 
 test(
-  "two teammates in a live room see each other's work without git",
+  "two teammates share one room: state, live activity and hooks",
   { skip: !existsSync(hook) && "run npm run build first" },
   async () => {
     const ana = teammate("Ana");
     const ben = teammate("Ben");
 
-    const created = await roomTools.create(ana, "Claude", relay.url);
-    const code = /Created live room ([A-Z0-9]{6})/.exec(created)?.[1];
-    assert.ok(code, created);
+    const created = await tools.createRoom(ana, "Signup app");
+    const code = codeOf(created);
+    assert.match(created, /You are its host/);
     assert.match(created, /\/warroom:join/);
     assert.match(created, /Never shared/);
-    assert.ok(existsSync(join(ana, ".warroom", "local", ".gitignore")), "room state is git-ignored");
+    assert.equal(
+      readFileSync(join(ana, ".warroom", ".gitignore"), "utf8")
+        .trim()
+        .split("\n")
+        .at(-1),
+      "*",
+    );
 
-    assert.match(await roomTools.join(ben, "nope99", "Codex", relay.url), /No room NOPE99/);
-    const joined = await roomTools.join(ben, code.toLowerCase(), "Codex", relay.url);
-    assert.match(joined, new RegExp(`Joined live room ${code}`));
+    const joined = await tools.joinRoom(ben, code.toLowerCase());
+    assert.match(joined, new RegExp(`Joined War Room ${code} \\("Signup app"\\)`));
 
-    // Ana works: a status, a prompt through the hook, a decision through the tool, an edit through the hook.
-    await roomTools.status(ana, "Building the login form", "Claude");
-    await runHook(ana, "UserPromptSubmit", { prompt: "Add session cookies to the login flow, token=abc123secret" });
+    // Ana works: a status, a prompt through the hook, a decision and a task through the tools, an edit through the hook.
+    room.setAgent("Claude");
+    tools.status(ana, "Building the login form");
     await tools.decide(ana, "Sessions are httpOnly cookies", "auth");
-    await runHook(ana, "PostToolUse", { tool_name: "Edit", tool_input: { file_path: join(ana, "src", "auth.ts") } });
-    await room.flush(ana);
+    tools.task(ana, "Login form", "Ana", "Signing in with a test account works");
+    room.setAgent(undefined);
+    await room.sync(ana);
+    await runHook(ana, "UserPromptSubmit", { prompt: "Add session cookies to the login flow, token=abc123secret" });
+    await runHook(ana, "PostToolUse", { tool_input: { file_path: join(ana, "src", "auth.ts") } });
+    await room.sync(ana);
 
-    // Ben's next prompt carries Ana's news, and her decision is in his log for conflict checks.
+    // Ben's next prompt carries Ana's news, and her decision and task are in his room state.
     const ctx = await runHook(ben, "UserPromptSubmit", { prompt: "Store sessions in localStorage as a JWT" });
-    assert.match(ctx, /Live War Room updates/);
+    assert.match(ctx, /War Room updates from teammates/);
     assert.match(ctx, /Ana \(Claude\) is working on: Building the login form/);
     assert.match(ctx, /Ana \(Claude\) asked their agent: "Add session cookies to the login flow/);
     assert.doesNotMatch(ctx, /abc123secret/);
-    assert.match(ctx, /Ana decided \(auth\): Sessions are httpOnly cookies/);
+    assert.match(ctx, /Ana \(Claude\) decided \(auth\): Sessions are httpOnly cookies/);
     assert.match(ctx, /Ana \(Claude\) edited src\/auth\.ts/);
-    assert.ok(readEvents(ben).some((e) => e.type === "decision" && e.text === "Sessions are httpOnly cookies"));
+    const benState = room.loadState(ben);
+    assert.ok(benState.active.some((d) => d.text === "Sessions are httpOnly cookies"));
+    assert.deepEqual(
+      [...benState.tasks.values()].map((t) => [t.title, t.status]),
+      [["Login form", "todo"]],
+    );
 
     // Nothing new: no context added.
     assert.equal(await runHook(ben, "UserPromptSubmit", { prompt: "and keep going with that please" }), "");
 
     // Ben's agent edits the same file: it's warned once.
-    const warn = await runHook(ben, "PostToolUse", {
-      tool_name: "Write",
-      tool_input: { file_path: join(ben, "src", "auth.ts") },
-    });
-    assert.match(warn, /Ana \(Claude\) also edited src\/auth\.ts/);
-    assert.equal(
-      await runHook(ben, "PostToolUse", { tool_name: "Write", tool_input: { file_path: join(ben, "src", "auth.ts") } }),
-      "",
+    const edit = { tool_input: { file_path: join(ben, "src", "auth.ts") } };
+    assert.match(await runHook(ben, "PostToolUse", edit), /Ana \(Claude\) also edited src\/auth\.ts/);
+    assert.equal(await runHook(ben, "PostToolUse", edit), "");
+
+    // The server stamps the author from the member token, whatever the local git name says.
+    const ids = room.readEvents(ana).map((e) => e.id);
+    assert.equal(new Set(ids).size, ids.length, "no duplicates after the round trip");
+    assert.ok(
+      room.readEvents(ana).every((e) => e.seq !== undefined),
+      "everything reached the room",
     );
 
-    // Ben's decision reaches Ana; it is not duplicated in Ben's own log.
+    // Ben's decision and task progress reach Ana.
+    const taskId = [...benState.tasks.keys()][0]!;
     await tools.decide(ben, "Store sessions as a JWT in localStorage", "auth");
+    assert.match(tools.taskStatus(ben, taskId, "active"), /now active/);
+    assert.match(tools.taskStatus(ben, "t-nope", "done"), /No task t-nope/);
     await room.sync(ben);
-    const show = await roomTools.show(ana);
-    assert.match(show, new RegExp(`# Live room ${code}`));
-    assert.match(show, /Ben \(Codex\)/);
+    await room.sync(ana);
+    const show = tools.showRoom(ana, room.readRoom(ana)!);
+    assert.match(show, new RegExp(`# War Room ${code}`));
+    assert.match(show, /Ben/);
     assert.match(show, /JWT in localStorage/);
-    assert.equal(readEvents(ben).filter((e) => e.type === "decision" && e.text.includes("JWT")).length, 1);
+    assert.equal(room.loadState(ana).tasks.get(taskId)?.status, "active");
+    assert.match(tools.brief(ana), /## Tasks\n- \[t-[0-9a-f]+\] active · Ana · Login form/);
 
-    // The brief shows the room; the Stop hook shares what the agent finished.
-    assert.match(tools.brief(ana) + (await roomTools.briefSection(ana)), /## Live room/);
+    // The Stop hook shares what the agent finished.
     await runHook(ana, "Stop", {
       last_assistant_message: "Added the login form with httpOnly session cookies and tests.",
     });
-    const feed = await pullRoom({ url: relay.url }, code, 0);
-    assert.ok(feed.some((r: any) => r.event.kind === "done" && /login form/.test(r.event.text)));
+    const stored = supabase.rooms.get(code)!.events.map((e) => e.event);
+    assert.ok(stored.some((e) => e.kind === "done" && /login form/.test(String(e.text))));
+    assert.ok(stored.filter((e) => e.type === "decision").every((e) => e.author === "Ana" || e.author === "Ben"));
 
     // Sharing can be turned off.
-    assert.match(await roomTools.show(ben, { share: { prompts: false } }), /Turned off: prompts/);
+    room.setShare(ben, { prompts: false });
+    assert.match(tools.showRoom(ben, room.readRoom(ben)!), /Turned off: prompts/);
     await runHook(ben, "UserPromptSubmit", { prompt: "Secret plan that should stay on this machine" });
-    await room.flush(ben);
-    assert.ok(!(await pullRoom({ url: relay.url }, code, 0)).some((r: any) => /Secret plan/.test(r.event.text ?? "")));
+    assert.ok(!supabase.rooms.get(code)!.events.some((e) => /Secret plan/.test(String(e.event.text))));
 
-    assert.match(await roomTools.leave(ben, "Codex"), new RegExp(`Left room ${code}`));
+    // Leaving forgets the membership here; the room keeps its history.
+    assert.match(await tools.leaveRoom(ben), new RegExp(`Left War Room ${code}`));
     assert.equal(room.readRoom(ben), null);
     assert.equal(await runHook(ben, "UserPromptSubmit", { prompt: "anything at all here" }), "");
+    assert.ok(supabase.rooms.get(code)!.events.some((e) => e.event.kind === "leave"));
   },
 );
 
-test("the relay queues while unreachable and sends later", async () => {
+test("writes made while Supabase is unreachable are kept and sent later", async () => {
   const ana = teammate("Ana");
-  const r2 = await startRelay({ port: 0, host: "127.0.0.1", memory: true });
-  await roomTools.create(ana, "Claude", r2.url);
-  const code = room.readRoom(ana)!.code;
-  r2.close();
-  const msg = await roomTools.status(ana, "Offline for a bit");
-  assert.match(msg, /queued/);
-  assert.ok(readFileSync(join(ana, ".warroom", "local", "outbox.jsonl"), "utf8").includes("Offline for a bit"));
-  assert.equal(room.readRoom(ana)!.code, code);
+  const code = codeOf(await tools.createRoom(ana, "Offline test"));
+  supabase.down = true;
+  try {
+    tools.goal(ana, "Work offline");
+    const { error } = await room.sync(ana);
+    assert.ok(error);
+    assert.equal(room.loadState(ana).goal?.text, "Work offline", "readable here at once");
+    assert.ok(readFileSync(join(ana, ".warroom", "outbox.jsonl"), "utf8").includes("Work offline"));
+  } finally {
+    supabase.down = false;
+  }
+  const { error } = await room.sync(ana);
+  assert.equal(error, undefined);
+  assert.ok(supabase.rooms.get(code)!.events.some((e) => e.event.text === "Work offline"));
+  assert.equal(readFileSync(join(ana, ".warroom", "outbox.jsonl"), { encoding: "utf8", flag: "a+" }), "");
 });
 
-test("the dashboard shows the room's live feed", async () => {
-  const ana = teammate("Ana");
-  await roomTools.create(ana, "Claude", relay.url);
-  await roomTools.status(ana, "Wiring the live feed", "Claude");
-  // @ts-ignore plain JS module
-  const { startDashboard } = await import("../dashboard/server.js");
-  const d = await startDashboard({ dir: ana, port: 0, open: false, fetch: false });
-  try {
-    let body: any;
-    for (let i = 0; i < 40; i++) {
-      body = await (await fetch(`http://127.0.0.1:${d.port}/api/events`)).json();
-      if (body.events.some((e: any) => e.type === "activity" && e.kind === "status")) break;
-      await new Promise((r) => setTimeout(r, 100));
-    }
-    assert.equal(body.room.code, room.readRoom(ana)!.code);
-    assert.ok(body.events.some((e: any) => e.type === "activity" && e.text === "Wiring the live feed"));
-  } finally {
-    d.close();
-  }
+test("replay folds tasks, supersedes and resolved conflicts", () => {
+  const base = { author: "Ana", ts: "2026-12-14T10:00:00Z" };
+  const state = replay([
+    { ...base, id: "d-1", type: "decision", text: "REST", source: "decide", supersedes: [] },
+    { ...base, id: "d-2", type: "decision", text: "tRPC", source: "decide", supersedes: [] },
+    { ...base, id: "s-1", type: "supersede", decision_id: "d-2", replaces: "d-1" },
+    { ...base, id: "c-1", type: "conflict", decision_a: "d-1", decision_b: "d-2", reason: "x", confidence: 0.9 },
+    { ...base, id: "r-1", type: "resolution", conflict_id: "c-1", choice: "B", decision_id: "d-2" },
+    { ...base, id: "t-1", type: "task", title: "Ship" },
+    { ...base, id: "p-1", type: "task_status", task_id: "t-1", status: "done" },
+    { ...base, id: "p-2", type: "task_status", task_id: "t-1", status: "active" },
+    { ...base, id: "p-3", type: "task_status", task_id: "t-missing", status: "done" },
+  ]);
+  assert.deepEqual(
+    state.active.map((d) => d.id),
+    ["d-2"],
+  );
+  assert.equal(state.openConflicts.length, 0);
+  assert.equal(state.tasks.get("t-1")?.status, "done", "done is final");
+  assert.equal(state.tasks.size, 1);
 });

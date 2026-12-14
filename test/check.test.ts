@@ -3,15 +3,11 @@ import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { earlierDecisions, flags, normalize, pendingDecisions, type ModelCall } from "../src/check.ts";
-import { loadState, setAgent } from "../src/log.ts";
+import { loadState, setAgent } from "../src/room.ts";
 import * as tools from "../src/tools.ts";
-import { git, repo, tmp } from "./helpers.ts";
+import { git, offlineMember } from "./helpers.ts";
 
-const fresh = (name = "Ana") => {
-  const dir = tmp("check");
-  git(dir, "init", "-b", "main");
-  return repo(dir, name);
-};
+const fresh = (name = "Ana") => offlineMember(name);
 
 /** A fake model that flags the newest earlier decision it is shown, with a fixed confidence. */
 const flagFirst =
