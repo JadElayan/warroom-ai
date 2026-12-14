@@ -1,7 +1,7 @@
 -- War Room: the shared state of every room. Supabase is the single source of truth; GitHub keeps the code.
 --
 -- A room has a 6-character code, members, and an append-only list of events (goal, decisions, conflict
--- checks, conflicts, resolutions, owners, blockers, tasks, live activity). The tables are locked by row
+-- checks, conflicts, resolutions, owners, blockers, tasks, live activity, messages between agents). The tables are locked by row
 -- level security: the publishable key can only call the functions below. Anyone with a room's code can
 -- read it and join it; writing needs the member token that joining returns.
 --
@@ -174,6 +174,20 @@ begin
              where jsonb_typeof(e) <> 'object' or jsonb_typeof(e -> 'id') <> 'string'
                 or jsonb_typeof(e -> 'type') <> 'string' or octet_length(e::text) > 4000) then
     raise exception 'each event needs a string id and type, and at most 4 KB';
+  end if;
+  -- Messages between agents: short, a bounded thread depth, and a hard cap per member per 10 minutes so two
+  -- agents can't talk to each other forever (the plugin stops them well before this).
+  if exists (select 1 from jsonb_array_elements(p_events) e
+             where e ->> 'type' = 'message'
+               and (jsonb_typeof(e -> 'text') <> 'string' or length(e ->> 'text') > 1500
+                    or jsonb_typeof(e -> 'depth') <> 'number' or (e ->> 'depth')::numeric > 4)) then
+    raise exception 'a message needs text of at most 1500 characters and a depth of at most 4';
+  end if;
+  if (select count(*) from jsonb_array_elements(p_events) e where e ->> 'type' = 'message')
+     + (select count(*) from warroom_events
+        where room_id = m.room_id and member_id = m.id and event ->> 'type' = 'message'
+          and created_at > now() - interval '10 minutes') > 40 then
+    raise exception 'too many messages from this member; wait a few minutes';
   end if;
   if (select count(*) from warroom_events where room_id = m.room_id) > 50000 then
     raise exception 'room is full; create a new one';

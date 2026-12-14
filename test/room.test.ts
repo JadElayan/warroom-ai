@@ -1,18 +1,15 @@
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { after, before, test } from "node:test";
-import { fileURLToPath } from "node:url";
 import { replay } from "../src/events.ts";
 import { gist, scrub } from "../src/privacy.ts";
 import * as room from "../src/room.ts";
 import { normalizeCode } from "../src/supabase.ts";
 import * as tools from "../src/tools.ts";
 import { startFakeSupabase, type FakeSupabase } from "./fake-supabase.ts";
-import { teammate } from "./helpers.ts";
+import { hook, runHook, teammate } from "./helpers.ts";
 
-const hook = fileURLToPath(new URL("../dist/hook.js", import.meta.url));
 let supabase: FakeSupabase;
 
 before(async () => {
@@ -25,31 +22,6 @@ after(async () => {
   delete process.env.WARROOM_SUPABASE_KEY;
   await supabase.close();
 });
-
-/** Run a hook the way Claude Code does: JSON on stdin, context JSON on stdout. */
-function runHook(root: string, event: string, input: object): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const child = spawn("node", [hook, event], { env: { ...process.env, WARROOM_DIR: root } });
-    let out = "";
-    let err = "";
-    child.stdout.on("data", (c: Buffer) => (out += c.toString()));
-    child.stderr.on("data", (c: Buffer) => (err += c.toString()));
-    child.on("error", reject);
-    child.on("close", (code) => {
-      if (code !== 0) {
-        reject(new Error(`hook exited ${code ?? "?"}: ${err}`));
-        return;
-      }
-      resolve(
-        out.trim()
-          ? (JSON.parse(out) as { hookSpecificOutput: { additionalContext: string } }).hookSpecificOutput
-              .additionalContext
-          : "",
-      );
-    });
-    child.stdin.end(JSON.stringify({ cwd: root, ...input }));
-  });
-}
 
 const codeOf = (text: string) => {
   const code = /War Room ([A-Z0-9]{6})/.exec(text)?.[1];

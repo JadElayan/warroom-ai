@@ -1,6 +1,7 @@
 // How room events read to people and agents: one-line descriptions, who is on what right now,
 // and teammate updates this agent hasn't seen. Pure functions over events, shared with the web app.
 import { who, type DecisionEvent, type Stored } from "./events.ts";
+import { describeMessage } from "./messages.ts";
 
 const ago = (ts: string, now: number) => {
   const m = Math.max(0, Math.round((now - Date.parse(ts)) / 60000));
@@ -50,6 +51,8 @@ export function describe(e: Stored, decisions?: ReadonlyMap<string, DecisionEven
       return `${by} added task ${e.id}: ${e.title}${e.assignee ? ` (for ${e.assignee})` : ""}`;
     case "task_status":
       return `${by} marked task ${e.task_id} ${e.status}`;
+    case "message":
+      return describeMessage(e);
     case "check":
       return "";
   }
@@ -107,13 +110,23 @@ export function renderNow(events: readonly Stored[], member: string, now = Date.
   );
 }
 
-/** Teammates' events after seq `seen`, as lines, newest last, capped; runs of edits by one person collapse. */
-export function unseen(events: readonly Stored[], member: string, seen: number, limit = 15): string[] {
+/**
+ * Teammates' events after seq `seen`, as lines, newest last, capped; runs of edits by one person collapse.
+ * Messages addressed to someone else are left out, and so are ids in `skip` (already shown).
+ */
+export function unseen(
+  events: readonly Stored[],
+  member: string,
+  seen: number,
+  limit = 15,
+  skip: ReadonlySet<string> = new Set(),
+): string[] {
   const decisions = new Map(events.flatMap((e) => (e.type === "decision" ? [[e.id, e] as const] : [])));
   const lines: string[] = [];
   let lastEdit: { by: string; files: Set<string> } | null = null;
   for (const e of events) {
-    if ((e.seq ?? 0) <= seen || e.member === member) continue;
+    if ((e.seq ?? 0) <= seen || e.member === member || skip.has(e.id)) continue;
+    if (e.type === "message" && e.to_member !== null && e.to_member !== member) continue;
     if (e.type === "activity" && e.kind === "edit") {
       if (lastEdit?.by === who(e)) {
         (e.files ?? []).forEach((f) => lastEdit?.files.add(f));

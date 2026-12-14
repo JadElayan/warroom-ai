@@ -2,7 +2,8 @@ import { renderBrief } from "./brief.ts";
 import { check, hasApiKey, pendingDecisions, recordVerdict, reviewRequest, type ModelCall } from "./check.ts";
 import { who, type TaskStatus } from "./events.ts";
 import { describe, renderNow, sharingSummary, unseen } from "./feed.ts";
-import { gist } from "./privacy.ts";
+import { inbox as inboxFor, MAX_TEXT, prepare, renderInbox, type Draft } from "./messages.ts";
+import { gist, scrub } from "./privacy.ts";
 import * as room from "./room.ts";
 import { append, loadState } from "./room.ts";
 import { normalizeCode, RoomError } from "./supabase.ts";
@@ -241,4 +242,33 @@ export function briefLive(root: string, c: room.RoomConfig, error?: string): str
     ...renderNow(events, c.member),
     ...(lines.length ? ["", "New since last look:", ...lines.map((l) => `- ${l}`)] : []),
   ].join("\n");
+}
+
+// ---------- messages between agents ----------
+
+/** Send a message to a teammate's agent, an area's owner, or the room. */
+export function send(root: string, c: room.RoomConfig, draft: Draft): string {
+  const body = prepare(room.readEvents(root), c.member, { ...draft, text: scrub(draft.text).slice(0, MAX_TEXT) });
+  if ("error" in body) return body.error;
+  const m = append(root, body);
+  const when =
+    m.priority === "now"
+      ? "It reaches their agent mid-task if it's running, or at its next step"
+      : m.to_member
+        ? "Their agent sees it at its next step"
+        : "Every teammate's agent sees it at its next step";
+  return `Sent ${m.id} to ${m.to_name}. ${when}. Answers arrive with your War Room updates, or check with the \`inbox\` tool.`;
+}
+
+/** Messages for this person's agent from the last day, newest last. */
+export function inbox(root: string, c: room.RoomConfig, now = Date.now()): string {
+  const events = room.readEvents(root);
+  const messages = inboxFor(events, c.member)
+    .filter((m) => now - Date.parse(m.ts) < 24 * 3600_000)
+    .slice(-15);
+  room.markDelivered(
+    root,
+    messages.map((m) => m.id),
+  );
+  return renderInbox(messages) || "No messages from teammates' agents in the last day.";
 }

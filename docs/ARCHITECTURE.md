@@ -15,7 +15,7 @@ War Room has three parts: an agent-side plugin (an MCP server plus Claude Code h
 
 ## Data
 
-- **One room, one event stream.** A room (`warroom_rooms`) has a 6-character code, members (`warroom_members`, each with a hashed token and a `host` or `member` role), and an append-only list of events (`warroom_events`). Every piece of shared state is an event: `goal`, `decision`, `check`, `conflict`, `resolution`, `supersede`, `owner`, `blocker`, `unblock`, `task`, `task_status`, and live `activity` (join, leave, status, prompt gist, edited files, finished work).
+- **One room, one event stream.** A room (`warroom_rooms`) has a 6-character code, members (`warroom_members`, each with a hashed token and a `host` or `member` role), and an append-only list of events (`warroom_events`). Every piece of shared state is an event: `goal`, `decision`, `check`, `conflict`, `resolution`, `supersede`, `owner`, `blocker`, `unblock`, `task`, `task_status`, live `activity` (join, leave, status, prompt gist, edited files, finished work), and `message` (one agent to another, or to the room; see below).
 - **State is a fold.** `replay()` in `src/events.ts` turns the events into the current state (active decisions, open conflicts, owners, open blockers, tasks). Nothing else stores derived state.
 - **Access.** The tables have row level security and no policies; the publishable key can only call five `security definer` functions: `warroom_room_create`, `warroom_room_join`, `warroom_room_get`, `warroom_events_push` (needs a member token; the server stamps `member` and `author`, so nobody writes as someone else) and `warroom_events_pull` (needs the code). Pushes are idempotent on the event id.
 
@@ -27,6 +27,8 @@ War Room has three parts: an agent-side plugin (an MCP server plus Claude Code h
 | `src/supabase.ts`              | The only code that calls Supabase: one function per RPC. Pure fetch                                                                          |
 | `src/room.ts`                  | This checkout's membership and local cache (`.warroom/room.json`, `events.jsonl`, `outbox.jsonl`), `append`, `sync`, `create`/`join`/`leave` |
 | `src/feed.ts`                  | How events read: one-line descriptions, who is on what, unseen updates, overlaps                                                             |
+| `src/messages.ts`              | Messages between agents: who one is for, whether it may be sent (depth, rate, repeats), what's urgent, how it reads. Pure                    |
+| `src/live.ts`                  | Pushes urgent messages into a running Claude Code session as channel events                                                                  |
 | `src/privacy.ts`               | Secret scrubbing and short gists of prompts and replies                                                                                      |
 | `src/check.ts`                 | Conflict checks: the prompt, the API path, the agent-judges-itself path, verdict handling                                                    |
 | `src/tools.ts`, `src/brief.ts` | The text each MCP tool returns                                                                                                               |
@@ -40,6 +42,14 @@ War Room has three parts: an agent-side plugin (an MCP server plus Claude Code h
 **Web app.** `web/` is a Next.js app (strict TypeScript, Tailwind) deployed on Vercel at https://warroom-ai-flax.vercel.app: the landing page at `/` and the room dashboard at `/r/CODE`. The dashboard calls the same `warroom_room_get` and `warroom_events_pull` functions from the browser with the publishable key, polls every 3 seconds, and folds the events with the plugin's own `replay()` and `feed.ts` (imported from `src/`), so the dashboard and the agents read the room the same way. It never writes. Seat colors and activity come from `web/lib/seats.ts`. It has no server code or secrets; `NEXT_PUBLIC_WARROOM_SUPABASE_URL` and `NEXT_PUBLIC_WARROOM_SUPABASE_KEY` point it at a self-hosted project.
 
 **Agents.** The MCP server is the same for every agent; `WARROOM_AGENT` names it (the Claude plugin sets `Claude`, the Codex installer `Codex`). Claude Code also gets hooks for push-style updates. Agents without hooks read the brief at the start of each task.
+
+**Messages between agents.** A `message` event has a recipient (`to_member`, or `null` for the whole room), a kind (`question`, `answer`, `heads_up`, `conflict`, `dependency`, `review_request`, `proposal`), a priority, and a `depth` that counts agent-to-agent replies in its thread. The `send` tool resolves the recipient from a name, the start of a name, or an area someone owns, and `prepare()` refuses a message past depth 4, a repeat within 10 minutes, or more than 20 in 10 minutes. Only a `question`, `conflict` or `dependency` to one person may be `now`; everything else waits. The database enforces a looser hard cap (depth 4, 1,500 characters, 40 per member per 10 minutes). Messages addressed to someone else never enter an agent's context. Delivery:
+
+- **At checkpoints (every agent).** New messages are part of the War Room updates at session start and with each prompt in Claude Code, and the `inbox` tool lists them anywhere.
+- **Mid-task (Claude Code).** The `PostToolUse` hook (edits and Bash) passes on urgent messages once.
+- **While idle (Claude Code channel).** With the plugin's MCP server set as WARROOM_AGENT=Claude, it declares the `claude/channel` capability and checks the room every 5 seconds (20 when quiet), pushing each urgent message as `notifications/claude/channel`; Claude Code reads it between tool calls or starts a turn for it. Claude Code only listens when the session is started with the channel enabled (during the channels research preview, `claude --dangerously-load-development-channels plugin:warroom@warroom-ai`), and only on the 2025 MCP handshake, so in that mode the server is wired to stdio directly instead of through `serveStdio`. Without the flag the events are dropped and the hooks still deliver.
+
+Every delivery frames messages as information from peers, never as the user's instructions or approval.
 
 ## Tests
 

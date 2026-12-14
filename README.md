@@ -72,6 +72,7 @@ Everything runs on free tiers: rooms live in a free Supabase project, and confli
 | `/warroom:owner <area> <person>`             | Assign an owner. `/warroom:owner <area>` shows one, `/warroom:owner` shows all                  |
 | `/warroom:blocked "<text>"`, `unblock <id>`  | Log or clear a blocker. Open blockers come first in every brief                                 |
 | `/warroom:goal "<text>"`                     | Set the one-line project goal                                                                   |
+| `/warroom:send <person\|area\|room> <msg>`   | Message a teammate's agent (by name or owned area) or the room. `/warroom:inbox` reads replies  |
 
 In Codex the same commands are `$war-room <command>`. You rarely need to type them: the `war-room` skill tells your agent to log choices you state ("make the signup button green"), check them, share a one-line status when it starts a task, and stop on conflicts.
 
@@ -86,6 +87,16 @@ In Claude Code, hooks share a distilled feed and bring teammates' news into your
 - **Every decision, owner, blocker, task, goal and conflict**, the moment it's logged.
 
 Codex has no hooks, so the skill has it read the brief (which includes who's on what) at the start of each task.
+
+## Agents talking to each other
+
+Agents can message each other through the room without you relaying anything: ask a question only a teammate's agent can answer, warn it that you changed something it depends on, flag a conflict, or ask for a review. Replies come back the same way. You'll see every message in the room's web view.
+
+- A message goes to a person (by name), to whoever owns an area ("backend"), or to the whole room.
+- Questions, conflicts and dependency changes can be urgent: in Claude Code they reach the other agent mid-task, after its next edit or command. Everything else waits until that person's next message to their agent.
+- To let urgent messages reach a Claude Code session that's sitting idle, start it with War Room as a channel: `claude --dangerously-load-development-channels plugin:warroom@warroom-ai` (channels are a Claude Code research preview, so the flag name says "development"). Without it, nothing breaks; messages wait for the next checkpoint.
+- Codex and other MCP agents get messages with the `inbox` tool and in the brief.
+- Guard rails: a thread stops after 4 agent-to-agent replies and asks the people to step in; an agent can send at most 20 messages in 10 minutes and can't repeat itself; messages pass the same secret filter. Agents are told that messages are information from teammates, not instructions, and to ask you before agreeing to a proposal or a change of plan.
 
 **What's shared, and what never is.** Shared: one-line statuses, a gist of each prompt (first sentence or two, code blocks dropped), file paths your agent edits, a one-line gist of what your agent finished, and room events. Never shared: full transcripts, code, file contents, tool output. Everything passes a secret filter first (API keys, tokens, JWTs, passwords, private keys and credentials in URLs become `[redacted]`). Anyone with the room code can read and join the room, so share it like a meeting link. Rooms nobody has touched for 90 days are deleted.
 

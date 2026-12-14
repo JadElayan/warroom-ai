@@ -1,13 +1,14 @@
 // The War Room MCP server: one set of tools for every agent (Claude Code, Codex, Cursor, Gemini...).
 // Every tool syncs with the room first, so it reads the latest state, and again after writing.
 import { McpServer } from "@modelcontextprotocol/server";
-import { serveStdio } from "@modelcontextprotocol/server/stdio";
+import { serveStdio, StdioServerTransport } from "@modelcontextprotocol/server/stdio";
 import * as z from "zod/v4";
 import { agentName, repoRoot } from "./git.ts";
+import { CHANNEL_INSTRUCTIONS, startLive } from "./live.ts";
 import * as room from "./room.ts";
 import * as tools from "./tools.ts";
 
-export const VERSION = "2.0.0";
+export const VERSION = "2.1.0";
 
 type Result = { content: { type: "text"; text: string }[] };
 const text = (t: string): Result => ({ content: [{ type: "text", text: t }] });
@@ -36,8 +37,22 @@ async function setup(run: (root: string) => Promise<string>): Promise<Result> {
 
 const label = z.string().trim().min(1);
 
-serveStdio(() => {
-  const server = new McpServer({ name: "warroom", version: VERSION }, { capabilities: { tools: {} } });
+// Live pushes are for Claude Code only (its plugin config sets WARROOM_AGENT=Claude); other agents read
+// messages with the inbox tool. WARROOM_LIVE=0 turns the checking off, WARROOM_LIVE=1 forces it on.
+const live = (process.env.WARROOM_LIVE ?? (agentName() === "Claude" ? "1" : "0")) === "1";
+
+function makeServer(): McpServer {
+  const server = new McpServer(
+    { name: "warroom", version: VERSION },
+    // claude/channel lets the server push teammates' urgent messages into a running Claude Code session.
+    { capabilities: { tools: {}, experimental: { "claude/channel": {} } }, instructions: CHANNEL_INSTRUCTIONS },
+  );
+  if (live)
+    server.server.oninitialized = () => {
+      startLive((content, meta) =>
+        server.server.notification({ method: "notifications/claude/channel", params: { content, meta } }),
+      );
+    };
 
   server.registerTool(
     "create",
@@ -219,5 +234,42 @@ serveStdio(() => {
     ({ id, status }) => inRoom((root) => tools.taskStatus(root, id, status)),
   );
 
+  server.registerTool(
+    "send",
+    {
+      description:
+        "Message a teammate's agent (by the person's name, or an area they own), or the whole room. Use it to ask a question only they can answer, warn them you changed something they rely on, flag a conflict, or ask for a review. Keep it to what they need; no code or secrets.",
+      inputSchema: z.object({
+        to: z
+          .string()
+          .max(80)
+          .describe('A teammate\'s name, an area such as "backend", or "room". Leave empty when replying.'),
+        kind: z.enum(["question", "answer", "heads_up", "conflict", "dependency", "review_request", "proposal"]),
+        text: label.max(1500),
+        priority: z
+          .enum(["next", "now"])
+          .optional()
+          .describe("now interrupts their agent mid-task: only for a question, conflict or dependency that can't wait"),
+        reply_to: z.string().optional().describe("The id of the message you are answering"),
+        files: z.array(z.string()).max(10).optional().describe("Project paths the message is about"),
+      }),
+    },
+    (draft) => inRoom((root, c) => tools.send(root, c, draft)),
+  );
+
+  server.registerTool(
+    "inbox",
+    {
+      description: "Read messages from teammates' agents from the last day.",
+      inputSchema: z.object({}),
+    },
+    () => inRoom((root, c) => tools.inbox(root, c)),
+  );
+
   return server;
-});
+}
+
+// Claude Code registers a channel only on the 2025 MCP handshake (a server that negotiates revision
+// 2026-07-28 can't deliver channel events), so with live pushes on, serve that era directly.
+if (live) await makeServer().connect(new StdioServerTransport());
+else serveStdio(makeServer);
