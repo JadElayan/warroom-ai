@@ -37,6 +37,7 @@ Run `npm run check` before you open a PR. It runs, in order:
 | `npm run knip`         | Unused files, exports, and dependencies                           |
 | `npm test`             | `node --test` over `test/*.test.ts`                               |
 | `npm run build`        | esbuild bundles into `dist/` (committed: the plugin runs from it) |
+| `npm run build:web`    | `next build` of the web app in `web/`                             |
 
 GitHub Actions runs the same checks on every pull request. A PR merges only when all of them pass.
 

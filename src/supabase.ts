@@ -8,6 +8,13 @@ export type Backend = { url: string; key: string };
 export const HOSTED: Backend = hosted;
 
 export type Membership = { code: string; name: string; member: string; token: string };
+export type RoomInfo = {
+  code: string;
+  name: string;
+  created_at: string;
+  last_active: string;
+  members: { id: string; name: string; role: "host" | "member"; joined_at: string }[];
+};
 export type PulledEvent = { seq: number; event: RoomEvent };
 
 export class RoomError extends Error {
@@ -48,6 +55,8 @@ export const createRoom = (b: Backend, name: string, person: string) =>
 
 export const joinRoom = (b: Backend, code: string, person: string) =>
   rpc<Membership>(b, "warroom_room_join", { p_code: code, p_person: person });
+
+export const getRoom = (b: Backend, code: string) => rpc<RoomInfo>(b, "warroom_room_get", { p_code: code });
 
 export const pushEvents = (b: Backend, code: string, token: string, events: RoomEvent[]) =>
   rpc<number>(b, "warroom_events_push", { p_code: code, p_token: token, p_events: events });

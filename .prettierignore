@@ -2,6 +2,6 @@ dist/
 node_modules/
 package-lock.json
 assets/
-docs/media/
-docs/index.html
 evals/cases.jsonl
+web/.next/
+web/next-env.d.ts

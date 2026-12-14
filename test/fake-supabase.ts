@@ -96,10 +96,17 @@ export async function startFakeSupabase(): Promise<FakeSupabase> {
     req.on("data", (c: Buffer) => (body += c.toString()));
     req.on("end", () => {
       const fn = req.url?.split("/rpc/")[1] ?? "";
+      // CORS like PostgREST, so the web app can use the fake from a browser.
+      const cors = { "access-control-allow-origin": "*", "access-control-allow-headers": "apikey, content-type" };
       const reply = (status: number, value: unknown) => {
-        res.writeHead(status, { "content-type": "application/json" });
+        res.writeHead(status, { "content-type": "application/json", ...cors });
         res.end(JSON.stringify(value));
       };
+      if (req.method === "OPTIONS") {
+        res.writeHead(204, cors);
+        res.end();
+        return;
+      }
       const handler = rpc[fn];
       if (state.down) reply(503, { message: "service unavailable" });
       else if (req.headers.apikey !== state.key) reply(401, { message: "bad key" });
