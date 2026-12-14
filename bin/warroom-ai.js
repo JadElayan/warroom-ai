@@ -82,7 +82,7 @@ function installCodex() {
   writeFileSync(codexConfig, (kept ? kept + "\n\n" : "") + warroomBlock(serverPath) + "\n");
 
   // 3. The skill that tells Codex when to log and check decisions.
-  copy("codex/skills/war-room/SKILL.md", join(skillDir, "SKILL.md"));
+  copy("skills/war-room/SKILL.md", join(skillDir, "SKILL.md"));
 
   console.log(`War Room ${version} is installed for Codex.
 
@@ -95,8 +95,7 @@ Next:
   2. Open Codex in your project folder and type:  $war-room brief
      (or just tell it a decision, like "let's use Postgres": it logs it and checks for conflicts)
 
-Decisions go to .warroom/log.jsonl in the repo, the same log Claude Code's War Room plugin uses,
-so Claude and Codex on one repo share decisions and catch each other's conflicts.
+Use $war-room join CODE to connect a checkout.
 Re-run this command to update. Remove with:  npx -y github:JadElayan/warroom-ai codex --uninstall`);
 }
 
@@ -134,23 +133,18 @@ if (cmd === "codex" && rest.includes("--uninstall")) uninstallCodex();
 else if (cmd === "codex") installCodex();
 else if (cmd === "agents-md") agentsMd();
 else if (cmd === "serve") await import("../dist/server.js");
-else if (cmd === "rooms") (await import("../rooms/server.js")).launch();
-else if (cmd === "dashboard") await (await import("../dashboard/server.js")).runCli(rest);
-else if (cmd === "relay") await (await import("../relay/server.js")).runCli(rest);
+else if (cmd === "listen") await import("../dist/listen.js");
+else if (cmd === "dashboard") console.log(process.env.WARROOM_ORIGIN || "https://warroom-ai-flax.vercel.app");
 else {
   console.log(`War Room ${version}: a shared team brain for AI coding agents.
 
 Usage:
-  warroom-ai rooms                                      Start the project web app on port 7421
   npx -y github:JadElayan/warroom-ai codex              Install (or update) War Room for OpenAI Codex
   npx -y github:JadElayan/warroom-ai codex --uninstall  Remove it from Codex
   npx -y github:JadElayan/warroom-ai agents-md          Add War Room rules to this repo's AGENTS.md
   npx -y github:JadElayan/warroom-ai serve              Run the MCP server on stdio (for any MCP client)
-  npx -y github:JadElayan/warroom-ai dashboard          Open the live War Room dashboard for this repo
-                                                         (--demo for a simulated team, --room CODE to watch a live room,
-                                                          --port N, --no-open, --no-fetch)
-  npx -y github:JadElayan/warroom-ai relay              Run your own live-room relay (no cloud account needed;
-                                                         --port N, --memory, --file path)
+  warroom-ai dashboard                                Show the shared dashboard URL
+  warroom-ai listen codex|claude [checkout paths]     Opt-in replies for WARROOM_TRUST members
 
 Claude Code users install the plugin instead:
   /plugin marketplace add JadElayan/warroom-ai

@@ -180,7 +180,9 @@ export function recordVerdict(root: string, decisionId: string, raw: unknown, mo
 
 export type ModelCall = (system: string, user: string, model: string) => Promise<unknown>;
 
-export const hasApiKey = () => Boolean(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN);
+export const hasApiKey = () =>
+  process.env.WARROOM_CHECK_MODE === "api" &&
+  Boolean(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN);
 
 /** The server-side check with the Anthropic API and structured outputs. */
 export const callAnthropic: ModelCall = async (system, user, model) => {

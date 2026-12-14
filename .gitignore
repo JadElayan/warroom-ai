@@ -1,4 +1,8 @@
 node_modules/
-.wrangler/
+.next/
+.env*
+!.env.example
+*.tsbuildinfo
+next-env.d.ts
+.warroom-dev/
 dist/room-web/
-.dev.vars

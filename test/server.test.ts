@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { logPath } from "../src/log.ts";
 import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -13,19 +14,26 @@ async function session(
   cwd: string,
   protocolVersion: string,
   calls: [string, object][],
-  { client = "test", env = { WARROOM_DIR: cwd } as Record<string, string> } = {},
+  { client = "test", env = { WARROOM_DIR: cwd } }: { client?: string; env?: Record<string, string> } = {},
 ) {
   const child = spawn("node", [server], { cwd, env: { ...process.env, ...env } });
-  const replies = new Map<number, any>();
+  const replies = new Map<
+    number,
+    { result: { tools: { name: string }[]; content: { text: string }[] }; error?: unknown }
+  >();
   let buffer = "";
   child.stdout.on("data", (chunk) => {
-    buffer += chunk;
+    buffer += String(chunk);
     let nl;
     while ((nl = buffer.indexOf("\n")) >= 0) {
       const line = buffer.slice(0, nl);
       buffer = buffer.slice(nl + 1);
       if (line.trim()) {
-        const msg = JSON.parse(line);
+        const msg = JSON.parse(line) as {
+          id?: number;
+          result: { tools: { name: string }[]; content: { text: string }[] };
+          error?: unknown;
+        };
         if (msg.id !== undefined) replies.set(msg.id, msg);
       }
     }
@@ -34,7 +42,7 @@ async function session(
   const wait = async (id: number) => {
     for (let i = 0; i < 200 && !replies.has(id); i++) await new Promise((r) => setTimeout(r, 25));
     assert.ok(replies.has(id), `reply ${id} arrived`);
-    return replies.get(id);
+    return replies.get(id)!;
   };
 
   send({
@@ -67,7 +75,7 @@ test(
       ["decide", { text: "Make the signup button blue", area: "ui" }],
     ]);
     assert.ok(first.init.result, `initialize succeeded: ${JSON.stringify(first.init.error)}`);
-    const names = first.list.result.tools.map((t: any) => t.name).sort();
+    const names = first.list.result.tools.map((t) => t.name).sort();
     assert.deepEqual(names, [
       "blocked",
       "brief",
@@ -76,8 +84,6 @@ test(
       "goal",
       "kickoff",
       "live",
-      "live_create",
-      "live_join",
       "live_leave",
       "order_progress",
       "owner",
@@ -85,19 +91,20 @@ test(
       "resolve",
       "room_brief",
       "room_connect",
+      "room_message",
       "room_update",
       "room_verify",
       "status",
       "unblock",
     ]);
-    const firstDecision = first.results[1].result.content[0].text;
+    const firstDecision = first.results[1]!.result.content[0]!.text;
     assert.match(firstDecision, /No conflict/, "nothing earlier to compare with");
     const blueId = firstDecision.match(/Logged decision (d-[0-9a-f]+)/)![1];
 
     // Ben, with no API key: the server hands the check to his own agent.
     git(dir, "config", "user.name", "Ben");
     const second = await session(dir, "2025-06-18", [["decide", { text: "Make the signup button green", area: "ui" }]]);
-    const packet = second.results[0].result.content[0].text;
+    const packet = second.results[0]!.result.content[0]!.text;
     assert.match(packet, /CONFLICT CHECK NEEDED/);
     assert.match(
       packet,
@@ -122,16 +129,16 @@ test(
       ["conflicts", {}],
       ["brief", {}],
     ]);
-    assert.match(third.results[0].result.content[0].text, /^CONFLICT c-/);
+    assert.match(third.results[0]!.result.content[0]!.text, /^CONFLICT c-/);
     assert.match(
-      third.results[1].result.content[0].text,
-      /A \(Ana\): Make the signup button blue\n  B \(Ben\): Make the signup button green/,
+      third.results[1]!.result.content[0]!.text,
+      /A \(Ana\): Make the signup button blue\n {2}B \(Ben\): Make the signup button green/,
     );
     assert.match(
-      third.results[2].result.content[0].text,
+      third.results[2]!.result.content[0]!.text,
       /## Open questions\n- \[c-[0-9a-f]+\] Ana: "Make the signup button blue" vs Ben/,
     );
-    assert.ok(existsSync(join(dir, ".warroom", "log.jsonl")));
+    assert.ok(existsSync(logPath(dir)));
   },
 );
 
@@ -149,8 +156,8 @@ test(
       client: "codex-mcp-client",
       env: {},
     });
-    assert.match(codex.results[0].result.content[0].text, /Logged decision d-[0-9a-f]+ by Jad \(Codex\)/);
-    assert.ok(existsSync(join(dir, ".warroom", "log.jsonl")), "the log is at the git root, not in the subfolder");
+    assert.match(codex.results[0]!.result.content[0]!.text, /Logged decision d-[0-9a-f]+ by Jad \(Codex\)/);
+    assert.ok(existsSync(logPath(dir)), "the log is at the git root, not in the subfolder");
     assert.ok(!existsSync(join(sub, ".warroom")));
 
     // WARROOM_AGENT (set by the Claude plugin and the Codex installer) wins over the client name.
@@ -158,13 +165,9 @@ test(
       client: "something",
       env: { WARROOM_AGENT: "Claude" },
     });
-    const event = JSON.parse(
-      readFileSync(join(dir, ".warroom", "log.jsonl"), "utf8")
-        .trim()
-        .split("\n")[0] ?? "{}",
-    );
+    const event = JSON.parse(readFileSync(logPath(dir), "utf8").trim().split("\n")[0]!) as { agent: string };
     assert.equal(event.agent, "Codex");
-    assert.match(claude.results[0].result.content[0].text, /Use Postgres \(Jad \(Codex\), backend/);
+    assert.match(claude.results[0]!.result.content[0]!.text, /Use Postgres \(Jad \(Codex\), backend/);
   },
 );
 
@@ -180,8 +183,8 @@ test("a kickoff survives a retry and exposes verified progress to another sessio
     ["kickoff", plan],
     ["kickoff", plan],
   ]);
-  const message = start.results[0].result.content[0].text;
-  assert.equal(start.results[1].result.content[0].text, message);
+  const message = start.results[0]!.result.content[0]!.text;
+  assert.equal(start.results[1]!.result.content[0]!.text, message);
   const id = message.match(/w-[0-9a-f]+\/1/)![0];
   const finish = await session(dir, "2025-06-18", [
     ["order_progress", { id, status: "active" }],
@@ -189,13 +192,15 @@ test("a kickoff survives a retry and exposes verified progress to another sessio
     ["order_progress", { id, status: "active" }],
     ["brief", {}],
   ]);
-  assert.match(finish.results[2].result.content[0].text, /already done/);
-  assert.match(finish.results[3].result.content[0].text, /done · Ana · Build signup — Done when: Visitor can register/);
+  assert.match(finish.results[2]!.result.content[0]!.text, /already done/);
+  assert.match(
+    finish.results[3]!.result.content[0]!.text,
+    /done · Ana · Build signup — Done when: Visitor can register/,
+  );
 });
 
 test("Claude plugin connects a checkout, reads repository activity and delivers a room update", async (t) => {
-  // @ts-ignore The packaged room host is JavaScript.
-  const { roomServer } = await import("../rooms/server.js");
+  const { roomServer } = await import("./host.ts");
   const data = tmp("room-store"),
     dir = tmp("room-repo");
   git(dir, "init", "-b", "main");
@@ -207,13 +212,13 @@ test("Claude plugin connects a checkout, reads repository activity and delivers 
     WARROOM_DIR: dir,
     WARROOM_DATA: data,
     WARROOM_CONNECTIONS: tmp("bindings"),
-    WARROOM_ORIGIN: "http://127.0.0.1:" + host.address().port,
+    WARROOM_ORIGIN: "http://127.0.0.1:" + String((host.address() as import("node:net").AddressInfo).port),
   };
   const result = await session(
     dir,
     "2025-06-18",
     [
-      ["room_connect", { goal: "Demo", share_repository: true }],
+      ["room_connect", { goal: "Demo" }],
       ["owner", { area: "UI", person: "Ana" }],
       ["decide", { text: "Use the existing War Room colors" }],
       ["room_update", { action: "note", message: "Preview ready" }],
@@ -221,8 +226,60 @@ test("Claude plugin connects a checkout, reads repository activity and delivers 
     ],
     { client: "Claude Code", env },
   );
-  const state = JSON.parse(result.results.at(-1).result.content[0].text);
-  assert.equal(state.repository.owners[0].name, "Ana");
-  assert.match(JSON.stringify(state.repository.events), /Use the existing War Room colors/);
-  assert.equal(state.events.at(-1).message, "Preview ready");
+  const state = JSON.parse(result.results.at(-1)!.result.content[0]!.text) as import("./host.ts").TestResult;
+  assert.equal(state.feed.find((e) => e.type === "owner")?.person, "Ana");
+  assert.match(JSON.stringify(state.feed), /Use the existing War Room colors/);
+  assert.equal(state.events.at(-1)!.message, "Preview ready");
+});
+
+test("browser pairing uses one seat, expires on use, and acknowledges a teammate's probe", async (t) => {
+  const { roomServer } = await import("./host.ts");
+  const dir = tmp("connected-checkout");
+  git(dir, "init", "-b", "main");
+  repo(dir, "Ben");
+  const host = roomServer(tmp("paired-room"));
+  await new Promise<void>((resolve) => host.listen(0, "127.0.0.1", resolve));
+  t.after(() => host.close());
+  const origin = "http://127.0.0.1:" + String((host.address() as import("node:net").AddressInfo).port);
+  async function request(path: string, token?: string, body?: object, expected = 200) {
+    const res = await fetch(origin + "/api/rooms" + path, {
+      method: body ? "POST" : "GET",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + (token || "") },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    const data = (await res.json()) as import("./host.ts").TestResult;
+    assert.equal(res.status, expected, data.error);
+    return data;
+  }
+  const ana = await request("", undefined, { person: "Ana", goal: "Ship", name: "Demo" }, 201);
+  const path = "/" + ana.room;
+  const { invite } = await request(path, ana.token);
+  const ben = await request(path + "/join", undefined, { person: "Ben", invite });
+  const { code } = await request(path + "/link", ben.token, {});
+  await request(path + "/act", ana.token, { action: "probe", to: ben.member });
+  const env = { WARROOM_DIR: dir, WARROOM_CONNECTIONS: tmp("connection") };
+  const result = await session(
+    dir,
+    "2025-06-18",
+    [
+      ["room_connect", { invite: origin + "/#room=" + ana.room + "&pair=" + code }],
+      ["room_brief", {}],
+    ],
+    { client: "codex-mcp-client", env },
+  );
+  const connection = JSON.parse(result.results[0]!.result.content[0]!.text) as {
+    you: string;
+    invite?: string;
+    checkout: string;
+    agent: string;
+  };
+  assert.equal(connection.you, ben.member);
+  assert.equal(connection.invite, undefined);
+  assert.equal(connection.agent, "Codex");
+  assert.ok(connection.checkout.includes("connected-checkout"));
+  const state = await request(path, ana.token);
+  assert.equal(state.members.length, 2);
+  assert.ok(state.probes[0]!.received);
+  assert.equal(state.members[1]!.pairing, undefined);
+  await request(path + "/redeem", undefined, { code }, 403);
 });

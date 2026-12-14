@@ -1,3 +1,4 @@
+import { snapshot } from "./room.ts";
 import { renderBrief } from "./brief.ts";
 import { check, hasApiKey, pendingDecisions, recordVerdict, reviewRequest, type ModelCall } from "./check.ts";
 import { append, loadState, who } from "./log.ts";
@@ -69,7 +70,7 @@ export function resolve(root: string, conflictId: string, choice: string, text?:
   const pick = choice.trim().toUpperCase();
   const a = state.decisions.get(c.decision_a);
   const b = state.decisions.get(c.decision_b);
-  if (!a || !b) return `Conflict ${conflictId} points at a decision that is not in the log.`;
+  if (!a || !b) return "Conflict references a missing decision.";
   let outcome: string;
   if (pick === "A") outcome = a.text;
   else if (pick === "B") outcome = b.text;
@@ -116,11 +117,26 @@ export function unblock(root: string, blockerId: string): string {
 }
 
 export function goal(root: string, text?: string): string {
-  if (!text) return loadState(root).goal?.text ?? "No goal set yet.";
+  if (!text) return snapshot(root)?.goal ?? loadState(root).goal?.text ?? "No goal set yet.";
   const g = append(root, { type: "goal", text });
   return `Goal set by ${who(g)}: ${g.text}`;
 }
 
 export function brief(root: string): string {
-  return renderBrief(loadState(root));
+  const state = loadState(root),
+    project = snapshot(root);
+  if (project) {
+    state.orders.clear();
+    for (const o of project.orders) {
+      const missing = o.after && project.orders.find((p) => p.id === o.after && !p.done);
+      state.orders.set(o.id, {
+        title: o.title,
+        assignee: project.members.find((m) => m.id === o.owner)?.name ?? o.assignee ?? "Unassigned",
+        acceptance:
+          o.acceptance + (missing ? " · Wait for " + missing.title : "") + (o.artifact ? " · " + o.artifact : ""),
+        status: o.done ? "done" : o.owner ? "active" : "ready",
+      });
+    }
+  }
+  return renderBrief(state, 10, project?.goal);
 }

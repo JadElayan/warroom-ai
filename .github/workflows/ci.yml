@@ -22,6 +22,7 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run knip
+      - run: npm run bundle
       - run: npm test
       - run: npm run build
       - name: Built plugin files are committed

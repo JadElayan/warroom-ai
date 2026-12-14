@@ -1,7 +1,7 @@
 {
   "name": "warroom-ai",
-  "version": "1.3.0",
-  "description": "War Room: a shared, live team brain for AI coding agents (Claude Code, Codex). Live rooms with a short code share what each teammate's agent is doing; decisions, owners, blockers and conflicts are kept in the repo.",
+  "version": "2.0.0",
+  "description": "One shared room for coding agents, decisions and verified handoffs.",
   "type": "module",
   "license": "MIT",
   "repository": "https://github.com/JadElayan/warroom-ai",
@@ -10,8 +10,7 @@
   },
   "files": [
     "bin",
-    "dashboard",
-    "dist",
+    "dist/*.js",
     "prompts",
     "codex",
     "skills",
@@ -20,39 +19,52 @@
     ".mcp.json",
     "README.md",
     "LICENSE",
-    "rooms",
     "hooks",
-    "relay",
     "supabase"
   ],
   "scripts": {
-    "build": "node bin/build.js",
+    "build": "npm run bundle && next build",
     "typecheck": "tsc",
     "test": "node --test test/*.test.ts",
     "validate": "claude plugin validate .",
     "eval": "node evals/run.ts",
-    "rooms": "node rooms/server.js",
+    "dev": "next dev -H 127.0.0.1 -p 7421",
+    "start": "next start -p 7421",
+    "bundle": "node bin/build.js",
     "lint": "eslint .",
     "format": "prettier --write .",
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm run knip && npm run bundle && npm test && npm run build",
     "format:check": "prettier --check .",
-    "knip": "knip",
-    "check": "npm run format:check && npm run lint && npm run typecheck && npm run knip && npm test && npm run build"
+    "knip": "knip"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22.18"
   },
   "devDependencies": {
     "@anthropic-ai/sdk": "^1.20.0",
-    "@eslint/js": "^10.0.1",
-    "@modelcontextprotocol/server": "^2.5.0",
+    "@electric-sql/pglite": "^0.6.3",
+    "@eslint/js": "^9.39.5",
+    "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^22.20.8",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
     "esbuild": "^0.28.2",
-    "eslint": "^10.17.0",
+    "eslint": "^9.39.5",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.0",
     "knip": "^6.56.0",
+    "postcss": "^8.5.35",
     "prettier": "^3.10.3",
-    "typescript": "~6.0.3",
-    "typescript-eslint": "^8.75.0",
-    "wrangler": "^4.173.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.75.0"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "^2.5.0",
+    "@supabase/realtime-js": "^2.120.0",
+    "next": "^16.5.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "zod": "^4.6.7"
   }
 }

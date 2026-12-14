@@ -5,10 +5,8 @@ import { join } from "node:path";
 import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { git, repo, tmp } from "./helpers.ts";
-// @ts-ignore plain JS module
-import { startRelay } from "../relay/server.js";
-// @ts-ignore plain JS module
-import { pullRoom } from "../dashboard/server.js";
+import { startRelay } from "./host.ts";
+import { localDir, board, connected } from "../src/connection.ts";
 import * as tools from "../src/tools.ts";
 import * as roomTools from "../src/roomtools.ts";
 import * as room from "../src/room.ts";
@@ -18,11 +16,11 @@ const hook = fileURLToPath(new URL("../dist/hook.js", import.meta.url));
 let relay: { url: string; close: () => void };
 
 before(async () => {
-  delete process.env.WARROOM_RELAY_URL;
-  delete process.env.WARROOM_RELAY_KEY;
-  relay = await startRelay({ port: 0, host: "127.0.0.1", memory: true });
+  relay = await startRelay();
 });
-after(() => relay.close());
+after(() => {
+  relay.close();
+});
 
 function teammate(name: string): string {
   const dir = tmp(name.toLowerCase());
@@ -36,12 +34,24 @@ function runHook(root: string, event: string, input: object): Promise<string> {
     const child = spawn("node", [hook, event], { env: { ...process.env, WARROOM_DIR: root } });
     let out = "";
     let err = "";
-    child.stdout.on("data", (c) => (out += c));
-    child.stderr.on("data", (c) => (err += c));
+    child.stdout.on("data", (c: Buffer) => {
+      out += c.toString();
+    });
+    child.stderr.on("data", (c: Buffer) => {
+      err += c.toString();
+    });
     child.on("error", reject);
     child.on("close", (code) => {
-      if (code !== 0) return reject(new Error(`hook exited ${code}: ${err}`));
-      resolve(out.trim() ? JSON.parse(out).hookSpecificOutput.additionalContext : "");
+      if (code !== 0) {
+        reject(new Error(`hook exited ${code}: ${err}`));
+        return;
+      }
+      resolve(
+        out.trim()
+          ? (JSON.parse(out) as { hookSpecificOutput: { additionalContext: string } }).hookSpecificOutput
+              .additionalContext
+          : "",
+      );
     });
     child.stdin.end(JSON.stringify({ hook_event_name: event, cwd: root, ...input }));
   });
@@ -59,7 +69,6 @@ test("scrub removes secrets and gist keeps prompts short", () => {
   );
   assert.ok(g.length <= 181, g);
   assert.equal(room.gist("fix this:\n```js\nconst apiKey = 'x'\n```\nplease"), "fix this: [code] please");
-  assert.match(room.newCode(), /^[A-HJ-NP-Z2-9]{6}$/);
   assert.equal(room.normalizeCode(" k7q-2xm "), "K7Q2XM");
 });
 
@@ -70,17 +79,18 @@ test(
     const ana = teammate("Ana");
     const ben = teammate("Ben");
 
-    const created = await roomTools.create(ana, "Claude", relay.url);
-    const code = /Created live room ([A-Z0-9]{6})/.exec(created)?.[1];
-    assert.ok(code, created);
+    const { code } = await room.connect(ana, { goal: "Demo" }, "Claude", relay.url);
+    assert.match(code, /^[0-9A-F]{14}$/);
+    const created = await roomTools.show(ana);
     assert.match(created, /\/warroom:join/);
     assert.match(created, /Never shared/);
-    assert.ok(existsSync(join(ana, ".warroom", "local", ".gitignore")), "room state is git-ignored");
+    assert.ok(!existsSync(join(ana, ".warroom", "local")), "room credentials are outside the repository");
+    assert.equal(connected(ana).share.prompts, false);
+    await roomTools.show(ana, { share: { prompts: true, replies: true } });
 
-    assert.match(await roomTools.join(ben, "nope99", "Codex", relay.url), /No room NOPE99/);
-    const joined = await roomTools.join(ben, code.toLowerCase(), "Codex", relay.url);
-    assert.match(joined, new RegExp(`Joined live room ${code}`));
-
+    await assert.rejects(room.connect(ben, { invite: "nope99" }, "Codex", relay.url), /not found/i);
+    assert.equal((await room.connect(ben, { invite: code.toLowerCase() }, "Codex", relay.url)).code, code);
+    await roomTools.show(ben, { share: { prompts: true, replies: true } });
     // Ana works: a status, a prompt through the hook, a decision through the tool, an edit through the hook.
     await roomTools.status(ana, "Building the login form", "Claude");
     await runHook(ana, "UserPromptSubmit", { prompt: "Add session cookies to the login flow, token=abc123secret" });
@@ -126,14 +136,20 @@ test(
     await runHook(ana, "Stop", {
       last_assistant_message: "Added the login form with httpOnly session cookies and tests.",
     });
-    const feed = await pullRoom({ url: relay.url }, code, 0);
-    assert.ok(feed.some((r: any) => r.event.kind === "done" && /login form/.test(r.event.text)));
+    const feed = (await board(connected(ana))).feed!.map((event) => ({ event }));
+    assert.ok(
+      feed.some((r) => r.event.type === "activity" && r.event.kind === "done" && /login form/.test(r.event.text ?? "")),
+    );
 
     // Sharing can be turned off.
     assert.match(await roomTools.show(ben, { share: { prompts: false } }), /Turned off: prompts/);
     await runHook(ben, "UserPromptSubmit", { prompt: "Secret plan that should stay on this machine" });
     await room.flush(ben);
-    assert.ok(!(await pullRoom({ url: relay.url }, code, 0)).some((r: any) => /Secret plan/.test(r.event.text ?? "")));
+    assert.ok(
+      !(await board(connected(ana)))
+        .feed!.map((event) => ({ event }))
+        .some((r) => "text" in r.event && /Secret plan/.test(r.event.text ?? "")),
+    );
 
     assert.match(await roomTools.leave(ben, "Codex"), new RegExp(`Left room ${code}`));
     assert.equal(room.readRoom(ben), null);
@@ -143,33 +159,21 @@ test(
 
 test("the relay queues while unreachable and sends later", async () => {
   const ana = teammate("Ana");
-  const r2 = await startRelay({ port: 0, host: "127.0.0.1", memory: true });
-  await roomTools.create(ana, "Claude", r2.url);
+  const r2 = await startRelay();
+  await room.connect(ana, { goal: "Demo" }, "Claude", r2.url);
   const code = room.readRoom(ana)!.code;
   r2.close();
   const msg = await roomTools.status(ana, "Offline for a bit");
   assert.match(msg, /queued/);
-  assert.ok(readFileSync(join(ana, ".warroom", "local", "outbox.jsonl"), "utf8").includes("Offline for a bit"));
+  assert.ok(readFileSync(join(localDir(ana), "outbox.jsonl"), "utf8").includes("Offline for a bit"));
   assert.equal(room.readRoom(ana)!.code, code);
 });
 
 test("the dashboard shows the room's live feed", async () => {
   const ana = teammate("Ana");
-  await roomTools.create(ana, "Claude", relay.url);
+  await room.connect(ana, { goal: "Demo" }, "Claude", relay.url);
   await roomTools.status(ana, "Wiring the live feed", "Claude");
-  // @ts-ignore plain JS module
-  const { startDashboard } = await import("../dashboard/server.js");
-  const d = await startDashboard({ dir: ana, port: 0, open: false, fetch: false });
-  try {
-    let body: any;
-    for (let i = 0; i < 40; i++) {
-      body = await (await fetch(`http://127.0.0.1:${d.port}/api/events`)).json();
-      if (body.events.some((e: any) => e.type === "activity" && e.kind === "status")) break;
-      await new Promise((r) => setTimeout(r, 100));
-    }
-    assert.equal(body.room.code, room.readRoom(ana)!.code);
-    assert.ok(body.events.some((e: any) => e.type === "activity" && e.text === "Wiring the live feed"));
-  } finally {
-    d.close();
-  }
+  const state = await board(connected(ana));
+  assert.equal(state.invite, connected(ana).code);
+  assert.ok(state.feed?.some((e) => e.type === "activity" && e.text === "Wiring the live feed"));
 });

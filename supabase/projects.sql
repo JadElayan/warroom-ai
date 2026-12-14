@@ -1,41 +1,34 @@
--- Hosted project boards (the web app behind /api/rooms). Apply after supabase/rooms.sql, which it mirrors activity into.
+-- Sole room store. Reapply on upgrades, including projects previously mirrored to the relay.
 create table if not exists public.warroom_projects (
   id text primary key check (id ~ '^[0-9a-f]{16}$'),
   revision bigint not null default 1,
   state jsonb not null,
-  recovery_digests text[] not null default '{}',
-  relay_code text
+  recovery_digests text[] not null default '{}'
 );
 alter table public.warroom_projects enable row level security;
 revoke all on public.warroom_projects from public, anon, authenticated;
 grant select, insert, update, delete on public.warroom_projects to service_role;
 create index if not exists warroom_projects_recovery on public.warroom_projects using gin(recovery_digests);
 
--- Keep membership and credentials private. Mirror only activity summaries into
--- Claude's existing relay, using its existing room creation and push RPCs.
-create or replace function public.warroom_project_relay() returns trigger
-language plpgsql set search_path=public,pg_temp as $$
-declare
-  previous_count integer := 0;
-  item jsonb;
-begin
-  if tg_op = 'UPDATE' then previous_count := jsonb_array_length(old.state->'events'); end if;
-  if jsonb_array_length(new.state->'events') <= previous_count then return new; end if;
-  if new.relay_code is null or not exists (select 1 from warroom_rooms where code=new.relay_code) then
-    new.relay_code := warroom_create(new.state->>'name');
-  end if;
-  for item in select value from jsonb_array_elements(new.state->'events') with ordinality where ordinality > previous_count loop
-    perform warroom_push(new.relay_code,jsonb_build_array(jsonb_build_object('type','activity','text',left(item->>'message',600),'ts',item->>'at','member',item->>'member')));
-  end loop;
-  return new;
-end $$;
-revoke all on function public.warroom_project_relay() from public, anon, authenticated;
 drop trigger if exists warroom_project_activity on public.warroom_projects;
-create trigger warroom_project_activity before insert or update on public.warroom_projects
-for each row execute function public.warroom_project_relay();
+drop function if exists public.warroom_project_relay();
+alter table public.warroom_projects drop column if exists relay_code;
+update public.warroom_projects set recovery_digests=array_append(recovery_digests,encode(sha256(convert_to('invite:'||(state->>'invite'),'UTF8')),'hex'))
+where not recovery_digests @> array[encode(sha256(convert_to('invite:'||(state->>'invite'),'UTF8')),'hex')];
 
--- Hosted access without the service-role key. The web host (Vercel or a
--- Cloudflare Worker) calls these RPCs with the public publishable key plus a
+-- Realtime carries invalidation only. Every reader reauthorizes at the API.
+create or replace function public.warroom_notify() returns trigger
+language plpgsql security definer set search_path='' as $notify$
+begin
+ perform realtime.send('{}'::jsonb,'changed','warroom:'||coalesce(new.id,old.id),false);
+ return null;
+end $notify$;
+revoke all on function public.warroom_notify() from public,anon,authenticated;
+drop trigger if exists warroom_changed on public.warroom_projects;
+create trigger warroom_changed after insert or update or delete on public.warroom_projects
+for each row execute function public.warroom_notify();
+
+-- Hosted access without the service-role key. Next.js calls these RPCs with the public publishable key plus a
 -- host secret that lives only in warroom_config and the host's env vars.
 -- Without the secret, the anon role cannot read or write any project.
 alter table public.warroom_projects add column if not exists updated_at timestamptz not null default now();

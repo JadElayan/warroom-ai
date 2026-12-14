@@ -1,5 +1,0 @@
-{
-  "url": "https://jvcwnllfbtyxsegnxsef.supabase.co",
-  "key": "sb_publishable_0vOhyurQYFiJ4CJY3z3kiQ_4uh6rfUV",
-  "note": "The hosted War Room relay. The key is a Supabase publishable key: safe to ship, it can only call the three room functions in supabase/rooms.sql."
-}

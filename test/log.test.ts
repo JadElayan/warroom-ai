@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { appendFileSync, readFileSync } from "node:fs";
+import { appendFileSync, readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { userInfo } from "node:os";
@@ -19,12 +19,12 @@ test("author comes from git config user.name", async () => {
   assert.match(await tools.decide(dir, "Use Supabase for auth", "backend"), /by Priya/);
 });
 
-test("first write adds the union merge rule once", async () => {
+test("local decisions never change a Git checkout", async () => {
   const dir = fresh();
   await tools.decide(dir, "One");
   await tools.decide(dir, "Two");
-  const attrs = readFileSync(join(dir, ".gitattributes"), "utf8");
-  assert.equal(attrs, ".warroom/log.jsonl merge=union\n");
+  assert.equal(existsSync(join(dir, ".gitattributes")), false);
+  assert.equal(git(dir, "status", "--porcelain"), "");
 });
 
 test("replay drops duplicate lines and survives a garbage line", async () => {
@@ -49,10 +49,10 @@ test("owner: assign, reassign, view one, view all", () => {
 
 test("blockers: open ones show in the brief until cleared", () => {
   const dir = fresh();
-  const id = tools.blocked(dir, "API rate limited").match(/Blocker (\S+)/)![1]!;
+  const id = tools.blocked(dir, "API rate limited").match(/Blocker (\S+)/)![1];
   assert.match(tools.brief(dir), /API rate limited/);
   assert.match(tools.unblock(dir, "b-nope00"), /No open blocker b-nope00/);
-  assert.match(tools.unblock(dir, id), /Cleared blocker/);
+  assert.match(tools.unblock(dir, id!), /Cleared blocker/);
   assert.doesNotMatch(tools.brief(dir), /API rate limited/);
 });
 

@@ -1,47 +1,42 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { startRelay } from "./host.ts";
+import { connect, sync } from "../src/room.ts";
+import { localDir } from "../src/connection.ts";
+import { existsSync } from "node:fs";
+async function team(t: import("node:test").TestContext) {
+  const relay = await startRelay();
+  t.after(() => {
+    relay.close();
+  });
+  const ana = tmp("ana"),
+    ben = tmp("ben");
+  for (const [name, dir] of [
+    ["Ana", ana],
+    ["Ben", ben],
+  ] as const) {
+    git(dir, "init", "-b", "main");
+    repo(dir, name);
+  }
+  const a = await connect(ana, { goal: "Demo" }, undefined, relay.url);
+  await connect(ben, { invite: a.code }, undefined, relay.url);
+  return { ana, ben };
+}
 import { test } from "node:test";
 import type { ModelCall } from "../src/check.ts";
 import { loadState, readEvents } from "../src/log.ts";
 import * as tools from "../src/tools.ts";
 import { git, repo, tmp } from "./helpers.ts";
 
-test("two teammates log on separate clones and merge with no git conflict", async () => {
-  const origin = tmp("origin");
-  git(origin, "init", "--bare", "-b", "main");
-
-  // Ana starts the War Room and pushes it.
-  const ana = tmp("ana");
-  git(ana, "init", "-b", "main");
-  repo(ana, "Ana");
+test("concurrent updates converge without repository changes", async (t) => {
+  const { ana, ben } = await team(t);
   tools.goal(ana, "Ship a recipe app demo by Sunday 3pm");
-  git(ana, "add", "-A");
-  git(ana, "commit", "-m", "start war room");
-  git(ana, "remote", "add", "origin", origin);
-  git(ana, "push", "-u", "origin", "main");
-
-  // Ben clones it.
-  const benDir = tmp("ben");
-  git(benDir, "clone", origin, "app");
-  const ben = repo(join(benDir, "app"), "Ben");
-
-  // Both append at the end of the same file, then commit, without seeing each other.
   await tools.decide(ana, "Make the signup button blue", "ui");
-  git(ana, "commit", "-am", "ana decides");
-  git(ana, "push");
-
   tools.blocked(ben, "Stripe test keys not working", "payments");
-  git(ben, "commit", "-am", "ben is blocked");
-
-  // Ben pulls: the union merge rule keeps both lines.
-  git(ben, "pull", "--no-rebase", "--no-edit");
-  const status = git(ben, "status", "--porcelain");
-  assert.equal(status, "", "no unmerged files after the pull");
-
-  const log = readFileSync(join(ben, ".warroom", "log.jsonl"), "utf8");
-  assert.doesNotMatch(log, /^(<<<<<<<|=======|>>>>>>>)/m, "no conflict markers");
-
+  await Promise.all([sync(ben), sync(ana)]);
+  await Promise.all([sync(ana), sync(ben)]);
+  assert.equal(git(ben, "status", "--porcelain"), "");
+  assert.ok(existsSync(localDir(ana)));
+  assert.deepEqual(readEvents(ana), readEvents(ben));
   const events = readEvents(ben);
   assert.deepEqual(
     events
@@ -60,49 +55,38 @@ test("two teammates log on separate clones and merge with no git conflict", asyn
   assert.ok(brief.indexOf("## Blockers") < brief.indexOf("## Goal"), "blockers section comes first");
 });
 
-test("decisions made on separate branches are checked against each other after the merge", async () => {
-  const noConflict: ModelCall = async () => ({
-    reason: "Fine.",
-    conflict: false,
-    confidence: 0,
-    conflicting_decision_id: null,
-  });
+test("decisions made on separate branches are checked against each other after syncing", async (t) => {
+  const noConflict: ModelCall = () =>
+    Promise.resolve({ reason: "Fine.", conflict: false, confidence: 0, conflicting_decision_id: null });
   const seen: string[] = [];
-  const judge: ModelCall = async (_s, user) => {
+  const judge: ModelCall = (_s, user) => {
     seen.push(user);
     const id = user.match(/<decision id="([^"]+)"/)![1];
-    return { reason: "Same button, blue vs green.", conflict: true, confidence: 0.95, conflicting_decision_id: id };
+    return Promise.resolve({
+      reason: "Same button, blue vs green.",
+      conflict: true,
+      confidence: 0.95,
+      conflicting_decision_id: id,
+    });
   };
 
-  const origin = tmp("origin2");
-  git(origin, "init", "--bare", "-b", "main");
-  const ana = tmp("ana2");
-  git(ana, "init", "-b", "main");
-  repo(ana, "Ana");
+  const { ana, ben } = await team(t);
   await tools.decide(ana, "Use Postgres", "backend", "decide", noConflict);
-  git(ana, "add", "-A");
-  git(ana, "commit", "-m", "start");
-  git(ana, "remote", "add", "origin", origin);
-  git(ana, "push", "-u", "origin", "main");
-  const benDir = tmp("ben2");
-  git(benDir, "clone", origin, "app");
-  const ben = repo(join(benDir, "app"), "Ben");
-
+  await sync(ana);
+  await sync(ben);
   // Each decides alone; neither can see the other's decision yet.
   await tools.decide(ana, "Make the signup button blue", "ui", "decide", noConflict);
-  git(ana, "commit", "-am", "blue");
-  git(ana, "push");
   await tools.decide(ben, "Make the signup button green", "ui", "decide", noConflict);
-  git(ben, "commit", "-am", "green");
-  git(ben, "pull", "--no-rebase", "--no-edit");
+  await sync(ana);
+  await sync(ben);
   assert.equal(git(ben, "status", "--porcelain"), "");
   assert.equal(loadState(ben).openConflicts.length, 0, "no conflict before the re-check");
   assert.match(tools.brief(ben), /1 decision not checked for conflicts yet/);
 
   const out = await tools.conflicts(ben, judge);
   assert.equal(seen.length, 1, "one model call covers the one new pair");
-  assert.doesNotMatch(seen[0] ?? "", /Use Postgres/, "pairs already compared are not sent again");
-  assert.match(out, /A \(.*\): Make the signup button (blue|green)\n  B \(.*\): Make the signup button (blue|green)/);
+  assert.doesNotMatch(seen[0]!, /Use Postgres/, "pairs already compared are not sent again");
+  assert.match(out, /A \(.*\): Make the signup button (blue|green)\n {2}B \(.*\): Make the signup button (blue|green)/);
   assert.match(out, /Ana/);
   assert.match(out, /Ben/);
   assert.equal(loadState(ben).openConflicts.length, 1);

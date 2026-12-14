@@ -1,7 +1,9 @@
+import { addresses, channelPacket, monitor } from "./native.ts";
+import { readRoom } from "./connection.ts";
 import { McpServer } from "@modelcontextprotocol/server";
 import { serveStdio } from "@modelcontextprotocol/server/stdio";
 import * as z from "zod/v4";
-import { agentName, repoRoot } from "./git.ts";
+import { peerName, repoRoot } from "./git.ts";
 import { append, getAgent, loadState, readEvents, setAgent } from "./log.ts";
 import { sync } from "./room.ts";
 import { registerRooms } from "./rooms.ts";
@@ -12,17 +14,21 @@ const text = (t: string) => ({ content: [{ type: "text" as const, text: t }] });
 
 /** After a tool writes to the log, send it to the live room (if any) and pull teammates' news. */
 async function live(root: string, t: string) {
-  await sync(root);
-  return text(t);
+  const { error } = await sync(root);
+  return text(error ? t + "\nSync pending: " + error : t);
 }
 
 serveStdio(() => {
-  const server = new McpServer({ name: "warroom", version: "1.3.0" }, { capabilities: { tools: {} } });
+  const channels = process.env.WARROOM_CHANNEL === "1" && addresses().size > 0;
+  const server = new McpServer(
+    { name: "warroom", version: "2.0.0" },
+    { capabilities: { tools: {}, ...(channels ? { experimental: { "claude/channel": {} } } : {}) } },
+  );
 
   // Resolved per call, so a long-running server follows the project it is launched for,
   // and records which agent (Claude, Codex...) wrote each line.
   const root = () => {
-    setAgent(agentName(server.server.getClientVersion()?.name));
+    setAgent(peerName(server.server));
     return repoRoot();
   };
 
@@ -30,7 +36,7 @@ serveStdio(() => {
     "decide",
     {
       description:
-        "Log a team decision to the shared War Room log (.warroom/log.jsonl). Use for choices the team should stick to: design, stack, scope, naming.",
+        "Log a team decision to the connected War Room. Use for choices the team should stick to: design, stack, scope, naming.",
       inputSchema: z.object({
         text: z.string().min(1).describe("The decision, as one short sentence"),
         area: z.string().optional().describe("Optional short label for the part of the project, such as ui or backend"),
@@ -60,17 +66,16 @@ serveStdio(() => {
         conflicting_decision_id: z.string().nullable().describe("The exact id of the earlier decision, or null"),
       }),
     },
-    async ({ decision_id, ...verdict }) => {
+    ({ decision_id, ...verdict }) => {
       const r = root();
-      return live(r, await tools.recordCheck(r, decision_id, verdict));
+      return live(r, tools.recordCheck(r, decision_id, verdict));
     },
   );
 
   server.registerTool(
     "conflicts",
     {
-      description:
-        "Check decisions that were never compared (for example ones pulled from teammates through git), then list unresolved conflicts.",
+      description: "Check decisions that were never compared, then list unresolved conflicts.",
       inputSchema: z.object({}),
     },
     async () => {
@@ -91,9 +96,9 @@ serveStdio(() => {
         text: z.string().optional().describe("Required when choice is other"),
       }),
     },
-    async ({ id, choice, text: t }) => {
+    ({ id, choice, text: t }) => {
       const r = root();
-      return live(r, await tools.resolve(r, id, choice, t));
+      return live(r, tools.resolve(r, id, choice, t));
     },
   );
 
@@ -104,9 +109,9 @@ serveStdio(() => {
         "Assign an owner to an area of the project (area and person), or view owners (area only, or nothing for all).",
       inputSchema: z.object({ area: z.string().optional(), person: z.string().optional() }),
     },
-    async ({ area, person }) => {
+    ({ area, person }) => {
       const r = root();
-      return live(r, await tools.owner(r, area, person));
+      return live(r, tools.owner(r, area, person));
     },
   );
 
@@ -116,9 +121,9 @@ serveStdio(() => {
       description: "Log a blocker. Open blockers appear first in every brief.",
       inputSchema: z.object({ text: z.string().min(1), area: z.string().optional() }),
     },
-    async ({ text: t, area }) => {
+    ({ text: t, area }) => {
       const r = root();
-      return live(r, await tools.blocked(r, t, area));
+      return live(r, tools.blocked(r, t, area));
     },
   );
 
@@ -128,9 +133,9 @@ serveStdio(() => {
       description: "Clear an open blocker by its id (such as b-1a2b3c).",
       inputSchema: z.object({ id: z.string() }),
     },
-    async ({ id }) => {
+    ({ id }) => {
       const r = root();
-      return live(r, await tools.unblock(r, id));
+      return live(r, tools.unblock(r, id));
     },
   );
 
@@ -142,7 +147,8 @@ serveStdio(() => {
     },
     async ({ text: t }) => {
       const r = root();
-      return live(r, await tools.goal(r, t));
+      await sync(r);
+      return live(r, tools.goal(r, t));
     },
   );
 
@@ -161,41 +167,8 @@ serveStdio(() => {
   );
 
   server.registerTool(
-    "live_create",
-    {
-      description:
-        "Create a live War Room for the team and get a short code teammates join with. From then on every teammate's agent shares a distilled live feed (what each person is working on, files being edited, decisions, blockers, conflicts) in real time, not only through git.",
-      inputSchema: z.object({
-        relay: z
-          .string()
-          .optional()
-          .describe("Only for a self-hosted relay: its address, such as http://192.168.1.20:7422"),
-      }),
-    },
-    async ({ relay }) => {
-      const r = root();
-      return text(await roomTools.create(r, getAgent(), relay));
-    },
-  );
-
-  server.registerTool(
-    "live_join",
-    {
-      description: "Join a teammate's live War Room by its code (such as K7Q2XM).",
-      inputSchema: z.object({
-        code: z.string().min(1),
-        relay: z.string().optional().describe("Only for a self-hosted relay: its address"),
-      }),
-    },
-    async ({ code, relay }) => {
-      const r = root();
-      return text(await roomTools.join(r, code, getAgent(), relay));
-    },
-  );
-
-  server.registerTool(
     "live_leave",
-    { description: "Leave the live War Room. The git log keeps working as before.", inputSchema: z.object({}) },
+    { description: "Leave the live War Room. Disconnect this checkout.", inputSchema: z.object({}) },
     async () => {
       const r = root();
       return text(await roomTools.leave(r, getAgent()));
@@ -258,11 +231,12 @@ serveStdio(() => {
     },
     async ({ goal, orders }) => {
       const dir = root();
+      await sync(dir);
       const previous = readEvents(dir).find(
         (e) => e.type === "kickoff" && e.text === goal && JSON.stringify(e.orders) === JSON.stringify(orders),
       );
       const plan = previous ?? append(dir, { type: "kickoff", text: goal, orders });
-      return text(orders.map((o, i) => `${plan.id}/${i + 1} · ${o.assignee} · ${o.title}`).join("\n"));
+      return live(dir, orders.map((o, i) => `${plan.id}/${i + 1} · ${o.assignee} · ${o.title}`).join("\n"));
     },
   );
 
@@ -275,14 +249,32 @@ serveStdio(() => {
     },
     async ({ id, status }) => {
       const dir = root();
+      await sync(dir);
       const order = loadState(dir).orders.get(id);
       if (!order) return text("Unknown work order. Read brief for current IDs.");
       if (order.status === "done" || order.status === status) return text(`${id} is already ${order.status}.`);
       append(dir, { type: "progress", order_id: id, status });
-      return text(`${id} · ${status} · ${order.title}`);
+      return live(dir, `${id} · ${status} · ${order.title}`);
     },
   );
 
   registerRooms(server, root);
+  if (channels) {
+    let token = "",
+      stop: (() => void) | undefined;
+    const timer = setInterval(() => {
+      const dir = repoRoot(),
+        b = readRoom(dir);
+      if (token === (b?.token ?? "")) return;
+      stop?.();
+      token = b?.token ?? "";
+      if (b) stop = monitor(dir, b, (m) => server.server.notification(channelPacket(m)));
+    }, 1500);
+    timer.unref();
+    server.server.onclose = () => {
+      clearInterval(timer);
+      stop?.();
+    };
+  }
   return server;
 });

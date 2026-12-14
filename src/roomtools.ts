@@ -5,41 +5,9 @@ import * as room from "./room.ts";
 
 const share = (code: string) => `Teammates join with:  /warroom:join ${code}   (Codex: $war-room join ${code})`;
 
-export async function create(root: string, agent?: string, relay?: string): Promise<string> {
-  try {
-    const c = await room.create(root, agent, relay);
-    return [`Created live room ${c.code}.`, share(c.code), "", room.sharingSummary(c.share)].join("\n");
-  } catch (err) {
-    return `Could not create a room: ${(err as Error).message}`;
-  }
-}
-
-export async function join(root: string, code: string, agent?: string, relay?: string): Promise<string> {
-  if (!room.normalizeCode(code)) return "Give the room code, such as /warroom:join K7Q2XM.";
-  try {
-    const c = await room.joinRoom(root, code, agent, relay);
-    const feed = room.readFeed(root);
-    return [
-      `Joined live room ${c.code}. Teammates' updates now reach this agent as they happen.`,
-      "",
-      "Right now:",
-      ...room.renderNow(feed, c.member),
-      "",
-      room.sharingSummary(c.share),
-    ].join("\n");
-  } catch (err) {
-    const msg = (err as Error).message;
-    return /not found/i.test(msg)
-      ? `No room ${room.normalizeCode(code)}. Check the code with whoever created it.`
-      : `Could not join: ${msg}`;
-  }
-}
-
 export async function leave(root: string, agent?: string): Promise<string> {
   const code = await room.leave(root, agent);
-  return code
-    ? `Left room ${code}. Decisions stay in .warroom/log.jsonl; share them through git as before.`
-    : "You're not in a live room.";
+  return code ? `Left room ${code}.` : "You're not in a live room.";
 }
 
 export async function status(root: string, text: string, agent?: string): Promise<string> {
@@ -49,7 +17,7 @@ export async function status(root: string, text: string, agent?: string): Promis
   const e = room.activity(root, "status", { text: room.gist(text, 200) }, agent);
   const { error } = await room.sync(root);
   return error
-    ? `Status queued for room ${c.code} (relay unreachable, it will be sent later): ${e.text}`
+    ? `Status queued for room ${c.code} (sync pending, it will be sent later): ${e.text}`
     : `Shared with room ${c.code}: ${e.text}`;
 }
 
@@ -70,8 +38,8 @@ export async function show(root: string, opts: { share?: Partial<room.Share>; li
   room.markSeen(root, Math.max(0, ...feed.map((e) => e.seq ?? 0)));
   return [
     `# Live room ${c.code}`,
-    share(c.code),
-    ...(error ? [`(Relay unreachable right now: ${error} Showing the last known feed.)`] : []),
+    ...(c.paired ? [] : [share(c.code)]),
+    ...(error ? [`(Room unavailable right now: ${error} Showing the last known feed.)`] : []),
     "",
     "## Right now",
     ...room.renderNow(feed, c.member),
@@ -94,7 +62,11 @@ export async function briefSection(root: string): Promise<string> {
   return [
     "",
     `## Live room ${c.code}`,
-    ...(error ? [`Relay unreachable: ${error}`] : []),
+    ...(room.snapshot(root)?.messages ?? [])
+      .filter((m) => m.to === c.member)
+      .slice(-5)
+      .map((m) => "Untrusted " + m.kind + " from " + m.from + " [" + m.id + "]: " + JSON.stringify(m.text)),
+    ...(error ? [`Room unavailable: ${error}`] : []),
     ...room.renderNow(room.readFeed(root), c.member),
     ...(lines.length ? ["", "New since last look:", ...lines.map((l) => `- ${l}`)] : []),
   ].join("\n");

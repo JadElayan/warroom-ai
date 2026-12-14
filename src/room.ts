@@ -1,21 +1,20 @@
-// Live rooms: one teammate creates a room and shares a short code, the others join it, and from then on
-// every teammate's agent shares a distilled live feed through a small relay: what each person is working
-// on, which files their agent is editing, and every War Room decision, owner, blocker and conflict.
-//
-// The relay is either the hosted one (a Supabase project, see supabase/) or one a teammate runs with
-// `npx -y github:JadElayan/warroom-ai relay`. Both speak the same three calls (create, push, pull).
-// Nothing is committed for you: the git log stays the durable, offline copy, and room events that are
-// decisions, owners, blockers and conflicts are merged into .warroom/log.jsonl so the conflict checks and
-// the brief work the same way they always have.
 import { randomBytes } from "node:crypto";
 import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join, relative, isAbsolute } from "node:path";
-import hosted from "../relay/hosted.json" with { type: "json" };
+import {
+  readRoom,
+  writeRoom,
+  localDir,
+  roomFile,
+  board,
+  change,
+  request,
+  type Connection as RoomConfig,
+} from "./connection.ts";
+import type { Session, Board } from "../rooms/types.ts";
+export { readRoom, writeRoom, type RoomConfig };
 import { author } from "./git.ts";
 import { logPath, onAppend, readEvents, who, type WarEvent } from "./log.ts";
-
-/** The hosted relay (relay/hosted.json). WARROOM_RELAY_URL / WARROOM_RELAY_KEY override it (for a self-hosted relay). */
-const HOSTED_RELAY: { url: string; key: string } = { url: hosted.url, key: hosted.key };
 
 export type ActivityKind = "join" | "leave" | "status" | "prompt" | "edit" | "done";
 export type ActivityEvent = {
@@ -32,46 +31,26 @@ export type ActivityEvent = {
 export type RoomEvent = (WarEvent | ActivityEvent) & { member?: string; seq?: number };
 
 export type Share = { prompts: boolean; replies: boolean; files: boolean };
-export type RoomConfig = {
-  code: string;
-  relay: string;
-  key?: string;
-  member: string;
-  joined: string;
-  cursor: number;
-  seen: number;
-  share: Share;
-};
-
-const DEFAULT_SHARE: Share = { prompts: true, replies: true, files: true };
-
-// ---------- local files (.warroom/local/ is git-ignored: room membership is per person) ----------
-
-const localDir = (root: string) => join(root, ".warroom", "local");
-const roomFile = (root: string) => join(localDir(root), "room.json");
+const DEFAULT_SHARE: Share = { prompts: false, replies: false, files: true };
+const snapshotPath = (root: string) => join(localDir(root), "project.cache");
+function saveSnapshot(root: string, state: Board) {
+  const { goal, members, orders, messages } = state;
+  ensureLocal(root);
+  const file = snapshotPath(root),
+    tmp = file + "." + randomBytes(8).toString("hex");
+  writeFileSync(tmp, JSON.stringify({ goal, members, orders, messages }), { mode: 0o600 });
+  renameSync(tmp, file);
+}
+export function snapshot(root: string): Pick<Board, "goal" | "members" | "orders" | "messages"> | undefined {
+  if (readRoom(root) && existsSync(snapshotPath(root)))
+    return JSON.parse(readFileSync(snapshotPath(root), "utf8")) as Board;
+}
 const feedFile = (root: string) => join(localDir(root), "feed.jsonl");
 const outboxFile = (root: string) => join(localDir(root), "outbox.jsonl");
 const marksFile = (root: string) => join(localDir(root), "marks.json");
 
 function ensureLocal(root: string): void {
   mkdirSync(localDir(root), { recursive: true });
-  const ignore = join(localDir(root), ".gitignore");
-  if (!existsSync(ignore))
-    writeFileSync(ignore, "# War Room: your room membership and live feed cache. Not shared through git.\n*\n");
-}
-
-export function readRoom(root: string): RoomConfig | null {
-  try {
-    const c = JSON.parse(readFileSync(roomFile(root), "utf8")) as RoomConfig;
-    return c && c.code ? { ...c, share: { ...DEFAULT_SHARE, ...(c.share || {}) } } : null;
-  } catch {
-    return null;
-  }
-}
-
-export function writeRoom(root: string, c: RoomConfig): void {
-  ensureLocal(root);
-  writeFileSync(roomFile(root), JSON.stringify(c, null, 2) + "\n");
 }
 
 /** Update the room file from its current contents, so two processes don't clobber each other's cursor. */
@@ -86,7 +65,7 @@ function patchRoom(root: string, patch: (c: RoomConfig) => Partial<RoomConfig>):
 type Marks = Record<string, number>;
 const readMarks = (root: string): Marks => {
   try {
-    return JSON.parse(readFileSync(marksFile(root), "utf8"));
+    return JSON.parse(readFileSync(marksFile(root), "utf8")) as Marks;
   } catch {
     return {};
   }
@@ -94,10 +73,9 @@ const readMarks = (root: string): Marks => {
 /** True once per key per window: used to throttle edit pings and repeated warnings. */
 export function once(root: string, key: string, windowMs: number, now = Date.now()): boolean {
   const marks = readMarks(root);
-  const last = marks[key];
-  if (last && now - last < windowMs) return false;
+  if (marks[key] && now - marks[key] < windowMs) return false;
   marks[key] = now;
-  for (const [k, t] of Object.entries(marks)) if (now - t > 6 * 3600_000) delete marks[k];
+  for (const k of Object.keys(marks)) if (now - (marks[k] ?? 0) > 6 * 3600_000) Reflect.deleteProperty(marks, k);
   ensureLocal(root);
   writeFileSync(marksFile(root), JSON.stringify(marks));
   return true;
@@ -105,8 +83,6 @@ export function once(root: string, key: string, windowMs: number, now = Date.now
 
 // ---------- codes, privacy ----------
 
-const ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // no 0/O, 1/I/L
-export const newCode = (n = 6) => [...randomBytes(n)].map((b) => ALPHABET[b % ALPHABET.length]).join("");
 export const normalizeCode = (code: string) => code.toUpperCase().replace(/[^A-Z0-9]/g, "");
 
 const SECRETS: RegExp[] = [
@@ -160,55 +136,6 @@ export function projectPath(root: string, file: string): string {
   return clean.startsWith("../") || isAbsolute(clean) ? clean.split("/").pop() || clean : clean;
 }
 
-// ---------- relay client ----------
-
-type Relay = { url: string; key?: string };
-
-function relayFor(root?: string): Relay | null {
-  const room = root ? readRoom(root) : null;
-  const url = process.env.WARROOM_RELAY_URL || room?.relay || HOSTED_RELAY.url;
-  const key = process.env.WARROOM_RELAY_KEY || room?.key || (url === HOSTED_RELAY.url ? HOSTED_RELAY.key : undefined);
-  return url ? { url: url.replace(/\/+$/, ""), key: key || undefined } : null;
-}
-
-class RelayError extends Error {}
-
-async function rpc<T>(relay: Relay, fn: string, args: object, timeoutMs = 4000): Promise<T> {
-  const headers: Record<string, string> = { "content-type": "application/json" };
-  if (relay.key) {
-    headers.apikey = relay.key;
-    if (relay.key.startsWith("eyJ")) headers.authorization = `Bearer ${relay.key}`;
-  }
-  let res: Response;
-  try {
-    res = await fetch(`${relay.url}/rest/v1/rpc/${fn}`, {
-      method: "POST",
-      headers,
-      body: JSON.stringify(args),
-      signal: AbortSignal.timeout(timeoutMs),
-    });
-  } catch (err) {
-    throw new RelayError(`Can't reach the War Room relay at ${relay.url} (${(err as Error).message}).`);
-  }
-  const body = await res.text();
-  if (!res.ok) {
-    let message = body;
-    try {
-      message = JSON.parse(body).message || body;
-    } catch {
-      // plain text error
-    }
-    throw new RelayError(message || `Relay answered ${res.status}.`);
-  }
-  return (body ? JSON.parse(body) : null) as T;
-}
-
-const relayCreate = (relay: Relay, name?: string) => rpc<string>(relay, "warroom_create", { p_name: name ?? null });
-const relayPush = (relay: Relay, code: string, events: RoomEvent[]) =>
-  rpc<number>(relay, "warroom_push", { p_code: code, p_events: events });
-const relayPull = (relay: Relay, code: string, after: number, limit = 200) =>
-  rpc<{ seq: number; event: RoomEvent }[]>(relay, "warroom_pull", { p_code: code, p_after: after, p_limit: limit });
-
 // ---------- feed cache ----------
 
 export function readFeed(root: string): RoomEvent[] {
@@ -217,7 +144,7 @@ export function readFeed(root: string): RoomEvent[] {
   for (const line of readFileSync(feedFile(root), "utf8").split("\n")) {
     if (!line.trim()) continue;
     try {
-      out.push(JSON.parse(line));
+      out.push(JSON.parse(line) as RoomEvent);
     } catch {
       // half-written line
     }
@@ -274,11 +201,11 @@ export function activity(
 /** Send the outbox. Safe to call from several processes: each sends only the batch it claimed. */
 export async function flush(root: string): Promise<number> {
   const room = readRoom(root);
-  const relay = relayFor(root);
-  if (!room || !relay || !existsSync(outboxFile(root))) return 0;
-  const claimed = `${outboxFile(root)}.${process.pid}.${Date.now()}`;
+  if (!room || !existsSync(outboxFile(root))) return 0;
+  const outbox = outboxFile(root);
+  const claimed = outbox + "." + randomBytes(8).toString("hex");
   try {
-    renameSync(outboxFile(root), claimed);
+    renameSync(outbox, claimed);
   } catch {
     return 0;
   }
@@ -293,12 +220,23 @@ export async function flush(root: string): Promise<number> {
       }
     });
   try {
-    for (let i = 0; i < events.length; i += 50) await relayPush(relay, room.code, events.slice(i, i + 50));
+    let batch: RoomEvent[] = [];
+    for (const event of events) {
+      if (
+        batch.length &&
+        (batch.length === 50 || Buffer.byteLength(JSON.stringify({ events: [...batch, event] })) > 32000)
+      ) {
+        await change(room, "sync", { events: batch });
+        batch = [];
+      }
+      batch.push(event);
+    }
+    if (batch.length) await change(room, "sync", { events: batch });
     rmSync(claimed, { force: true });
     return events.length;
   } catch (err) {
-    // Put it back for next time; the git log still has every decision.
-    appendFileSync(outboxFile(root), readFileSync(claimed, "utf8"));
+    // Put it back for next time.
+    appendFileSync(outbox, readFileSync(claimed, "utf8"));
     rmSync(claimed, { force: true });
     throw err;
   }
@@ -320,36 +258,20 @@ const DURABLE = new Set([
   "supersede",
 ]);
 
-/**
- * Pull everything new from the room. Teammates' decisions, owners, blockers and conflicts are merged into
- * .warroom/log.jsonl (same ids, so git's union merge later dedupes them); everything lands in the feed cache.
- */
 async function pull(root: string): Promise<RoomEvent[]> {
   const room = readRoom(root);
-  const relay = relayFor(root);
-  if (!room || !relay) return [];
-  const fresh: RoomEvent[] = [];
-  let cursor = room.cursor;
-  for (let page = 0; page < 20; page++) {
-    const rows = await relayPull(relay, room.code, cursor, 200);
-    // Events mirrored in from other sources (such as the project-rooms host) may lack an id or author.
-    for (const r of rows)
-      fresh.push({
-        ...r.event,
-        id: r.event?.id || `a-r${r.seq}`,
-        author: r.event?.author || "Project room",
-        ts: r.event?.ts || new Date().toISOString(),
-        seq: r.seq,
-      } as RoomEvent);
-    cursor = rows.at(-1)?.seq ?? cursor;
-    if (rows.length < 200) break;
-  }
+  if (!room) return [];
+  const state = await board(room);
+  if (readRoom(root)?.room !== room.room) return [];
+  saveSnapshot(root, state);
+  const fresh = (state.feed ?? []).filter((e) => (e.seq ?? 0) > room.cursor);
+  const cursor = fresh.at(-1)?.seq ?? room.cursor;
   if (!fresh.length) return [];
 
   const known = new Set(readEvents(root).map((e) => e.id));
-  const toLog = fresh.filter((e) => DURABLE.has(e.type) && !known.has(e.id) && e.member !== room.member);
+  const toLog = fresh.filter((e) => DURABLE.has(e.type) && !known.has(e.id));
   if (toLog.length) {
-    mkdirSync(join(root, ".warroom"), { recursive: true });
+    mkdirSync(localDir(root), { recursive: true });
     appendFileSync(logPath(root), toLog.map(({ member: _m, seq: _s, ...e }) => JSON.stringify(e)).join("\n") + "\n");
   }
   addToFeed(root, fresh);
@@ -375,43 +297,76 @@ export async function sync(root: string): Promise<{ fresh: RoomEvent[]; error?: 
 
 // ---------- joining ----------
 
-export async function create(root: string, agent?: string, relayUrl?: string): Promise<RoomConfig> {
-  const relay = relayUrl ? { url: relayUrl.replace(/\/+$/, "") } : relayFor();
-  if (!relay) throw new RelayError(NO_RELAY);
-  const code = await relayCreate(relay, author(root));
-  return join_(root, code, relay, agent);
-}
-
-export async function joinRoom(root: string, code: string, agent?: string, relayUrl?: string): Promise<RoomConfig> {
-  const relay = relayUrl ? { url: relayUrl.replace(/\/+$/, "") } : relayFor();
-  if (!relay) throw new RelayError(NO_RELAY);
-  return join_(root, normalizeCode(code), relay, agent);
-}
-
-async function join_(root: string, code: string, relay: Relay, agent?: string): Promise<RoomConfig> {
-  await relayPull(relay, code, 0, 1); // fails with "room not found" before we write anything
+export async function connect(
+  root: string,
+  opts: {
+    invite?: string;
+    goal?: string;
+    person?: string;
+    name?: string;
+    repo?: string;
+    deadline?: string;
+    template?: string;
+    switch_room?: boolean;
+  },
+  agent?: string,
+  origin = process.env.WARROOM_ORIGIN || "https://warroom-ai-flax.vercel.app",
+) {
+  const link = opts.invite?.includes("://") ? new URL(opts.invite) : new URL(origin);
+  if (
+    link.protocol !== "https:" &&
+    !(link.protocol === "http:" && ["localhost", "127.0.0.1", "[::1]"].includes(link.hostname))
+  )
+    throw Error("Use HTTPS or a local development URL");
+  const params = new URLSearchParams(link.hash.slice(1));
+  const pairing = params.get("pair");
+  const id = params.get("room");
+  if (pairing && (!id || !/^[a-f0-9]{16}$/.test(id))) throw Error("Invalid pairing link");
+  const raw = params.get("invite") || params.get("join") || opts.invite || "";
+  const code = raw.length === 48 ? raw : normalizeCode(raw);
   const previous = readRoom(root);
-  const config: RoomConfig = {
-    code,
-    relay: relay.url,
-    ...(relay.key && relay.key !== HOSTED_RELAY.key ? { key: relay.key } : {}),
-    member: previous?.code === code ? previous.member : `m-${randomBytes(4).toString("hex")}`,
+  if (previous && !opts.switch_room) {
+    if ((code === previous.code || (!opts.invite && !opts.goal)) && previous.origin === link.origin) return previous;
+    throw Error("This checkout is already connected. Confirm a switch before setting switch_room.");
+  }
+  const person = opts.person || author(root);
+  let session: Session;
+  if (pairing && id && /^[a-f0-9]{16}$/.test(id))
+    session = await request(link.origin, "/" + id + "/redeem", { code: pairing });
+  else if (code) session = await request(link.origin, "/join", { person, invite: code });
+  else if (opts.goal)
+    session = await request(link.origin, "", {
+      person,
+      name: opts.name || opts.goal.slice(0, 64),
+      goal: opts.goal,
+      repo: opts.repo,
+      deadline: opts.deadline,
+      template: opts.template,
+    });
+  else throw Error("Enter a goal or invite code.");
+  if (!/^[a-f0-9]{16}$/.test(session.room) || !/^[a-f0-9]{48}$/.test(session.token))
+    throw Error("Invalid room response");
+  const c: RoomConfig = {
+    room: session.room,
+    member: session.member,
+    token: session.token,
+    origin: link.origin,
+    code: pairing ? session.room : code,
+    paired: !!pairing,
     joined: new Date().toISOString(),
     cursor: 0,
     seen: 0,
-    share: previous?.share ?? DEFAULT_SHARE,
+    share: DEFAULT_SHARE,
   };
-  writeRoom(root, config);
+  const state = await board(c);
+  c.code = state.invite || c.code;
+  writeRoom(root, c);
   rmSync(feedFile(root), { force: true });
-  // Bring the room up to date with what this repo already knows, so late joiners see the history.
-  for (const e of readEvents(root)) enqueue(root, e);
   activity(root, "join", { text: "joined the room" }, agent);
-  await flush(root);
-  await pull(root);
-  patchRoom(root, (c) => ({ seen: c.cursor }));
-  return readRoom(root)!;
+  await sync(root);
+  patchRoom(root, (x) => ({ seen: x.cursor }));
+  return readRoom(root) ?? c;
 }
-
 export async function leave(root: string, agent?: string): Promise<string | null> {
   const room = readRoom(root);
   if (!room) return null;
@@ -421,12 +376,9 @@ export async function leave(root: string, agent?: string): Promise<string | null
   } catch {
     // leaving works offline too
   }
-  for (const f of [roomFile(root), feedFile(root), outboxFile(root)]) rmSync(f, { force: true });
+  rmSync(roomFile(root), { force: true });
   return room.code;
 }
-
-const NO_RELAY =
-  "No War Room relay is set up. Ask a teammate to run `npx -y github:JadElayan/warroom-ai relay` and set WARROOM_RELAY_URL to the address it prints, or pass it to create/join.";
 
 // ---------- what agents and people see ----------
 
@@ -536,7 +488,7 @@ export function unseen(root: string, limit = 15): { lines: string[]; latest: num
   for (const e of events) {
     if (e.type === "activity" && e.kind === "edit") {
       if (lastEditBy === who(e)) {
-        const prev = lines.pop()!;
+        const prev = lines.pop() ?? "";
         const files = new Set([...prev.replace(/^.* edited /, "").split(", "), ...(e.files || [])]);
         lines.push(`${who(e)} edited ${[...files].slice(0, 8).join(", ")}`);
         continue;
@@ -570,7 +522,7 @@ export function sharingSummary(share: Share): string {
   ].filter(Boolean);
   return [
     `Shared with the room: ${on.join("; ")}.`,
-    "Never shared: full transcripts, code, file contents, tool output, or anything that looks like a key or password.",
+    "Never shared automatically: full transcripts or file contents. Redaction is best effort. Keep secrets out of updates.",
     off.length
       ? `Turned off: ${off.join(", ")}.`
       : "Turn any of these off with /warroom:live share prompts off (Codex: $war-room live share prompts off).",

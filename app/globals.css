@@ -1,0 +1,173 @@
+@import "tailwindcss" source(none);
+@source "./";
+@theme {
+  --color-ember: #ff4d4d;
+  --color-edge: #292929;
+  --color-card: #111;
+  --color-muted: #aaa;
+}
+@layer base {
+  html {
+    color-scheme: dark;
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-[#0a0a0a] text-zinc-50 antialiased;
+    font:
+      15px/1.5 Arial,
+      Helvetica,
+      sans-serif;
+  }
+  button,
+  a {
+    cursor: pointer;
+    transition:
+      background-color 0.15s,
+      color 0.15s;
+  }
+  button {
+    @apply rounded-lg border border-edge bg-[#171717] px-4 py-2 text-sm font-medium hover:bg-[#252525] disabled:opacity-50;
+  }
+  button.primary {
+    @apply border-white bg-zinc-50 text-black font-semibold hover:bg-zinc-300;
+  }
+  input,
+  textarea,
+  select {
+    @apply mt-1 w-full rounded-lg border border-[#363636] bg-[#090909] px-3 py-2 text-white;
+  }
+  :focus-visible {
+    outline: 2px solid #ff4d4d;
+    outline-offset: 3px;
+  }
+  label {
+    @apply block text-sm text-zinc-300;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply leading-tight tracking-tight font-semibold;
+  }
+  h1 {
+    @apply text-4xl;
+  }
+  h2 {
+    @apply text-2xl;
+  }
+  h3 {
+    @apply text-lg;
+  }
+  p {
+    @apply text-muted;
+  }
+  small,
+  time {
+    @apply font-mono text-xs text-muted;
+  }
+  article,
+  section,
+  p,
+  code {
+    overflow-wrap: anywhere;
+  }
+  dialog {
+    @apply bg-card m-auto p-6 rounded-2xl border border-edge w-[min(440px,94vw)] max-h-[90dvh];
+  }
+  dialog::backdrop {
+    background: #000b;
+    backdrop-filter: blur(5px);
+  }
+}
+@layer components {
+  .panel {
+    @apply border border-edge rounded-xl bg-card p-5;
+  }
+  .row {
+    @apply flex flex-wrap items-center gap-3;
+  }
+  .stack {
+    @apply flex flex-col gap-4;
+  }
+  .accent {
+    @apply text-ember text-sm hover:underline;
+  }
+  .kicker {
+    @apply font-mono text-xs text-muted tracking-widest uppercase;
+  }
+}
+.orb {
+  background: radial-gradient(ellipse at center, #23232333, transparent 68%);
+}
+.stream:before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 50%;
+  width: 1px;
+  background: linear-gradient(#ff4d4d, #4a4a4a 14%, #303030);
+}
+.step {
+  width: 46%;
+  position: relative;
+  animation: arrive 0.35s ease-out;
+}
+.step:before {
+  content: "";
+  position: absolute;
+  right: -8.7%;
+  top: 32px;
+  width: 8.7%;
+  border-top: 1px solid #444;
+}
+.step:after {
+  content: "";
+  position: absolute;
+  right: calc(-8.7% - 4px);
+  top: 29px;
+  width: 8px;
+  height: 8px;
+  background: #ff4d4d;
+  box-shadow: 0 0 13px #ff4d4d80;
+  border-radius: 50%;
+}
+.step:nth-child(even) {
+  margin-left: auto;
+}
+.step:nth-child(even):after {
+  left: calc(-8.7% - 4px);
+}
+.step:nth-child(even):before {
+  left: -8.7%;
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@media (max-width: 700px) {
+  .stream:before {
+    left: 10px;
+  }
+  .step {
+    width: calc(100% - 34px);
+    margin-left: auto;
+  }
+  .stream .step:before {
+    left: -24px;
+    width: 24px;
+  }
+  .stream .step:after {
+    left: -28px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .moving {
+    display: none;
+  }
+  .step {
+    animation: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
