@@ -16,7 +16,8 @@ export function renderBrief(state: State, recent = 10): string {
 
   if (state.orders.size) {
     out.push("## Work orders");
-    for (const [id, o] of state.orders) out.push(`- [${id}] ${o.status} · ${o.assignee} · ${o.title} — Done when: ${o.acceptance}`);
+    for (const [id, o] of state.orders)
+      out.push(`- [${id}] ${o.status} · ${o.assignee} · ${o.title} — Done when: ${o.acceptance}`);
     out.push("");
   }
 
@@ -32,10 +33,13 @@ export function renderBrief(state: State, recent = 10): string {
   for (const c of state.openConflicts) {
     const a = state.decisions.get(c.decision_a);
     const b = state.decisions.get(c.decision_b);
-    out.push(`- [${c.id}] ${a ? who(a) : "?"}: "${a?.text ?? c.decision_a}" vs ${b ? who(b) : "?"}: "${b?.text ?? c.decision_b}"`);
+    out.push(
+      `- [${c.id}] ${a ? who(a) : "?"}: "${a?.text ?? c.decision_a}" vs ${b ? who(b) : "?"}: "${b?.text ?? c.decision_b}"`,
+    );
   }
   const waiting = pendingDecisions(state).length;
-  if (waiting) out.push(`${waiting} decision${waiting === 1 ? "" : "s"} not checked for conflicts yet. Run /warroom:conflicts.`);
+  if (waiting)
+    out.push(`${waiting} decision${waiting === 1 ? "" : "s"} not checked for conflicts yet. Run /warroom:conflicts.`);
   out.push("");
 
   out.push("## Recent decisions");

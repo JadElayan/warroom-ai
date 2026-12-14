@@ -3,18 +3,12 @@ import * as room from "./room.ts";
 
 // The live-room MCP tools. Each returns text for the agent to show.
 
-const share = (code: string) =>
-  `Teammates join with:  /warroom:join ${code}   (Codex: $war-room join ${code})`;
+const share = (code: string) => `Teammates join with:  /warroom:join ${code}   (Codex: $war-room join ${code})`;
 
 export async function create(root: string, agent?: string, relay?: string): Promise<string> {
   try {
     const c = await room.create(root, agent, relay);
-    return [
-      `Created live room ${c.code}.`,
-      share(c.code),
-      "",
-      room.sharingSummary(c.share),
-    ].join("\n");
+    return [`Created live room ${c.code}.`, share(c.code), "", room.sharingSummary(c.share)].join("\n");
   } catch (err) {
     return `Could not create a room: ${(err as Error).message}`;
   }
@@ -50,16 +44,16 @@ export async function leave(root: string, agent?: string): Promise<string> {
 
 export async function status(root: string, text: string, agent?: string): Promise<string> {
   const c = room.readRoom(root);
-  if (!c) return "Not in a live room, so the status was not shared. Create one with /warroom:create or join with /warroom:join CODE.";
+  if (!c)
+    return "Not in a live room, so the status was not shared. Create one with /warroom:create or join with /warroom:join CODE.";
   const e = room.activity(root, "status", { text: room.gist(text, 200) }, agent);
   const { error } = await room.sync(root);
-  return error ? `Status queued for room ${c.code} (relay unreachable, it will be sent later): ${e.text}` : `Shared with room ${c.code}: ${e.text}`;
+  return error
+    ? `Status queued for room ${c.code} (relay unreachable, it will be sent later): ${e.text}`
+    : `Shared with room ${c.code}: ${e.text}`;
 }
 
-export async function show(
-  root: string,
-  opts: { share?: Partial<room.Share>; limit?: number } = {},
-): Promise<string> {
+export async function show(root: string, opts: { share?: Partial<room.Share>; limit?: number } = {}): Promise<string> {
   let c = room.readRoom(root);
   if (!c) return "Not in a live room. Create one with /warroom:create, or join a teammate's with /warroom:join CODE.";
   if (opts.share && Object.keys(opts.share).length) {

@@ -38,7 +38,10 @@ test("codex install: copies the server, registers it in config.toml, installs th
   assert.match(out, /installed for Codex/);
   const server = join(home, ".warroom", "dist", "server.js");
   assert.ok(existsSync(server));
-  assert.ok(existsSync(join(home, ".warroom", "prompts", "conflict-check.md")), "the conflict prompt sits next to dist/");
+  assert.ok(
+    existsSync(join(home, ".warroom", "prompts", "conflict-check.md")),
+    "the conflict prompt sits next to dist/",
+  );
   assert.ok(existsSync(join(home, ".agents", "skills", "war-room", "SKILL.md")));
 
   const toml = readFileSync(config, "utf8");

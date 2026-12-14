@@ -1,0 +1,26 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": [
+    "src/server.ts",
+    "src/hook.ts",
+    "src/room-repository.ts",
+    "bin/*.js",
+    "test/**/*.test.ts",
+    "rooms/*.js",
+    "dashboard/server.js",
+    "relay/server.js",
+    "api/*.js"
+  ],
+  "project": [
+    "src/**/*.ts",
+    "test/**/*.ts",
+    "evals/**/*.ts",
+    "bin/**/*.js",
+    "rooms/**/*.js",
+    "dashboard/**/*.js",
+    "relay/**/*.js",
+    "api/**/*.js",
+    "hosting/**/*.js"
+  ],
+  "ignoreDependencies": ["wrangler"]
+}

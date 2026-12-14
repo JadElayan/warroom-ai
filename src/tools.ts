@@ -54,7 +54,8 @@ export async function conflicts(root: string, call?: ModelCall, maxChecks = 10):
     );
   }
   const waiting = pendingDecisions(state).length;
-  if (waiting) lines.push(`${waiting} decision${waiting === 1 ? "" : "s"} still waiting for a check; run conflicts again.`);
+  if (waiting)
+    lines.push(`${waiting} decision${waiting === 1 ? "" : "s"} still waiting for a check; run conflicts again.`);
   const checked = notes.filter((n) => n.startsWith("CONFLICT"));
   return [...checked, ...(checked.length ? [""] : []), ...lines].join("\n");
 }
@@ -66,8 +67,9 @@ export function resolve(root: string, conflictId: string, choice: string, text?:
   if (!c) return `No conflict ${conflictId}.`;
   if (!state.openConflicts.some((o) => o.id === conflictId)) return `Conflict ${conflictId} is already resolved.`;
   const pick = choice.trim().toUpperCase();
-  const a = state.decisions.get(c.decision_a)!;
-  const b = state.decisions.get(c.decision_b)!;
+  const a = state.decisions.get(c.decision_a);
+  const b = state.decisions.get(c.decision_b);
+  if (!a || !b) return `Conflict ${conflictId} points at a decision that is not in the log.`;
   let outcome: string;
   if (pick === "A") outcome = a.text;
   else if (pick === "B") outcome = b.text;
@@ -81,7 +83,7 @@ export function resolve(root: string, conflictId: string, choice: string, text?:
     source: "resolve",
     supersedes: [a.id, b.id],
   });
-  const choiceLabel = pick === "OTHER" ? "other" : (pick as "A" | "B");
+  const choiceLabel = pick === "OTHER" ? "other" : pick;
   append(root, { type: "resolution", conflict_id: conflictId, choice: choiceLabel, decision_id: d.id });
   return `Resolved ${conflictId} (${choiceLabel}). The team decision is now ${d.id}: ${outcome}`;
 }

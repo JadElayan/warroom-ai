@@ -30,18 +30,18 @@ War Room is a shared notebook that every teammate's agent reads and writes. When
 
 ## A few words you'll see
 
-| Word | What it means |
-| --- | --- |
-| **Repo** (repository) | The project folder your team shares, with its full history. It usually lives on GitHub. |
-| **Git** | The tool that keeps everyone's copy of the repo in sync. |
-| **Commit** | Saving a snapshot of your changes, with a short note about what changed. |
-| **Push** | Sending your commits up to GitHub so teammates can get them. |
-| **Pull** (`git pull`) | Downloading your teammates' latest commits into your copy. Think "sync" or "refresh". |
-| **Branch** | A separate line of work, so you can change things without touching the main version yet. |
-| **Merge** | Combining one branch's changes into another. |
-| **Plugin** | An add-on for Claude Code. War Room is one. |
-| **Agent** | The AI that writes code for you, such as Claude Code. |
-| **Slash command** | A command you type in Claude Code that starts with `/`, such as `/warroom:brief`. |
+| Word                  | What it means                                                                            |
+| --------------------- | ---------------------------------------------------------------------------------------- |
+| **Repo** (repository) | The project folder your team shares, with its full history. It usually lives on GitHub.  |
+| **Git**               | The tool that keeps everyone's copy of the repo in sync.                                 |
+| **Commit**            | Saving a snapshot of your changes, with a short note about what changed.                 |
+| **Push**              | Sending your commits up to GitHub so teammates can get them.                             |
+| **Pull** (`git pull`) | Downloading your teammates' latest commits into your copy. Think "sync" or "refresh".    |
+| **Branch**            | A separate line of work, so you can change things without touching the main version yet. |
+| **Merge**             | Combining one branch's changes into another.                                             |
+| **Plugin**            | An add-on for Claude Code. War Room is one.                                              |
+| **Agent**             | The AI that writes code for you, such as Claude Code.                                    |
+| **Slash command**     | A command you type in Claude Code that starts with `/`, such as `/warroom:brief`.        |
 
 ## Getting started (about 2 minutes)
 
@@ -161,15 +161,15 @@ Choices the team should stick to: colors, libraries, the data model, what's in o
 
 ## Cheat sheet
 
-| I want to... | Type |
-| --- | --- |
-| Set the team's goal | `/warroom:goal "..."` |
-| Record a choice | `/warroom:decide "..."` (or just say it to your agent) |
-| Say who owns an area | `/warroom:owner <area> <person>` |
-| Flag that I'm stuck | `/warroom:blocked "..."` |
-| Clear a blocker | `/warroom:unblock <id>` |
-| Catch up | `/warroom:brief` |
-| Check for clashes after pulling | `/warroom:conflicts` |
-| Settle a clash | `/warroom:resolve <id> A\|B\|other ["new choice"]` |
+| I want to...                    | Type                                                   |
+| ------------------------------- | ------------------------------------------------------ |
+| Set the team's goal             | `/warroom:goal "..."`                                  |
+| Record a choice                 | `/warroom:decide "..."` (or just say it to your agent) |
+| Say who owns an area            | `/warroom:owner <area> <person>`                       |
+| Flag that I'm stuck             | `/warroom:blocked "..."`                               |
+| Clear a blocker                 | `/warroom:unblock <id>`                                |
+| Catch up                        | `/warroom:brief`                                       |
+| Check for clashes after pulling | `/warroom:conflicts`                                   |
+| Settle a clash                  | `/warroom:resolve <id> A\|B\|other ["new choice"]`     |
 
 In Codex, swap `/warroom:` for `$war-room ` (with a space): `$war-room brief`, `$war-room decide "..."`.

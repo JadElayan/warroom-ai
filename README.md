@@ -77,10 +77,10 @@ On Windows PowerShell, use `npx.cmd -y github:JadElayan/warroom-ai codex` instea
 
 **2. One person creates a room, everyone joins with the code.**
 
-| | Create | Join |
-| --- | --- | --- |
-| Claude Code | `/warroom:create` | `/warroom:join K7Q2XM` |
-| Codex | `$war-room create` | `$war-room join K7Q2XM` |
+|             | Create             | Join                    |
+| ----------- | ------------------ | ----------------------- |
+| Claude Code | `/warroom:create`  | `/warroom:join K7Q2XM`  |
+| Codex       | `$war-room create` | `$war-room join K7Q2XM` |
 
 From then on every agent sees what the others are working on, which files they're editing, and every decision, and clashing decisions are flagged as they happen. `/warroom:live` (Codex: `$war-room live`) shows the feed.
 
@@ -119,13 +119,13 @@ and gets a short code like `K7Q2XM`. Everyone else types `/warroom:join K7Q2XM` 
 
 Your agent gets teammates' news with each message you send (and at session start), as a short "Live War Room updates" note, never more than about 15 lines.
 
-| Command | What it does |
-| --- | --- |
-| `/warroom:create` | Create a room and get its code |
-| `/warroom:join <CODE>` | Join a teammate's room |
-| `/warroom:live` | Who's on what right now, the recent feed, and exactly what you share |
-| `/warroom:live share prompts off` | Stop sharing prompt gists (also `replies`, `files`) |
-| `/warroom:leave` | Leave the room |
+| Command                           | What it does                                                         |
+| --------------------------------- | -------------------------------------------------------------------- |
+| `/warroom:create`                 | Create a room and get its code                                       |
+| `/warroom:join <CODE>`            | Join a teammate's room                                               |
+| `/warroom:live`                   | Who's on what right now, the recent feed, and exactly what you share |
+| `/warroom:live share prompts off` | Stop sharing prompt gists (also `replies`, `files`)                  |
+| `/warroom:leave`                  | Leave the room                                                       |
 
 **What's shared, and what never is.** Shared: one-line statuses, a gist of each prompt (first sentence or two, code blocks dropped), file paths your agent edits, a one-line gist of what your agent finished, and War Room events. Never shared: full transcripts, code, file contents, tool output. Everything is run through a secret filter first (API keys, tokens, JWTs, passwords, private keys, credentials in URLs are replaced with `[redacted]`). Anyone with the room code can read the room, so share it like a meeting link. Idle rooms are deleted after 14 days.
 
@@ -147,18 +147,18 @@ To get a new version, run `claude plugin update warroom@warroom-ai` in a termina
 
 ## Commands
 
-| Command | What it does |
-| --- | --- |
-| `/warroom:decide "<text>"` | Log a decision with your git name, the time and an area label, then check it for conflicts |
-| `/warroom:owner <area> <person>` | Assign an owner. `/warroom:owner <area>` shows one, `/warroom:owner` shows all |
-| `/warroom:blocked "<text>"` | Log a blocker. Open blockers come first in every brief |
-| `/warroom:unblock <id>` | Clear a blocker |
-| `/warroom:goal "<text>"` | Set the one-line project goal |
-| `/warroom:brief` | A short brief (blockers, goal, owners, open questions, recent decisions) to paste into any agent |
-| `/warroom:conflicts` | Check anything not compared yet (such as decisions pulled from teammates), then list unresolved conflicts |
-| `/warroom:resolve <id> <A\|B\|other> [text]` | Settle a conflict. The outcome is saved as a decision that replaces both sides |
-| `/warroom:dashboard` | Open the live dashboard in your browser (below) |
-| `/warroom:create`, `/warroom:join`, `/warroom:live`, `/warroom:leave` | Live rooms (above) |
+| Command                                                               | What it does                                                                                              |
+| --------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `/warroom:decide "<text>"`                                            | Log a decision with your git name, the time and an area label, then check it for conflicts                |
+| `/warroom:owner <area> <person>`                                      | Assign an owner. `/warroom:owner <area>` shows one, `/warroom:owner` shows all                            |
+| `/warroom:blocked "<text>"`                                           | Log a blocker. Open blockers come first in every brief                                                    |
+| `/warroom:unblock <id>`                                               | Clear a blocker                                                                                           |
+| `/warroom:goal "<text>"`                                              | Set the one-line project goal                                                                             |
+| `/warroom:brief`                                                      | A short brief (blockers, goal, owners, open questions, recent decisions) to paste into any agent          |
+| `/warroom:conflicts`                                                  | Check anything not compared yet (such as decisions pulled from teammates), then list unresolved conflicts |
+| `/warroom:resolve <id> <A\|B\|other> [text]`                          | Settle a conflict. The outcome is saved as a decision that replaces both sides                            |
+| `/warroom:dashboard`                                                  | Open the live dashboard in your browser (below)                                                           |
+| `/warroom:create`, `/warroom:join`, `/warroom:live`, `/warroom:leave` | Live rooms (above)                                                                                        |
 
 Your name comes from `git config user.name`, then your git email, then your computer's account name.
 
@@ -255,6 +255,7 @@ Needs Node 22.18 or later for the tests, which run TypeScript directly.
 
 ```
 npm install
+npm run check      # format, lint, typecheck, knip, tests and build: the same checks CI runs on every PR
 npm run build      # bundles src/ into dist/server.js, which is committed
 npm test           # unit tests, two-clone git merge tests, and a stdio test of the built server
 npm run eval       # the conflict-check eval (calls a model)
@@ -262,6 +263,8 @@ npm run validate   # claude plugin validate .
 ```
 
 Try the plugin from a checkout without installing it: `claude --plugin-dir /path/to/warroom-ai`.
+
+Engineering rules for contributors and coding agents are in [AGENTS.md](AGENTS.md).
 
 ## License
 

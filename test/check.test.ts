@@ -14,18 +14,29 @@ const fresh = (name = "Ana") => {
 };
 
 /** A fake model that flags the newest earlier decision it is shown, with a fixed confidence. */
-const flagFirst = (confidence: number, id?: string): ModelCall => async (_system, user) => {
-  const first = id ?? user.match(/<decision id="([^"]+)"/)?.[1] ?? null;
-  return JSON.stringify({ reason: "They clash.", conflict: true, confidence, conflicting_decision_id: first });
-};
-const noConflict: ModelCall = async () => ({ reason: "Fine.", conflict: false, confidence: 0.1, conflicting_decision_id: null });
-const idOf = (s: string) => s.match(/Logged decision (d-[0-9a-f]+)/)![1];
+const flagFirst =
+  (confidence: number, id?: string): ModelCall =>
+  (_system, user) => {
+    const first = id ?? user.match(/<decision id="([^"]+)"/)?.[1] ?? null;
+    return Promise.resolve(
+      JSON.stringify({ reason: "They clash.", conflict: true, confidence, conflicting_decision_id: first }),
+    );
+  };
+const noConflict: ModelCall = () =>
+  Promise.resolve({ reason: "Fine.", conflict: false, confidence: 0.1, conflicting_decision_id: null });
+const idOf = (s: string) => s.match(/Logged decision (d-[0-9a-f]+)/)![1]!;
 
 test("normalize clamps confidence and rejects junk", () => {
   assert.equal(normalize("not json"), null);
   assert.equal(normalize({ conflict: "yes" }), null);
-  assert.equal(normalize({ conflict: true, confidence: 7, reason: "x", conflicting_decision_id: "d-1" })!.confidence, 1);
-  assert.equal(normalize('{"conflict":true,"confidence":-2,"reason":"x","conflicting_decision_id":null}')!.confidence, 0);
+  assert.equal(
+    normalize({ conflict: true, confidence: 7, reason: "x", conflicting_decision_id: "d-1" })!.confidence,
+    1,
+  );
+  assert.equal(
+    normalize('{"conflict":true,"confidence":-2,"reason":"x","conflicting_decision_id":null}')!.confidence,
+    0,
+  );
 });
 
 test("flags only above the threshold and only for a listed id", () => {
@@ -91,7 +102,10 @@ test("the same person's Claude and Codex disagreeing is a conflict that names bo
     setAgent("Codex");
     const out = await tools.decide(dir, "Switch the API to tRPC", "backend", "decide", flagFirst(0.95));
     assert.match(out, /CONFLICT c-/);
-    assert.match(out, /A \(Jad \(Claude\), [0-9-]+\): Use REST for the API\nB \(Jad \(Codex\)\): Switch the API to tRPC/);
+    assert.match(
+      out,
+      /A \(Jad \(Claude\), [0-9-]+\): Use REST for the API\nB \(Jad \(Codex\)\): Switch the API to tRPC/,
+    );
     assert.equal(loadState(dir).openConflicts.length, 1);
   } finally {
     setAgent(undefined);
@@ -120,12 +134,15 @@ test("resolve A, B and other each save a decision that replaces both sides", asy
     await tools.decide(dir, "Make the signup button blue", "ui", "decide", noConflict);
     git(dir, "config", "user.name", "Ben");
     const out = await tools.decide(dir, "Make the signup button green", "ui", "decide", flagFirst(0.9));
-    const cid = out.match(/CONFLICT (c-[0-9a-f]+)/)![1];
+    const cid = out.match(/CONFLICT (c-[0-9a-f]+)/)![1]!;
     assert.match(tools.resolve(dir, cid, "other"), /Choose A, B, or other/);
     assert.match(tools.resolve(dir, cid, choice, text), new RegExp(`Resolved ${cid}`));
     const state = loadState(dir);
     assert.equal(state.openConflicts.length, 0);
-    assert.deepEqual(state.active.map((d) => d.text), [expected]);
+    assert.deepEqual(
+      state.active.map((d) => d.text),
+      [expected],
+    );
     assert.match(tools.resolve(dir, cid, "A"), /already resolved/);
   }
 });
@@ -134,10 +151,11 @@ test("an API failure leaves the decision unchecked, and conflicts retries it", a
   const dir = fresh("Ana");
   await tools.decide(dir, "Make the signup button blue", "ui", "decide", noConflict);
   git(dir, "config", "user.name", "Ben");
-  const failing: ModelCall = async () => {
-    throw new Error("network down");
-  };
-  assert.match(await tools.decide(dir, "Make the signup button green", "ui", "decide", failing), /Couldn't run the conflict check/);
+  const failing: ModelCall = () => Promise.reject(new Error("network down"));
+  assert.match(
+    await tools.decide(dir, "Make the signup button green", "ui", "decide", failing),
+    /Couldn't run the conflict check/,
+  );
   assert.equal(pendingDecisions(loadState(dir)).length, 1);
   assert.match(await tools.conflicts(dir, flagFirst(0.9)), /CONFLICT c-/);
   assert.equal(pendingDecisions(loadState(dir)).length, 0);
@@ -150,7 +168,12 @@ test("with no API key, the agent gets a review request and its verdict is record
   const out = await tools.decide(dir, "Make the signup button green", "ui");
   assert.match(out, /CONFLICT CHECK NEEDED/);
   const green = idOf(out);
-  const recorded = tools.recordCheck(dir, green, { reason: "Same button.", conflict: true, confidence: 0.9, conflicting_decision_id: blue });
+  const recorded = tools.recordCheck(dir, green, {
+    reason: "Same button.",
+    conflict: true,
+    confidence: 0.9,
+    conflicting_decision_id: blue,
+  });
   assert.match(recorded, /CONFLICT/);
   const event = loadState(dir);
   assert.equal(event.openConflicts.length, 1);

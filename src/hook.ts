@@ -23,7 +23,7 @@ const AGENT = process.env.WARROOM_AGENT || "Claude";
 
 function readInput(): Input {
   try {
-    return JSON.parse(readFileSync(0, "utf8") || "{}");
+    return JSON.parse(readFileSync(0, "utf8") || "{}") as Input;
   } catch {
     return {};
   }
@@ -31,12 +31,21 @@ function readInput(): Input {
 
 function emit(event: string, context: string): void {
   if (!context.trim()) return;
-  process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: event, additionalContext: context.slice(0, 9000) } }));
+  process.stdout.write(
+    JSON.stringify({ hookSpecificOutput: { hookEventName: event, additionalContext: context.slice(0, 9000) } }),
+  );
 }
 
 /** Run with a deadline: past it, give up quietly and leave the rest for next time. */
 const within = <T>(ms: number, p: Promise<T>, fallback: T) =>
-  Promise.race([p, new Promise<T>((r) => setTimeout(() => r(fallback), ms))]);
+  Promise.race([
+    p,
+    new Promise<T>((r) =>
+      setTimeout(() => {
+        r(fallback);
+      }, ms),
+    ),
+  ]);
 
 function pendingChecks(root: string): number {
   const events = readEvents(root);
@@ -52,9 +61,13 @@ function updatesBlock(root: string, c: room.RoomConfig, heading: string): string
   const hasConflict = lines.some((l) => l.startsWith("CONFLICT"));
   const out = [heading, ...lines.map((l) => `- ${l}`)];
   if (hasConflict)
-    out.push("An open War Room conflict means the team has not agreed yet: the user settles it with /warroom:resolve before either side is built.");
+    out.push(
+      "An open War Room conflict means the team has not agreed yet: the user settles it with /warroom:resolve before either side is built.",
+    );
   if (hasDecision && pendingChecks(root))
-    out.push("Teammate decisions above have not been compared with this team's other decisions yet; the War Room `conflicts` tool does that.");
+    out.push(
+      "Teammate decisions above have not been compared with this team's other decisions yet; the War Room `conflicts` tool does that.",
+    );
   out.push(`(Live room ${c.code}. Full feed: /warroom:live.)`);
   return out.join("\n");
 }
@@ -86,7 +99,8 @@ export async function run(event: string, input: Input): Promise<void> {
   if (event === "UserPromptSubmit") {
     const prompt = (input.prompt || "").trim();
     // Slash commands and very short replies ("yes", "go") carry no news for teammates.
-    if (c.share.prompts && prompt.length >= 12 && !prompt.startsWith("/")) room.activity(root, "prompt", { text: room.gist(prompt) }, AGENT);
+    if (c.share.prompts && prompt.length >= 12 && !prompt.startsWith("/"))
+      room.activity(root, "prompt", { text: room.gist(prompt) }, AGENT);
     await within(2500, room.sync(root), { fresh: [] });
     emit(event, updatesBlock(root, c, "Live War Room updates from teammates since the last message:"));
     return;
@@ -99,22 +113,36 @@ export async function run(event: string, input: Input): Promise<void> {
     if (c.share.files && room.once(root, `edit:${file}`, 90_000)) room.activity(root, "edit", { files: [file] }, AGENT);
     // Pull at most every 15s from here; prompts pull every time.
     if (room.once(root, "pull:tool", 15_000)) await within(2000, room.sync(root), { fresh: [] });
-    else await within(1500, room.flush(root).catch(() => 0), 0);
-    const hits = room.overlaps(room.readFeed(root), c.member, file).filter((h) => room.once(root, `warn:${file}:${h.who}`, 10 * 60_000));
+    else
+      await within(
+        1500,
+        room.flush(root).catch(() => 0),
+        0,
+      );
+    const hits = room
+      .overlaps(room.readFeed(root), c.member, file)
+      .filter((h) => room.once(root, `warn:${file}:${h.who}`, 10 * 60_000));
     if (!hits.length) return;
     const now = room.teammatesNow(room.readFeed(root), c.member);
     const notes = hits.map((h) => {
       const p = now.find((n) => n.who === h.who);
       return `${h.who} also edited ${file} ${h.ago}${p?.working ? ` while working on "${p.working}"` : ""}.`;
     });
-    emit(event, `War Room overlap in live room ${c.code}: ${notes.join(" ")} Changes to this file may collide with theirs; the user may want to coordinate with them.`);
+    emit(
+      event,
+      `War Room overlap in live room ${c.code}: ${notes.join(" ")} Changes to this file may collide with theirs; the user may want to coordinate with them.`,
+    );
     return;
   }
 
   if (event === "Stop") {
     const reply = (input.last_assistant_message || "").trim();
     if (c.share.replies && reply.length >= 20) room.activity(root, "done", { text: room.gist(reply, 160) }, AGENT);
-    await within(3000, room.flush(root).catch(() => 0), 0);
+    await within(
+      3000,
+      room.flush(root).catch(() => 0),
+      0,
+    );
   }
 }
 

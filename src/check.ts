@@ -32,18 +32,18 @@ const PROMPT_PATH = fileURLToPath(new URL("../prompts/conflict-check.md", import
 export function loadPrompt(path = PROMPT_PATH): { version: string; system: string } {
   const raw = readFileSync(path, "utf8").replace(/\r\n/g, "\n");
   const [head, ...rest] = raw.split("\n---\n");
-  const version = head.match(/version:\s*(\S+)/)?.[1] ?? "unknown";
+  const version = (head ?? "").match(/version:\s*(\S+)/)?.[1] ?? "unknown";
   return { version, system: rest.join("\n---\n").trim() };
 }
 
-export type Config = { threshold: number; model: string };
+type Config = { threshold: number; model: string };
 
-export function loadConfig(root: string): Config {
+function loadConfig(root: string): Config {
   const path = join(root, ".warroom", "config.json");
   let file: Partial<Config> = {};
   if (existsSync(path)) {
     try {
-      file = JSON.parse(readFileSync(path, "utf8"));
+      file = JSON.parse(readFileSync(path, "utf8")) as Partial<Config>;
     } catch {
       // A broken config file falls back to the defaults.
     }
@@ -69,7 +69,12 @@ export function earlierDecisions(state: State, decision: DecisionEvent): Decisio
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 function tag(name: string, d: DecisionEvent, withId: boolean): string {
-  const attrs = [withId ? `id="${d.id}"` : "", `author="${esc(who(d))}"`, `date="${d.ts.slice(0, 10)}"`, d.area ? `area="${esc(d.area)}"` : ""];
+  const attrs = [
+    withId ? `id="${d.id}"` : "",
+    `author="${esc(who(d))}"`,
+    `date="${d.ts.slice(0, 10)}"`,
+    d.area ? `area="${esc(d.area)}"` : "",
+  ];
   return `<${name} ${attrs.filter(Boolean).join(" ")}>${esc(d.text)}</${name}>`;
 }
 
@@ -133,16 +138,25 @@ export function recordVerdict(root: string, decisionId: string, raw: unknown, mo
   const { threshold } = loadConfig(root);
 
   // An unusable answer covers no pairs, so the next /warroom:conflicts retries them.
-  append(root, { type: "check", decision_id: decisionId, against: verdict ? ids : [], model, prompt_version: version, result: raw });
+  append(root, {
+    type: "check",
+    decision_id: decisionId,
+    against: verdict ? ids : [],
+    model,
+    prompt_version: version,
+    result: raw,
+  });
 
   if (!verdict) return `The check for ${decisionId} returned something unusable, so it stays unchecked.`;
   const hit = flags(verdict, ids, threshold);
   if (!hit) {
-    if (verdict.conflict) return `No conflict flagged for ${decisionId} (confidence ${verdict.confidence} is below ${threshold}, or the id didn't match): ${verdict.reason}`;
+    if (verdict.conflict)
+      return `No conflict flagged for ${decisionId} (confidence ${verdict.confidence} is below ${threshold}, or the id didn't match): ${verdict.reason}`;
     return `No conflict for ${decisionId}.`;
   }
 
-  const other = state.decisions.get(hit)!;
+  const other = state.decisions.get(hit);
+  if (!other) return `No conflict for ${decisionId}: ${hit} is not a known decision.`;
   if (sameWriter(other, decision)) {
     append(root, { type: "supersede", decision_id: decisionId, replaces: hit });
     return `${who(decision)} changed their mind: ${decisionId} replaces ${hit} ("${other.text}").`;
@@ -184,12 +198,18 @@ export const callAnthropic: ModelCall = async (system, user, model) => {
 };
 
 /** Check one decision now with the API. Any failure leaves it unchecked instead of crashing. */
-export async function checkWithApi(root: string, decisionId: string, call: ModelCall = callAnthropic): Promise<string> {
+async function checkWithApi(root: string, decisionId: string, call: ModelCall = callAnthropic): Promise<string> {
   const state = loadState(root);
   const decision = state.decisions.get(decisionId);
   if (!decision) return `No decision ${decisionId}.`;
   const earlier = earlierDecisions(state, decision);
-  if (earlier.length === 0) return recordVerdict(root, decisionId, { reason: "Nothing earlier", conflict: false, confidence: 0, conflicting_decision_id: null }, "none");
+  if (earlier.length === 0)
+    return recordVerdict(
+      root,
+      decisionId,
+      { reason: "Nothing earlier", conflict: false, confidence: 0, conflicting_decision_id: null },
+      "none",
+    );
   const { system } = loadPrompt();
   const { model } = loadConfig(root);
   try {
@@ -207,7 +227,13 @@ export function reviewRequest(root: string, decisionId: string): string {
   const decision = state.decisions.get(decisionId);
   if (!decision) return `No decision ${decisionId}.`;
   const earlier = earlierDecisions(state, decision);
-  if (earlier.length === 0) return recordVerdict(root, decisionId, { reason: "Nothing earlier", conflict: false, confidence: 0, conflicting_decision_id: null }, "none");
+  if (earlier.length === 0)
+    return recordVerdict(
+      root,
+      decisionId,
+      { reason: "Nothing earlier", conflict: false, confidence: 0, conflicting_decision_id: null },
+      "none",
+    );
   const { system } = loadPrompt();
   return [
     `CONFLICT CHECK NEEDED for ${decisionId}. Judge it yourself using the instructions below, then call the War Room \`record_check\` tool with decision_id "${decisionId}" and your verdict. Do this before continuing with other work.`,

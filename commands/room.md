@@ -3,6 +3,7 @@ description: Start or join a shared project and coordinate work inside Claude Co
 argument-hint: "[project goal, invite link, or request about the current room]"
 allowed-tools: Bash, mcp__plugin_warroom_warroom__room_connect, mcp__plugin_warroom_warroom__room_brief, mcp__plugin_warroom_warroom__room_update
 ---
+
 Work in the current repository. Use the shared room tools for shared project orders and handoffs.
 
 - For an invitation, call room_connect with the full invitation. For a new project, pass its goal, name and any stated deadline. Use the demo template only when its three deliverables match the user's plan. Otherwise create an empty plan and add the requested orders, adding prerequisites first. Reuse an existing connection unless the user requested a different room.

@@ -9,11 +9,5 @@
   },
   "repository": "https://github.com/JadElayan/warroom-ai",
   "license": "MIT",
-  "keywords": [
-    "team",
-    "decisions",
-    "coordination",
-    "hackathon",
-    "mcp"
-  ]
+  "keywords": ["team", "decisions", "coordination", "hackathon", "mcp"]
 }

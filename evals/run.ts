@@ -42,10 +42,14 @@ const callClaudeCode: ModelCall = (system, user, chosen) =>
   new Promise((resolve, reject) => {
     const cliArgs = [
       "-p",
-      "--system-prompt", system,
-      "--json-schema", JSON.stringify(VERDICT_SCHEMA),
-      "--output-format", "json",
-      "--tools", "",
+      "--system-prompt",
+      system,
+      "--json-schema",
+      JSON.stringify(VERDICT_SCHEMA),
+      "--output-format",
+      "json",
+      "--tools",
+      "",
       "--strict-mcp-config",
       "--no-session-persistence",
     ];
@@ -53,15 +57,21 @@ const callClaudeCode: ModelCall = (system, user, chosen) =>
     const child = spawn("claude", cliArgs, { stdio: ["pipe", "pipe", "pipe"] });
     let out = "";
     let err = "";
-    child.stdout.on("data", (c) => (out += c));
-    child.stderr.on("data", (c) => (err += c));
+    child.stdout.on("data", (c: Buffer) => (out += c.toString()));
+    child.stderr.on("data", (c: Buffer) => (err += c.toString()));
     child.on("error", reject);
     child.on("close", (code) => {
-      if (code !== 0) return reject(new Error(`claude exited ${code}: ${err || out}`.slice(0, 300)));
+      if (code !== 0) {
+        reject(new Error(`claude exited ${code ?? "?"}: ${err || out}`.slice(0, 300)));
+        return;
+      }
       try {
-        const res = JSON.parse(out);
-        if (res.structured_output) return resolve(res.structured_output);
-        const text = String(res.result ?? "").replace(/^```(?:json)?\s*|\s*```$/g, "");
+        const res = JSON.parse(out) as { structured_output?: unknown; result?: unknown };
+        if (res.structured_output) {
+          resolve(res.structured_output);
+          return;
+        }
+        const text = (typeof res.result === "string" ? res.result : "").replace(/^```(?:json)?\s*|\s*```$/g, "");
         resolve(text);
       } catch {
         reject(new Error(`unreadable output: ${out.slice(0, 200)}`));
@@ -74,14 +84,14 @@ function build(c: Case): { decision: DecisionEvent; earlier: DecisionEvent[]; id
   const base = Date.parse("2026-12-12T10:00:00Z");
   const ids = c.earlier.map((_, i) => `d-e${String(i).padStart(5, "0")}`);
   const events: DecisionEvent[] = c.earlier.map((d, i) => ({
-    id: ids[i],
+    id: ids[i] ?? "",
     type: "decision",
     author: d.author,
     ts: new Date(base + i * 3600_000).toISOString(),
     text: d.text,
     area: d.area,
     source: "decide",
-    supersedes: (d.supersedes ?? []).map((n) => ids[n]),
+    supersedes: (d.supersedes ?? []).map((n) => ids[n] ?? ""),
   }));
   const decision: DecisionEvent = {
     id: "d-new000",
@@ -100,14 +110,20 @@ function build(c: Case): { decision: DecisionEvent; earlier: DecisionEvent[]; id
 const cases: Case[] = readFileSync(fileURLToPath(new URL("./cases.jsonl", import.meta.url)), "utf8")
   .split("\n")
   .filter((l) => l.trim())
-  .map((l) => JSON.parse(l))
+  .map((l) => JSON.parse(l) as Case)
   .filter((c: Case) => !opt("only") || c.id === opt("only"));
 
 const { system, version } = loadPrompt();
 const call = backend === "api" ? callAnthropic : callClaudeCode;
-console.log(`War Room eval: ${cases.length} cases, backend ${backend}${backend === "api" || opt("model") ? `, model ${model}` : ""}, threshold ${threshold}, prompt v${version}\n`);
+console.log(
+  `War Room eval: ${cases.length} cases, backend ${backend}${backend === "api" || opt("model") ? `, model ${model}` : ""}, threshold ${threshold}, prompt v${version}\n`,
+);
 
-let tp = 0, fp = 0, fn = 0, tn = 0, errors = 0;
+let tp = 0,
+  fp = 0,
+  fn = 0,
+  tn = 0,
+  errors = 0;
 const rows: string[] = [];
 for (const c of cases) {
   const { decision, earlier, ids } = build(c);
@@ -120,7 +136,11 @@ for (const c of cases) {
     errors++;
   }
   const v = normalize(raw);
-  const hit = flags(v, earlier.map((d) => d.id), threshold);
+  const hit = flags(
+    v,
+    earlier.map((d) => d.id),
+    threshold,
+  );
   const want = c.expect.conflict ? ids[c.expect.with ?? 0] : null;
   const pass = error === "" && hit === want;
   if (want && hit === want) tp++;
@@ -136,11 +156,17 @@ for (const c of cases) {
 const precision = tp + fp ? tp / (tp + fp) : 1;
 const recall = tp + fn ? tp / (tp + fn) : 1;
 const failures = cases.filter((c) => c.id.startsWith("fm")).length;
-const failurePasses = rows.filter((r, i) => cases[i].id.startsWith("fm") && r.startsWith("PASS")).length;
-const controlFalseAlarms = rows.filter((r, i) => !cases[i].id.startsWith("fm") && !cases[i].expect.conflict && r.startsWith("FAIL")).length;
-console.log(`\nPrecision ${(precision * 100).toFixed(0)}%  Recall ${(recall * 100).toFixed(0)}%  (TP ${tp}, FP ${fp}, FN ${fn}, TN ${tn})`);
+const failurePasses = rows.filter((r, i) => cases[i]?.id.startsWith("fm") && r.startsWith("PASS")).length;
+const controlFalseAlarms = rows.filter(
+  (r, i) => !cases[i]?.id.startsWith("fm") && !cases[i]?.expect.conflict && r.startsWith("FAIL"),
+).length;
+console.log(
+  `\nPrecision ${(precision * 100).toFixed(0)}%  Recall ${(recall * 100).toFixed(0)}%  (TP ${tp}, FP ${fp}, FN ${fn}, TN ${tn})`,
+);
 console.log(`Failure-mode cases right: ${failurePasses}/${failures}. False alarms on controls: ${controlFalseAlarms}.`);
 if (errors) console.log(`${errors} case${errors === 1 ? "" : "s"} could not run (see the errors above).`);
 const ok = errors === 0 && controlFalseAlarms === 0 && failurePasses >= Math.min(4, failures);
-console.log(ok ? "Pass bar met." : "Pass bar not met: zero false alarms on controls and at least 4 of 5 failure-mode cases.");
+console.log(
+  ok ? "Pass bar met." : "Pass bar not met: zero false alarms on controls and at least 4 of 5 failure-mode cases.",
+);
 process.exitCode = ok ? 0 : 1;

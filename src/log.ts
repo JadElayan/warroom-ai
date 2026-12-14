@@ -30,7 +30,7 @@ export type DecisionEvent = Base & {
   source: "decide" | "resolve" | "agent";
   supersedes: string[];
 };
-export type CheckEvent = Base & {
+type CheckEvent = Base & {
   type: "check";
   decision_id: string;
   against: string[];
@@ -38,27 +38,27 @@ export type CheckEvent = Base & {
   prompt_version: string;
   result: unknown;
 };
-export type ConflictEvent = Base & {
+type ConflictEvent = Base & {
   type: "conflict";
   decision_a: string;
   decision_b: string;
   confidence: number;
   reason: string;
 };
-export type ResolutionEvent = Base & {
+type ResolutionEvent = Base & {
   type: "resolution";
   conflict_id: string;
   choice: "A" | "B" | "other";
   decision_id: string;
 };
-export type OwnerEvent = Base & { type: "owner"; area: string; person: string };
-export type BlockerEvent = Base & { type: "blocker"; text: string; area?: string };
-export type UnblockEvent = Base & { type: "unblock"; blocker_id: string };
-export type GoalEvent = Base & { type: "goal"; text: string };
+type OwnerEvent = Base & { type: "owner"; area: string; person: string };
+type BlockerEvent = Base & { type: "blocker"; text: string; area?: string };
+type UnblockEvent = Base & { type: "unblock"; blocker_id: string };
+type GoalEvent = Base & { type: "goal"; text: string };
 /** The same person changed their mind: the newer decision replaces the older one. */
-export type SupersedeEvent = Base & { type: "supersede"; decision_id: string; replaces: string };
+type SupersedeEvent = Base & { type: "supersede"; decision_id: string; replaces: string };
 
-export type Order = { title: string; assignee: string; acceptance: string };
+type Order = { title: string; assignee: string; acceptance: string };
 type Kickoff = Base & { type: "kickoff"; text: string; orders: Order[] };
 type Progress = Base & { type: "progress"; order_id: string; status: "active" | "done" };
 
@@ -107,7 +107,7 @@ export function append<E extends Body<WarEvent>>(root: string, body: E, now = ne
   appendFileSync(logPath(root), JSON.stringify(event) + "\n");
   for (const fn of listeners) {
     try {
-      fn(root, event as unknown as WarEvent);
+      fn(root, event);
     } catch {
       // the room is best effort; the log line is already written
     }
@@ -123,7 +123,7 @@ export function readEvents(root: string): WarEvent[] {
   for (const line of readFileSync(path, "utf8").split("\n")) {
     if (!line.trim()) continue;
     try {
-      const event = JSON.parse(line) as WarEvent;
+      const event = JSON.parse(line) as WarEvent | null;
       if (event && typeof event.id === "string" && !seen.has(event.id)) seen.set(event.id, event);
     } catch {
       // A half-written or hand-mangled line: ignore it rather than lose the rest.
