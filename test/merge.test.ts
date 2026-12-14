@@ -44,7 +44,10 @@ test("two teammates log on separate clones and merge with no git conflict", asyn
 
   const events = readEvents(ben);
   assert.deepEqual(
-    events.filter((e) => e.type !== "check").map((e) => `${e.type}:${e.author}`).sort(),
+    events
+      .filter((e) => e.type !== "check")
+      .map((e) => `${e.type}:${e.author}`)
+      .sort(),
     ["blocker:Ben", "decision:Ana", "goal:Ana"],
   );
 
@@ -58,7 +61,12 @@ test("two teammates log on separate clones and merge with no git conflict", asyn
 });
 
 test("decisions made on separate branches are checked against each other after the merge", async () => {
-  const noConflict: ModelCall = async () => ({ reason: "Fine.", conflict: false, confidence: 0, conflicting_decision_id: null });
+  const noConflict: ModelCall = async () => ({
+    reason: "Fine.",
+    conflict: false,
+    confidence: 0,
+    conflicting_decision_id: null,
+  });
   const seen: string[] = [];
   const judge: ModelCall = async (_s, user) => {
     seen.push(user);
@@ -93,7 +101,7 @@ test("decisions made on separate branches are checked against each other after t
 
   const out = await tools.conflicts(ben, judge);
   assert.equal(seen.length, 1, "one model call covers the one new pair");
-  assert.doesNotMatch(seen[0], /Use Postgres/, "pairs already compared are not sent again");
+  assert.doesNotMatch(seen[0] ?? "", /Use Postgres/, "pairs already compared are not sent again");
   assert.match(out, /A \(.*\): Make the signup button (blue|green)\n  B \(.*\): Make the signup button (blue|green)/);
   assert.match(out, /Ana/);
   assert.match(out, /Ben/);

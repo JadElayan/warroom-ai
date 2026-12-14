@@ -22,7 +22,7 @@ function author(root) {
   const name = git(root, ["config", "user.name"]);
   if (name) return name;
   const email = git(root, ["config", "user.email"]);
-  if (email && email.includes("@")) return email.split("@")[0];
+  if (email && email.includes("@")) return email.split("@")[0] ?? email;
   try {
     const os = userInfo().username;
     if (os) return os;
@@ -78,7 +78,8 @@ var marksFile = (root) => join2(localDir(root), "marks.json");
 function ensureLocal(root) {
   mkdirSync2(localDir(root), { recursive: true });
   const ignore = join2(localDir(root), ".gitignore");
-  if (!existsSync2(ignore)) writeFileSync(ignore, "# War Room: your room membership and live feed cache. Not shared through git.\n*\n");
+  if (!existsSync2(ignore))
+    writeFileSync(ignore, "# War Room: your room membership and live feed cache. Not shared through git.\n*\n");
 }
 function readRoom(root) {
   try {
@@ -108,9 +109,10 @@ var readMarks = (root) => {
 };
 function once(root, key, windowMs, now = Date.now()) {
   const marks = readMarks(root);
-  if (marks[key] && now - marks[key] < windowMs) return false;
+  const last = marks[key];
+  if (last && now - last < windowMs) return false;
   marks[key] = now;
-  for (const k of Object.keys(marks)) if (now - marks[k] > 6 * 36e5) delete marks[k];
+  for (const [k, t] of Object.entries(marks)) if (now - t > 6 * 36e5) delete marks[k];
   ensureLocal(root);
   writeFileSync(marksFile(root), JSON.stringify(marks));
   return true;
@@ -211,7 +213,11 @@ function addToFeed(root, events) {
   ensureLocal(root);
   appendFileSync2(feedFile(root), events.map((e) => JSON.stringify(e)).join("\n") + "\n");
   const all = readFeed(root);
-  if (all.length > 800) writeFileSync(feedFile(root), all.slice(-500).map((e) => JSON.stringify(e)).join("\n") + "\n");
+  if (all.length > 800)
+    writeFileSync(
+      feedFile(root),
+      all.slice(-500).map((e) => JSON.stringify(e)).join("\n") + "\n"
+    );
 }
 function enqueue(root, event2) {
   const room = readRoom(root);
@@ -261,7 +267,19 @@ async function flush(root) {
   }
 }
 onAppend(enqueue);
-var DURABLE = /* @__PURE__ */ new Set(["kickoff", "progress", "decision", "check", "conflict", "resolution", "owner", "blocker", "unblock", "goal", "supersede"]);
+var DURABLE = /* @__PURE__ */ new Set([
+  "kickoff",
+  "progress",
+  "decision",
+  "check",
+  "conflict",
+  "resolution",
+  "owner",
+  "blocker",
+  "unblock",
+  "goal",
+  "supersede"
+]);
 async function pull(root) {
   const room = readRoom(root);
   const relay = relayFor(root);
@@ -278,7 +296,7 @@ async function pull(root) {
         ts: r.event?.ts || (/* @__PURE__ */ new Date()).toISOString(),
         seq: r.seq
       });
-    if (rows.length) cursor = rows[rows.length - 1].seq;
+    cursor = rows.at(-1)?.seq ?? cursor;
     if (rows.length < 200) break;
   }
   if (!fresh.length) return [];
@@ -286,10 +304,7 @@ async function pull(root) {
   const toLog = fresh.filter((e) => DURABLE.has(e.type) && !known.has(e.id) && e.member !== room.member);
   if (toLog.length) {
     mkdirSync2(join2(root, ".warroom"), { recursive: true });
-    appendFileSync2(
-      logPath(root),
-      toLog.map(({ member: _m, seq: _s, ...e }) => JSON.stringify(e)).join("\n") + "\n"
-    );
+    appendFileSync2(logPath(root), toLog.map(({ member: _m, seq: _s, ...e }) => JSON.stringify(e)).join("\n") + "\n");
   }
   addToFeed(root, fresh);
   patchRoom(root, (c) => ({ cursor: Math.max(c.cursor, cursor) }));
@@ -391,7 +406,9 @@ function unseen(root, limit = 15) {
   const room = readRoom(root);
   if (!room) return { lines: [], latest: 0 };
   const decisions = new Map(readEvents(root).flatMap((e) => e.type === "decision" ? [[e.id, e]] : []));
-  const events = readFeed(root).filter((e) => (e.seq ?? 0) > room.seen && e.member !== room.member && e.type !== "check");
+  const events = readFeed(root).filter(
+    (e) => (e.seq ?? 0) > room.seen && e.member !== room.member && e.type !== "check"
+  );
   const latest = Math.max(room.seen, ...readFeed(root).map((e) => e.seq ?? 0));
   const lines = [];
   let lastEditBy = "";
@@ -427,9 +444,18 @@ function readInput() {
 }
 function emit(event2, context) {
   if (!context.trim()) return;
-  process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: event2, additionalContext: context.slice(0, 9e3) } }));
+  process.stdout.write(
+    JSON.stringify({ hookSpecificOutput: { hookEventName: event2, additionalContext: context.slice(0, 9e3) } })
+  );
 }
-var within = (ms, p, fallback) => Promise.race([p, new Promise((r) => setTimeout(() => r(fallback), ms))]);
+var within = (ms, p, fallback) => Promise.race([
+  p,
+  new Promise(
+    (r) => setTimeout(() => {
+      r(fallback);
+    }, ms)
+  )
+]);
 function pendingChecks(root) {
   const events = readEvents(root);
   const checked = new Set(events.flatMap((e) => e.type === "check" ? [e.decision_id] : []));
@@ -443,9 +469,13 @@ function updatesBlock(root, c, heading) {
   const hasConflict = lines.some((l) => l.startsWith("CONFLICT"));
   const out = [heading, ...lines.map((l) => `- ${l}`)];
   if (hasConflict)
-    out.push("An open War Room conflict means the team has not agreed yet: the user settles it with /warroom:resolve before either side is built.");
+    out.push(
+      "An open War Room conflict means the team has not agreed yet: the user settles it with /warroom:resolve before either side is built."
+    );
   if (hasDecision && pendingChecks(root))
-    out.push("Teammate decisions above have not been compared with this team's other decisions yet; the War Room `conflicts` tool does that.");
+    out.push(
+      "Teammate decisions above have not been compared with this team's other decisions yet; the War Room `conflicts` tool does that."
+    );
   out.push(`(Live room ${c.code}. Full feed: /warroom:live.)`);
   return out.join("\n");
 }
@@ -471,7 +501,8 @@ async function run(event2, input) {
   }
   if (event2 === "UserPromptSubmit") {
     const prompt = (input.prompt || "").trim();
-    if (c.share.prompts && prompt.length >= 12 && !prompt.startsWith("/")) activity(root, "prompt", { text: gist(prompt) }, AGENT);
+    if (c.share.prompts && prompt.length >= 12 && !prompt.startsWith("/"))
+      activity(root, "prompt", { text: gist(prompt) }, AGENT);
     await within(2500, sync(root), { fresh: [] });
     emit(event2, updatesBlock(root, c, "Live War Room updates from teammates since the last message:"));
     return;
@@ -482,7 +513,12 @@ async function run(event2, input) {
     const file = projectPath(root, path);
     if (c.share.files && once(root, `edit:${file}`, 9e4)) activity(root, "edit", { files: [file] }, AGENT);
     if (once(root, "pull:tool", 15e3)) await within(2e3, sync(root), { fresh: [] });
-    else await within(1500, flush(root).catch(() => 0), 0);
+    else
+      await within(
+        1500,
+        flush(root).catch(() => 0),
+        0
+      );
     const hits = overlaps(readFeed(root), c.member, file).filter((h) => once(root, `warn:${file}:${h.who}`, 10 * 6e4));
     if (!hits.length) return;
     const now = teammatesNow(readFeed(root), c.member);
@@ -490,13 +526,20 @@ async function run(event2, input) {
       const p = now.find((n) => n.who === h.who);
       return `${h.who} also edited ${file} ${h.ago}${p?.working ? ` while working on "${p.working}"` : ""}.`;
     });
-    emit(event2, `War Room overlap in live room ${c.code}: ${notes.join(" ")} Changes to this file may collide with theirs; the user may want to coordinate with them.`);
+    emit(
+      event2,
+      `War Room overlap in live room ${c.code}: ${notes.join(" ")} Changes to this file may collide with theirs; the user may want to coordinate with them.`
+    );
     return;
   }
   if (event2 === "Stop") {
     const reply = (input.last_assistant_message || "").trim();
     if (c.share.replies && reply.length >= 20) activity(root, "done", { text: gist(reply, 160) }, AGENT);
-    await within(3e3, flush(root).catch(() => 0), 0);
+    await within(
+      3e3,
+      flush(root).catch(() => 0),
+      0
+    );
   }
 }
 var event = process.argv[2] || "";

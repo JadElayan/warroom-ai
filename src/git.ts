@@ -48,7 +48,7 @@ export function author(root: string): string {
   const name = git(root, ["config", "user.name"]);
   if (name) return name;
   const email = git(root, ["config", "user.email"]);
-  if (email && email.includes("@")) return email.split("@")[0];
+  if (email && email.includes("@")) return email.split("@")[0] ?? email;
   try {
     const os = userInfo().username;
     if (os) return os;

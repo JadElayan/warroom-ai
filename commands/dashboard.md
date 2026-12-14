@@ -3,6 +3,7 @@ description: Open the live War Room dashboard in your browser
 argument-hint: "[--demo]"
 allowed-tools: Bash
 ---
+
 Start the War Room live dashboard for this project with the Bash tool, **in the background** (it is a long-running local server, so do not wait for it to exit):
 
 ```

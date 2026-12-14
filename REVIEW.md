@@ -26,14 +26,14 @@ This file is written for a reviewer (human or AI, such as Codex) who needs to un
 
 ## 2. Where everything lives
 
-| Place | Status | What's there |
-| --- | --- | --- |
-| `main` (`9510b14`) | Released as v1.0.0 | MCP server, 8 slash commands, `war-room` skill, conflict check, eval, docs, landing page, brand, demo GIF |
-| PR #5 `claude/project-thread-3xn9rk` | Open | New social preview image only (2 PNGs) |
-| PR #6 `claude/project-thread-ikcpu9` | Open | Makes the two-line marketplace install the primary instruction, because the one-line `/plugin install JadElayan/warroom-ai` fails on the owner's Claude Code 2.1.345 on Windows ("Marketplace not found") |
-| PR #7 `claude/project-thread-ckfouz` | Open, base `main` | Codex installer (`npx -y github:JadElayan/warroom-ai codex`), agent attribution on every event, v1.1.0 |
-| PR #8 `claude/project-thread-kdhtdr` | Open, **stacked on PR #7** | Live localhost dashboard (overseer view), `/warroom:dashboard`, v1.2.0 |
-| Live rooms | **Not in the repo yet** | Supabase relay database is installed (section 4.6); plugin-side code is unpushed and unfinished |
+| Place                                | Status                     | What's there                                                                                                                                                                                              |
+| ------------------------------------ | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `main` (`9510b14`)                   | Released as v1.0.0         | MCP server, 8 slash commands, `war-room` skill, conflict check, eval, docs, landing page, brand, demo GIF                                                                                                 |
+| PR #5 `claude/project-thread-3xn9rk` | Open                       | New social preview image only (2 PNGs)                                                                                                                                                                    |
+| PR #6 `claude/project-thread-ikcpu9` | Open                       | Makes the two-line marketplace install the primary instruction, because the one-line `/plugin install JadElayan/warroom-ai` fails on the owner's Claude Code 2.1.345 on Windows ("Marketplace not found") |
+| PR #7 `claude/project-thread-ckfouz` | Open, base `main`          | Codex installer (`npx -y github:JadElayan/warroom-ai codex`), agent attribution on every event, v1.1.0                                                                                                    |
+| PR #8 `claude/project-thread-kdhtdr` | Open, **stacked on PR #7** | Live localhost dashboard (overseer view), `/warroom:dashboard`, v1.2.0                                                                                                                                    |
+| Live rooms                           | **Not in the repo yet**    | Supabase relay database is installed (section 4.6); plugin-side code is unpushed and unfinished                                                                                                           |
 
 Repo layout on `main`:
 
@@ -74,16 +74,16 @@ assets/                brand + demo GIF
 
 ### 3.2 MCP tools and slash commands
 
-| Tool | Slash command | Behavior |
-| --- | --- | --- |
-| `decide` | `/warroom:decide "<text>"` | Appends a decision (`source` = `decide` or `agent`), then runs the conflict check on it |
-| `record_check` | (none) | The agent reports its own verdict after a CONFLICT CHECK NEEDED request |
-| `conflicts` | `/warroom:conflicts` | Checks decisions not yet compared (up to 10 per call with an API key, one at a time without), then lists open conflicts |
-| `resolve` | `/warroom:resolve <id> A\|B\|other [text]` | Writes a new decision that supersedes both sides, plus a `resolution` event |
-| `owner` | `/warroom:owner [area] [person]` | Assign, look up, or list owners |
-| `blocked` / `unblock` | `/warroom:blocked`, `/warroom:unblock <id>` | Log and clear blockers |
-| `goal` | `/warroom:goal "<text>"` | Set or read the one-line goal |
-| `brief` | `/warroom:brief` | Markdown brief: blockers, goal, owners, open conflicts, count of unchecked decisions, 10 latest decisions |
+| Tool                  | Slash command                               | Behavior                                                                                                                |
+| --------------------- | ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `decide`              | `/warroom:decide "<text>"`                  | Appends a decision (`source` = `decide` or `agent`), then runs the conflict check on it                                 |
+| `record_check`        | (none)                                      | The agent reports its own verdict after a CONFLICT CHECK NEEDED request                                                 |
+| `conflicts`           | `/warroom:conflicts`                        | Checks decisions not yet compared (up to 10 per call with an API key, one at a time without), then lists open conflicts |
+| `resolve`             | `/warroom:resolve <id> A\|B\|other [text]`  | Writes a new decision that supersedes both sides, plus a `resolution` event                                             |
+| `owner`               | `/warroom:owner [area] [person]`            | Assign, look up, or list owners                                                                                         |
+| `blocked` / `unblock` | `/warroom:blocked`, `/warroom:unblock <id>` | Log and clear blockers                                                                                                  |
+| `goal`                | `/warroom:goal "<text>"`                    | Set or read the one-line goal                                                                                           |
+| `brief`               | `/warroom:brief`                            | Markdown brief: blockers, goal, owners, open conflicts, count of unchecked decisions, 10 latest decisions               |
 
 ### 3.3 Conflict detection (`src/check.ts`, `prompts/conflict-check.md`)
 
@@ -120,12 +120,15 @@ assets/                brand + demo GIF
 ## 4. Work in open PRs and branches
 
 ### 4.1 PR #5: social preview
+
 Image swap only. Nothing to review in code.
 
 ### 4.2 PR #6: install docs
+
 Docs only: README, HOW-IT-WORKS, landing page lead with the two-line install. It edits the same README and landing page sections as PR #7, so expect merge conflicts between them.
 
 ### 4.3 PR #7: Codex support (v1.1.0)
+
 - `bin/warroom-ai.js` (zero-dependency Node) run with `npx -y github:JadElayan/warroom-ai <cmd>`:
   - `codex`: copies `dist/server.js` and the prompt to `~/.warroom`, writes a managed `[mcp_servers.warroom]` block into `~/.codex/config.toml` (env `WARROOM_AGENT=Codex`), and installs `codex/skills/war-room/SKILL.md` to `~/.agents/skills/war-room`. `--uninstall` reverses it.
   - `agents-md`: adds a War Room section to the repo's `AGENTS.md`.
@@ -137,6 +140,7 @@ Docs only: README, HOW-IT-WORKS, landing page lead with the two-line install. It
 - Not published to npm; the `npx github:` route works without it.
 
 ### 4.4 PR #8: live dashboard (v1.2.0), stacked on PR #7
+
 - `dashboard/server.js` (zero dependencies): serves `dashboard/index.html` on `127.0.0.1:7420` (next free port if taken), streams events over SSE.
 - Data sources: watches the local `.warroom/log.jsonl` (fs.watch plus a 1.5 s poll), and every 10 s runs `git fetch` and reads `git show <upstream>:.warroom/log.jsonl`, so it can show teammates' **pushed** decisions before you pull. Read-only: it never changes your working tree.
 - UI: dark "war room" view, one colored bot per author+agent, events stream into the center mark, conflicts in red. `?demo` runs a scripted fake team in the browser only.
@@ -144,6 +148,7 @@ Docs only: README, HOW-IT-WORKS, landing page lead with the two-line install. It
 - Must merge after PR #7 (it extends `bin/warroom-ai.js`).
 
 ### 4.5 Merge order
+
 PR #7, then PR #8 (retarget to `main`), then rebase PR #6 on top and resolve the README and landing page conflicts. PR #5 is independent.
 
 ### 4.6 Live rooms (in progress, not in the repo)
@@ -168,50 +173,50 @@ Ordered by how much it blocks the vision. Severity: **P0** blocks the core promi
 
 ### 5.1 Against the vision (real-time shared context)
 
-| # | Sev | Gap |
-| --- | --- | --- |
-| V1 | P0 | **Sharing still needs git commit, push and pull.** On `main`, a teammate sees a decision only after the author commits and pushes `.warroom/log.jsonl` and the teammate pulls. Nothing commits the log automatically, so in practice decisions sit unshared. The dashboard (PR #8) shortens "pull" to a 10 s fetch, but still needs the author to push. Live rooms are the fix and are not built. |
-| V2 | P0 | **Only explicit decisions are shared, not live work.** The vision is that each agent shares "what I'm doing right now". There is no event type for current task, files being touched, or plan, and nothing captures it. Needs new event types (e.g. `status`/`working_on`) and a capture mechanism (Claude Code hooks such as `UserPromptSubmit`, `PostToolUse` on Edit/Write, `Stop`; a Codex equivalent), plus a summarizer that picks "the most important parts" without leaking everything. |
-| V3 | P0 | **No room concept in the plugin.** No create/join command, no room code storage, no membership, no leave. Backend exists, client does not. |
-| V4 | P1 | **Nothing pushes teammates' context into the agent.** An agent only learns about others when the skill makes it call `brief`, once per session. There is no `SessionStart` hook injecting the brief, and no way to notify a running session that a teammate just decided something. Real time needs a hook that injects fresh room events on each prompt, or MCP notifications. |
-| V5 | P1 | **Conflict checks only compare decision against decision.** They don't compare a decision against what a teammate is *currently building*, or catch two people editing the same area. With live status events this becomes possible (e.g. "Ben is rewriting auth, and you are about to change the session cookie"). |
-| V6 | P1 | **Offline and reconnect story undefined** for rooms: what happens to events written while offline, ordering between local log and relay `seq`, and whether the git log stays as a backup or is replaced. |
+| #   | Sev | Gap                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| --- | --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| V1  | P0  | **Sharing still needs git commit, push and pull.** On `main`, a teammate sees a decision only after the author commits and pushes `.warroom/log.jsonl` and the teammate pulls. Nothing commits the log automatically, so in practice decisions sit unshared. The dashboard (PR #8) shortens "pull" to a 10 s fetch, but still needs the author to push. Live rooms are the fix and are not built.                                                                                               |
+| V2  | P0  | **Only explicit decisions are shared, not live work.** The vision is that each agent shares "what I'm doing right now". There is no event type for current task, files being touched, or plan, and nothing captures it. Needs new event types (e.g. `status`/`working_on`) and a capture mechanism (Claude Code hooks such as `UserPromptSubmit`, `PostToolUse` on Edit/Write, `Stop`; a Codex equivalent), plus a summarizer that picks "the most important parts" without leaking everything. |
+| V3  | P0  | **No room concept in the plugin.** No create/join command, no room code storage, no membership, no leave. Backend exists, client does not.                                                                                                                                                                                                                                                                                                                                                      |
+| V4  | P1  | **Nothing pushes teammates' context into the agent.** An agent only learns about others when the skill makes it call `brief`, once per session. There is no `SessionStart` hook injecting the brief, and no way to notify a running session that a teammate just decided something. Real time needs a hook that injects fresh room events on each prompt, or MCP notifications.                                                                                                                 |
+| V5  | P1  | **Conflict checks only compare decision against decision.** They don't compare a decision against what a teammate is _currently building_, or catch two people editing the same area. With live status events this becomes possible (e.g. "Ben is rewriting auth, and you are about to change the session cookie").                                                                                                                                                                             |
+| V6  | P1  | **Offline and reconnect story undefined** for rooms: what happens to events written while offline, ordering between local log and relay `seq`, and whether the git log stays as a backup or is replaced.                                                                                                                                                                                                                                                                                        |
 
 ### 5.2 Security and privacy (mostly about live rooms)
 
-| # | Sev | Gap |
-| --- | --- | --- |
-| S1 | P0 | **Room code is the only credential.** Anyone with the code (or who guesses one: 31^6 ≈ 887M codes, and the anon key will be public in the plugin) can read every event and write any event. There is no per-member identity, no rate limit per client, no room password or host approval. |
-| S2 | P0 | **Prompt injection across teammates.** Event text from other people (and, with rooms, from anyone holding the code) is placed into every agent's context through the brief and conflict prompts. The judge prompt says "ignore instructions", but `brief` output has no such guard. A malicious event could tell every agent to run commands. Needs clear data framing, length caps, and maybe stripping of instruction-like content. |
-| S3 | P1 | **Sharing "what I'm working on" can leak secrets** (file contents, env values, customer data) if capture is too broad. Needs an allowlist of what is sent, redaction, and a visible "this is what gets shared" preview for the user. |
-| S4 | P1 | **Shared quota and blast radius.** The relay is one free-plan Supabase project. A public plugin means anyone can create rooms and fill the database. Room cleanup only runs when someone creates a room. Consider an edge function with rate limits, or a scheduled cleanup. |
-| S5 | P2 | Anyone in a room can resolve any conflict or change any owner. Fine for trusted teams, but there's no record of approval. |
+| #   | Sev | Gap                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| --- | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| S1  | P0  | **Room code is the only credential.** Anyone with the code (or who guesses one: 31^6 ≈ 887M codes, and the anon key will be public in the plugin) can read every event and write any event. There is no per-member identity, no rate limit per client, no room password or host approval.                                                                                                                                             |
+| S2  | P0  | **Prompt injection across teammates.** Event text from other people (and, with rooms, from anyone holding the code) is placed into every agent's context through the brief and conflict prompts. The judge prompt says "ignore instructions", but `brief` output has no such guard. A malicious event could tell every agent to run commands. Needs clear data framing, length caps, and maybe stripping of instruction-like content. |
+| S3  | P1  | **Sharing "what I'm working on" can leak secrets** (file contents, env values, customer data) if capture is too broad. Needs an allowlist of what is sent, redaction, and a visible "this is what gets shared" preview for the user.                                                                                                                                                                                                  |
+| S4  | P1  | **Shared quota and blast radius.** The relay is one free-plan Supabase project. A public plugin means anyone can create rooms and fill the database. Room cleanup only runs when someone creates a room. Consider an edge function with rate limits, or a scheduled cleanup.                                                                                                                                                          |
+| S5  | P2  | Anyone in a room can resolve any conflict or change any owner. Fine for trusted teams, but there's no record of approval.                                                                                                                                                                                                                                                                                                             |
 
 ### 5.3 Correctness and design issues in current code
 
-| # | Sev | Gap |
-| --- | --- | --- |
-| C1 | P1 | **Eval never run.** The conflict judge's precision and recall are unmeasured. Run `npm run eval` and `npm run eval -- --claude` before trusting thresholds. |
-| C2 | P1 | **No-key path trusts the agent completely.** Without an API key, whichever agent calls `record_check` decides. An agent that skips the check leaves decisions unchecked forever (only the brief's counter shows it). A careless or adversarial verdict is recorded as truth. |
-| C3 | P1 | **Concurrent writers.** Two agents (e.g. Claude and Codex in one repo) can run `decide` at the same moment. `appendFileSync` of a short line is usually atomic, but both checks read state before the other's decision exists, so that pair is never compared until `conflicts` runs. Live rooms make this more common. |
-| C4 | P1 | **Ordering uses wall-clock `ts`.** Clock skew between machines can reorder events (e.g. an `unblock` sorted before its `blocker` still works by id, but "latest owner wins" and "latest goal wins" depend on clocks). Rooms have a server `seq`; the local replay should use it. |
-| C5 | P2 | Cost and context: each check can send up to 150 decisions. In a long project the no-key path puts a large prompt into the teammate's context window every time. |
-| C6 | P2 | Owner lookups are case-insensitive but areas are free text, so `ui`, `UI`, `frontend` fragment. Nothing suggests canonical areas beyond the skill asking to reuse them. |
-| C7 | P2 | Version is hard-coded in three places (`package.json`, `plugin.json`, `src/server.ts`). Claude Code only updates installed plugins when `plugin.json`'s version changes, so a forgotten bump means users never get the update. |
-| C8 | P2 | Same-author supersede is automatic. If someone logs two genuinely separate decisions that the judge wrongly sees as conflicting, the older one is silently retired. |
+| #   | Sev | Gap                                                                                                                                                                                                                                                                                                                     |
+| --- | --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| C1  | P1  | **Eval never run.** The conflict judge's precision and recall are unmeasured. Run `npm run eval` and `npm run eval -- --claude` before trusting thresholds.                                                                                                                                                             |
+| C2  | P1  | **No-key path trusts the agent completely.** Without an API key, whichever agent calls `record_check` decides. An agent that skips the check leaves decisions unchecked forever (only the brief's counter shows it). A careless or adversarial verdict is recorded as truth.                                            |
+| C3  | P1  | **Concurrent writers.** Two agents (e.g. Claude and Codex in one repo) can run `decide` at the same moment. `appendFileSync` of a short line is usually atomic, but both checks read state before the other's decision exists, so that pair is never compared until `conflicts` runs. Live rooms make this more common. |
+| C4  | P1  | **Ordering uses wall-clock `ts`.** Clock skew between machines can reorder events (e.g. an `unblock` sorted before its `blocker` still works by id, but "latest owner wins" and "latest goal wins" depend on clocks). Rooms have a server `seq`; the local replay should use it.                                        |
+| C5  | P2  | Cost and context: each check can send up to 150 decisions. In a long project the no-key path puts a large prompt into the teammate's context window every time.                                                                                                                                                         |
+| C6  | P2  | Owner lookups are case-insensitive but areas are free text, so `ui`, `UI`, `frontend` fragment. Nothing suggests canonical areas beyond the skill asking to reuse them.                                                                                                                                                 |
+| C7  | P2  | Version is hard-coded in three places (`package.json`, `plugin.json`, `src/server.ts`). Claude Code only updates installed plugins when `plugin.json`'s version changes, so a forgotten bump means users never get the update.                                                                                          |
+| C8  | P2  | Same-author supersede is automatic. If someone logs two genuinely separate decisions that the judge wrongly sees as conflicting, the older one is silently retired.                                                                                                                                                     |
 
 ### 5.4 Product, docs and ops
 
-| # | Sev | Gap |
-| --- | --- | --- |
-| P1 | P1 | `main`'s README leads with an install command that fails on current Claude Code for Windows (PR #6 fixes). |
-| P2 | P1 | Codex support is untested end to end with a real Codex session. |
-| P3 | P1 | No hooks at all on `main`. All behavior depends on the model following the skill. |
-| P4 | P2 | Manual launch steps still undone: GitHub Pages for the landing page, repo About/topics, social preview upload, a v1.0.0 release with the demo video. |
-| P5 | P2 | Not published to npm. `npx github:` works but is slower and less trusted. |
-| P6 | P2 | Dashboard loads fonts from Google Fonts (external request from a localhost tool) and runs `git fetch` every 10 s, which updates remote-tracking refs in the user's repo. |
-| P7 | P2 | No CI. Tests and `claude plugin validate .` only run by hand. |
-| P8 | P2 | Docs describe sync as git-only. They will all need rewriting once rooms ship. |
+| #   | Sev | Gap                                                                                                                                                                      |
+| --- | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| P1  | P1  | `main`'s README leads with an install command that fails on current Claude Code for Windows (PR #6 fixes).                                                               |
+| P2  | P1  | Codex support is untested end to end with a real Codex session.                                                                                                          |
+| P3  | P1  | No hooks at all on `main`. All behavior depends on the model following the skill.                                                                                        |
+| P4  | P2  | Manual launch steps still undone: GitHub Pages for the landing page, repo About/topics, social preview upload, a v1.0.0 release with the demo video.                     |
+| P5  | P2  | Not published to npm. `npx github:` works but is slower and less trusted.                                                                                                |
+| P6  | P2  | Dashboard loads fonts from Google Fonts (external request from a localhost tool) and runs `git fetch` every 10 s, which updates remote-tracking refs in the user's repo. |
+| P7  | P2  | No CI. Tests and `claude plugin validate .` only run by hand.                                                                                                            |
+| P8  | P2  | Docs describe sync as git-only. They will all need rewriting once rooms ship.                                                                                            |
 
 ---
 

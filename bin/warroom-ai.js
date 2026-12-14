@@ -27,13 +27,25 @@ export function stripWarroom(toml) {
   let skipping = false;
   for (const line of lines) {
     const t = line.trim();
-    if (t === BEGIN) { skipping = true; continue; }
-    if (skipping && t === END) { skipping = false; continue; }
-    if (/^\[\s*mcp_servers\s*\.\s*"?warroom"?\s*(\.|\])/.test(t)) { skipping = "table"; continue; }
+    if (t === BEGIN) {
+      skipping = true;
+      continue;
+    }
+    if (skipping && t === END) {
+      skipping = false;
+      continue;
+    }
+    if (/^\[\s*mcp_servers\s*\.\s*"?warroom"?\s*(\.|\])/.test(t)) {
+      skipping = "table";
+      continue;
+    }
     if (skipping === "table" && t.startsWith("[")) skipping = false;
     if (!skipping) out.push(line);
   }
-  return out.join("\n").replace(/\n{3,}/g, "\n\n").trimEnd();
+  return out
+    .join("\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trimEnd();
 }
 
 export function warroomBlock(serverPath) {
@@ -57,7 +69,10 @@ function installCodex() {
   // 1. A stable copy of the server, so it keeps working after npx clears its cache.
   copy("dist/server.js", join(installDir, "dist", "server.js"));
   copy("prompts/conflict-check.md", join(installDir, "prompts", "conflict-check.md"));
-  writeFileSync(join(installDir, "package.json"), JSON.stringify({ name: "warroom-installed", version, type: "module" }, null, 2) + "\n");
+  writeFileSync(
+    join(installDir, "package.json"),
+    JSON.stringify({ name: "warroom-installed", version, type: "module" }, null, 2) + "\n",
+  );
   const serverPath = join(installDir, "dist", "server.js");
 
   // 2. Register it with Codex (CLI, IDE extension and app all read this file).

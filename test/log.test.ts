@@ -49,7 +49,7 @@ test("owner: assign, reassign, view one, view all", () => {
 
 test("blockers: open ones show in the brief until cleared", () => {
   const dir = fresh();
-  const id = tools.blocked(dir, "API rate limited").match(/Blocker (\S+)/)![1];
+  const id = tools.blocked(dir, "API rate limited").match(/Blocker (\S+)/)![1]!;
   assert.match(tools.brief(dir), /API rate limited/);
   assert.match(tools.unblock(dir, "b-nope00"), /No open blocker b-nope00/);
   assert.match(tools.unblock(dir, id), /Cleared blocker/);
@@ -59,17 +59,38 @@ test("blockers: open ones show in the brief until cleared", () => {
 test("ids are unique and typed by prefix", async () => {
   const dir = fresh();
   for (let i = 0; i < 50; i++) await tools.decide(dir, `Decision ${i}`);
-  const ids = readEvents(dir).filter((e) => e.type === "decision").map((e) => e.id);
+  const ids = readEvents(dir)
+    .filter((e) => e.type === "decision")
+    .map((e) => e.id);
   assert.equal(new Set(ids).size, 50);
   assert.ok(ids.every((id) => /^d-[0-9a-f]{6}$/.test(id)));
 });
 
 test("superseded decisions are not active", () => {
   const state = replay([
-    { id: "d-000001", type: "decision", author: "Ana", ts: "2026-12-12T10:00:00Z", text: "Use REST", source: "decide", supersedes: [] },
-    { id: "d-000002", type: "decision", author: "Ana", ts: "2026-12-12T14:00:00Z", text: "Use tRPC", source: "decide", supersedes: ["d-000001"] },
+    {
+      id: "d-000001",
+      type: "decision",
+      author: "Ana",
+      ts: "2026-12-12T10:00:00Z",
+      text: "Use REST",
+      source: "decide",
+      supersedes: [],
+    },
+    {
+      id: "d-000002",
+      type: "decision",
+      author: "Ana",
+      ts: "2026-12-12T14:00:00Z",
+      text: "Use tRPC",
+      source: "decide",
+      supersedes: ["d-000001"],
+    },
   ]);
-  assert.deepEqual(state.active.map((d) => d.id), ["d-000002"]);
+  assert.deepEqual(
+    state.active.map((d) => d.id),
+    ["d-000002"],
+  );
 });
 
 test("author falls back to the email name, then the OS account, when git has no user.name", () => {
