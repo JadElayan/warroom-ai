@@ -152,6 +152,7 @@ export function taskStatus(root: string, taskId: string, status: TaskStatus): st
 // ---------- the room itself ----------
 
 const joinLine = (code: string) => `Teammates join with:  /warroom:join ${code}   (Codex: $war-room join ${code})`;
+const watchLine = (code: string) => `Watch the room live: https://warroom-ai-flax.vercel.app/r/${code}`;
 const errorText = (err: unknown) => (err instanceof Error ? err.message : String(err));
 
 export async function createRoom(root: string, name: string): Promise<string> {
@@ -160,6 +161,7 @@ export async function createRoom(root: string, name: string): Promise<string> {
     return [
       `Created War Room ${c.code} ("${c.name}"). You are its host.`,
       joinLine(c.code),
+      watchLine(c.code),
       "",
       sharingSummary(c.share),
     ].join("\n");
@@ -175,6 +177,7 @@ export async function joinRoom(root: string, code: string): Promise<string> {
     const c = await room.join(root, clean);
     return [
       `Joined War Room ${c.code} ("${c.name}"). Teammates' updates now reach this agent as they happen.`,
+      watchLine(c.code),
       "",
       "Right now:",
       ...renderNow(room.readEvents(root), c.member),

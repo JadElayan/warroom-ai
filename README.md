@@ -18,7 +18,7 @@
 </p>
 
 <p align="center">
-  <a href="https://jadelayan.github.io/warroom-ai/"><b>Website</b></a> ·
+  <a href="https://warroom-ai-flax.vercel.app"><b>Website</b></a> ·
   <a href="docs/HOW-IT-WORKS.md"><b>Plain-language guide</b></a> ·
   <a href="docs/ARCHITECTURE.md"><b>Architecture</b></a>
 </p>
@@ -51,7 +51,7 @@ On Windows PowerShell, use `npx.cmd` instead of `npx`: the default execution pol
 | Claude Code | `/warroom:create Demo app` | `/warroom:join K7Q2XM`  |
 | Codex       | `$war-room create`         | `$war-room join K7Q2XM` |
 
-That's it. From then on every agent sees what the others are working on, which files they're editing, and every decision, and clashing decisions are flagged as they happen.
+That's it. Anyone can watch the room live in a browser at `https://warroom-ai-flax.vercel.app/r/K7Q2XM` (with your code): who is at the table and what their agent is doing, open conflicts, tasks, decisions and the feed. From then on every agent sees what the others are working on, which files they're editing, and every decision, and clashing decisions are flagged as they happen.
 
 Everything runs on free tiers: rooms live in a free Supabase project, and conflict checks run inside each teammate's own agent, so nobody needs an `ANTHROPIC_API_KEY` (it's optional, for a server-side check).
 
@@ -134,6 +134,7 @@ npm run check      # format, lint, typecheck, knip, tests and build: the same ch
 npm run build      # bundles src/ into dist/, which is committed (the plugin runs from it)
 npm test           # unit tests, hooks and a stdio test of the built server, against an in-memory Supabase
 npm run eval       # the conflict-check eval (calls a model)
+npm run dev -w web # the website and room dashboard (web/) on localhost:3000
 npm run validate   # claude plugin validate .
 ```
 

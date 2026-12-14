@@ -1,0 +1,42 @@
+@import "tailwindcss";
+
+/* The War Room palette: near-black surfaces, white type, red reserved for conflicts. */
+@theme {
+  --color-bg: #0a0a0a;
+  --color-panel: #111111;
+  --color-panel-2: #161616;
+  --color-line: #262626;
+  --color-line-2: #333333;
+  --color-muted: #a1a1a1;
+  --color-dim: #5c5c5c;
+  --color-fg: #fafafa;
+  --color-alert: #ff4d4d;
+  --color-ok: #4ade80;
+  --color-warn: #fbbf24;
+  --color-info: #38bdf8;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-mono: var(--font-mono-face), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-head: var(--font-grotesk), var(--font-inter), system-ui, sans-serif;
+}
+
+@layer base {
+  body {
+    @apply bg-bg text-fg font-sans antialiased;
+  }
+}
+
+@utility grid-bg {
+  background-image:
+    linear-gradient(var(--color-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-line) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

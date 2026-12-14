@@ -1,6 +1,6 @@
 # Architecture
 
-War Room has two parts: an agent-side plugin (an MCP server plus Claude Code hooks) and a Supabase database that holds every room. GitHub holds only source code; nothing War Room writes is committed.
+War Room has three parts: an agent-side plugin (an MCP server plus Claude Code hooks), a Supabase database that holds every room, and one Next.js web app (`web/`) that serves the website and a live, read-only view of each room. GitHub holds only source code; nothing War Room writes is committed.
 
 ```
  each teammate's checkout                                    Supabase (free tier)
@@ -36,6 +36,8 @@ War Room has two parts: an agent-side plugin (an MCP server plus Claude Code hoo
 | `bin/warroom-ai.js`            | `npx` entry: Codex installer, `agents-md`, `serve`. Plain JS so `npx` runs it without a build                                                |
 
 **Writes** go to the local cache and the outbox at once (so the agent reads its own write immediately, even offline), then `sync` pushes the outbox and pulls anything newer than the cursor. If Supabase is unreachable, the outbox keeps the events until the next sync.
+
+**Web app.** `web/` is a Next.js app (strict TypeScript, Tailwind) deployed on Vercel at https://warroom-ai-flax.vercel.app: the landing page at `/` and the room dashboard at `/r/CODE`. The dashboard calls the same `warroom_room_get` and `warroom_events_pull` functions from the browser with the publishable key, polls every 3 seconds, and folds the events with the plugin's own `replay()` and `feed.ts` (imported from `src/`), so the dashboard and the agents read the room the same way. It never writes. Seat colors and activity come from `web/lib/seats.ts`. It has no server code or secrets; `NEXT_PUBLIC_WARROOM_SUPABASE_URL` and `NEXT_PUBLIC_WARROOM_SUPABASE_KEY` point it at a self-hosted project.
 
 **Agents.** The MCP server is the same for every agent; `WARROOM_AGENT` names it (the Claude plugin sets `Claude`, the Codex installer `Codex`). Claude Code also gets hooks for push-style updates. Agents without hooks read the brief at the start of each task.
 

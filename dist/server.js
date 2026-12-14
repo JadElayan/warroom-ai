@@ -60666,6 +60666,7 @@ function taskStatus(root, taskId, status2) {
   return `Task ${taskId} is now ${status2}: ${t.title}`;
 }
 var joinLine = (code) => `Teammates join with:  /warroom:join ${code}   (Codex: $war-room join ${code})`;
+var watchLine = (code) => `Watch the room live: https://warroom-ai-flax.vercel.app/r/${code}`;
 var errorText2 = (err) => err instanceof Error ? err.message : String(err);
 async function createRoom2(root, name) {
   try {
@@ -60673,6 +60674,7 @@ async function createRoom2(root, name) {
     return [
       `Created War Room ${c.code} ("${c.name}"). You are its host.`,
       joinLine(c.code),
+      watchLine(c.code),
       "",
       sharingSummary(c.share)
     ].join("\n");
@@ -60687,6 +60689,7 @@ async function joinRoom2(root, code) {
     const c = await join2(root, clean);
     return [
       `Joined War Room ${c.code} ("${c.name}"). Teammates' updates now reach this agent as they happen.`,
+      watchLine(c.code),
       "",
       "Right now:",
       ...renderNow(readEvents(root), c.member),
