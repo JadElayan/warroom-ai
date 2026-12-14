@@ -80,7 +80,12 @@ agents.** The design choices that carry that:
 ## 3. Data model (additions to the unified room schema)
 
 All tables carry `room_id`, are RLS-locked, and are written only through
-`security definer` RPCs that check the caller's member token.
+`security definer` RPCs that check the caller's member token. Real table names
+carry a `warroom_` prefix because the Supabase project is shared. The refactor
+creates `warroom_rooms`, `warroom_members` and `warroom_events` (tasks start as
+events there); this design adds the others, and moves tasks into their own table
+when the orchestrator needs dependencies and proof. agentd takes over the
+plugin's single Supabase client module rather than adding a second one.
 
 | Table | Holds | Notes |
 | --- | --- | --- |
