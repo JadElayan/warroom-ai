@@ -17,7 +17,7 @@ import {
   renderUserMessage,
   type ModelCall,
 } from "../src/check.ts";
-import { replay, type DecisionEvent } from "../src/log.ts";
+import { replay, type DecisionEvent } from "../src/events.ts";
 
 type CaseDecision = { author: string; area?: string; text: string; supersedes?: number[] };
 type Case = {

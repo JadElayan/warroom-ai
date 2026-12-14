@@ -1,8 +1,13 @@
 import { renderBrief } from "./brief.ts";
 import { check, hasApiKey, pendingDecisions, recordVerdict, reviewRequest, type ModelCall } from "./check.ts";
-import { append, loadState, who } from "./log.ts";
+import { who, type TaskStatus } from "./events.ts";
+import { describe, renderNow, sharingSummary, unseen } from "./feed.ts";
+import { gist } from "./privacy.ts";
+import * as room from "./room.ts";
+import { append, loadState } from "./room.ts";
+import { normalizeCode, RoomError } from "./supabase.ts";
 
-// Each function is one MCP tool. They take the project root and return text for the agent to show.
+// Each function backs one MCP tool. They take the project root and return text for the agent to show.
 
 /** Log a decision, then check it against earlier ones. */
 export async function decide(
@@ -22,7 +27,7 @@ export function recordCheck(root: string, decisionId: string, verdict: unknown):
   return recordVerdict(root, decisionId, verdict, "agent");
 }
 
-/** Check anything not yet compared (such as decisions pulled from teammates), then list open conflicts. */
+/** Check anything not yet compared (such as teammates' decisions), then list open conflicts. */
 export async function conflicts(root: string, call?: ModelCall, maxChecks = 10): Promise<string> {
   const notes: string[] = [];
   const useApi = hasApiKey() || Boolean(call);
@@ -123,4 +128,114 @@ export function goal(root: string, text?: string): string {
 
 export function brief(root: string): string {
   return renderBrief(loadState(root));
+}
+
+export function task(root: string, title: string, assignee?: string, acceptance?: string): string {
+  const t = append(root, {
+    type: "task",
+    title,
+    ...(assignee ? { assignee } : {}),
+    ...(acceptance ? { acceptance } : {}),
+  });
+  return `Task ${t.id} added by ${who(t)}: ${t.title}${t.assignee ? ` (for ${t.assignee})` : ""}`;
+}
+
+export function taskStatus(root: string, taskId: string, status: TaskStatus): string {
+  const t = loadState(root).tasks.get(taskId);
+  if (!t) return `No task ${taskId}. The brief lists task ids.`;
+  if (t.status === "done") return `Task ${taskId} is already done.`;
+  if (t.status === status) return `Task ${taskId} is already ${status}.`;
+  append(root, { type: "task_status", task_id: taskId, status });
+  return `Task ${taskId} is now ${status}: ${t.title}`;
+}
+
+// ---------- the room itself ----------
+
+const joinLine = (code: string) => `Teammates join with:  /warroom:join ${code}   (Codex: $war-room join ${code})`;
+const errorText = (err: unknown) => (err instanceof Error ? err.message : String(err));
+
+export async function createRoom(root: string, name: string): Promise<string> {
+  try {
+    const c = await room.create(root, name);
+    return [
+      `Created War Room ${c.code} ("${c.name}"). You are its host.`,
+      joinLine(c.code),
+      "",
+      sharingSummary(c.share),
+    ].join("\n");
+  } catch (err) {
+    return `Could not create a room: ${errorText(err)}`;
+  }
+}
+
+export async function joinRoom(root: string, code: string): Promise<string> {
+  const clean = normalizeCode(code);
+  if (clean.length !== 6) return "Give the 6-character room code, such as /warroom:join K7Q2XM.";
+  try {
+    const c = await room.join(root, clean);
+    return [
+      `Joined War Room ${c.code} ("${c.name}"). Teammates' updates now reach this agent as they happen.`,
+      "",
+      "Right now:",
+      ...renderNow(room.readEvents(root), c.member),
+      "",
+      sharingSummary(c.share),
+    ].join("\n");
+  } catch (err) {
+    return err instanceof RoomError && err.notFound
+      ? `No room ${clean}. Check the code with whoever created it.`
+      : `Could not join: ${errorText(err)}`;
+  }
+}
+
+export async function leaveRoom(root: string): Promise<string> {
+  const code = await room.leave(root);
+  return code
+    ? `Left War Room ${code}. The room keeps its history; rejoin with /warroom:join ${code}.`
+    : "You're not in a room.";
+}
+
+export function status(root: string, text: string): string {
+  const e = room.activity(root, "status", { text: gist(text, 200) });
+  return `Shared with the room: ${e?.text ?? text}`;
+}
+
+/** The room view: who is on what, the recent feed, and what this person shares. */
+export function showRoom(root: string, c: room.RoomConfig, limit = 20, error?: string): string {
+  const events = room.readEvents(root);
+  const decisions = new Map(events.flatMap((e) => (e.type === "decision" ? [[e.id, e] as const] : [])));
+  const recent = events
+    .slice(-limit * 3)
+    .map((e) => (describe(e, decisions) ? `- ${e.ts.slice(11, 16)} ${describe(e, decisions)}` : ""))
+    .filter(Boolean)
+    .slice(-limit);
+  room.markSeen(root, Math.max(c.seen, ...events.map((e) => e.seq ?? 0)));
+  return [
+    `# War Room ${c.code} ("${c.name}")`,
+    joinLine(c.code),
+    ...(error ? [`(Can't reach War Room right now: ${error} Showing what this checkout last saw.)`] : []),
+    "",
+    "## Right now",
+    ...renderNow(events, c.member),
+    "",
+    "## Recent",
+    ...(recent.length ? recent : ["Nothing yet."]),
+    "",
+    "## Privacy",
+    sharingSummary(c.share),
+  ].join("\n");
+}
+
+/** The live part of the brief. */
+export function briefLive(root: string, c: room.RoomConfig, error?: string): string {
+  const events = room.readEvents(root);
+  const lines = unseen(events, c.member, c.seen, 10);
+  room.markSeen(root, Math.max(c.seen, ...events.map((e) => e.seq ?? 0)));
+  return [
+    "",
+    `## Room ${c.code}`,
+    ...(error ? [`Can't reach War Room: ${error}`] : []),
+    ...renderNow(events, c.member),
+    ...(lines.length ? ["", "New since last look:", ...lines.map((l) => `- ${l}`)] : []),
+  ].join("\n");
 }

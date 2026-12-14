@@ -1,11 +1,13 @@
 ---
 name: war-room
-description: Use in any project that has a .warroom/ folder, or when the War Room tools are available, when the context shows Live War Room updates, or whenever a teammate states a product, design, stack or scope choice ("make the button green", "let's use Supabase", "drop dark mode") or asks for a change that depends on one. Logs the choice, checks it against teammates' earlier decisions, and stops on conflicts.
+description: Use in any project that is in a War Room (a .warroom/room.json exists or the War Room tools are available), when the context shows War Room updates, or whenever a teammate states a product, design, stack or scope choice ("make the button green", "let's use Supabase", "drop dark mode") or asks for a change that depends on one. Logs the choice to the room, checks it against teammates' earlier decisions, and stops on conflicts.
 ---
 
 # War Room
 
-War Room is the team's shared record of decisions, owners and blockers. Teammates each work with their own agent, so the record is how you learn what the others decided.
+A War Room is the team's shared room: goal, decisions, owners, blockers, tasks, conflicts, and a live feed of what each teammate's agent is doing. Teammates each work with their own agent (Claude Code, Codex, others), so the room is how you learn what the others decided and are doing.
+
+If the project is not in a room yet, the tools say so: the user creates one with `/warroom:create` or joins a teammate's with `/warroom:join CODE`.
 
 ## Before changing product behavior or design
 
@@ -25,18 +27,15 @@ Don't log routine implementation details (variable names, refactors, bug fixes) 
 
 - If a War Room tool returns **CONFLICT CHECK NEEDED**, follow its instructions exactly, judge the decisions yourself, and call `record_check` with your verdict before doing anything else. Be strict: a false alarm interrupts the whole team.
 - If a tool reports a **CONFLICT**, stop. Tell the user who decided what, and ask them to settle it with `/warroom:resolve <id> A|B|other` (or the `resolve` tool) before you implement either side.
+- When updates show teammates' new decisions, call `conflicts` so they get checked against the team's other decisions.
 
-## After pulling teammates' changes
+## Tasks
 
-After a `git pull` or merge that touched `.warroom/log.jsonl`, call the `conflicts` tool so decisions made on other branches get checked against each other.
+When the user asks to plan or split work, read the brief, turn their goal into tasks with an assignee and an observable acceptance criterion, and add each with `task`. Ask for missing assignments. Before starting a task, mark it `active` with `task_status`; verify its criterion before marking it `done`. Report blockers with `blocked`.
 
-## Coordinating assigned work
+## Live updates
 
-When the user asks to kick off a team workflow, read the brief, translate their goal and assignments into deliverables with observable acceptance criteria, and call kickoff. Ask for missing assignments. Before starting an assigned order, read the brief and mark it active with order_progress. Verify its criterion before marking it done. Report blockers with the order ID using blocked.
-
-## Live room
-
-When the project is in a live War Room (a teammate ran `/warroom:create` and others joined with the code), teammates' agents share what they're working on in real time, and War Room adds their updates to your context as "Live War Room updates".
+Teammates' updates reach you as "War Room updates" in your context.
 
 - When you start a substantial task, call the War Room `status` tool with one short line on what you're doing (for example "Moving auth to Clerk, touching src/auth"). No code, no secrets. Don't call it for small follow-ups.
 - When an update shows a teammate working on the same area or file you're about to change, tell the user before editing, in one line, so they can coordinate.

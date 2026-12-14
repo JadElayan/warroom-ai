@@ -1,5 +1,5 @@
 {
-  "description": "War Room live room: shares a distilled feed of what each teammate's agent is doing, and tells this agent about teammates' work and conflicts as they happen. Does nothing until you /warroom:create or /warroom:join a room.",
+  "description": "War Room: shares a distilled feed of what each teammate's agent is doing, and tells this agent about teammates' work and conflicts as they happen. Does nothing until you /warroom:create or /warroom:join a room.",
   "hooks": {
     "SessionStart": [
       {

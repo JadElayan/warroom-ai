@@ -1,7 +1,98 @@
 import{createRequire}from'module';const require=createRequire(import.meta.url);
 
 // src/hook.ts
-import { readFileSync as readFileSync3 } from "node:fs";
+import { readFileSync as readFileSync2 } from "node:fs";
+
+// src/check.ts
+import { fileURLToPath } from "node:url";
+
+// src/events.ts
+var ID_PREFIX = {
+  decision: "d",
+  check: "k",
+  conflict: "c",
+  resolution: "r",
+  owner: "o",
+  blocker: "b",
+  unblock: "u",
+  goal: "g",
+  supersede: "s",
+  task: "t",
+  task_status: "p",
+  activity: "a"
+};
+var who = (e) => e.agent ? `${e.author} (${e.agent})` : e.author;
+var pairKey = (a, b) => a < b ? `${a}|${b}` : `${b}|${a}`;
+function replay(events) {
+  const decisions = /* @__PURE__ */ new Map();
+  const superseded = /* @__PURE__ */ new Set();
+  const owners = /* @__PURE__ */ new Map();
+  const blockers = /* @__PURE__ */ new Map();
+  const unblocked = /* @__PURE__ */ new Set();
+  const conflicts = /* @__PURE__ */ new Map();
+  const resolved = /* @__PURE__ */ new Set();
+  const checkedPairs = /* @__PURE__ */ new Set();
+  const tasks = /* @__PURE__ */ new Map();
+  let goal;
+  for (const e of events) {
+    switch (e.type) {
+      case "decision":
+        decisions.set(e.id, e);
+        e.supersedes.forEach((id) => superseded.add(id));
+        break;
+      case "check":
+        e.against.forEach((id) => checkedPairs.add(pairKey(e.decision_id, id)));
+        break;
+      case "conflict":
+        conflicts.set(e.id, e);
+        break;
+      case "resolution":
+        resolved.add(e.conflict_id);
+        break;
+      case "owner":
+        owners.set(e.area.toLowerCase(), e);
+        break;
+      case "blocker":
+        blockers.set(e.id, e);
+        break;
+      case "unblock":
+        unblocked.add(e.blocker_id);
+        break;
+      case "goal":
+        goal = e;
+        break;
+      case "supersede":
+        superseded.add(e.replaces);
+        break;
+      case "task":
+        tasks.set(e.id, { ...e, status: "todo" });
+        break;
+      case "task_status": {
+        const task = tasks.get(e.task_id);
+        if (task && task.status !== "done") task.status = e.status;
+        break;
+      }
+      case "activity":
+        break;
+    }
+  }
+  return {
+    goal,
+    decisions,
+    active: [...decisions.values()].filter((d) => !superseded.has(d.id)),
+    owners,
+    openBlockers: [...blockers.values()].filter((b) => !unblocked.has(b.id)),
+    conflicts,
+    openConflicts: [...conflicts.values()].filter((c) => !resolved.has(c.id)),
+    checkedPairs,
+    tasks
+  };
+}
+
+// src/room.ts
+import { randomBytes } from "node:crypto";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import * as path from "node:path";
 
 // src/git.ts
 import { execFileSync } from "node:child_process";
@@ -18,6 +109,7 @@ function repoRoot(cwd = process.cwd()) {
   if (explicit) return explicit;
   return git(cwd, ["rev-parse", "--show-toplevel"]) || cwd;
 }
+var agentName = () => process.env.WARROOM_AGENT?.trim() || void 0;
 function author(root) {
   const name = git(root, ["config", "user.name"]);
   if (name) return name;
@@ -31,92 +123,8 @@ function author(root) {
   return process.env.USERNAME || process.env.USER || "unknown";
 }
 
-// src/log.ts
-import { appendFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
-var who = (e) => e.agent ? `${e.author} (${e.agent})` : e.author;
-var listeners = [];
-function onAppend(fn) {
-  listeners.push(fn);
-}
-var logPath = (root) => join(root, ".warroom", "log.jsonl");
-function readEvents(root) {
-  const path = logPath(root);
-  if (!existsSync(path)) return [];
-  const seen = /* @__PURE__ */ new Map();
-  for (const line of readFileSync(path, "utf8").split("\n")) {
-    if (!line.trim()) continue;
-    try {
-      const event2 = JSON.parse(line);
-      if (event2 && typeof event2.id === "string" && !seen.has(event2.id)) seen.set(event2.id, event2);
-    } catch {
-    }
-  }
-  return [...seen.values()].sort((a, b) => a.ts.localeCompare(b.ts) || a.id.localeCompare(b.id));
-}
-
-// src/room.ts
-import { randomBytes } from "node:crypto";
-import { appendFileSync as appendFileSync2, existsSync as existsSync2, mkdirSync as mkdirSync2, readFileSync as readFileSync2, renameSync, rmSync, writeFileSync } from "node:fs";
-import { join as join2, relative, isAbsolute } from "node:path";
-
-// relay/hosted.json
-var hosted_default = {
-  url: "https://jvcwnllfbtyxsegnxsef.supabase.co",
-  key: "sb_publishable_0vOhyurQYFiJ4CJY3z3kiQ_4uh6rfUV",
-  note: "The hosted War Room relay. The key is a Supabase publishable key: safe to ship, it can only call the three room functions in supabase/rooms.sql."
-};
-
-// src/room.ts
-var HOSTED_RELAY = { url: hosted_default.url, key: hosted_default.key };
-var DEFAULT_SHARE = { prompts: true, replies: true, files: true };
-var localDir = (root) => join2(root, ".warroom", "local");
-var roomFile = (root) => join2(localDir(root), "room.json");
-var feedFile = (root) => join2(localDir(root), "feed.jsonl");
-var outboxFile = (root) => join2(localDir(root), "outbox.jsonl");
-var marksFile = (root) => join2(localDir(root), "marks.json");
-function ensureLocal(root) {
-  mkdirSync2(localDir(root), { recursive: true });
-  const ignore = join2(localDir(root), ".gitignore");
-  if (!existsSync2(ignore))
-    writeFileSync(ignore, "# War Room: your room membership and live feed cache. Not shared through git.\n*\n");
-}
-function readRoom(root) {
-  try {
-    const c = JSON.parse(readFileSync2(roomFile(root), "utf8"));
-    return c && c.code ? { ...c, share: { ...DEFAULT_SHARE, ...c.share || {} } } : null;
-  } catch {
-    return null;
-  }
-}
-function writeRoom(root, c) {
-  ensureLocal(root);
-  writeFileSync(roomFile(root), JSON.stringify(c, null, 2) + "\n");
-}
-function patchRoom(root, patch) {
-  const c = readRoom(root);
-  if (!c) return null;
-  const next = { ...c, ...patch(c) };
-  writeRoom(root, next);
-  return next;
-}
-var readMarks = (root) => {
-  try {
-    return JSON.parse(readFileSync2(marksFile(root), "utf8"));
-  } catch {
-    return {};
-  }
-};
-function once(root, key, windowMs, now = Date.now()) {
-  const marks = readMarks(root);
-  const last = marks[key];
-  if (last && now - last < windowMs) return false;
-  marks[key] = now;
-  for (const [k, t] of Object.entries(marks)) if (now - t > 6 * 36e5) delete marks[k];
-  ensureLocal(root);
-  writeFileSync(marksFile(root), JSON.stringify(marks));
-  return true;
-}
+// src/privacy.ts
+import { isAbsolute, relative } from "node:path";
 var SECRETS = [
   /-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?(-----END [A-Z ]*PRIVATE KEY-----|$)/g,
   /\b(sk|pk|rk)[-_](live|test|proj|ant)?[-_]?[A-Za-z0-9_-]{12,}/g,
@@ -158,172 +166,241 @@ function projectPath(root, file) {
   const clean = rel.replace(/\\/g, "/");
   return clean.startsWith("../") || isAbsolute(clean) ? clean.split("/").pop() || clean : clean;
 }
-function relayFor(root) {
-  const room = root ? readRoom(root) : null;
-  const url = process.env.WARROOM_RELAY_URL || room?.relay || HOSTED_RELAY.url;
-  const key = process.env.WARROOM_RELAY_KEY || room?.key || (url === HOSTED_RELAY.url ? HOSTED_RELAY.key : void 0);
-  return url ? { url: url.replace(/\/+$/, ""), key: key || void 0 } : null;
-}
-var RelayError = class extends Error {
+
+// supabase/hosted.json
+var hosted_default = {
+  url: "https://jvcwnllfbtyxsegnxsef.supabase.co",
+  key: "sb_publishable_0vOhyurQYFiJ4CJY3z3kiQ_4uh6rfUV"
 };
-async function rpc(relay, fn, args, timeoutMs = 4e3) {
-  const headers = { "content-type": "application/json" };
-  if (relay.key) {
-    headers.apikey = relay.key;
-    if (relay.key.startsWith("eyJ")) headers.authorization = `Bearer ${relay.key}`;
+
+// src/supabase.ts
+var HOSTED = hosted_default;
+var RoomError = class extends Error {
+  notFound;
+  constructor(message, notFound = false) {
+    super(message);
+    this.notFound = notFound;
   }
+};
+async function rpc(backend2, fn, args, timeoutMs = 5e3) {
   let res;
   try {
-    res = await fetch(`${relay.url}/rest/v1/rpc/${fn}`, {
+    res = await fetch(`${backend2.url.replace(/\/+$/, "")}/rest/v1/rpc/${fn}`, {
       method: "POST",
-      headers,
+      headers: { "content-type": "application/json", apikey: backend2.key },
       body: JSON.stringify(args),
       signal: AbortSignal.timeout(timeoutMs)
     });
   } catch (err) {
-    throw new RelayError(`Can't reach the War Room relay at ${relay.url} (${err.message}).`);
+    throw new RoomError(`Can't reach War Room (${err instanceof Error ? err.message : String(err)}).`);
   }
   const body = await res.text();
   if (!res.ok) {
     let message = body;
     try {
-      message = JSON.parse(body).message || body;
+      message = JSON.parse(body).message ?? body;
     } catch {
     }
-    throw new RelayError(message || `Relay answered ${res.status}.`);
+    throw new RoomError(message || `War Room answered ${res.status}.`, /room not found/i.test(message));
   }
   return body ? JSON.parse(body) : null;
 }
-var relayPush = (relay, code, events) => rpc(relay, "warroom_push", { p_code: code, p_events: events });
-var relayPull = (relay, code, after, limit = 200) => rpc(relay, "warroom_pull", { p_code: code, p_after: after, p_limit: limit });
-function readFeed(root) {
-  if (!existsSync2(feedFile(root))) return [];
-  const out = [];
-  for (const line of readFileSync2(feedFile(root), "utf8").split("\n")) {
-    if (!line.trim()) continue;
-    try {
-      out.push(JSON.parse(line));
-    } catch {
-    }
+var pushEvents = (b, code, token, events) => rpc(b, "warroom_events_push", { p_code: code, p_token: token, p_events: events });
+var pullEvents = (b, code, after, limit = 200) => rpc(b, "warroom_events_pull", { p_code: code, p_after: after, p_limit: limit });
+
+// src/room.ts
+var DEFAULT_SHARE = { prompts: true, replies: true, files: true };
+var NotInRoom = class extends Error {
+  constructor() {
+    super("This project isn't in a War Room yet. Create one with /warroom:create, or join with /warroom:join CODE.");
   }
-  return out;
+};
+var dir = (root) => path.join(root, ".warroom");
+var roomFile = (root) => path.join(dir(root), "room.json");
+var cacheFile = (root) => path.join(dir(root), "events.jsonl");
+var outboxFile = (root) => path.join(dir(root), "outbox.jsonl");
+var marksFile = (root) => path.join(dir(root), "marks.json");
+function ensureDir(root) {
+  mkdirSync(dir(root), { recursive: true });
+  const ignore = path.join(dir(root), ".gitignore");
+  if (!existsSync(ignore))
+    writeFileSync(ignore, "# War Room: room membership and a local cache. Never committed.\n*\n");
 }
-function addToFeed(root, events) {
-  if (!events.length) return;
-  ensureLocal(root);
-  appendFileSync2(feedFile(root), events.map((e) => JSON.stringify(e)).join("\n") + "\n");
-  const all = readFeed(root);
-  if (all.length > 800)
-    writeFileSync(
-      feedFile(root),
-      all.slice(-500).map((e) => JSON.stringify(e)).join("\n") + "\n"
-    );
-}
-function enqueue(root, event2) {
-  const room = readRoom(root);
-  if (!room) return;
-  ensureLocal(root);
-  appendFileSync2(outboxFile(root), JSON.stringify({ ...event2, member: room.member }) + "\n");
-}
-function activity(root, kind, body = {}, agent, now = /* @__PURE__ */ new Date()) {
-  const e = {
-    id: `a-${randomBytes(4).toString("hex")}`,
-    type: "activity",
-    kind,
-    author: author(root),
-    ...agent ? { agent } : {},
-    ts: now.toISOString(),
-    ...body.text ? { text: scrub(body.text) } : {},
-    ...body.files?.length ? { files: body.files.slice(0, 10) } : {}
-  };
-  enqueue(root, e);
-  return e;
-}
-async function flush(root) {
-  const room = readRoom(root);
-  const relay = relayFor(root);
-  if (!room || !relay || !existsSync2(outboxFile(root))) return 0;
-  const claimed = `${outboxFile(root)}.${process.pid}.${Date.now()}`;
-  try {
-    renameSync(outboxFile(root), claimed);
-  } catch {
-    return 0;
-  }
-  const events = readFileSync2(claimed, "utf8").split("\n").filter((l) => l.trim()).flatMap((l) => {
+function readJsonLines(file) {
+  if (!existsSync(file)) return [];
+  return readFileSync(file, "utf8").split("\n").flatMap((line) => {
+    if (!line.trim()) return [];
     try {
-      return [JSON.parse(l)];
+      return [JSON.parse(line)];
     } catch {
       return [];
     }
   });
+}
+var toLines = (items) => items.map((e) => JSON.stringify(e) + "\n").join("");
+function backend() {
+  const url = process.env.WARROOM_SUPABASE_URL;
+  const key = process.env.WARROOM_SUPABASE_KEY;
+  return url && key ? { url, key } : HOSTED;
+}
+function readRoom(root) {
   try {
-    for (let i = 0; i < events.length; i += 50) await relayPush(relay, room.code, events.slice(i, i + 50));
-    rmSync(claimed, { force: true });
-    return events.length;
-  } catch (err) {
-    appendFileSync2(outboxFile(root), readFileSync2(claimed, "utf8"));
-    rmSync(claimed, { force: true });
-    throw err;
+    const c = JSON.parse(readFileSync(roomFile(root), "utf8"));
+    if (!c.code || !c.member || !c.token) return null;
+    return {
+      code: c.code,
+      name: c.name ?? c.code,
+      member: c.member,
+      token: c.token,
+      cursor: c.cursor ?? 0,
+      seen: c.seen ?? 0,
+      share: { ...DEFAULT_SHARE, ...c.share }
+    };
+  } catch {
+    return null;
   }
 }
-onAppend(enqueue);
-var DURABLE = /* @__PURE__ */ new Set([
-  "kickoff",
-  "progress",
-  "decision",
-  "check",
-  "conflict",
-  "resolution",
-  "owner",
-  "blocker",
-  "unblock",
-  "goal",
-  "supersede"
-]);
-async function pull(root) {
-  const room = readRoom(root);
-  const relay = relayFor(root);
-  if (!room || !relay) return [];
+function writeRoom(root, c) {
+  ensureDir(root);
+  writeFileSync(roomFile(root), JSON.stringify(c, null, 2) + "\n");
+}
+function patchRoom(root, patch) {
+  const c = readRoom(root);
+  if (!c) return null;
+  const next = { ...c, ...patch(c) };
+  writeRoom(root, next);
+  return next;
+}
+function markSeen(root, seq) {
+  patchRoom(root, (c) => ({ seen: Math.max(c.seen, seq) }));
+}
+function once(root, key, windowMs, now = Date.now()) {
+  let marks = {};
+  try {
+    marks = JSON.parse(readFileSync(marksFile(root), "utf8"));
+  } catch {
+  }
+  const last = marks[key];
+  if (last && now - last < windowMs) return false;
+  const kept = Object.entries(marks).filter(([, t]) => now - t <= 6 * 36e5);
+  ensureDir(root);
+  writeFileSync(marksFile(root), JSON.stringify(Object.fromEntries([...kept, [key, now]])));
+  return true;
+}
+function readEvents(root) {
+  const byId = /* @__PURE__ */ new Map();
+  for (const e of readJsonLines(cacheFile(root))) {
+    const known = byId.get(e.id);
+    if (!known || known.seq === void 0 && e.seq !== void 0) byId.set(e.id, e);
+  }
+  const order = (e) => e.seq ?? Number.MAX_SAFE_INTEGER;
+  return [...byId.values()].sort((a, b) => order(a) - order(b) || a.ts.localeCompare(b.ts));
+}
+var loadState = (root) => replay(readEvents(root));
+var currentAgent;
+function setAgent(agent) {
+  currentAgent = agent;
+}
+function append(root, body, now = /* @__PURE__ */ new Date()) {
+  if (!readRoom(root)) throw new NotInRoom();
+  const event2 = {
+    id: `${ID_PREFIX[body.type]}-${randomBytes(4).toString("hex")}`,
+    author: author(root),
+    ...currentAgent ? { agent: currentAgent } : {},
+    ts: now.toISOString(),
+    ...body
+  };
+  ensureDir(root);
+  appendFileSync(cacheFile(root), toLines([event2]));
+  appendFileSync(outboxFile(root), toLines([event2]));
+  return event2;
+}
+function activity(root, kind, body = {}) {
+  if (!readRoom(root)) return null;
+  return append(root, {
+    type: "activity",
+    kind,
+    ...body.text ? { text: scrub(body.text) } : {},
+    ...body.files?.length ? { files: body.files.slice(0, 10) } : {}
+  });
+}
+async function flush(root, c) {
+  if (!existsSync(outboxFile(root))) return;
+  const claimed = `${outboxFile(root)}.${process.pid}.${Date.now()}`;
+  try {
+    renameSync(outboxFile(root), claimed);
+  } catch {
+    return;
+  }
+  const events = readJsonLines(claimed);
+  try {
+    for (let i = 0; i < events.length; i += 50)
+      await pushEvents(backend(), c.code, c.token, events.slice(i, i + 50));
+  } catch (err) {
+    appendFileSync(outboxFile(root), readFileSync(claimed, "utf8"));
+    throw err;
+  } finally {
+    rmSync(claimed, { force: true });
+  }
+}
+async function pull(root, c) {
   const fresh = [];
-  let cursor = room.cursor;
-  for (let page = 0; page < 20; page++) {
-    const rows = await relayPull(relay, room.code, cursor, 200);
-    for (const r of rows)
-      fresh.push({
-        ...r.event,
-        id: r.event?.id || `a-r${r.seq}`,
-        author: r.event?.author || "Project room",
-        ts: r.event?.ts || (/* @__PURE__ */ new Date()).toISOString(),
-        seq: r.seq
-      });
+  let cursor = c.cursor;
+  for (let page = 0; page < 50; page++) {
+    const rows = await pullEvents(backend(), c.code, cursor, 500);
+    for (const r of rows) fresh.push({ ...r.event, seq: r.seq });
     cursor = rows.at(-1)?.seq ?? cursor;
-    if (rows.length < 200) break;
+    if (rows.length < 500) break;
   }
-  if (!fresh.length) return [];
-  const known = new Set(readEvents(root).map((e) => e.id));
-  const toLog = fresh.filter((e) => DURABLE.has(e.type) && !known.has(e.id) && e.member !== room.member);
-  if (toLog.length) {
-    mkdirSync2(join2(root, ".warroom"), { recursive: true });
-    appendFileSync2(logPath(root), toLog.map(({ member: _m, seq: _s, ...e }) => JSON.stringify(e)).join("\n") + "\n");
+  if (fresh.length) {
+    ensureDir(root);
+    appendFileSync(cacheFile(root), toLines(fresh));
+    compact(root);
+    patchRoom(root, (now) => ({ cursor: Math.max(now.cursor, cursor) }));
   }
-  addToFeed(root, fresh);
-  patchRoom(root, (c) => ({ cursor: Math.max(c.cursor, cursor) }));
   return fresh;
 }
+function compact(root) {
+  const all = readEvents(root);
+  if (all.length < 3e3) return;
+  const activityIds = all.filter((e) => e.type === "activity").map((e) => e.id);
+  const dropped = new Set(activityIds.slice(0, -500));
+  writeFileSync(cacheFile(root), toLines(all.filter((e) => !dropped.has(e.id))));
+}
 async function sync(root) {
-  if (!readRoom(root)) return { fresh: [] };
+  const c = readRoom(root);
+  if (!c) return { fresh: [] };
   let error;
   try {
-    await flush(root);
+    await flush(root, c);
   } catch (err) {
-    error = err.message;
+    error = err instanceof Error ? err.message : String(err);
   }
   try {
-    return { fresh: await pull(root), error };
+    return { fresh: await pull(root, c), error };
   } catch (err) {
-    return { fresh: [], error: err.message };
+    return { fresh: [], error: err instanceof Error ? err.message : String(err) };
   }
 }
+
+// src/check.ts
+var MAX_EARLIER = 150;
+var PROMPT_PATH = fileURLToPath(new URL("../prompts/conflict-check.md", import.meta.url));
+function earlierDecisions(state, decision) {
+  return state.active.filter((d) => d.id !== decision.id && !state.checkedPairs.has(pairKey(d.id, decision.id))).sort((a, b) => b.ts.localeCompare(a.ts)).slice(0, MAX_EARLIER);
+}
+function pendingDecisions(state) {
+  const covered = /* @__PURE__ */ new Set();
+  const pending = [];
+  for (const d of [...state.active].sort((a, b) => b.ts.localeCompare(a.ts))) {
+    const open = earlierDecisions(state, d).filter((o) => !covered.has(pairKey(o.id, d.id)));
+    open.forEach((o) => covered.add(pairKey(o.id, d.id)));
+    if (open.length) pending.push(d);
+  }
+  return pending;
+}
+
+// src/feed.ts
 var ago = (ts, now) => {
   const m = Math.max(0, Math.round((now - Date.parse(ts)) / 6e4));
   return m < 1 ? "just now" : m < 60 ? `${m}m ago` : `${Math.round(m / 60)}h ago`;
@@ -334,19 +411,19 @@ function describe(e, decisions) {
     case "activity":
       switch (e.kind) {
         case "status":
-          return `${by} is working on: ${e.text}`;
+          return `${by} is working on: ${e.text ?? ""}`;
         case "prompt":
-          return `${by} asked their agent: "${e.text}"`;
+          return `${by} asked their agent: "${e.text ?? ""}"`;
         case "edit":
-          return `${by} edited ${(e.files || []).join(", ")}`;
+          return `${by} edited ${(e.files ?? []).join(", ")}`;
         case "done":
-          return `${by}'s agent finished: ${e.text}`;
+          return `${by}'s agent finished: ${e.text ?? ""}`;
         case "join":
-          return `${by} joined the room`;
+          return `${by} ${e.text ?? "joined the room"}`;
         case "leave":
           return `${by} left the room`;
       }
-      return `${by}: ${e.text ?? ""}`;
+      break;
     case "decision":
       return `${by} decided${e.area ? ` (${e.area})` : ""}: ${e.text} [${e.id}]`;
     case "conflict": {
@@ -366,78 +443,74 @@ function describe(e, decisions) {
       return `${by} set the goal: ${e.text}`;
     case "supersede":
       return `${by} replaced decision ${e.replaces} with ${e.decision_id}`;
-    default:
+    case "task":
+      return `${by} added task ${e.id}: ${e.title}${e.assignee ? ` (for ${e.assignee})` : ""}`;
+    case "task_status":
+      return `${by} marked task ${e.task_id} ${e.status}`;
+    case "check":
       return "";
   }
 }
-function teammatesNow(feed, member, now = Date.now()) {
+function teammatesNow(events, member, now = Date.now()) {
   const people = /* @__PURE__ */ new Map();
-  for (const e of feed) {
-    if (e.member === member || !e.member) continue;
+  for (const e of events) {
+    if (!e.member || e.member === member) continue;
     const key = who(e);
+    if (e.type === "activity" && e.kind === "leave") {
+      people.delete(key);
+      continue;
+    }
     const p = people.get(key) ?? { who: key, last: e.ts, files: [] };
     if (e.ts > p.last) p.last = e.ts;
-    if (e.type === "activity") {
-      if (e.kind === "status" || e.kind === "prompt") p.working = e.text;
-      if (e.kind === "edit") p.files = [.../* @__PURE__ */ new Set([...e.files || [], ...p.files])].slice(0, 5);
-      if (e.kind === "leave") people.delete(key);
-      else people.set(key, p);
-    } else people.set(key, p);
+    if (e.type === "activity" && (e.kind === "status" || e.kind === "prompt")) p.working = e.text;
+    if (e.type === "activity" && e.kind === "edit")
+      p.files = [.../* @__PURE__ */ new Set([...e.files ?? [], ...p.files])].slice(0, 5);
+    people.set(key, p);
   }
   return [...people.values()].filter((p) => now - Date.parse(p.last) < 3 * 36e5).sort((a, b) => b.last.localeCompare(a.last)).map((p) => ({ ...p, ago: ago(p.last, now) }));
 }
-function overlaps(feed, member, file, now = Date.now(), windowMs = 30 * 6e4) {
+function overlaps(events, member, file, now = Date.now(), windowMs = 30 * 6e4) {
   const hits = /* @__PURE__ */ new Map();
-  for (const e of feed) {
+  for (const e of events) {
     if (e.type !== "activity" || e.kind !== "edit" || e.member === member) continue;
     if (now - Date.parse(e.ts) > windowMs) continue;
-    if ((e.files || []).includes(file)) hits.set(who(e), { who: who(e), ts: e.ts });
+    if ((e.files ?? []).includes(file)) hits.set(who(e), e.ts);
   }
-  return [...hits.values()].map((h) => ({ ...h, ago: ago(h.ts, now) }));
+  return [...hits].map(([name, ts]) => ({ who: name, ts, ago: ago(ts, now) }));
 }
-function renderNow(feed, member, now = Date.now()) {
-  const people = teammatesNow(feed, member, now);
+function renderNow(events, member, now = Date.now()) {
+  const people = teammatesNow(events, member, now);
   if (!people.length) return ["No teammates active in the last 3 hours."];
   return people.map(
     (p) => `- ${p.who} (${p.ago}): ${p.working ? `working on "${p.working}"` : "active"}${p.files.length ? `; editing ${p.files.join(", ")}` : ""}`
   );
 }
-function unseen(root, limit = 15) {
-  const room = readRoom(root);
-  if (!room) return { lines: [], latest: 0 };
-  const decisions = new Map(readEvents(root).flatMap((e) => e.type === "decision" ? [[e.id, e]] : []));
-  const events = readFeed(root).filter(
-    (e) => (e.seq ?? 0) > room.seen && e.member !== room.member && e.type !== "check"
-  );
-  const latest = Math.max(room.seen, ...readFeed(root).map((e) => e.seq ?? 0));
+function unseen(events, member, seen, limit = 15) {
+  const decisions = new Map(events.flatMap((e) => e.type === "decision" ? [[e.id, e]] : []));
   const lines = [];
-  let lastEditBy = "";
+  let lastEdit = null;
   for (const e of events) {
+    if ((e.seq ?? 0) <= seen || e.member === member) continue;
     if (e.type === "activity" && e.kind === "edit") {
-      if (lastEditBy === who(e)) {
-        const prev = lines.pop();
-        const files = /* @__PURE__ */ new Set([...prev.replace(/^.* edited /, "").split(", "), ...e.files || []]);
-        lines.push(`${who(e)} edited ${[...files].slice(0, 8).join(", ")}`);
+      if (lastEdit?.by === who(e)) {
+        (e.files ?? []).forEach((f) => lastEdit?.files.add(f));
+        lines[lines.length - 1] = `${who(e)} edited ${[...lastEdit.files].slice(0, 8).join(", ")}`;
         continue;
       }
-      lastEditBy = who(e);
-    } else lastEditBy = "";
+      lastEdit = { by: who(e), files: new Set(e.files) };
+    } else lastEdit = null;
     const line = describe(e, decisions);
     if (line) lines.push(line);
   }
   const shown = lines.slice(-limit);
   if (lines.length > shown.length) shown.unshift(`(${lines.length - shown.length} earlier updates not shown)`);
-  return { lines: shown, latest };
-}
-function markSeen(root, seq) {
-  patchRoom(root, (c) => ({ seen: Math.max(c.seen, seq) }));
+  return shown;
 }
 
 // src/hook.ts
-var AGENT = process.env.WARROOM_AGENT || "Claude";
 function readInput() {
   try {
-    return JSON.parse(readFileSync3(0, "utf8") || "{}");
+    return JSON.parse(readFileSync2(0, "utf8") || "{}");
   } catch {
     return {};
   }
@@ -456,95 +529,80 @@ var within = (ms, p, fallback) => Promise.race([
     }, ms)
   )
 ]);
-function pendingChecks(root) {
-  const events = readEvents(root);
-  const checked = new Set(events.flatMap((e) => e.type === "check" ? [e.decision_id] : []));
-  return events.filter((e) => e.type === "decision" && e.source !== "resolve" && !checked.has(e.id)).length;
-}
+var syncWithin = (root, ms) => within(ms, sync(root), { fresh: [] });
 function updatesBlock(root, c, heading) {
-  const { lines, latest } = unseen(root, 15);
-  markSeen(root, latest);
+  const events = readEvents(root);
+  const lines = unseen(events, c.member, c.seen);
+  markSeen(root, Math.max(c.seen, ...events.map((e) => e.seq ?? 0)));
   if (!lines.length) return "";
-  const hasDecision = lines.some((l) => / decided/.test(l));
-  const hasConflict = lines.some((l) => l.startsWith("CONFLICT"));
   const out = [heading, ...lines.map((l) => `- ${l}`)];
-  if (hasConflict)
+  if (lines.some((l) => l.startsWith("CONFLICT")))
     out.push(
       "An open War Room conflict means the team has not agreed yet: the user settles it with /warroom:resolve before either side is built."
     );
-  if (hasDecision && pendingChecks(root))
+  if (lines.some((l) => / decided/.test(l)) && pendingDecisions(loadState(root)).length)
     out.push(
-      "Teammate decisions above have not been compared with this team's other decisions yet; the War Room `conflicts` tool does that."
+      "Teammate decisions above have not been compared with the team's other decisions yet; the War Room `conflicts` tool does that."
     );
-  out.push(`(Live room ${c.code}. Full feed: /warroom:live.)`);
+  out.push(`(War Room ${c.code}. Full feed: /warroom:room.)`);
   return out.join("\n");
 }
 async function run(event2, input) {
-  const root = process.env.WARROOM_DIR || process.env.CLAUDE_PROJECT_DIR || repoRoot(input.cwd || process.cwd());
+  const root = repoRoot(input.cwd ?? process.cwd());
   const c = readRoom(root);
   if (!c) return;
+  setAgent(agentName() ?? "Claude");
   if (event2 === "SessionStart") {
-    await within(3e3, sync(root), { fresh: [] });
-    const now = renderNow(readFeed(root), c.member);
-    const updates = updatesBlock(root, c, "Since this person's last session:");
+    await syncWithin(root, 3e3);
+    const now = renderNow(readEvents(root), c.member);
     emit(
       event2,
       [
-        `This project is in live War Room ${c.code}: teammates' agents share what they're working on, decisions and conflicts in real time.`,
+        `This project is in War Room ${c.code}: teammates' agents share what they're working on, decisions and conflicts in real time.`,
         "Teammates right now:",
         ...now,
-        updates,
+        updatesBlock(root, c, "Since this person's last session:"),
         "When starting a substantial task, the War Room `status` tool shares a one-line summary of it with the room."
       ].filter(Boolean).join("\n")
     );
     return;
   }
   if (event2 === "UserPromptSubmit") {
-    const prompt = (input.prompt || "").trim();
+    const prompt = (input.prompt ?? "").trim();
     if (c.share.prompts && prompt.length >= 12 && !prompt.startsWith("/"))
-      activity(root, "prompt", { text: gist(prompt) }, AGENT);
-    await within(2500, sync(root), { fresh: [] });
-    emit(event2, updatesBlock(root, c, "Live War Room updates from teammates since the last message:"));
+      activity(root, "prompt", { text: gist(prompt) });
+    await syncWithin(root, 2500);
+    emit(event2, updatesBlock(root, c, "War Room updates from teammates since the last message:"));
     return;
   }
   if (event2 === "PostToolUse") {
-    const path = input.tool_input?.file_path || input.tool_input?.notebook_path;
-    if (!path) return;
-    const file = projectPath(root, path);
-    if (c.share.files && once(root, `edit:${file}`, 9e4)) activity(root, "edit", { files: [file] }, AGENT);
-    if (once(root, "pull:tool", 15e3)) await within(2e3, sync(root), { fresh: [] });
-    else
-      await within(
-        1500,
-        flush(root).catch(() => 0),
-        0
-      );
-    const hits = overlaps(readFeed(root), c.member, file).filter((h) => once(root, `warn:${file}:${h.who}`, 10 * 6e4));
+    const path2 = input.tool_input?.file_path ?? input.tool_input?.notebook_path;
+    if (!path2) return;
+    const file = projectPath(root, path2);
+    if (c.share.files && once(root, `edit:${file}`, 9e4)) activity(root, "edit", { files: [file] });
+    if (once(root, "sync:tool", 15e3)) await syncWithin(root, 2e3);
+    const events = readEvents(root);
+    const hits = overlaps(events, c.member, file).filter((h) => once(root, `warn:${file}:${h.who}`, 10 * 6e4));
     if (!hits.length) return;
-    const now = teammatesNow(readFeed(root), c.member);
+    const now = teammatesNow(events, c.member);
     const notes = hits.map((h) => {
       const p = now.find((n) => n.who === h.who);
       return `${h.who} also edited ${file} ${h.ago}${p?.working ? ` while working on "${p.working}"` : ""}.`;
     });
     emit(
       event2,
-      `War Room overlap in live room ${c.code}: ${notes.join(" ")} Changes to this file may collide with theirs; the user may want to coordinate with them.`
+      `War Room overlap in room ${c.code}: ${notes.join(" ")} Changes to this file may collide with theirs; the user may want to coordinate with them.`
     );
     return;
   }
   if (event2 === "Stop") {
-    const reply = (input.last_assistant_message || "").trim();
-    if (c.share.replies && reply.length >= 20) activity(root, "done", { text: gist(reply, 160) }, AGENT);
-    await within(
-      3e3,
-      flush(root).catch(() => 0),
-      0
-    );
+    const reply = (input.last_assistant_message ?? "").trim();
+    if (c.share.replies && reply.length >= 20) activity(root, "done", { text: gist(reply, 160) });
+    await syncWithin(root, 3e3);
   }
 }
-var event = process.argv[2] || "";
-run(event, readInput()).catch(() => {
-}).finally(() => process.exit(0));
+var event = process.argv[2] ?? "";
+run(event, readInput()).catch(() => void 0).finally(() => process.exit(0));
 export {
   run
 };

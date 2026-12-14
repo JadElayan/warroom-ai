@@ -1,4 +1,1 @@
 node_modules/
-.wrangler/
-dist/room-web/
-.dev.vars

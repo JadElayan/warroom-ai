@@ -1,50 +1,125 @@
+// The War Room MCP server: one set of tools for every agent (Claude Code, Codex, Cursor, Gemini...).
+// Every tool syncs with the room first, so it reads the latest state, and again after writing.
 import { McpServer } from "@modelcontextprotocol/server";
 import { serveStdio } from "@modelcontextprotocol/server/stdio";
 import * as z from "zod/v4";
 import { agentName, repoRoot } from "./git.ts";
-import { append, getAgent, loadState, readEvents, setAgent } from "./log.ts";
-import { sync } from "./room.ts";
-import { registerRooms } from "./rooms.ts";
-import * as roomTools from "./roomtools.ts";
+import * as room from "./room.ts";
 import * as tools from "./tools.ts";
 
-const text = (t: string) => ({ content: [{ type: "text" as const, text: t }] });
+export const VERSION = "2.0.0";
 
-/** After a tool writes to the log, send it to the live room (if any) and pull teammates' news. */
-async function live(root: string, t: string) {
-  await sync(root);
-  return text(t);
+type Result = { content: { type: "text"; text: string }[] };
+const text = (t: string): Result => ({ content: [{ type: "text", text: t }] });
+
+/** Run a tool that works on the room: refuse outside a room, sync before and after. */
+async function inRoom(
+  run: (root: string, c: room.RoomConfig, error?: string) => string | Promise<string>,
+): Promise<Result> {
+  const root = repoRoot();
+  room.setAgent(agentName());
+  const before = room.readRoom(root);
+  if (!before) return text(new room.NotInRoom().message);
+  const { error } = await room.sync(root);
+  const out = await run(root, room.readRoom(root) ?? before, error);
+  const after = await room.sync(root);
+  return text(
+    after.error && !error ? `${out}\n\n(Saved here; it reaches the room when War Room is reachable again.)` : out,
+  );
 }
 
-serveStdio(() => {
-  const server = new McpServer({ name: "warroom", version: "1.3.0" }, { capabilities: { tools: {} } });
+/** Run a tool that sets up membership (create, join, leave). */
+async function setup(run: (root: string) => Promise<string>): Promise<Result> {
+  room.setAgent(agentName());
+  return text(await run(repoRoot()));
+}
 
-  // Resolved per call, so a long-running server follows the project it is launched for,
-  // and records which agent (Claude, Codex...) wrote each line.
-  const root = () => {
-    setAgent(agentName(server.server.getClientVersion()?.name));
-    return repoRoot();
-  };
+const label = z.string().trim().min(1);
+
+serveStdio(() => {
+  const server = new McpServer({ name: "warroom", version: VERSION }, { capabilities: { tools: {} } });
+
+  server.registerTool(
+    "create",
+    {
+      description:
+        "Create a War Room for the team and get a 6-character code teammates join with. The room holds the goal, decisions, owners, blockers, tasks, conflicts, and a live feed of what each teammate's agent is doing.",
+      inputSchema: z.object({ name: label.max(80).describe("Room name, such as the project's name") }),
+    },
+    ({ name }) => setup((root) => tools.createRoom(root, name)),
+  );
+
+  server.registerTool(
+    "join",
+    {
+      description: "Join a teammate's War Room by its code (such as K7Q2XM).",
+      inputSchema: z.object({ code: label }),
+    },
+    ({ code }) => setup((root) => tools.joinRoom(root, code)),
+  );
+
+  server.registerTool(
+    "leave",
+    { description: "Leave the War Room on this checkout. The room keeps its history.", inputSchema: z.object({}) },
+    () => setup((root) => tools.leaveRoom(root)),
+  );
+
+  server.registerTool(
+    "room",
+    {
+      description:
+        "Show the War Room: who is working on what right now, the recent feed, and exactly what this person shares. Can also turn sharing of prompts, replies or file names on or off.",
+      inputSchema: z.object({
+        share_prompts: z.boolean().optional(),
+        share_replies: z.boolean().optional(),
+        share_files: z.boolean().optional(),
+        limit: z.number().int().min(1).max(100).optional(),
+      }),
+    },
+    ({ share_prompts, share_replies, share_files, limit }) =>
+      inRoom((root, c, error) => {
+        const share = { prompts: share_prompts, replies: share_replies, files: share_files };
+        const changed = Object.fromEntries(Object.entries(share).filter(([, v]) => v !== undefined));
+        const now = Object.keys(changed).length ? (room.setShare(root, changed) ?? c) : c;
+        return tools.showRoom(root, now, limit, error);
+      }),
+  );
+
+  server.registerTool(
+    "status",
+    {
+      description:
+        "Tell the room, in one short line, what you are working on now (for example 'Moving auth to Clerk, touching src/auth'). Call it when you start a substantial task. No code, no secrets.",
+      inputSchema: z.object({ text: label.max(300) }),
+    },
+    ({ text: t }) => inRoom((root) => tools.status(root, t)),
+  );
+
+  server.registerTool(
+    "brief",
+    {
+      description:
+        "Short project brief: blockers, goal, tasks, owners, open conflicts, recent decisions, and who is on what. Read it before making product or design changes.",
+      inputSchema: z.object({}),
+    },
+    () => inRoom((root, c, error) => tools.brief(root) + tools.briefLive(root, c, error)),
+  );
 
   server.registerTool(
     "decide",
     {
       description:
-        "Log a team decision to the shared War Room log (.warroom/log.jsonl). Use for choices the team should stick to: design, stack, scope, naming.",
+        "Log a team decision to the War Room and check it against earlier ones. Use for choices the team should stick to: design, stack, scope, naming.",
       inputSchema: z.object({
-        text: z.string().min(1).describe("The decision, as one short sentence"),
+        text: label.describe("The decision, as one short sentence"),
         area: z.string().optional().describe("Optional short label for the part of the project, such as ui or backend"),
         source: z
           .enum(["decide", "agent"])
           .optional()
-          .describe("agent when you log something a teammate told you, decide for /decide"),
+          .describe("agent when you log something the user told you, decide for /warroom:decide"),
       }),
     },
-    async ({ text: t, area, source }) => {
-      const r = root();
-      await sync(r);
-      return live(r, await tools.decide(r, t, area, source));
-    },
+    ({ text: t, area, source }) => inRoom((root) => tools.decide(root, t, area, source)),
   );
 
   server.registerTool(
@@ -60,24 +135,17 @@ serveStdio(() => {
         conflicting_decision_id: z.string().nullable().describe("The exact id of the earlier decision, or null"),
       }),
     },
-    async ({ decision_id, ...verdict }) => {
-      const r = root();
-      return live(r, await tools.recordCheck(r, decision_id, verdict));
-    },
+    ({ decision_id, ...verdict }) => inRoom((root) => tools.recordCheck(root, decision_id, verdict)),
   );
 
   server.registerTool(
     "conflicts",
     {
       description:
-        "Check decisions that were never compared (for example ones pulled from teammates through git), then list unresolved conflicts.",
+        "Check decisions that were never compared (such as teammates' new ones), then list unresolved conflicts.",
       inputSchema: z.object({}),
     },
-    async () => {
-      const r = root();
-      await sync(r);
-      return live(r, await tools.conflicts(r));
-    },
+    () => inRoom((root) => tools.conflicts(root)),
   );
 
   server.registerTool(
@@ -91,10 +159,7 @@ serveStdio(() => {
         text: z.string().optional().describe("Required when choice is other"),
       }),
     },
-    async ({ id, choice, text: t }) => {
-      const r = root();
-      return live(r, await tools.resolve(r, id, choice, t));
-    },
+    ({ id, choice, text: t }) => inRoom((root) => tools.resolve(root, id, choice, t)),
   );
 
   server.registerTool(
@@ -104,34 +169,22 @@ serveStdio(() => {
         "Assign an owner to an area of the project (area and person), or view owners (area only, or nothing for all).",
       inputSchema: z.object({ area: z.string().optional(), person: z.string().optional() }),
     },
-    async ({ area, person }) => {
-      const r = root();
-      return live(r, await tools.owner(r, area, person));
-    },
+    ({ area, person }) => inRoom((root) => tools.owner(root, area, person)),
   );
 
   server.registerTool(
     "blocked",
     {
       description: "Log a blocker. Open blockers appear first in every brief.",
-      inputSchema: z.object({ text: z.string().min(1), area: z.string().optional() }),
+      inputSchema: z.object({ text: label, area: z.string().optional() }),
     },
-    async ({ text: t, area }) => {
-      const r = root();
-      return live(r, await tools.blocked(r, t, area));
-    },
+    ({ text: t, area }) => inRoom((root) => tools.blocked(root, t, area)),
   );
 
   server.registerTool(
     "unblock",
-    {
-      description: "Clear an open blocker by its id (such as b-1a2b3c).",
-      inputSchema: z.object({ id: z.string() }),
-    },
-    async ({ id }) => {
-      const r = root();
-      return live(r, await tools.unblock(r, id));
-    },
+    { description: "Clear an open blocker by its id (such as b-1a2b3c4d).", inputSchema: z.object({ id: z.string() }) },
+    ({ id }) => inRoom((root) => tools.unblock(root, id)),
   );
 
   server.registerTool(
@@ -140,149 +193,31 @@ serveStdio(() => {
       description: "Set the project goal in one line, or read it when no text is given.",
       inputSchema: z.object({ text: z.string().optional() }),
     },
-    async ({ text: t }) => {
-      const r = root();
-      return live(r, await tools.goal(r, t));
-    },
+    ({ text: t }) => inRoom((root) => tools.goal(root, t)),
   );
 
   server.registerTool(
-    "brief",
+    "task",
     {
       description:
-        "Short project brief: blockers, goal, owners, open questions, recent decisions. Read it before making product or design changes.",
-      inputSchema: z.object({}),
-    },
-    async () => {
-      const r = root();
-      const live = await roomTools.briefSection(r);
-      return text(tools.brief(r) + live);
-    },
-  );
-
-  server.registerTool(
-    "live_create",
-    {
-      description:
-        "Create a live War Room for the team and get a short code teammates join with. From then on every teammate's agent shares a distilled live feed (what each person is working on, files being edited, decisions, blockers, conflicts) in real time, not only through git.",
+        "Add a task to the room's plan: a deliverable, who it's for, and an observable acceptance criterion. Read the brief first so you don't duplicate one.",
       inputSchema: z.object({
-        relay: z
-          .string()
-          .optional()
-          .describe("Only for a self-hosted relay: its address, such as http://192.168.1.20:7422"),
+        title: label.max(200),
+        assignee: z.string().max(60).optional(),
+        acceptance: z.string().max(300).optional().describe("How anyone can tell it's done"),
       }),
     },
-    async ({ relay }) => {
-      const r = root();
-      return text(await roomTools.create(r, getAgent(), relay));
-    },
+    ({ title, assignee, acceptance }) => inRoom((root) => tools.task(root, title, assignee, acceptance)),
   );
 
   server.registerTool(
-    "live_join",
+    "task_status",
     {
-      description: "Join a teammate's live War Room by its code (such as K7Q2XM).",
-      inputSchema: z.object({
-        code: z.string().min(1),
-        relay: z.string().optional().describe("Only for a self-hosted relay: its address"),
-      }),
+      description: "Mark a task active when you start it, or done after verifying its acceptance criterion.",
+      inputSchema: z.object({ id: z.string(), status: z.enum(["todo", "active", "done"]) }),
     },
-    async ({ code, relay }) => {
-      const r = root();
-      return text(await roomTools.join(r, code, getAgent(), relay));
-    },
+    ({ id, status }) => inRoom((root) => tools.taskStatus(root, id, status)),
   );
 
-  server.registerTool(
-    "live_leave",
-    { description: "Leave the live War Room. The git log keeps working as before.", inputSchema: z.object({}) },
-    async () => {
-      const r = root();
-      return text(await roomTools.leave(r, getAgent()));
-    },
-  );
-
-  server.registerTool(
-    "live",
-    {
-      description:
-        "Show the live War Room: who is working on what right now, the recent feed, and exactly what this person shares. Can also turn sharing of prompts, replies or file names on or off.",
-      inputSchema: z.object({
-        share_prompts: z.boolean().optional(),
-        share_replies: z.boolean().optional(),
-        share_files: z.boolean().optional(),
-        limit: z.number().int().min(1).max(100).optional(),
-      }),
-    },
-    async ({ share_prompts, share_replies, share_files, limit }) => {
-      const share = Object.fromEntries(
-        Object.entries({ prompts: share_prompts, replies: share_replies, files: share_files }).filter(
-          ([, v]) => v !== undefined,
-        ),
-      );
-      return text(await roomTools.show(root(), { share, limit }));
-    },
-  );
-
-  server.registerTool(
-    "status",
-    {
-      description:
-        "Tell the live room, in one short line, what you are working on now (for example 'Moving auth to Clerk, touching src/auth'). Call it when you start a substantial task. No code, no secrets.",
-      inputSchema: z.object({ text: z.string().min(1).max(300) }),
-    },
-    async ({ text: t }) => {
-      const r = root();
-      return text(await roomTools.status(r, t, getAgent()));
-    },
-  );
-
-  const label = z.string().trim().min(1).max(240);
-  server.registerTool(
-    "kickoff",
-    {
-      description: "Set the project goal and create assigned work orders in one call. Read the brief first.",
-      inputSchema: z.object({
-        goal: label,
-        orders: z
-          .array(
-            z.object({
-              title: label,
-              assignee: label,
-              acceptance: label.describe("Observable completion criterion"),
-            }),
-          )
-          .min(1)
-          .max(20),
-      }),
-    },
-    async ({ goal, orders }) => {
-      const dir = root();
-      const previous = readEvents(dir).find(
-        (e) => e.type === "kickoff" && e.text === goal && JSON.stringify(e.orders) === JSON.stringify(orders),
-      );
-      const plan = previous ?? append(dir, { type: "kickoff", text: goal, orders });
-      return text(orders.map((o, i) => `${plan.id}/${i + 1} · ${o.assignee} · ${o.title}`).join("\n"));
-    },
-  );
-
-  server.registerTool(
-    "order_progress",
-    {
-      description:
-        "Mark an assigned work order active before starting or done after verifying its acceptance criterion.",
-      inputSchema: z.object({ id: label, status: z.enum(["active", "done"]) }),
-    },
-    async ({ id, status }) => {
-      const dir = root();
-      const order = loadState(dir).orders.get(id);
-      if (!order) return text("Unknown work order. Read brief for current IDs.");
-      if (order.status === "done" || order.status === status) return text(`${id} is already ${order.status}.`);
-      append(dir, { type: "progress", order_id: id, status });
-      return text(`${id} · ${status} · ${order.title}`);
-    },
-  );
-
-  registerRooms(server, root);
   return server;
 });

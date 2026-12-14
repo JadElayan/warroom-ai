@@ -1,0 +1,44 @@
+# Architecture
+
+War Room has two parts: an agent-side plugin (an MCP server plus Claude Code hooks) and a Supabase database that holds every room. GitHub holds only source code; nothing War Room writes is committed.
+
+```
+ each teammate's checkout                                    Supabase (free tier)
+ ┌──────────────────────────────────────────────┐            ┌──────────────────────────┐
+ │ Claude Code ── hooks (dist/hook.js) ──┐       │            │ warroom_rooms            │
+ │ Claude Code ─┐                        │       │  RPC over  │ warroom_members          │
+ │ Codex ───────┼─ MCP (dist/server.js) ─┼─ room.ts ─ HTTPS ─▶│ warroom_events           │
+ │ any MCP agent┘                        │       │            │ (RLS-locked; functions   │
+ │                     .warroom/ cache ◀─┘       │            │  in supabase/schema.sql) │
+ └──────────────────────────────────────────────┘            └──────────────────────────┘
+```
+
+## Data
+
+- **One room, one event stream.** A room (`warroom_rooms`) has a 6-character code, members (`warroom_members`, each with a hashed token and a `host` or `member` role), and an append-only list of events (`warroom_events`). Every piece of shared state is an event: `goal`, `decision`, `check`, `conflict`, `resolution`, `supersede`, `owner`, `blocker`, `unblock`, `task`, `task_status`, and live `activity` (join, leave, status, prompt gist, edited files, finished work).
+- **State is a fold.** `replay()` in `src/events.ts` turns the events into the current state (active decisions, open conflicts, owners, open blockers, tasks). Nothing else stores derived state.
+- **Access.** The tables have row level security and no policies; the publishable key can only call five `security definer` functions: `warroom_room_create`, `warroom_room_join`, `warroom_room_get`, `warroom_events_push` (needs a member token; the server stamps `member` and `author`, so nobody writes as someone else) and `warroom_events_pull` (needs the code). Pushes are idempotent on the event id.
+
+## Code
+
+| File                           | Job                                                                                                                                          |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/events.ts`                | Event types, ids, `replay()` into `State`. Pure; no Node imports                                                                             |
+| `src/supabase.ts`              | The only code that calls Supabase: one function per RPC. Pure fetch                                                                          |
+| `src/room.ts`                  | This checkout's membership and local cache (`.warroom/room.json`, `events.jsonl`, `outbox.jsonl`), `append`, `sync`, `create`/`join`/`leave` |
+| `src/feed.ts`                  | How events read: one-line descriptions, who is on what, unseen updates, overlaps                                                             |
+| `src/privacy.ts`               | Secret scrubbing and short gists of prompts and replies                                                                                      |
+| `src/check.ts`                 | Conflict checks: the prompt, the API path, the agent-judges-itself path, verdict handling                                                    |
+| `src/tools.ts`, `src/brief.ts` | The text each MCP tool returns                                                                                                               |
+| `src/server.ts`                | MCP tool registration. Every room tool syncs before and after it runs                                                                        |
+| `src/hook.ts`                  | Claude Code hooks: share activity, inject teammates' updates, warn on file overlap                                                           |
+| `src/git.ts`                   | Project root, author name, agent name                                                                                                        |
+| `bin/warroom-ai.js`            | `npx` entry: Codex installer, `agents-md`, `serve`. Plain JS so `npx` runs it without a build                                                |
+
+**Writes** go to the local cache and the outbox at once (so the agent reads its own write immediately, even offline), then `sync` pushes the outbox and pulls anything newer than the cursor. If Supabase is unreachable, the outbox keeps the events until the next sync.
+
+**Agents.** The MCP server is the same for every agent; `WARROOM_AGENT` names it (the Claude plugin sets `Claude`, the Codex installer `Codex`). Claude Code also gets hooks for push-style updates. Agents without hooks read the brief at the start of each task.
+
+## Tests
+
+`test/fake-supabase.ts` serves the same five functions in memory over HTTP on 127.0.0.1, so tests run the real client, the built server over stdio, and the hooks as separate processes, with no network. `supabase/schema.sql` itself is checked by running it against the real project inside a rolled-back transaction when it changes.
