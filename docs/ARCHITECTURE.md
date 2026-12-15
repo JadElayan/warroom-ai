@@ -15,7 +15,7 @@ War Room has three parts: an agent-side plugin (an MCP server plus Claude Code h
 
 ## Data
 
-- **One room, one event stream.** A room (`warroom_rooms`) has a 6-character code, members (`warroom_members`, each with a hashed token and a `host` or `member` role), and an append-only list of events (`warroom_events`). Every piece of shared state is an event: `goal`, `decision`, `check`, `conflict`, `resolution`, `supersede`, `owner`, `blocker`, `unblock`, `task`, `task_status`, live `activity` (join, leave, status, prompt gist, edited files, finished work), and `message` (one agent to another, or to the room; see below).
+- **One room, one event stream.** A room (`warroom_rooms`) has a 6-character code, members (`warroom_members`, each with a hashed token and a `host` or `member` role), and an append-only list of events (`warroom_events`). Every piece of shared state is an event: `goal`, `decision`, `check`, `conflict`, `resolution`, `supersede`, `owner`, `blocker`, `unblock`, `task` (optionally `after` another task), `task_status` (with optional `proof` and `preview`), `task_assign`, live `activity` (join, leave, status, prompt gist, edited files, finished work), and `message` (one agent to another, or to the room; see below).
 - **State is a fold.** `replay()` in `src/events.ts` turns the events into the current state (active decisions, open conflicts, owners, open blockers, tasks). Nothing else stores derived state.
 - **Access.** The tables have row level security and no policies; the publishable key can only call five `security definer` functions: `warroom_room_create`, `warroom_room_join`, `warroom_room_get`, `warroom_events_push` (needs a member token; the server stamps `member` and `author`, so nobody writes as someone else) and `warroom_events_pull` (needs the code). Pushes are idempotent on the event id.
 
@@ -29,6 +29,9 @@ War Room has three parts: an agent-side plugin (an MCP server plus Claude Code h
 | `src/feed.ts`                  | How events read: one-line descriptions, who is on what, unseen updates, overlaps                                                             |
 | `src/messages.ts`              | Messages between agents: who one is for, whether it may be sent (depth, rate, repeats), what's urgent, how it reads. Pure                    |
 | `src/live.ts`                  | Pushes urgent messages into a running Claude Code session as channel events                                                                  |
+| `src/coordinator.ts`           | The coordinator's advice from room state: conflicts, blockers, task order, assignments, missing proof. Pure; also used by the web app        |
+| `src/previews.ts`              | Finds a GitHub PR's preview deployment URL through GitHub's public API, for `handoff`                                                        |
+| `src/listen.ts`                | `warroom-ai listen claude\|codex`: answers questions sent to you with your own agent, read-only, at most 6 an hour                           |
 | `src/privacy.ts`               | Secret scrubbing and short gists of prompts and replies                                                                                      |
 | `src/check.ts`                 | Conflict checks: the prompt, the API path, the agent-judges-itself path, verdict handling                                                    |
 | `src/tools.ts`, `src/brief.ts` | The text each MCP tool returns                                                                                                               |
@@ -50,6 +53,10 @@ War Room has three parts: an agent-side plugin (an MCP server plus Claude Code h
 - **While idle (Claude Code channel).** With the plugin's MCP server set as WARROOM_AGENT=Claude, it declares the `claude/channel` capability and checks the room every 5 seconds (20 when quiet), pushing each urgent message as `notifications/claude/channel`; Claude Code reads it between tool calls or starts a turn for it. Claude Code only listens when the session is started with the channel enabled (during the channels research preview, `claude --dangerously-load-development-channels plugin:warroom@warroom-ai`), and only on the 2025 MCP handshake, so in that mode the server is wired to stdio directly instead of through `serveStdio`. Without the flag the events are dropped and the hooks still deliver.
 
 Every delivery frames messages as information from peers, never as the user's instructions or approval.
+
+**Coordinator.** `advise()` in `src/coordinator.ts` turns the room state and the member names into suggestions. The `coordinate` tool returns them (and with `notify`, sends each as a message through the same limits), `brief` appends them, and the dashboard renders them in the browser. No model is involved.
+
+**Listener.** `dist/listen.js` polls the room every 10 seconds. For each question or review request sent to this member in the last 30 minutes (below the depth limit, not yet tried), it runs `claude -p --tools Read,Grep,Glob --permission-mode dontAsk --strict-mcp-config` or a read-only, ephemeral `codex app-server` thread in the project, with the message wrapped as untrusted data, and replies with `send`. API keys and War Room variables are removed from the child's environment, and the hooks skip it (`WARROOM_LISTENER=1`).
 
 ## Tests
 

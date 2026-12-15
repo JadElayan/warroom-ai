@@ -90,7 +90,7 @@ export function RoomView({ code }: { code: string }) {
               {conflict}
             </p>
           )}
-          <RoomPanels state={state} />
+          <RoomPanels state={state} people={members.map((m) => m.name)} />
         </div>
         <div className="flex max-h-screen min-h-[60vh] flex-col lg:sticky lg:top-0">
           <RoomFeed events={events} colors={colors} />

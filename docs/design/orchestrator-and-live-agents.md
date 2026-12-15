@@ -304,6 +304,16 @@ Spike results:
 - **Claude Code inbox socket:** reachable from a child process with the token auth line, but the message line format is undocumented and the shapes tried were accepted without being delivered. Not used. Channels are documented, so phase 1 uses them.
 - **Channels:** work only when the session starts with `--dangerously-load-development-channels plugin:warroom@warroom-ai` (research preview), and only on the 2025 MCP handshake: Claude Code doesn't register a channel server that negotiates revision 2026-07-28. With live pushes on, the server is wired to stdio directly. Without the flag, the `PostToolUse` hook still delivers urgent messages mid-task and the prompt hook delivers the rest.
 
+## Status: coordinator, handoffs and listener (v2.2.0)
+
+Ported from the Codex branch (PR 17) onto the unified room:
+
+- **Coordinator without a model.** `src/coordinator.ts` gives deterministic advice (conflict deciders, blockers, task order via `after`, balanced assignment of unassigned tasks, missing proof). It shows on the dashboard and in every brief, and `coordinate notify` sends it as messages. The model-backed orchestrator of section 6 stays a later step; this covers most of what it was for at no cost.
+- **Handoffs.** `handoff` finishes a task with its PR as proof and records the PR's preview deployment URL from GitHub's public API.
+- **Listener.** `warroom-ai listen claude|codex` answers questions and review requests sent to an away member with their own agent, read-only (Claude Code with Read/Grep/Glob only; Codex app-server, read-only sandbox, ephemeral thread), at most 6 an hour. This is the "Codex can be woken only if War Room starts it" path from section 5, without a separate daemon.
+
+Not ported: PR 17's web writes (onboarding, membership recovery, owner controls) and its hosted snapshot store, which the unified room replaced.
+
 ## 11. Open questions for the team
 
 1. Should a member's agent answer another agent's question on its own by default,

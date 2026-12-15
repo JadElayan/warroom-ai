@@ -39231,14 +39231,14 @@ var $ZodObjectJIT = /* @__PURE__ */ $constructor("$ZodObjectJIT", (inst, def) =>
       const isOptionalOut = schema?._zod?.optout === "optional";
       doc.write(`const ${id} = ${parseStr(k)};`);
       if (isOptionalIn && isOptionalOut) {
-        const assign = optin === "optional" ? `${id}_present` : `${id}.value !== undefined || ${id}_present`;
+        const assign2 = optin === "optional" ? `${id}_present` : `${id}.value !== undefined || ${id}_present`;
         doc.write(`
         const ${id}_present = ${isPresent};
         if (!${id}.issues.length || ${id}_present) {
           if (${id}.issues.length) {${prefixStr(id, k)}
           }
 
-          if (${assign}) {
+          if (${assign2}) {
             newResult[${k}] = ${id}.value;
           }
         }
@@ -52295,8 +52295,8 @@ var require_validate = /* @__PURE__ */ __commonJSMin(((exports) => {
     ok(cond) {
       if (!this.allErrors) this.gen.if(cond);
     }
-    setParams(obj, assign) {
-      if (assign) Object.assign(this.params, obj);
+    setParams(obj, assign2) {
+      if (assign2) Object.assign(this.params, obj);
       else this.params = obj;
     }
     block$data(valid, codeBlock, $dataValid = codegen_1.nil) {
@@ -59823,6 +59823,7 @@ var ID_PREFIX = {
   supersede: "s",
   task: "t",
   task_status: "p",
+  task_assign: "n",
   activity: "a",
   message: "m"
 };
@@ -59874,7 +59875,16 @@ function replay(events2) {
         break;
       case "task_status": {
         const task2 = tasks.get(e.task_id);
-        if (task2 && task2.status !== "done") task2.status = e.status;
+        if (task2 && task2.status !== "done") {
+          task2.status = e.status;
+          if (e.proof) task2.proof = e.proof;
+          if (e.preview) task2.preview = e.preview;
+        }
+        break;
+      }
+      case "task_assign": {
+        const task2 = tasks.get(e.task_id);
+        if (task2) task2.assignee = e.assignee;
         break;
       }
       case "activity":
@@ -60555,7 +60565,7 @@ function renderBrief(state, recent = 10) {
     out.push("## Tasks");
     for (const t of open2)
       out.push(
-        `- [${t.id}] ${t.status} \xB7 ${t.assignee ?? "unassigned"} \xB7 ${t.title}${t.acceptance ? ` (done when: ${t.acceptance})` : ""}`
+        `- [${t.id}] ${t.status} \xB7 ${t.assignee ?? "unassigned"} \xB7 ${t.title}${t.acceptance ? ` (done when: ${t.acceptance})` : ""}${t.after ? ` (after ${t.after})` : ""}`
       );
     out.push("");
   }
@@ -60629,9 +60639,11 @@ function describe2(e, decisions) {
     case "supersede":
       return `${by} replaced decision ${e.replaces} with ${e.decision_id}`;
     case "task":
-      return `${by} added task ${e.id}: ${e.title}${e.assignee ? ` (for ${e.assignee})` : ""}`;
+      return `${by} added task ${e.id}: ${e.title}${e.assignee ? ` (for ${e.assignee})` : ""}${e.after ? ` after ${e.after}` : ""}`;
     case "task_status":
-      return `${by} marked task ${e.task_id} ${e.status}`;
+      return `${by} marked task ${e.task_id} ${e.status}${e.preview ? ` (preview: ${e.preview})` : e.proof ? ` (proof: ${e.proof})` : ""}`;
+    case "task_assign":
+      return `${by} assigned task ${e.task_id} to ${e.assignee}`;
     case "message":
       return describeMessage(e);
     case "check":
@@ -60701,6 +60713,105 @@ function sharingSummary(share) {
     "Never shared: full transcripts, code, file contents, tool output, or anything that looks like a key or password.",
     off.length ? `Turned off: ${off.join(", ")}.` : "Turn any of these off with /warroom:room share prompts off (Codex: $war-room room share prompts off)."
   ].join("\n");
+}
+
+// src/coordinator.ts
+function unlocks(id, open2, seen = /* @__PURE__ */ new Set()) {
+  if (seen.has(id)) return 0;
+  seen.add(id);
+  return open2.filter((t) => t.after === id).reduce((n, t) => n + 1 + unlocks(t.id, open2, seen), 0);
+}
+function advise(state, people) {
+  const out = [];
+  for (const c of state.openConflicts) {
+    const a = state.decisions.get(c.decision_a);
+    const b = state.decisions.get(c.decision_b);
+    const area = (a?.area ?? b?.area ?? "").toLowerCase();
+    const decider = state.owners.get(area)?.person ?? a?.author;
+    out.push({
+      kind: "conflict",
+      to: decider,
+      ref: c.id,
+      text: `${decider ?? "The team"} should choose between "${a?.text ?? c.decision_a}" (${a ? who(a) : "?"}) and "${b?.text ?? c.decision_b}" (${b ? who(b) : "?"}): ${c.reason} Pause edits on both sides until ${c.id} is resolved.`
+    });
+  }
+  for (const b of state.openBlockers)
+    out.push({
+      kind: "blocker",
+      to: b.author,
+      ref: b.id,
+      text: `${b.author} is blocked: ${b.text}. Clear it before new work in ${b.area ?? "that area"}.`
+    });
+  const tasks = [...state.tasks.values()];
+  const open2 = tasks.filter((t) => t.status !== "done");
+  const isDone = (id) => state.tasks.get(id)?.status === "done";
+  const ready = open2.filter((t) => !t.after || isDone(t.after) || !state.tasks.has(t.after));
+  for (const t of open2.filter((t2) => !ready.includes(t2))) {
+    const first = t.after ? state.tasks.get(t.after) : void 0;
+    out.push({
+      kind: "order",
+      to: t.assignee,
+      ref: t.id,
+      text: `"${t.title}" waits for "${first?.title ?? t.after ?? "?"}"${first?.assignee ? ` (${first.assignee})` : ""}; don't start it yet.`
+    });
+  }
+  const load = new Map(people.map((p) => [p, open2.filter((t) => t.assignee === p).length]));
+  const unassigned = ready.filter((t) => !t.assignee).sort((a, b) => unlocks(b.id, open2) - unlocks(a.id, open2) || a.ts.localeCompare(b.ts));
+  for (const t of unassigned) {
+    const [person] = [...load].sort((a, b) => a[1] - b[1] || a[0].localeCompare(b[0]));
+    if (!person) break;
+    load.set(person[0], person[1] + 1);
+    const n = unlocks(t.id, open2);
+    out.push({
+      kind: "assign",
+      to: person[0],
+      ref: t.id,
+      text: `Give "${t.title}" to ${person[0]} (least on their plate${n ? `; it unlocks ${n} more task${n === 1 ? "" : "s"}` : ""}).${t.acceptance ? ` Done when ${t.acceptance}.` : ""}`
+    });
+  }
+  for (const t of tasks.filter((t2) => t2.status === "done" && !t2.proof && t2.acceptance))
+    out.push({
+      kind: "proof",
+      to: t.assignee,
+      ref: t.id,
+      text: `"${t.title}" is marked done without proof. Ask ${t.assignee ?? "whoever finished it"} how they checked: ${t.acceptance}.`
+    });
+  if (!tasks.length)
+    out.push({
+      kind: "start",
+      text: state.goal ? `No tasks yet. Split "${state.goal.text}" into a few tasks, each with an owner and a check anyone can run.` : "No goal or tasks yet. Set a one-line goal, then split it into tasks with owners."
+    });
+  return out;
+}
+function renderAdvice(advice) {
+  if (!advice.length) return "Nothing to coordinate: no conflicts, blockers, unassigned or unproven tasks.";
+  return ["Coordinator's advice (suggestions; people decide):", ...advice.map((a) => `- ${a.text}`)].join("\n");
+}
+
+// src/previews.ts
+var PR = /^https:\/\/github\.com\/([\w.-]+)\/([\w.-]+)\/pull\/([1-9]\d*)\/?$/;
+var isPullRequest = (url2) => PR.test(url2.trim());
+async function resolvePreview(pr, get = fetch) {
+  const match = PR.exec(pr.trim());
+  if (!match) throw new Error("Not a GitHub pull request link.");
+  const [, owner2, repo, number3] = match;
+  const json = async (path4) => {
+    const res = await get(`https://api.github.com/repos/${owner2 ?? ""}/${repo ?? ""}${path4}`, {
+      headers: { accept: "application/vnd.github+json", "user-agent": "warroom-ai" },
+      redirect: "error",
+      signal: AbortSignal.timeout(5e3)
+    });
+    if (!res.ok) throw new Error(`GitHub answered ${String(res.status)}.`);
+    return res.json();
+  };
+  const { head } = object({ head: object({ sha: string2().regex(/^[a-f0-9]{40}$/) }) }).parse(await json(`/pulls/${number3 ?? ""}`));
+  const deployments = array(object({ id: number2(), sha: string2(), environment: string2() })).parse(await json(`/deployments?sha=${head.sha}&per_page=20`));
+  const deployment = deployments.find((d) => d.sha === head.sha && /preview/i.test(d.environment));
+  if (!deployment) return { state: "no preview deployment yet", sha: head.sha };
+  const [status2] = array(object({ state: string2(), environment_url: string2().nullish() })).parse(await json(`/deployments/${String(deployment.id)}/statuses?per_page=1`));
+  if (status2?.state === "success" && status2.environment_url?.startsWith("https://"))
+    return { state: "ready", sha: head.sha, url: new URL(status2.environment_url).href };
+  return { state: `preview ${status2?.state ?? "pending"}`, sha: head.sha };
 }
 
 // src/tools.ts
@@ -60804,24 +60915,86 @@ function goal(root, text2) {
   return `Goal set by ${who(g)}: ${g.text}`;
 }
 function brief(root) {
-  return renderBrief(loadState(root));
+  const events2 = readEvents(root);
+  const state = replay(events2);
+  const advice = advise(state, [...new Set(roster(events2).values())]);
+  return [
+    renderBrief(state),
+    ...advice.length ? ["", "## Next (coordinator)", ...advice.map((a) => `- ${a.text}`)] : []
+  ].join("\n");
 }
-function task(root, title, assignee, acceptance) {
+function task(root, title, assignee, acceptance, after) {
+  if (after && !loadState(root).tasks.has(after)) return `No task ${after} to wait for. The brief lists task ids.`;
   const t = append(root, {
     type: "task",
     title,
     ...assignee ? { assignee } : {},
-    ...acceptance ? { acceptance } : {}
+    ...acceptance ? { acceptance } : {},
+    ...after ? { after } : {}
   });
-  return `Task ${t.id} added by ${who(t)}: ${t.title}${t.assignee ? ` (for ${t.assignee})` : ""}`;
+  return `Task ${t.id} added by ${who(t)}: ${t.title}${t.assignee ? ` (for ${t.assignee})` : ""}${t.after ? `, after ${t.after}` : ""}`;
 }
-function taskStatus(root, taskId, status2) {
+function taskStatus(root, taskId, status2, proof) {
   const t = loadState(root).tasks.get(taskId);
   if (!t) return `No task ${taskId}. The brief lists task ids.`;
   if (t.status === "done") return `Task ${taskId} is already done.`;
   if (t.status === status2) return `Task ${taskId} is already ${status2}.`;
-  append(root, { type: "task_status", task_id: taskId, status: status2 });
-  return `Task ${taskId} is now ${status2}: ${t.title}`;
+  const clean = proof?.trim() ? scrub(proof.trim()).slice(0, 300) : void 0;
+  append(root, { type: "task_status", task_id: taskId, status: status2, ...clean ? { proof: clean } : {} });
+  return `Task ${taskId} is now ${status2}: ${t.title}${clean ? ` (proof: ${clean})` : ""}`;
+}
+function assign(root, taskId, person) {
+  const t = loadState(root).tasks.get(taskId);
+  if (!t) return `No task ${taskId}. The brief lists task ids.`;
+  if (t.status === "done") return `Task ${taskId} is already done.`;
+  append(root, { type: "task_assign", task_id: taskId, assignee: person.trim() });
+  return `Task ${taskId} is now ${person.trim()}'s: ${t.title}`;
+}
+async function handoff2(root, taskId, pr, find = resolvePreview) {
+  const t = loadState(root).tasks.get(taskId);
+  if (!t) return `No task ${taskId}. The brief lists task ids.`;
+  if (t.status === "done") return `Task ${taskId} is already done.`;
+  if (!isPullRequest(pr)) return "Give the pull request's GitHub link, such as https://github.com/owner/repo/pull/12.";
+  let preview;
+  try {
+    preview = await find(pr.trim());
+  } catch (err) {
+    preview = { state: `couldn't check the preview (${errorText2(err)})` };
+  }
+  append(root, {
+    type: "task_status",
+    task_id: taskId,
+    status: "done",
+    proof: pr.trim(),
+    ...preview.url ? { preview: preview.url } : {}
+  });
+  return [
+    `Task ${taskId} is done: ${t.title}`,
+    `Pull request: ${pr.trim()}`,
+    preview.url ? `Preview: ${preview.url}` : `Preview: ${preview.state}.`,
+    t.acceptance ? `Teammates can check it against: ${t.acceptance}` : ""
+  ].filter(Boolean).join("\n");
+}
+function coordinate(root, c, notify = false) {
+  const events2 = readEvents(root);
+  const advice = advise(replay(events2), [...new Set(roster(events2).values())]);
+  const out = [renderAdvice(advice)];
+  if (notify) {
+    const sent = [];
+    for (const a of advice) {
+      if (!a.to) continue;
+      const kind = a.kind === "conflict" ? "conflict" : a.kind === "assign" ? "proposal" : "heads_up";
+      const body = prepare(readEvents(root), c.member, { to: a.to, kind, text: `Coordinator: ${a.text}` });
+      if ("error" in body) continue;
+      append(root, body);
+      sent.push(body.to_name);
+    }
+    out.push(
+      "",
+      sent.length ? `Sent to ${[...new Set(sent)].join(", ")}.` : "Nothing new to send (already sent, or it's all for you)."
+    );
+  }
+  return out.join("\n");
 }
 var joinLine = (code) => `Teammates join with:  /warroom:join ${code}   (Codex: $war-room join ${code})`;
 var watchLine = (code) => `Watch the room live: https://warroom-ai-flax.vercel.app/r/${code}`;
@@ -60916,7 +61089,7 @@ function inbox2(root, c, now = Date.now()) {
 }
 
 // src/server.ts
-var VERSION4 = "2.1.0";
+var VERSION4 = "2.2.0";
 var text = (t) => ({ content: [{ type: "text", text: t }] });
 async function inRoom(run) {
   const root = repoRoot();
@@ -61087,18 +61260,49 @@ function makeServer() {
       inputSchema: object({
         title: label.max(200),
         assignee: string2().max(60).optional(),
-        acceptance: string2().max(300).optional().describe("How anyone can tell it's done")
+        acceptance: string2().max(300).optional().describe("How anyone can tell it's done"),
+        after: string2().optional().describe("The id of a task that must be done first")
       })
     },
-    ({ title, assignee, acceptance }) => inRoom((root) => task(root, title, assignee, acceptance))
+    ({ title, assignee, acceptance, after }) => inRoom((root) => task(root, title, assignee, acceptance, after))
   );
   server.registerTool(
     "task_status",
     {
-      description: "Mark a task active when you start it, or done after verifying its acceptance criterion.",
-      inputSchema: object({ id: string2(), status: _enum(["todo", "active", "done"]) })
+      description: "Mark a task active when you start it, or done after verifying its acceptance criterion. For done, say how you checked in proof. If the work is in a pull request, use handoff instead.",
+      inputSchema: object({
+        id: string2(),
+        status: _enum(["todo", "active", "done"]),
+        proof: string2().max(300).optional().describe("How you checked it: a URL, a test command and its result")
+      })
     },
-    ({ id, status: status2 }) => inRoom((root) => taskStatus(root, id, status2))
+    ({ id, status: status2, proof }) => inRoom((root) => taskStatus(root, id, status2, proof))
+  );
+  server.registerTool(
+    "assign",
+    {
+      description: "Give a task to a person (for example after the coordinator suggests it and the user agrees).",
+      inputSchema: object({ id: string2(), person: label.max(60) })
+    },
+    ({ id, person }) => inRoom((root) => assign(root, id, person))
+  );
+  server.registerTool(
+    "handoff",
+    {
+      description: "Finish a task with its GitHub pull request. War Room looks up the PR's preview deployment and gives the room the link, so teammates can check the work.",
+      inputSchema: object({ id: string2(), pr: string2().describe("The pull request's GitHub link") })
+    },
+    ({ id, pr }) => inRoom((root) => handoff2(root, id, pr))
+  );
+  server.registerTool(
+    "coordinate",
+    {
+      description: "Ask the room's coordinator what should happen next: who settles each conflict, which blockers to clear, which tasks wait on others, who should take unassigned tasks, and which done tasks lack proof. It never changes anything; with notify, each suggestion is sent to the person it's for.",
+      inputSchema: object({
+        notify: boolean2().optional().describe("Send each suggestion to the person it's for. Only when the user asks.")
+      })
+    },
+    ({ notify }) => inRoom((root, c) => coordinate(root, c, notify))
   );
   server.registerTool(
     "send",

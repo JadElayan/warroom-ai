@@ -8,7 +8,7 @@ import { CHANNEL_INSTRUCTIONS, startLive } from "./live.ts";
 import * as room from "./room.ts";
 import * as tools from "./tools.ts";
 
-export const VERSION = "2.1.0";
+export const VERSION = "2.2.0";
 
 type Result = { content: { type: "text"; text: string }[] };
 const text = (t: string): Result => ({ content: [{ type: "text", text: t }] });
@@ -220,18 +220,58 @@ function makeServer(): McpServer {
         title: label.max(200),
         assignee: z.string().max(60).optional(),
         acceptance: z.string().max(300).optional().describe("How anyone can tell it's done"),
+        after: z.string().optional().describe("The id of a task that must be done first"),
       }),
     },
-    ({ title, assignee, acceptance }) => inRoom((root) => tools.task(root, title, assignee, acceptance)),
+    ({ title, assignee, acceptance, after }) => inRoom((root) => tools.task(root, title, assignee, acceptance, after)),
   );
 
   server.registerTool(
     "task_status",
     {
-      description: "Mark a task active when you start it, or done after verifying its acceptance criterion.",
-      inputSchema: z.object({ id: z.string(), status: z.enum(["todo", "active", "done"]) }),
+      description:
+        "Mark a task active when you start it, or done after verifying its acceptance criterion. For done, say how you checked in proof. If the work is in a pull request, use handoff instead.",
+      inputSchema: z.object({
+        id: z.string(),
+        status: z.enum(["todo", "active", "done"]),
+        proof: z.string().max(300).optional().describe("How you checked it: a URL, a test command and its result"),
+      }),
     },
-    ({ id, status }) => inRoom((root) => tools.taskStatus(root, id, status)),
+    ({ id, status, proof }) => inRoom((root) => tools.taskStatus(root, id, status, proof)),
+  );
+
+  server.registerTool(
+    "assign",
+    {
+      description: "Give a task to a person (for example after the coordinator suggests it and the user agrees).",
+      inputSchema: z.object({ id: z.string(), person: label.max(60) }),
+    },
+    ({ id, person }) => inRoom((root) => tools.assign(root, id, person)),
+  );
+
+  server.registerTool(
+    "handoff",
+    {
+      description:
+        "Finish a task with its GitHub pull request. War Room looks up the PR's preview deployment and gives the room the link, so teammates can check the work.",
+      inputSchema: z.object({ id: z.string(), pr: z.string().describe("The pull request's GitHub link") }),
+    },
+    ({ id, pr }) => inRoom((root) => tools.handoff(root, id, pr)),
+  );
+
+  server.registerTool(
+    "coordinate",
+    {
+      description:
+        "Ask the room's coordinator what should happen next: who settles each conflict, which blockers to clear, which tasks wait on others, who should take unassigned tasks, and which done tasks lack proof. It never changes anything; with notify, each suggestion is sent to the person it's for.",
+      inputSchema: z.object({
+        notify: z
+          .boolean()
+          .optional()
+          .describe("Send each suggestion to the person it's for. Only when the user asks."),
+      }),
+    },
+    ({ notify }) => inRoom((root, c) => tools.coordinate(root, c, notify)),
   );
 
   server.registerTool(

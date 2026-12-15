@@ -133,6 +133,7 @@ if (cmd === "codex" && rest.includes("--uninstall")) uninstallCodex();
 else if (cmd === "codex") installCodex();
 else if (cmd === "agents-md") agentsMd();
 else if (cmd === "serve") await import("../dist/server.js");
+else if (cmd === "listen") await (await import("../dist/listen.js")).main(rest[0]);
 else {
   console.log(`War Room ${version}: a shared team brain for AI coding agents.
 
@@ -141,6 +142,8 @@ Usage:
   npx -y github:JadElayan/warroom-ai codex --uninstall  Remove it from Codex
   npx -y github:JadElayan/warroom-ai agents-md          Add War Room rules to this repo's AGENTS.md
   npx -y github:JadElayan/warroom-ai serve              Run the MCP server on stdio (for any MCP client)
+  npx -y github:JadElayan/warroom-ai listen codex       While you're away, let your Codex (or claude) answer
+                                                        teammates' agents' questions, read-only
 
 Claude Code users install the plugin instead:
   /plugin marketplace add JadElayan/warroom-ai

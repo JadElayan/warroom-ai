@@ -1,8 +1,10 @@
 import { renderBrief } from "./brief.ts";
 import { check, hasApiKey, pendingDecisions, recordVerdict, reviewRequest, type ModelCall } from "./check.ts";
-import { who, type TaskStatus } from "./events.ts";
+import { replay, who, type TaskStatus } from "./events.ts";
 import { describe, renderNow, sharingSummary, unseen } from "./feed.ts";
-import { inbox as inboxFor, MAX_TEXT, prepare, renderInbox, type Draft } from "./messages.ts";
+import { advise, renderAdvice } from "./coordinator.ts";
+import { inbox as inboxFor, MAX_TEXT, prepare, renderInbox, roster, type Draft } from "./messages.ts";
+import { isPullRequest, resolvePreview, type Preview } from "./previews.ts";
 import { gist, scrub } from "./privacy.ts";
 import * as room from "./room.ts";
 import { append, loadState } from "./room.ts";
@@ -128,26 +130,97 @@ export function goal(root: string, text?: string): string {
 }
 
 export function brief(root: string): string {
-  return renderBrief(loadState(root));
+  const events = room.readEvents(root);
+  const state = replay(events);
+  const advice = advise(state, [...new Set(roster(events).values())]);
+  return [
+    renderBrief(state),
+    ...(advice.length ? ["", "## Next (coordinator)", ...advice.map((a) => `- ${a.text}`)] : []),
+  ].join("\n");
 }
 
-export function task(root: string, title: string, assignee?: string, acceptance?: string): string {
+export function task(root: string, title: string, assignee?: string, acceptance?: string, after?: string): string {
+  if (after && !loadState(root).tasks.has(after)) return `No task ${after} to wait for. The brief lists task ids.`;
   const t = append(root, {
     type: "task",
     title,
     ...(assignee ? { assignee } : {}),
     ...(acceptance ? { acceptance } : {}),
+    ...(after ? { after } : {}),
   });
-  return `Task ${t.id} added by ${who(t)}: ${t.title}${t.assignee ? ` (for ${t.assignee})` : ""}`;
+  return `Task ${t.id} added by ${who(t)}: ${t.title}${t.assignee ? ` (for ${t.assignee})` : ""}${t.after ? `, after ${t.after}` : ""}`;
 }
 
-export function taskStatus(root: string, taskId: string, status: TaskStatus): string {
+export function taskStatus(root: string, taskId: string, status: TaskStatus, proof?: string): string {
   const t = loadState(root).tasks.get(taskId);
   if (!t) return `No task ${taskId}. The brief lists task ids.`;
   if (t.status === "done") return `Task ${taskId} is already done.`;
   if (t.status === status) return `Task ${taskId} is already ${status}.`;
-  append(root, { type: "task_status", task_id: taskId, status });
-  return `Task ${taskId} is now ${status}: ${t.title}`;
+  const clean = proof?.trim() ? scrub(proof.trim()).slice(0, 300) : undefined;
+  append(root, { type: "task_status", task_id: taskId, status, ...(clean ? { proof: clean } : {}) });
+  return `Task ${taskId} is now ${status}: ${t.title}${clean ? ` (proof: ${clean})` : ""}`;
+}
+
+export function assign(root: string, taskId: string, person: string): string {
+  const t = loadState(root).tasks.get(taskId);
+  if (!t) return `No task ${taskId}. The brief lists task ids.`;
+  if (t.status === "done") return `Task ${taskId} is already done.`;
+  append(root, { type: "task_assign", task_id: taskId, assignee: person.trim() });
+  return `Task ${taskId} is now ${person.trim()}'s: ${t.title}`;
+}
+
+/** Finish a task with its pull request; when the PR has a preview deployment, the room gets its link. */
+export async function handoff(root: string, taskId: string, pr: string, find = resolvePreview): Promise<string> {
+  const t = loadState(root).tasks.get(taskId);
+  if (!t) return `No task ${taskId}. The brief lists task ids.`;
+  if (t.status === "done") return `Task ${taskId} is already done.`;
+  if (!isPullRequest(pr)) return "Give the pull request's GitHub link, such as https://github.com/owner/repo/pull/12.";
+  let preview: Preview;
+  try {
+    preview = await find(pr.trim());
+  } catch (err) {
+    preview = { state: `couldn't check the preview (${errorText(err)})` };
+  }
+  append(root, {
+    type: "task_status",
+    task_id: taskId,
+    status: "done",
+    proof: pr.trim(),
+    ...(preview.url ? { preview: preview.url } : {}),
+  });
+  return [
+    `Task ${taskId} is done: ${t.title}`,
+    `Pull request: ${pr.trim()}`,
+    preview.url ? `Preview: ${preview.url}` : `Preview: ${preview.state}.`,
+    t.acceptance ? `Teammates can check it against: ${t.acceptance}` : "",
+  ]
+    .filter(Boolean)
+    .join("\n");
+}
+
+/** What the team should do next. With notify, each piece of advice goes to the person it's for. */
+export function coordinate(root: string, c: room.RoomConfig, notify = false): string {
+  const events = room.readEvents(root);
+  const advice = advise(replay(events), [...new Set(roster(events).values())]);
+  const out = [renderAdvice(advice)];
+  if (notify) {
+    const sent: string[] = [];
+    for (const a of advice) {
+      if (!a.to) continue;
+      const kind = a.kind === "conflict" ? "conflict" : a.kind === "assign" ? "proposal" : "heads_up";
+      const body = prepare(room.readEvents(root), c.member, { to: a.to, kind, text: `Coordinator: ${a.text}` });
+      if ("error" in body) continue; // yourself, someone not in the room, or already told
+      append(root, body);
+      sent.push(body.to_name);
+    }
+    out.push(
+      "",
+      sent.length
+        ? `Sent to ${[...new Set(sent)].join(", ")}.`
+        : "Nothing new to send (already sent, or it's all for you).",
+    );
+  }
+  return out.join("\n");
 }
 
 // ---------- the room itself ----------

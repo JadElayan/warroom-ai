@@ -31,7 +31,7 @@ Don't log routine implementation details (variable names, refactors, bug fixes) 
 
 ## Tasks
 
-When the user asks to plan or split work, read the brief, turn their goal into tasks with an assignee and an observable acceptance criterion, and add each with `task`. Ask for missing assignments. Before starting a task, mark it `active` with `task_status`; verify its criterion before marking it `done`. Report blockers with `blocked`.
+When the user asks to plan or split work, read the brief, turn their goal into tasks with an assignee and an observable acceptance criterion, and add each with `task` (set `after` when one task has to wait for another). For missing assignments, call `coordinate` and offer its suggestions; apply the ones the user accepts with `assign`. Before starting a task, mark it `active` with `task_status`. When it's done, mark it `done` with `proof` saying how you checked the criterion, or, if the work is in a pull request, call `handoff` with the PR link instead. Report blockers with `blocked`. Follow the brief's "Next (coordinator)" advice that concerns your user, and mention it to them.
 
 ## Live updates
 
