@@ -2,12 +2,8 @@
 // Keeps a room's members and events fresh in the browser by polling Supabase (the same RPCs the plugin uses).
 import { useEffect, useState } from "react";
 import type { Stored } from "../../src/events.ts";
-import { getRoom, HOSTED, pullEvents, RoomError, type Backend, type RoomInfo } from "../../src/supabase.ts";
-
-// The hosted project unless this deployment points at its own (self-hosting).
-const url = process.env.NEXT_PUBLIC_WARROOM_SUPABASE_URL;
-const key = process.env.NEXT_PUBLIC_WARROOM_SUPABASE_KEY;
-const backend: Backend = url && key ? { url, key } : HOSTED;
+import { getRoom, pullEvents, RoomError, type RoomInfo } from "../../src/supabase.ts";
+import { backend } from "./backend";
 
 export type RoomFeed =
   | { state: "loading" }

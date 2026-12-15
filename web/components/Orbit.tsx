@@ -1,3 +1,5 @@
+import type { CSSProperties } from "react";
+import { ORBIT } from "../lib/motion";
 import { since, type Seat } from "../lib/seats";
 import { Mark } from "./Mark";
 
@@ -23,8 +25,11 @@ const at = (deg: number) => {
 
 export type OrbitSeat = Seat & { hold?: string };
 
+const after = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
+
 function status(seat: OrbitSeat, now: number): string {
   if (seat.hold) return `On hold, waiting for ${seat.hold}`;
+  if (seat.viewer) return seat.active ? "Watching" : "Viewer, away";
   if (seat.active) return seat.working ?? "Connected";
   return seat.last ? `Offline for ${since(seat.last, now)}` : "Not connected yet";
 }
@@ -56,18 +61,31 @@ export function Orbit({ seats, alert, now }: { seats: OrbitSeat[]; alert: boolea
         <svg viewBox={`0 0 ${W} ${H}`} aria-hidden className="absolute inset-0 size-full">
           <circle cx={CX} cy={CY} r={R} fill="none" className="stroke-line-2" />
           <circle cx={CX} cy={CY} r={R * 0.5} fill="none" className="stroke-line" />
-          <line x1={CX} y1={CY} x2={CX} y2={CY + R} className="stroke-fg" strokeWidth="1.5" />
-          <line x1={CX} y1={CY + R} x2={CX} y2={H} className="stroke-fg max-sm:hidden" strokeWidth="1.5" />
-          {placed.map(({ seat, x, y }) => (
-            <line
+          {/* The line leaves the mark downwards, on to the first step of the work line below. */}
+          <path
+            d={`M${CX} ${CY}V${H}`}
+            pathLength={1}
+            style={after(ORBIT.trunk)}
+            className="animate-draw-path stroke-fg max-sm:hidden"
+            strokeWidth="1.5"
+          />
+          <path
+            d={`M${CX} ${CY}V${CY + R}`}
+            pathLength={1}
+            style={after(ORBIT.trunk)}
+            className="animate-draw-path stroke-fg sm:hidden"
+            strokeWidth="1.5"
+          />
+          {placed.map(({ seat, x, y }, i) => (
+            <path
               key={seat.id}
-              x1={CX}
-              y1={CY}
-              x2={x}
-              y2={y}
+              d={`M${CX} ${CY}L${x} ${y}`}
+              pathLength={1}
+              style={after(ORBIT.spoke + i * ORBIT.spokeGap)}
               strokeWidth="1.5"
-              strokeDasharray={seat.active ? undefined : "3 5"}
-              className={seat.hold ? "stroke-alert" : seat.active ? "stroke-muted" : "stroke-dim"}
+              // A dashed line can't also use its dashes to draw itself, so it fades in instead.
+              strokeDasharray={seat.active ? undefined : "0.017 0.029"}
+              className={`${seat.active ? "animate-draw-path" : "animate-fade"} ${seat.hold ? "stroke-alert" : seat.active ? "stroke-muted" : "stroke-dim"}`}
             />
           ))}
         </svg>
@@ -78,7 +96,7 @@ export function Orbit({ seats, alert, now }: { seats: OrbitSeat[]; alert: boolea
           <Mark className="size-12 text-fg sm:size-16" alert={alert} />
         </div>
         <ul>
-          {placed.map(({ seat, side, x, y }) => {
+          {placed.map(({ seat, side, x, y }, i) => {
             const tone = seat.hold
               ? "border-alert text-fg"
               : seat.active
@@ -92,7 +110,8 @@ export function Orbit({ seats, alert, now }: { seats: OrbitSeat[]; alert: boolea
               >
                 <span
                   aria-hidden
-                  className={`flex size-11 flex-none items-center justify-center rounded-full border-2 bg-bg font-head text-lg font-bold sm:size-14 sm:text-xl ${tone} ${seat.active ? "" : "border-dashed"}`}
+                  style={after(ORBIT.node + i * ORBIT.spokeGap)}
+                  className={`animate-pop flex size-11 flex-none items-center justify-center rounded-full bg-bg font-head text-lg font-bold sm:size-14 sm:text-xl ${tone} ${seat.viewer ? "border-[1.5px] border-dotted" : seat.active ? "border-2" : "border-2 border-dashed"}`}
                 >
                   {seat.name.slice(0, 1).toUpperCase()}
                 </span>

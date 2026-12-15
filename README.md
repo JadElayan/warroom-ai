@@ -51,7 +51,9 @@ On Windows PowerShell, use `npx.cmd` instead of `npx`: the default execution pol
 | Claude Code | `/warroom:create Demo app` | `/warroom:join K7Q2XM`  |
 | Codex       | `$war-room create`         | `$war-room join K7Q2XM` |
 
-That's it. Anyone can watch the room live in a browser at `https://warroom-ai-flax.vercel.app/r/K7Q2XM` (with your code): the **Workflow** tab shows who is connected and what their agent is doing, then the work as numbered steps down one line (finished, in progress, up next) ending at the goal; the **Plan & feed** tab has open conflicts, tasks, decisions and the feed. From then on every agent sees what the others are working on, which files they're editing, and every decision, and clashing decisions are flagged as they happen.
+Or send teammates the join link `https://warroom-ai-flax.vercel.app/r/K7Q2XM/join` (with your code): it asks their name and gives them the command to paste, with the code and name filled in. Someone without a coding agent (a PM, a judge) can join there as a viewer: they show up on the circle and watch.
+
+That's it. Anyone can watch the room live in a browser at `https://warroom-ai-flax.vercel.app/r/K7Q2XM` (with your code), or see a sample room at `/demo`: the **Workflow** tab shows who is connected and what their agent is doing, then the work as numbered steps down one line (finished, in progress, up next) ending at the goal; the **Plan & feed** tab has open conflicts, tasks, decisions and the feed. From then on every agent sees what the others are working on, which files they're editing, and every decision, and clashing decisions are flagged as they happen.
 
 Everything runs on free tiers: rooms live in a free Supabase project, and conflict checks run inside each teammate's own agent, so nobody needs an `ANTHROPIC_API_KEY` (it's optional, for a server-side check).
 
@@ -60,7 +62,7 @@ Everything runs on free tiers: rooms live in a free Supabase project, and confli
 | Command                                      | What it does                                                                                    |
 | -------------------------------------------- | ----------------------------------------------------------------------------------------------- |
 | `/warroom:create [name]`                     | Create a room and get its 6-character code. You become its host                                 |
-| `/warroom:join <CODE>`                       | Join a teammate's room. You get its whole history                                               |
+| `/warroom:join <CODE> [name]`                | Join a teammate's room, under a name if you give one. You get its whole history                 |
 | `/warroom:room`                              | Who's on what right now, the recent feed, and exactly what you share                            |
 | `/warroom:room share prompts off`            | Stop sharing prompt gists (also `replies`, `files`)                                             |
 | `/warroom:leave`                             | Leave the room on this checkout. The room keeps its history                                     |
@@ -78,7 +80,7 @@ Everything runs on free tiers: rooms live in a free Supabase project, and confli
 
 In Codex the same commands are `$war-room <command>`. You rarely need to type them: the `war-room` skill tells your agent to log choices you state ("make the signup button green"), check them, share a one-line status when it starts a task, and stop on conflicts.
 
-Your name in the room is your `git config user.name` (then your git email, then your computer's account name), set when you join.
+Your name in the room is the one you give when you join (`/warroom:join K7Q2XM Sam`), or else your `git config user.name` (then your git email, then your computer's account name).
 
 ## Live updates
 

@@ -41,13 +41,75 @@
   }
 }
 
-/* New work on the line fades in (off for reduced motion, above). */
-@keyframes rise {
+/*
+ * The Workflow's opening: the line draws down from the mark, branches out at each step, and the work
+ * appears beside it. Each element waits for --d (set per step), so the drawing runs top to bottom.
+ * Only transform and opacity animate, so it stays smooth.
+ */
+@keyframes draw-y {
   from {
-    opacity: 0;
-    transform: translateY(6px);
+    transform: scaleY(0);
   }
 }
-@utility animate-rise {
-  animation: rise 400ms ease-out both;
+@keyframes draw-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+@keyframes slide-l {
+  from {
+    opacity: 0;
+    transform: translateX(16px) scale(0.98);
+  }
+}
+@keyframes slide-r {
+  from {
+    opacity: 0;
+    transform: translateX(-16px) scale(0.98);
+  }
+}
+@keyframes draw-path {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@utility animate-draw-y {
+  transform-origin: top;
+  /* Linear, so the halves of the line above and below each step join into one steady stroke. */
+  animation: draw-y var(--dur, 320ms) linear var(--d, 0ms) both;
+}
+@utility animate-draw-x-l {
+  transform-origin: right;
+  animation: draw-x 300ms cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0ms) both;
+}
+@utility animate-draw-x-r {
+  transform-origin: left;
+  animation: draw-x 300ms cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0ms) both;
+}
+@utility animate-pop {
+  animation: pop 360ms cubic-bezier(0.34, 1.4, 0.64, 1) var(--d, 0ms) both;
+}
+@utility animate-slide-l {
+  animation: slide-l 520ms cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0ms) both;
+}
+@utility animate-slide-r {
+  animation: slide-r 520ms cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0ms) both;
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+@utility animate-fade {
+  animation: fade 500ms ease-out var(--d, 0ms) both;
+}
+@utility animate-draw-path {
+  stroke-dasharray: 1;
+  animation: draw-path 600ms cubic-bezier(0.33, 0, 0.2, 1) var(--d, 0ms) both;
 }
