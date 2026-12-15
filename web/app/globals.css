@@ -41,13 +41,98 @@
   }
 }
 
-/* New work on the line fades in (off for reduced motion, above). */
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
+/*
+ * The Workflow tab draws itself: the circle, then the line down from its center, and on each step the
+ * line reaches the number, branches out, and the bubble appears. --d is the step's start; reduced motion
+ * (above) turns it all off and everything simply shows.
+ */
+@layer components {
+  .wf-fade {
+    animation: wf-fade 600ms var(--wf-ease) var(--d, 0ms) both;
+  }
+  .wf-pop {
+    animation: wf-pop 450ms var(--wf-spring) var(--d, 0ms) both;
+  }
+  .wf-draw {
+    stroke-dasharray: 1;
+    animation: wf-draw 500ms var(--wf-ease) var(--d, 0ms) both;
+  }
+  .wf-seg-in {
+    transform-origin: top;
+    animation: wf-draw-y 300ms linear var(--d, 0ms) both;
+  }
+  .wf-node {
+    animation: wf-pop 400ms var(--wf-spring) calc(var(--d, 0ms) + 220ms) both;
+  }
+  .wf-seg-out {
+    transform-origin: top;
+    animation: wf-draw-y 260ms linear calc(var(--d, 0ms) + 380ms) both;
+  }
+  .wf-stub-l {
+    transform-origin: right;
+    animation: wf-draw-x 300ms var(--wf-ease) calc(var(--d, 0ms) + 380ms) both;
+  }
+  .wf-stub-r {
+    transform-origin: left;
+    animation: wf-draw-x 300ms var(--wf-ease) calc(var(--d, 0ms) + 380ms) both;
+  }
+  .wf-bubble-l,
+  .wf-bubble-r {
+    animation: wf-from-left 550ms var(--wf-ease) calc(var(--d, 0ms) + 560ms) both;
+  }
+  @media (min-width: 40rem) {
+    .wf-bubble-l {
+      animation-name: wf-from-right;
+    }
+  }
+  /* Not scrolled into view yet: hold everything at its start. */
+  .wf-wait,
+  .wf-wait * {
+    animation-play-state: paused;
   }
 }
-@utility animate-rise {
-  animation: rise 400ms ease-out both;
+
+:root {
+  --wf-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --wf-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+@keyframes wf-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes wf-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+@keyframes wf-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes wf-draw-y {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes wf-draw-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+/* A bubble comes out of the line: from its left when it sits right of the line, and the other way. */
+@keyframes wf-from-left {
+  from {
+    opacity: 0;
+    transform: translateX(-20px) scale(0.97);
+  }
+}
+@keyframes wf-from-right {
+  from {
+    opacity: 0;
+    transform: translateX(20px) scale(0.97);
+  }
 }

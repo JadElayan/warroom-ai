@@ -88,6 +88,9 @@ export default function Home() {
           <a href="#open" className="hover:text-fg max-sm:hidden">
             Open a room
           </a>
+          <Link href="/demo" className="hover:text-fg">
+            Demo
+          </Link>
           <a href={REPO} className={btn}>
             GitHub
           </a>

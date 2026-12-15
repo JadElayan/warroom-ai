@@ -1,5 +1,7 @@
+import type { CSSProperties } from "react";
 import { since, type Seat } from "../lib/seats";
 import { Mark } from "./Mark";
+import { LINE_START_MS } from "./WorkLine";
 
 // Drawing space: the mark at the center, members on a ring. The bottom of the ring stays clear, because
 // the work line leaves the center there.
@@ -21,6 +23,9 @@ const at = (deg: number) => {
   return { x: CX + R * Math.sin(rad), y: CY - R * Math.cos(rad) };
 };
 
+/** Start an opening animation `ms` after the page draws. */
+const after = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
+
 export type OrbitSeat = Seat & { hold?: string };
 
 function status(seat: OrbitSeat, now: number): string {
@@ -29,9 +34,19 @@ function status(seat: OrbitSeat, now: number): string {
   return seat.last ? `Offline for ${since(seat.last, now)}` : "Not connected yet";
 }
 
-function Label({ seat, now, className = "" }: { seat: OrbitSeat; now: number; className?: string }) {
+function Label({
+  seat,
+  now,
+  className = "",
+  style,
+}: {
+  seat: OrbitSeat;
+  now: number;
+  className?: string;
+  style?: CSSProperties;
+}) {
   return (
-    <span className={`flex flex-col ${className}`}>
+    <span style={style} className={`flex flex-col ${className}`}>
       <span className={`text-sm font-semibold ${seat.active ? "text-fg" : "text-muted"}`}>
         {seat.name}
         {seat.agents.length > 0 && `, ${seat.agents.join(" · ")}`}
@@ -54,20 +69,41 @@ export function Orbit({ seats, alert, now }: { seats: OrbitSeat[]; alert: boolea
     <section aria-label="Who is connected">
       <div className="relative mx-auto aspect-[6/5] w-full max-w-[640px]">
         <svg viewBox={`0 0 ${W} ${H}`} aria-hidden className="absolute inset-0 size-full">
-          <circle cx={CX} cy={CY} r={R} fill="none" className="stroke-line-2" />
-          <circle cx={CX} cy={CY} r={R * 0.5} fill="none" className="stroke-line" />
-          <line x1={CX} y1={CY} x2={CX} y2={CY + R} className="stroke-fg" strokeWidth="1.5" />
-          <line x1={CX} y1={CY + R} x2={CX} y2={H} className="stroke-fg max-sm:hidden" strokeWidth="1.5" />
-          {placed.map(({ seat, x, y }) => (
+          <circle cx={CX} cy={CY} r={R} fill="none" className="wf-fade stroke-line-2" />
+          <circle cx={CX} cy={CY} r={R * 0.5} fill="none" className="wf-fade stroke-line" style={after(150)} />
+          {/* The work line leaves the center, through the clear bottom of the ring, and runs on down the page. */}
+          <line
+            x1={CX}
+            y1={CY}
+            x2={CX}
+            y2={H}
+            pathLength={1}
+            className="wf-draw stroke-fg max-sm:hidden"
+            strokeWidth="1.5"
+            style={after(LINE_START_MS - 450)}
+          />
+          <line
+            x1={CX}
+            y1={CY}
+            x2={CX}
+            y2={CY + R}
+            pathLength={1}
+            className="wf-draw stroke-fg sm:hidden"
+            strokeWidth="1.5"
+            style={after(LINE_START_MS - 450)}
+          />
+          {placed.map(({ seat, x, y }, i) => (
             <line
               key={seat.id}
+              style={after(250 + i * 90)}
+              {...(seat.active ? { pathLength: 1 } : {})}
               x1={CX}
               y1={CY}
               x2={x}
               y2={y}
               strokeWidth="1.5"
               strokeDasharray={seat.active ? undefined : "3 5"}
-              className={seat.hold ? "stroke-alert" : seat.active ? "stroke-muted" : "stroke-dim"}
+              className={`${seat.active ? "wf-draw" : "wf-fade"} ${seat.hold ? "stroke-alert" : seat.active ? "stroke-muted" : "stroke-dim"}`}
             />
           ))}
         </svg>
@@ -75,10 +111,10 @@ export function Orbit({ seats, alert, now }: { seats: OrbitSeat[]; alert: boolea
           className="absolute flex -translate-1/2 items-center justify-center rounded-full bg-bg p-2"
           style={{ left: `${(CX / W) * 100}%`, top: `${(CY / H) * 100}%` }}
         >
-          <Mark className="size-12 text-fg sm:size-16" alert={alert} />
+          <Mark className="wf-pop size-12 text-fg sm:size-16" alert={alert} />
         </div>
         <ul>
-          {placed.map(({ seat, side, x, y }) => {
+          {placed.map(({ seat, side, x, y }, i) => {
             const tone = seat.hold
               ? "border-alert text-fg"
               : seat.active
@@ -92,11 +128,17 @@ export function Orbit({ seats, alert, now }: { seats: OrbitSeat[]; alert: boolea
               >
                 <span
                   aria-hidden
-                  className={`flex size-11 flex-none items-center justify-center rounded-full border-2 bg-bg font-head text-lg font-bold sm:size-14 sm:text-xl ${tone} ${seat.active ? "" : "border-dashed"}`}
+                  style={after(450 + i * 90)}
+                  className={`wf-pop flex size-11 flex-none items-center justify-center rounded-full border-2 bg-bg font-head text-lg font-bold sm:size-14 sm:text-xl ${tone} ${seat.active ? "" : "border-dashed"}`}
                 >
                   {seat.name.slice(0, 1).toUpperCase()}
                 </span>
-                <Label seat={seat} now={now} className={`max-sm:sr-only ${side ? "w-44" : "mt-1.5"}`} />
+                <Label
+                  seat={seat}
+                  now={now}
+                  style={after(600 + i * 90)}
+                  className={`wf-fade max-sm:sr-only ${side ? "w-44" : "mt-1.5"}`}
+                />
               </li>
             );
           })}
@@ -104,8 +146,8 @@ export function Orbit({ seats, alert, now }: { seats: OrbitSeat[]; alert: boolea
       </div>
       {/* On phones the ring has room for initials only; names and status are listed under it. */}
       <ul aria-hidden className="mt-1 grid grid-cols-2 gap-x-4 gap-y-3 sm:hidden">
-        {seats.map((seat) => (
-          <li key={seat.id}>
+        {seats.map((seat, i) => (
+          <li key={seat.id} className="wf-fade" style={after(600 + i * 90)}>
             <Label seat={seat} now={now} />
           </li>
         ))}
