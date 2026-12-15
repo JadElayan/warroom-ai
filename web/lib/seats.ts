@@ -1,4 +1,4 @@
-// Who sits at the table: one seat per member, with what their agent is doing now. Pure, so it is unit-tested.
+// Who is in the room: one seat per member, with what their agent is doing now. Pure, so it is unit-tested.
 import type { Stored } from "../../src/events.ts";
 import type { RoomInfo } from "../../src/supabase.ts";
 
@@ -6,7 +6,6 @@ export type Seat = {
   id: string;
   name: string;
   role: "host" | "member";
-  color: string;
   agents: string[];
   working?: string;
   files: string[];
@@ -28,12 +27,6 @@ const PALETTE = [
   "#4ADE80",
 ];
 
-export const hash = (s: string) => {
-  let h = 2166136261;
-  for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
-  return h >>> 0;
-};
-
 /** Distinct colors in join order (members come from the server in join order, so colors never shift). */
 export function colorsFor(ids: readonly string[]): Map<string, string> {
   return new Map(ids.map((id, i) => [id, PALETTE[i % PALETTE.length] ?? "#FAFAFA"]));
@@ -41,8 +34,16 @@ export function colorsFor(ids: readonly string[]): Map<string, string> {
 
 const ACTIVE_MS = 30 * 60_000;
 
+/** "12 min", "3 h", "2 days": how long ago `ts` was. */
+export function since(ts: string, now = Date.now()): string {
+  const min = Math.max(1, Math.round((now - Date.parse(ts)) / 60_000));
+  if (min < 60) return `${min} min`;
+  const h = Math.round(min / 60);
+  if (h < 48) return `${h} h`;
+  return `${Math.round(h / 24)} days`;
+}
+
 export function seats(members: RoomInfo["members"], events: readonly Stored[], now = Date.now()): Seat[] {
-  const colors = colorsFor(members.map((m) => m.id));
   const byId = new Map<string, Seat>(
     members.map((m) => [
       m.id,
@@ -50,7 +51,6 @@ export function seats(members: RoomInfo["members"], events: readonly Stored[], n
         id: m.id,
         name: m.name,
         role: m.role,
-        color: colors.get(m.id) ?? "#FAFAFA",
         agents: [],
         files: [],
         active: false,
