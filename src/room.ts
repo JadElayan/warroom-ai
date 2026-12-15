@@ -120,20 +120,38 @@ export function markSeen(root: string, seq: number): void {
   patchRoom(root, (c) => ({ seen: Math.max(c.seen, seq) }));
 }
 
+function readMarks(root: string): Record<string, number> {
+  try {
+    return JSON.parse(readFileSync(marksFile(root), "utf8")) as Record<string, number>;
+  } catch {
+    return {}; // first use
+  }
+}
+
+/** Save marks, dropping any older than 6 hours. */
+function writeMarks(root: string, marks: Record<string, number>, now: number): void {
+  ensureDir(root);
+  const kept = Object.entries(marks).filter(([, t]) => now - t <= 6 * 3600_000);
+  writeFileSync(marksFile(root), JSON.stringify(Object.fromEntries(kept)));
+}
+
 /** True once per key per window: used to throttle edit pings and repeated warnings. */
 export function once(root: string, key: string, windowMs: number, now = Date.now()): boolean {
-  let marks: Record<string, number> = {};
-  try {
-    marks = JSON.parse(readFileSync(marksFile(root), "utf8")) as Record<string, number>;
-  } catch {
-    // first use
-  }
+  const marks = readMarks(root);
   const last = marks[key];
   if (last && now - last < windowMs) return false;
-  const kept = Object.entries(marks).filter(([, t]) => now - t <= 6 * 3600_000);
-  ensureDir(root);
-  writeFileSync(marksFile(root), JSON.stringify(Object.fromEntries([...kept, [key, now]])));
+  writeMarks(root, { ...marks, [key]: now }, now);
   return true;
+}
+
+/** Ids of messages this checkout's agent was already shown mid-task, so later checkpoints skip them. */
+export function delivered(root: string): Set<string> {
+  return new Set(Object.keys(readMarks(root)).flatMap((k) => (k.startsWith("msg:") ? [k.slice(4)] : [])));
+}
+
+export function markDelivered(root: string, ids: readonly string[], now = Date.now()): void {
+  if (!ids.length) return;
+  writeMarks(root, { ...readMarks(root), ...Object.fromEntries(ids.map((id) => [`msg:${id}`, now])) }, now);
 }
 
 // ---------- reading ----------

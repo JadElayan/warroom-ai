@@ -42,6 +42,27 @@ export type TaskStatus = "todo" | "active" | "done";
 type TaskEvent = Base & { type: "task"; title: string; assignee?: string; acceptance?: string };
 type TaskStatusEvent = Base & { type: "task_status"; task_id: string; status: TaskStatus };
 
+/** What a message asks of its reader. */
+export type MessageKind =
+  "question" | "answer" | "heads_up" | "conflict" | "dependency" | "review_request" | "proposal";
+/** now: reaches the agent mid-task. next: at its next checkpoint (prompt, session start, inbox). */
+export type MessagePriority = "next" | "now";
+/**
+ * A message from one teammate's agent to another's (to_member), or to the whole room (to_member null).
+ * depth counts agent-to-agent replies in its thread, so a conversation can't run on without a person.
+ */
+export type MessageEvent = Base & {
+  type: "message";
+  to_member: string | null;
+  to_name: string;
+  kind: MessageKind;
+  priority: MessagePriority;
+  text: string;
+  reply_to?: string;
+  depth: number;
+  files?: string[];
+};
+
 export type ActivityKind = "join" | "leave" | "status" | "prompt" | "edit" | "done";
 export type ActivityEvent = Base & { type: "activity"; kind: ActivityKind; text?: string; files?: string[] };
 
@@ -57,7 +78,8 @@ export type RoomEvent =
   | SupersedeEvent
   | TaskEvent
   | TaskStatusEvent
-  | ActivityEvent;
+  | ActivityEvent
+  | MessageEvent;
 
 /** A stored event: seq is the room's order, set by the server (absent until it is sent). */
 export type Stored = RoomEvent & { seq?: number };
@@ -80,6 +102,7 @@ export const ID_PREFIX: Record<RoomEvent["type"], string> = {
   task: "t",
   task_status: "p",
   activity: "a",
+  message: "m",
 };
 
 /** "Jad (Codex)", or just "Jad" when the agent is unknown. */
@@ -153,6 +176,7 @@ export function replay(events: readonly RoomEvent[]): State {
         break;
       }
       case "activity":
+      case "message":
         break;
     }
   }

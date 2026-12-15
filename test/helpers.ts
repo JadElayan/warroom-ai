@@ -1,7 +1,8 @@
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 
 // Tests never call the real API or the hosted Supabase project.
 delete process.env.ANTHROPIC_API_KEY;
@@ -36,4 +37,31 @@ export function offlineMember(name: string): string {
     JSON.stringify({ code: "TESTAA", name: "Test", member: "m-local", token: "t", cursor: 0, seen: 0 }),
   );
   return dir;
+}
+
+export const hook = fileURLToPath(new URL("../dist/hook.js", import.meta.url));
+
+/** Run a hook the way Claude Code does: JSON on stdin, context JSON on stdout. */
+export function runHook(root: string, event: string, input: object): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const child = spawn("node", [hook, event], { env: { ...process.env, WARROOM_DIR: root } });
+    let out = "";
+    let err = "";
+    child.stdout.on("data", (c: Buffer) => (out += c.toString()));
+    child.stderr.on("data", (c: Buffer) => (err += c.toString()));
+    child.on("error", reject);
+    child.on("close", (code) => {
+      if (code !== 0) {
+        reject(new Error(`hook exited ${code ?? "?"}: ${err}`));
+        return;
+      }
+      resolve(
+        out.trim()
+          ? (JSON.parse(out) as { hookSpecificOutput: { additionalContext: string } }).hookSpecificOutput
+              .additionalContext
+          : "",
+      );
+    });
+    child.stdin.end(JSON.stringify({ cwd: root, ...input }));
+  });
 }

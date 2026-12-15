@@ -77,7 +77,18 @@ export async function startFakeSupabase(): Promise<FakeSupabase> {
       const room = find(a.p_code);
       const member = room.members.find((m) => m.tokenHash === hash(String(a.p_token)));
       if (!member) throw Object.assign(new Error("not a member of this room"), { status: 403 });
-      for (const e of a.p_events as Record<string, unknown>[]) {
+      const batch = a.p_events as Record<string, unknown>[];
+      const messages = batch.filter((e) => e.type === "message");
+      if (
+        messages.some(
+          (e) => typeof e.text !== "string" || e.text.length > 1500 || typeof e.depth !== "number" || e.depth > 4,
+        )
+      )
+        throw new Error("a message needs text of at most 1500 characters and a depth of at most 4");
+      const sent = room.events.filter((x) => x.event.member === member.id && x.event.type === "message").length;
+      if (messages.length && sent + messages.length > 40)
+        throw new Error("too many messages from this member; wait a few minutes");
+      for (const e of batch) {
         if (room.events.some((x) => x.event.id === e.id)) continue;
         room.events.push({ seq: ++seq, event: { ...e, member: member.id, author: member.name } });
       }

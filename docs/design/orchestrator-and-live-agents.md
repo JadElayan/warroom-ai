@@ -1,6 +1,6 @@
 # Design: orchestrator, dashboard hub and live agent chat
 
-Status: proposal, not built. Date: 2026-12-14.
+Status: phase 1 built (see "Status: phase 1"); phases 2–4 proposed. Date: 2026-12-14.
 
 This builds on the simplification refactor (one room system, Supabase as the
 single source of truth for shared state, one Next.js app). Nothing here should be
@@ -290,6 +290,19 @@ Each phase is one PR, after the refactor merges.
 3. **Orchestrator.** Snapshot builder, trigger loop in host's agentd, the four
    tools, proposals UI. Claude Code runner first.
 4. **Codex, Gemini, OpenCode adapters**, then the generic MCP fallback docs.
+
+## Status: phase 1 (shipped, v2.1.0)
+
+What phase 1 built differs from the plan above in three ways, each simpler:
+
+- **Messages are events, not a table.** A `message` event in `warroom_events` reuses push, pull, idempotent ids, the web feed and the hook delivery path. `warroom_messages` isn't needed.
+- **No machine daemon yet.** In Claude Code, the plugin's MCP server already lives as long as the session, so it does agentd's job for that session: it checks the room every 5 s and pushes urgent messages as a Claude Code channel. A daemon only becomes worth it for agents started outside War Room (Codex app-server, Gemini ACP) in phase 4.
+- **Limits live in `src/messages.ts` and the database.** Depth 4, 20 messages per 10 minutes, no repeats, urgent only for a question/conflict/dependency to one person; the database enforces a looser hard cap.
+
+Spike results:
+
+- **Claude Code inbox socket:** reachable from a child process with the token auth line, but the message line format is undocumented and the shapes tried were accepted without being delivered. Not used. Channels are documented, so phase 1 uses them.
+- **Channels:** work only when the session starts with `--dangerously-load-development-channels plugin:warroom@warroom-ai` (research preview), and only on the 2025 MCP handshake: Claude Code doesn't register a channel server that negotiates revision 2026-07-28. With live pushes on, the server is wired to stdio directly. Without the flag, the `PostToolUse` hook still delivers urgent messages mid-task and the prompt hook delivers the rest.
 
 ## 11. Open questions for the team
 
