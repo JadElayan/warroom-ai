@@ -1,10 +1,9 @@
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { git, repo, tmp } from "./helpers.ts";
+import { git, runHook, teammate } from "./helpers.ts";
 import { startRelay } from "./host.ts";
 import { change, localDir, board, connected } from "../src/connection.ts";
 import * as tools from "../src/tools.ts";
@@ -21,41 +20,6 @@ before(async () => {
 after(() => {
   relay.close();
 });
-
-function teammate(name: string): string {
-  const dir = tmp(name.toLowerCase());
-  git(dir, "init", "-b", "main");
-  return repo(dir, name);
-}
-
-/** Run a hook the way Claude Code does: JSON on stdin, context JSON on stdout. Async, so the relay keeps serving. */
-function runHook(root: string, event: string, input: object): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const child = spawn("node", [hook, event], { env: { ...process.env, WARROOM_DIR: root } });
-    let out = "";
-    let err = "";
-    child.stdout.on("data", (c: Buffer) => {
-      out += c.toString();
-    });
-    child.stderr.on("data", (c: Buffer) => {
-      err += c.toString();
-    });
-    child.on("error", reject);
-    child.on("close", (code) => {
-      if (code !== 0) {
-        reject(new Error(`hook exited ${code}: ${err}`));
-        return;
-      }
-      resolve(
-        out.trim()
-          ? (JSON.parse(out) as { hookSpecificOutput: { additionalContext: string } }).hookSpecificOutput
-              .additionalContext
-          : "",
-      );
-    });
-    child.stdin.end(JSON.stringify({ hook_event_name: event, cwd: root, ...input }));
-  });
-}
 
 test("scrub removes secrets and gist keeps prompts short", () => {
   const s = room.scrub(
@@ -206,4 +170,27 @@ test("the second editor sees a pre-commit hold, then a turn notice after handoff
   const updated = await board(other);
   assert.ok(updated.messages?.some((m) => m.to === other.member && m.text.startsWith("Your turn.")));
   assert.equal(updated.orders.find((o) => o.title === "Cover")?.done, false);
+});
+
+test("an agent commit is shared once, with its files and filtered subject", async () => {
+  const ana = teammate("Ana");
+  await room.connect(ana, { goal: "Commits" }, "Claude", relay.url);
+  writeFileSync(join(ana, "card.tsx"), "export {};\n");
+  git(ana, "add", "card.tsx");
+  const stdout = git(ana, "commit", "-m", "Add RSVP count, token=abc123secret");
+  const commits = () => room.readFeed(ana).filter((e) => e.type === "activity" && e.kind === "commit");
+  const post = (command: string, result: string) =>
+    runHook(ana, "PostToolUse", { tool_name: "Bash", tool_input: { command }, tool_response: { stdout: result } });
+  await post("npm test", stdout);
+  await post("git commit", "nothing to commit");
+  assert.equal(commits().length, 0);
+  await post("git add -A && git commit -m example", stdout);
+  await post("git commit --amend --no-edit", stdout);
+  const [commit, ...rest] = commits();
+  assert.equal(rest.length, 0);
+  assert.ok(commit?.type === "activity");
+  assert.equal(commit.commit, git(ana, "rev-parse", "--short", "HEAD"));
+  assert.deepEqual(commit.files, ["card.tsx"]);
+  assert.match(commit.text ?? "", /^Add RSVP count/);
+  assert.doesNotMatch(commit.text ?? "", /abc123secret/);
 });

@@ -1,3 +1,4 @@
+import { scrub } from "../src/privacy.ts";
 import { dependsOn, workflow } from "./workflow.ts";
 import { randomBytes, createHash, createHmac } from "node:crypto";
 import type { Room, Store, PrivateMember as Person, Fields, Session } from "./types.ts";
@@ -252,7 +253,7 @@ export function act(room: Room, member: Person, body: Fields) {
         "The prerequisite is still open.",
         409,
       );
-      const summary = label(body.message, 600);
+      const summary = scrub(label(body.message, 600));
       if (body.pr) {
         requireValue(!body.artifact, "Choose either a PR or a manual result link.");
         requireValue(

@@ -2,18 +2,14 @@
 // Keeps a room's members and events fresh in the browser by polling Supabase (the same RPCs the plugin uses).
 import { useEffect, useState } from "react";
 import type { Stored } from "../../src/events.ts";
-import { getRoom, HOSTED, pullEvents, RoomError, type Backend, type RoomInfo } from "../../src/supabase.ts";
-
-// The hosted project unless this deployment points at its own (self-hosting).
-const url = process.env.NEXT_PUBLIC_WARROOM_SUPABASE_URL;
-const key = process.env.NEXT_PUBLIC_WARROOM_SUPABASE_KEY;
-const backend: Backend = url && key ? { url, key } : HOSTED;
+import { getRoom, pullEvents, RoomError, type RoomInfo } from "../../src/supabase.ts";
+import { backend } from "./backend";
 
 export type RoomFeed =
   | { state: "loading" }
   | { state: "missing" }
   | { state: "unreachable" }
-  | { state: "ready"; room: RoomInfo; events: Stored[]; online: boolean };
+  | { state: "ready"; room: RoomInfo; events: Stored[]; online: boolean; at: number };
 
 const POLL_MS = 3000;
 
@@ -38,7 +34,7 @@ export function useRoom(code: string): RoomFeed {
           cursor = rows.at(-1)?.seq ?? cursor;
           if (rows.length < 500) break;
         }
-        if (!stopped) setFeed({ state: "ready", room, events, online: true });
+        if (!stopped) setFeed({ state: "ready", room, events, online: true, at: Date.now() });
       } catch (err) {
         if (stopped) return;
         if (err instanceof RoomError && err.notFound) {

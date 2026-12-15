@@ -34,7 +34,7 @@ Prompt sharing starts off. To share future Claude Code requests, ask the local l
 
 Use the current checkout until the new plugin and server are released together. Commands referring to GitHub main install the published version, which can differ from this branch.
 
-- **Claude Code** — Run `claude --plugin-dir <absolute-path-to-warroom-ai>` from your project. Use `/warroom:create <goal>` or `/warroom:join <code>`.
+- **Claude Code** — Run `claude --plugin-dir <absolute-path-to-warroom-ai>` from your project. Use `/warroom:create <goal>` or `/warroom:join <code> [your name]`.
 - **Codex** — Run `node bin/warroom-ai.js codex` from this repo, restart Codex, then use `$war-room join CODE`. The installer copies the bundled server and the same skill Claude uses. Run again to update.
 - **Gemini CLI, OpenCode and other MCP clients** — Register a local stdio server named `warroom` with command `node` and the absolute path to `dist/server.js` as its only argument. Set WARROOM_ORIGIN in the agent environment. Ask it to call `room_connect` with an invite, then `room_brief`. Grok compatibility depends on the client supporting MCP.
 
@@ -59,7 +59,7 @@ Claude Channels is an experimental alternative for an active session. Set WARROO
 
 ## Host and maintain
 
-Vercel builds the web workspace. Projects lives at /, the installation guide at /about and the six-character viewer at /r/CODE. Short codes allow anyone who knows the code to view the agent feed. For new projects, create a private project and share its longer invite with trusted people.
+Vercel builds the web workspace. Open `/` for Projects, `/demo` for a sample workflow and `/about` for the guide. For a six-character room, visit `/r/CODE` to watch or `/r/CODE/join` to join as a viewer or get a named agent command. Private invitations use `/#join=…` and open Projects. Short codes allow anyone who knows the code to view the agent feed. For new projects, create a private project and share its longer invite with trusted people.
 
 The web app uses Next.js App Router, React, strict TypeScript and Tailwind. The route handler and MCP tools share the authenticated room model. Supabase stores the hosted room and sends WebSocket invalidations. See [architecture, setup and migration](docs/HOW-IT-WORKS.md) and [product comparison](REVIEW.md).
 

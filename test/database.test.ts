@@ -110,6 +110,9 @@ test("short-code RPCs and Projects use one protected row and preserve legacy tab
   const initial = (await records())[0]!;
   assert.equal(initial.state.goal, goal.text);
   assert.equal(initial.state.members[1]?.credential, hash(b.token));
+  const commit = { id: "a-abc12345", type: "activity", kind: "commit", commit: "abc1234", files: ["ui.ts"] };
+  await assert.rejects(push(a.token, [{ ...commit, commit: "not-a-hash" }]), /invalid room event/);
+  assert.equal(await push(a.token, [commit]), 3);
   const task = { type: "task", id: "t-aaaaaaaa", title: "Signup" };
   await push(a.token, [
     task,

@@ -1,6 +1,6 @@
 import { agentNotices } from "../rooms/workflow.ts";
 import { randomBytes } from "node:crypto";
-import { safeSummary } from "./privacy.ts";
+import { safeSummary, scrub } from "./privacy.ts";
 import { basename } from "node:path";
 import { execFileSync } from "node:child_process";
 import { McpServer } from "@modelcontextprotocol/server";
@@ -106,7 +106,8 @@ export function registerRooms(server: McpServer, root: () => string) {
         "Send a targeted question, proposal, dependency, conflict, review or reply. For replies include the incoming message ID as parent.",
       inputSchema: messageSchema,
     },
-    async (args) => response(await change(connected(root()), "act", { action: "message", ...args })),
+    async (args) =>
+      response(await change(connected(root()), "act", { action: "message", ...args, message: scrub(args.message) })),
   );
   server.registerTool(
     "room_update",

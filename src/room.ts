@@ -16,7 +16,7 @@ export { readRoom, writeRoom, type RoomConfig };
 import { author } from "./git.ts";
 import { logPath, onAppend, readEvents, who, type WarEvent } from "./log.ts";
 
-export type ActivityKind = "join" | "leave" | "status" | "prompt" | "edit" | "done";
+export type ActivityKind = "join" | "leave" | "status" | "prompt" | "edit" | "done" | "commit";
 export type ActivityEvent = {
   id: string;
   type: "activity";
@@ -148,7 +148,7 @@ export function activity(
     ...(body.commit ? { commit: body.commit } : {}),
     ...(body.orderId ? { orderId: body.orderId } : {}),
     ...(body.text ? { text: scrub(body.text) } : {}),
-    ...(body.files?.length ? { files: body.files.slice(0, 10) } : {}),
+    ...(body.files?.length ? { files: body.files.slice(0, 100) } : {}),
   };
   enqueue(root, e);
   return e;
@@ -278,7 +278,12 @@ export async function connect(
   const pairing = params.get("pair");
   const id = params.get("room");
   if (pairing && (!id || !/^[a-f0-9]{16}$/.test(id))) throw Error("Invalid pairing link");
-  const raw = params.get("invite") || params.get("join") || opts.invite || "";
+  const raw =
+    params.get("invite") ||
+    params.get("join") ||
+    /^\/r\/([A-Z0-9]{6})(?:\/join)?\/?$/i.exec(link.pathname)?.[1] ||
+    opts.invite ||
+    "";
   const code = raw.length === 48 ? raw : normalizeCode(raw);
   const previous = readRoom(root);
   if (previous && !opts.switch_room) {
@@ -355,6 +360,8 @@ export function describe(e: RoomEvent, decisions?: Map<string, { text: string }>
           return `${by} asked their agent: "${e.text}"`;
         case "edit":
           return `${by} edited ${(e.files || []).join(", ")}`;
+        case "commit":
+          return by + " committed " + (e.commit ?? "");
         case "done":
           return `${by}'s agent finished: ${e.text}`;
         case "join":
@@ -467,7 +474,9 @@ export function sharingSummary(share: Share): string {
   const on = [
     "a one-line status when your agent sets one",
     share.prompts ? "a short gist of each prompt you send (first sentence or two, code and secrets stripped)" : null,
-    share.files ? "the names of files your agent edits (paths and commit IDs only, never contents)" : null,
+    share.files
+      ? "the names of files your agent edits (paths, commit IDs and filtered subjects, never contents)"
+      : null,
     share.replies ? "a one-line gist of what your agent finished" : null,
     "every War Room decision, owner, blocker, goal and conflict",
   ].filter(Boolean);

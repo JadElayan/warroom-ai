@@ -1,3 +1,5 @@
+import { spawn } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, realpathSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -23,4 +25,39 @@ export function repo(dir: string, name: string): string {
   git(dir, "config", "user.name", name);
   git(dir, "config", "user.email", `${name.toLowerCase()}@example.com`);
   return dir;
+}
+
+export function teammate(name: string) {
+  const dir = tmp(name.toLowerCase());
+  git(dir, "init", "-b", "main");
+  return repo(dir, name);
+}
+
+const hook = fileURLToPath(new URL("../dist/hook.js", import.meta.url));
+export function runHook(root: string, event: string, input: object): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const child = spawn("node", [hook, event], { env: { ...process.env, WARROOM_DIR: root } });
+    let out = "";
+    let err = "";
+    child.stdout.on("data", (c: Buffer) => {
+      out += c.toString();
+    });
+    child.stderr.on("data", (c: Buffer) => {
+      err += c.toString();
+    });
+    child.on("error", reject);
+    child.on("close", (code) => {
+      if (code !== 0) {
+        reject(new Error(`hook exited ${code}: ${err}`));
+        return;
+      }
+      resolve(
+        out.trim()
+          ? (JSON.parse(out) as { hookSpecificOutput: { additionalContext: string } }).hookSpecificOutput
+              .additionalContext
+          : "",
+      );
+    });
+    child.stdin.end(JSON.stringify({ hook_event_name: event, cwd: root, ...input }));
+  });
 }

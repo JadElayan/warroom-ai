@@ -1,4 +1,4 @@
-import { safeSummary } from "../src/privacy.ts";
+import { safeSummary, scrub } from "../src/privacy.ts";
 import { recordWork } from "./work.ts";
 import * as z from "zod/v4";
 import { randomUUID } from "node:crypto";
@@ -12,7 +12,7 @@ const ids = z.array(id).max(500);
 const schema = z.discriminatedUnion("type", [
   base.extend({
     type: z.literal("activity"),
-    kind: z.enum(["join", "leave", "status", "prompt", "edit", "done"]),
+    kind: z.enum(["join", "leave", "status", "prompt", "edit", "done", "commit"]),
     text: text.optional(),
     files: z
       .array(
@@ -134,7 +134,8 @@ export const messageSchema = z.object({
     .optional(),
 });
 export function sendMessage(room: Room, member: PrivateMember, body: Fields, automatic = false) {
-  const { kind, to, message, parent, requestId } = messageSchema.parse(body);
+  const { kind, to, message: raw, parent, requestId } = messageSchema.parse(body);
+  const message = scrub(raw);
   const messages = (room.messages ??= []);
   const from = member.id,
     at = Date.now();

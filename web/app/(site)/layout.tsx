@@ -1,3 +1,6 @@
+import "@fontsource-variable/inter/index.css";
+import "@fontsource-variable/space-grotesk/index.css";
+import "@fontsource-variable/jetbrains-mono/index.css";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import "./globals.css";

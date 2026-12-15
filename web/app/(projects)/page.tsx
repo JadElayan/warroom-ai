@@ -61,6 +61,9 @@ export default function Page() {
               <img src="/mark.svg" alt="" width="30" />
               War Room
             </a>
+            <a href="/demo" className="text-muted hover:text-white">
+              Demo
+            </a>
             <a href="/about" className="text-muted hover:text-white">
               Guide
             </a>
@@ -232,7 +235,8 @@ export default function Page() {
                   if (joining) {
                     const raw = (data.invite ?? "").trim();
                     const q = new URLSearchParams(raw.split("#")[1] || "");
-                    data.invite = q.get("join") || q.get("invite") || raw;
+                    const publicLink = /^https?:\/\/[^/]+\/r\/([A-Z0-9]{6})(?:\/join)?\/?$/i.exec(raw);
+                    data.invite = q.get("join") || q.get("invite") || publicLink?.[1] || raw;
                     if (data.invite.length !== 48) data.invite = data.invite.toUpperCase().replace(/[^A-Z0-9]/g, "");
                   }
                   const { prompts, ...fields } = data;

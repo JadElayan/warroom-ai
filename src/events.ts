@@ -2,6 +2,7 @@ import type { DecisionEvent } from "./log.ts";
 import type { RoomEvent } from "./room.ts";
 import { replay as projectReplay } from "../rooms/replay.ts";
 export type { DecisionEvent };
+export type { ActivityEvent, ActivityKind } from "./room.ts";
 type Base = Pick<RoomEvent, "id" | "author" | "agent" | "ts" | "member">;
 type TaskStatus = "todo" | "active" | "done";
 /** after: the id of a task that has to be done before this one can start. */
@@ -17,14 +18,15 @@ type TaskStatusEvent = Base & {
 type TaskAssignEvent = Base & { type: "task_assign"; task_id: string; assignee: string };
 
 /** What a message asks of its reader. */
-type MessageKind = "question" | "answer" | "heads_up" | "conflict" | "dependency" | "review_request" | "proposal";
+export type MessageKind =
+  "question" | "answer" | "heads_up" | "conflict" | "dependency" | "review_request" | "proposal";
 /** now: reaches the agent mid-task. next: at its next checkpoint (prompt, session start, inbox). */
-type MessagePriority = "next" | "now";
+export type MessagePriority = "next" | "now";
 /**
  * A message from one teammate's agent to another's (to_member), or to the whole room (to_member null).
  * depth counts agent-to-agent replies in its thread, so a conversation can't run on without a person.
  */
-type MessageEvent = Base & {
+export type MessageEvent = Base & {
   type: "message";
   to_member: string | null;
   to_name: string;

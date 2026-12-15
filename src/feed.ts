@@ -1,3 +1,4 @@
+import { describeMessage } from "./messages.ts";
 // How room events read to people and agents: one-line descriptions, who is on what right now,
 // and teammate updates this agent hasn't seen. Pure functions over events, shared with the web app.
 import { who, type DecisionEvent, type Stored } from "./events.ts";
@@ -14,6 +15,8 @@ export function describe(e: Stored, decisions?: ReadonlyMap<string, DecisionEven
           return `${by} asked their agent: "${e.text ?? ""}"`;
         case "edit":
           return `${by} edited ${(e.files ?? []).join(", ")}`;
+        case "commit":
+          return by + " committed " + (e.commit ?? "");
         case "done":
           return `${by}'s agent finished: ${e.text ?? ""}`;
         case "join":
@@ -52,8 +55,37 @@ export function describe(e: Stored, decisions?: ReadonlyMap<string, DecisionEven
     case "task_assign":
       return by + " assigned " + e.task_id + " to " + e.assignee;
     case "message":
-      return by + " → " + e.to_name + " · " + e.text;
+      return describeMessage(e);
     case "check":
       return "";
   }
+}
+
+export function unseen(
+  events: readonly Stored[],
+  member: string,
+  seen: number,
+  limit = 15,
+  skip: ReadonlySet<string> = new Set(),
+): string[] {
+  const decisions = new Map(events.flatMap((e) => (e.type === "decision" ? [[e.id, e] as const] : [])));
+  const lines: string[] = [];
+  let lastEdit: { by: string; files: Set<string> } | null = null;
+  for (const e of events) {
+    if ((e.seq ?? 0) <= seen || e.member === member || skip.has(e.id)) continue;
+    if (e.type === "message" && e.to_member !== null && e.to_member !== member) continue;
+    if (e.type === "activity" && e.kind === "edit") {
+      if (lastEdit?.by === who(e)) {
+        (e.files ?? []).forEach((f) => lastEdit?.files.add(f));
+        lines[lines.length - 1] = `${who(e)} edited ${[...lastEdit.files].slice(0, 8).join(", ")}`;
+        continue;
+      }
+      lastEdit = { by: who(e), files: new Set(e.files) };
+    } else lastEdit = null;
+    const line = describe(e, decisions);
+    if (line) lines.push(line);
+  }
+  const shown = lines.slice(-limit);
+  if (lines.length > shown.length) shown.unshift(`(${lines.length - shown.length} earlier updates not shown)`);
+  return shown;
 }
