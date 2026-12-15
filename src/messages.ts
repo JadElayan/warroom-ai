@@ -15,7 +15,7 @@ const URGENT: ReadonlySet<MessageKind> = new Set(["question", "conflict", "depen
 export type Target = { member: string | null; name: string };
 
 /** Members seen in the room's events: id -> the name the server stamped. */
-function roster(events: readonly Stored[]): Map<string, string> {
+export function roster(events: readonly Stored[]): Map<string, string> {
   const names = new Map<string, string>();
   for (const e of events) if (e.member) names.set(e.member, e.author);
   return names;

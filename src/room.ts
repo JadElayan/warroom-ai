@@ -149,6 +149,17 @@ export function delivered(root: string): Set<string> {
   return new Set(Object.keys(readMarks(root)).flatMap((k) => (k.startsWith("msg:") ? [k.slice(4)] : [])));
 }
 
+/** Message ids the listener answered (or tried to), with when: at most 6 hours back. */
+export function answered(root: string): Map<string, number> {
+  return new Map(
+    Object.entries(readMarks(root)).flatMap(([k, t]) => (k.startsWith("answered:") ? [[k.slice(9), t] as const] : [])),
+  );
+}
+
+export function markAnswered(root: string, id: string, now = Date.now()): void {
+  writeMarks(root, { ...readMarks(root), [`answered:${id}`]: now }, now);
+}
+
 export function markDelivered(root: string, ids: readonly string[], now = Date.now()): void {
   if (!ids.length) return;
   writeMarks(root, { ...readMarks(root), ...Object.fromEntries(ids.map((id) => [`msg:${id}`, now])) }, now);

@@ -48,9 +48,11 @@ export function describe(e: Stored, decisions?: ReadonlyMap<string, DecisionEven
     case "supersede":
       return `${by} replaced decision ${e.replaces} with ${e.decision_id}`;
     case "task":
-      return `${by} added task ${e.id}: ${e.title}${e.assignee ? ` (for ${e.assignee})` : ""}`;
+      return `${by} added task ${e.id}: ${e.title}${e.assignee ? ` (for ${e.assignee})` : ""}${e.after ? ` after ${e.after}` : ""}`;
     case "task_status":
-      return `${by} marked task ${e.task_id} ${e.status}`;
+      return `${by} marked task ${e.task_id} ${e.status}${e.preview ? ` (preview: ${e.preview})` : e.proof ? ` (proof: ${e.proof})` : ""}`;
+    case "task_assign":
+      return `${by} assigned task ${e.task_id} to ${e.assignee}`;
     case "message":
       return describeMessage(e);
     case "check":

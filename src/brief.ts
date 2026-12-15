@@ -19,7 +19,7 @@ export function renderBrief(state: State, recent = 10): string {
     out.push("## Tasks");
     for (const t of open)
       out.push(
-        `- [${t.id}] ${t.status} · ${t.assignee ?? "unassigned"} · ${t.title}${t.acceptance ? ` (done when: ${t.acceptance})` : ""}`,
+        `- [${t.id}] ${t.status} · ${t.assignee ?? "unassigned"} · ${t.title}${t.acceptance ? ` (done when: ${t.acceptance})` : ""}${t.after ? ` (after ${t.after})` : ""}`,
       );
     out.push("");
   }

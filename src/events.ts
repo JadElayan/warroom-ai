@@ -39,8 +39,17 @@ type GoalEvent = Base & { type: "goal"; text: string };
 /** A teammate changed their own mind: decision_id replaces their earlier decision. */
 type SupersedeEvent = Base & { type: "supersede"; decision_id: string; replaces: string };
 export type TaskStatus = "todo" | "active" | "done";
-type TaskEvent = Base & { type: "task"; title: string; assignee?: string; acceptance?: string };
-type TaskStatusEvent = Base & { type: "task_status"; task_id: string; status: TaskStatus };
+/** after: the id of a task that has to be done before this one can start. */
+type TaskEvent = Base & { type: "task"; title: string; assignee?: string; acceptance?: string; after?: string };
+/** proof: how a done task was checked (a PR link, a URL, a test result). preview: a verified preview URL. */
+type TaskStatusEvent = Base & {
+  type: "task_status";
+  task_id: string;
+  status: TaskStatus;
+  proof?: string;
+  preview?: string;
+};
+type TaskAssignEvent = Base & { type: "task_assign"; task_id: string; assignee: string };
 
 /** What a message asks of its reader. */
 export type MessageKind =
@@ -78,6 +87,7 @@ export type RoomEvent =
   | SupersedeEvent
   | TaskEvent
   | TaskStatusEvent
+  | TaskAssignEvent
   | ActivityEvent
   | MessageEvent;
 
@@ -101,6 +111,7 @@ export const ID_PREFIX: Record<RoomEvent["type"], string> = {
   supersede: "s",
   task: "t",
   task_status: "p",
+  task_assign: "n",
   activity: "a",
   message: "m",
 };
@@ -108,7 +119,7 @@ export const ID_PREFIX: Record<RoomEvent["type"], string> = {
 /** "Jad (Codex)", or just "Jad" when the agent is unknown. */
 export const who = (e: { author: string; agent?: string }) => (e.agent ? `${e.author} (${e.agent})` : e.author);
 
-type Task = TaskEvent & { status: TaskStatus };
+export type Task = TaskEvent & { status: TaskStatus; proof?: string; preview?: string };
 
 export type State = {
   goal?: GoalEvent;
@@ -172,7 +183,16 @@ export function replay(events: readonly RoomEvent[]): State {
         break;
       case "task_status": {
         const task = tasks.get(e.task_id);
-        if (task && task.status !== "done") task.status = e.status;
+        if (task && task.status !== "done") {
+          task.status = e.status;
+          if (e.proof) task.proof = e.proof;
+          if (e.preview) task.preview = e.preview;
+        }
+        break;
+      }
+      case "task_assign": {
+        const task = tasks.get(e.task_id);
+        if (task) task.assignee = e.assignee;
         break;
       }
       case "activity":

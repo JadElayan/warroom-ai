@@ -73,6 +73,7 @@ function updatesBlock(root: string, c: room.RoomConfig, heading: string): string
 }
 
 export async function run(event: string, input: Input): Promise<void> {
+  if (process.env.WARROOM_LISTENER === "1") return; // a `warroom-ai listen` answer, not the person's session
   const root = repoRoot(input.cwd ?? process.cwd());
   const c = room.readRoom(root);
   if (!c) return;

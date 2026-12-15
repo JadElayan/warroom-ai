@@ -1,6 +1,6 @@
 {
   "name": "warroom-ai",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "War Room: one room code for your team's AI coding agents (Claude Code, Codex and any MCP agent). Shares the goal, decisions, owners, blockers, tasks, conflicts and a live feed of what each agent is doing, stored in Supabase.",
   "type": "module",
   "license": "MIT",

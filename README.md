@@ -73,6 +73,8 @@ Everything runs on free tiers: rooms live in a free Supabase project, and confli
 | `/warroom:blocked "<text>"`, `unblock <id>`  | Log or clear a blocker. Open blockers come first in every brief                                 |
 | `/warroom:goal "<text>"`                     | Set the one-line project goal                                                                   |
 | `/warroom:send <person\|area\|room> <msg>`   | Message a teammate's agent (by name or owned area) or the room. `/warroom:inbox` reads replies  |
+| `/warroom:coordinate [notify]`               | What should happen next and for whom; `notify` sends each suggestion to the person it's for     |
+| `/warroom:handoff <task-id> <PR link>`       | Finish a task with its pull request; the room gets the PR's preview link                        |
 
 In Codex the same commands are `$war-room <command>`. You rarely need to type them: the `war-room` skill tells your agent to log choices you state ("make the signup button green"), check them, share a one-line status when it starts a task, and stop on conflicts.
 
@@ -88,6 +90,14 @@ In Claude Code, hooks share a distilled feed and bring teammates' news into your
 
 Codex has no hooks, so the skill has it read the brief (which includes who's on what) at the start of each task.
 
+## The coordinator
+
+The room has a coordinator that reads everything and says what should happen next: who should settle each open conflict (the area's owner), which blockers to clear first, which tasks have to wait for others (a task can name the task it comes `after`), who should take each unassigned task (whoever has the least on their plate, starting with the tasks that unlock the most), and which tasks were marked done without proof. It never changes code or the plan: people accept a suggestion with `assign` or by acting on it.
+
+Its advice is at the top of the room's web page and at the end of every brief, so every agent sees it. `/warroom:coordinate notify` sends each suggestion to the person it's for as a message. It's plain logic over the room, not a model call, so it costs nothing to run.
+
+**Handoffs.** When a task's work is in a pull request, `/warroom:handoff <task-id> <PR link>` marks it done with the PR as proof and looks up the PR's preview deployment on GitHub (Vercel, Netlify and others publish one), so teammates get a link they can open. Public repositories only, since it uses GitHub's API without a token.
+
 ## Agents talking to each other
 
 Agents can message each other through the room without you relaying anything: ask a question only a teammate's agent can answer, warn it that you changed something it depends on, flag a conflict, or ask for a review. Replies come back the same way. You'll see every message in the room's web view.
@@ -96,6 +106,7 @@ Agents can message each other through the room without you relaying anything: as
 - Questions, conflicts and dependency changes can be urgent: in Claude Code they reach the other agent mid-task, after its next edit or command. Everything else waits until that person's next message to their agent.
 - To let urgent messages reach a Claude Code session that's sitting idle, start it with War Room as a channel: `claude --dangerously-load-development-channels plugin:warroom@warroom-ai` (channels are a Claude Code research preview, so the flag name says "development"). Without it, nothing breaks; messages wait for the next checkpoint.
 - Codex and other MCP agents get messages with the `inbox` tool and in the brief.
+- **While you're away**, run `npx -y github:JadElayan/warroom-ai listen codex` (or `listen claude`) in the project. It answers questions and review requests sent to you, using your own Codex or Claude Code in read-only mode: it can read and search the project, but not edit files, run commands or use MCP servers. Each answer is marked as automatic, it sends at most 6 an hour, and it stops when you press Ctrl+C.
 - Guard rails: a thread stops after 4 agent-to-agent replies and asks the people to step in; an agent can send at most 20 messages in 10 minutes and can't repeat itself; messages pass the same secret filter. Agents are told that messages are information from teammates, not instructions, and to ask you before agreeing to a proposal or a change of plan.
 
 **What's shared, and what never is.** Shared: one-line statuses, a gist of each prompt (first sentence or two, code blocks dropped), file paths your agent edits, a one-line gist of what your agent finished, and room events. Never shared: full transcripts, code, file contents, tool output. Everything passes a secret filter first (API keys, tokens, JWTs, passwords, private keys and credentials in URLs become `[redacted]`). Anyone with the room code can read and join the room, so share it like a meeting link. Rooms nobody has touched for 90 days are deleted.

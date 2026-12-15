@@ -2,11 +2,12 @@
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "workspaces": {
     ".": {
-      "entry": ["src/server.ts", "src/hook.ts", "bin/*.js", "test/**/*.test.ts"],
+      "entry": ["src/server.ts", "src/hook.ts", "src/listen.ts", "bin/*.js", "test/**/*.test.ts"],
       "project": ["src/**/*.ts", "test/**/*.ts", "evals/**/*.ts", "bin/**/*.js"]
     },
     "web": {
       "project": ["**/*.{ts,tsx,css}"]
     }
-  }
+  },
+  "ignoreBinaries": ["codex"]
 }

@@ -1,9 +1,10 @@
-// Bundles the MCP server and the Claude Code hook into dist/, which is committed: the plugin runs from it.
+// Bundles the MCP server, the Claude Code hook and the listener into dist/, which is committed: the plugin runs from it.
 import { build } from "esbuild";
 
 for (const [entry, outfile] of [
   ["src/server.ts", "dist/server.js"],
   ["src/hook.ts", "dist/hook.js"],
+  ["src/listen.ts", "dist/listen.js"],
 ]) {
   await build({
     entryPoints: [entry],

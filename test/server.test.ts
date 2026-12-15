@@ -72,12 +72,15 @@ test("built server: one room, decisions and the no-key conflict check end to end
     ["decide", { text: "Make the signup button blue", area: "ui" }],
   ]);
   assert.deepEqual(first.tools, [
+    "assign",
     "blocked",
     "brief",
     "conflicts",
+    "coordinate",
     "create",
     "decide",
     "goal",
+    "handoff",
     "inbox",
     "join",
     "leave",

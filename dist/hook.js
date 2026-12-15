@@ -19,6 +19,7 @@ var ID_PREFIX = {
   supersede: "s",
   task: "t",
   task_status: "p",
+  task_assign: "n",
   activity: "a",
   message: "m"
 };
@@ -70,7 +71,16 @@ function replay(events) {
         break;
       case "task_status": {
         const task = tasks.get(e.task_id);
-        if (task && task.status !== "done") task.status = e.status;
+        if (task && task.status !== "done") {
+          task.status = e.status;
+          if (e.proof) task.proof = e.proof;
+          if (e.preview) task.preview = e.preview;
+        }
+        break;
+      }
+      case "task_assign": {
+        const task = tasks.get(e.task_id);
+        if (task) task.assignee = e.assignee;
         break;
       }
       case "activity":
@@ -500,9 +510,11 @@ function describe(e, decisions) {
     case "supersede":
       return `${by} replaced decision ${e.replaces} with ${e.decision_id}`;
     case "task":
-      return `${by} added task ${e.id}: ${e.title}${e.assignee ? ` (for ${e.assignee})` : ""}`;
+      return `${by} added task ${e.id}: ${e.title}${e.assignee ? ` (for ${e.assignee})` : ""}${e.after ? ` after ${e.after}` : ""}`;
     case "task_status":
-      return `${by} marked task ${e.task_id} ${e.status}`;
+      return `${by} marked task ${e.task_id} ${e.status}${e.preview ? ` (preview: ${e.preview})` : e.proof ? ` (proof: ${e.proof})` : ""}`;
+    case "task_assign":
+      return `${by} assigned task ${e.task_id} to ${e.assignee}`;
     case "message":
       return describeMessage(e);
     case "check":
@@ -611,6 +623,7 @@ function updatesBlock(root, c, heading) {
   return out.join("\n");
 }
 async function run(event2, input) {
+  if (process.env.WARROOM_LISTENER === "1") return;
   const root = repoRoot(input.cwd ?? process.cwd());
   const c = readRoom(root);
   if (!c) return;
