@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { GET, POST } from "../app/api/rooms/[[...path]]/route.ts";
+import { GET, POST } from "../web/app/api/rooms/[[...path]]/route.ts";
 
 // A fake Supabase that implements the secret-gated RPCs in memory.
 function fakeSupabase(secret: string) {

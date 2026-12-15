@@ -16,26 +16,10 @@
     "resolveJsonModule": true,
     "isolatedModules": true,
     "esModuleInterop": true,
-    "plugins": [
-      {
-        "name": "next"
-      }
-    ],
     "lib": ["dom", "dom.iterable", "esnext"],
     "allowJs": false,
     "incremental": true
   },
-  "include": [
-    "src",
-    "test",
-    "evals",
-    "bin/*.ts",
-    "rooms/**/*.ts",
-    "app/**/*.ts",
-    "app/**/*.tsx",
-    "next-env.d.ts",
-    ".next/types/**/*.ts",
-    ".next/dev/types/**/*.ts"
-  ],
+  "include": ["src", "test", "evals", "bin/*.ts", "rooms/**/*.ts"],
   "exclude": ["node_modules"]
 }

@@ -1,6 +1,6 @@
 {
   "name": "warroom-ai",
-  "version": "2.0.0",
+  "version": "2.3.0",
   "description": "One shared room for coding agents, decisions and verified handoffs.",
   "type": "module",
   "license": "MIT",
@@ -23,13 +23,13 @@
     "supabase"
   ],
   "scripts": {
-    "build": "npm run bundle && next build",
-    "typecheck": "tsc",
+    "build": "npm run bundle && npm run build -w web",
+    "typecheck": "tsc && tsc -p web",
     "test": "node --test test/*.test.ts",
     "validate": "claude plugin validate .",
     "eval": "node evals/run.ts",
-    "dev": "next dev -H 127.0.0.1 -p 7421",
-    "start": "next start -p 7421",
+    "dev": "npm run dev -w web -- -H 127.0.0.1 -p 7421",
+    "start": "npm run start -w web -- -p 7421",
     "bundle": "node bin/build.js",
     "lint": "eslint .",
     "format": "prettier --write .",
@@ -44,27 +44,22 @@
     "@anthropic-ai/sdk": "^1.20.0",
     "@electric-sql/pglite": "^0.6.3",
     "@eslint/js": "^9.39.5",
-    "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^22.20.8",
-    "@types/react": "^19.3.3",
-    "@types/react-dom": "^19.3.0",
     "esbuild": "^0.28.2",
     "eslint": "^9.39.5",
     "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.15.0",
     "knip": "^6.56.0",
-    "postcss": "^8.5.35",
     "prettier": "^3.10.3",
-    "tailwindcss": "^4.3.5",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.75.0"
   },
   "dependencies": {
     "@modelcontextprotocol/server": "^2.5.0",
     "@supabase/realtime-js": "^2.120.0",
-    "next": "^16.5.1",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1",
     "zod": "^4.6.7"
-  }
+  },
+  "workspaces": [
+    "web"
+  ]
 }

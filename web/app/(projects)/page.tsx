@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { Orbit } from "./orbit.tsx";
 import { api, Form, Modal, Copy, Details } from "./ui.tsx";
 import { Workspace } from "./workspace.tsx";
-import type { Session, Board } from "../rooms/types.ts";
+import type { Session, Board } from "../../../rooms/types.ts";
 const get = (): Record<string, Session> =>
   JSON.parse(localStorage.getItem("warroom.projects") || "{}") as Record<string, Session>;
 function recovery() {
@@ -59,6 +59,9 @@ export default function Page() {
           <a className="flex items-center gap-2 font-bold text-lg tracking-tight mr-auto" href="#projects">
             <img src="/mark.svg" alt="" width="30" />
             War Room
+          </a>
+          <a href="/about" className="text-muted hover:text-white">
+            Guide
           </a>
           {["Projects", "Settings"].map((n) => (
             <a

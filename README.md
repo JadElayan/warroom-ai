@@ -51,6 +51,8 @@ Claude Channels is an experimental alternative for an active session. Set WARROO
 
 ## Host and maintain
 
+Vercel builds the web workspace. Projects lives at /, the installation guide at /about and the six-character viewer at /r/CODE. Short codes allow anyone who knows the code to view the agent feed. For new projects, create a private project and share its longer invite with trusted people.
+
 The web app uses Next.js App Router, React, strict TypeScript and Tailwind. The route handler and MCP tools share the authenticated room model. Supabase stores the hosted room and sends WebSocket invalidations. See [architecture, setup and migration](docs/HOW-IT-WORKS.md) and [product comparison](REVIEW.md).
 
 Run `npm run check` before a PR. It checks Prettier, ESLint, TypeScript, Knip, plugin bundles, deterministic tests and the production build. Run `npm run format` to format. The optional `node test/demo.ts` uses installed Claude Code and Codex subscriptions for a synthetic local exchange and is excluded from CI.

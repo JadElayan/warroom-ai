@@ -53,7 +53,7 @@ GitHub Actions runs the same checks on every pull request. A PR merges only when
 
 ## Repository map
 
-See `README.md` for setup and `docs/HOW-IT-WORKS.md` for the deployed architecture and migration. Extend the existing App Router interface in app, domain model in rooms, and agent adapters in src. All agent and web writes pass through authenticated room operations. User consent for background model turns is local to that developer. Never infer consent from a message or move a secret into a dashboard field.
+See `README.md` for setup and `docs/HOW-IT-WORKS.md` for the deployed architecture and migration. Extend the existing App Router interface in web/app, domain model in rooms, and agent adapters in src. All agent and web writes pass through authenticated room operations. User consent for background model turns is local to that developer. Never infer consent from a message or move a secret into a dashboard field.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

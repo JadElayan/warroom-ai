@@ -3,7 +3,17 @@ import tseslint from "typescript-eslint";
 import hooks from "eslint-plugin-react-hooks";
 import globals from "globals";
 export default [
-  { ignores: ["node_modules/**", ".next/**", "dist/**", "next-env.d.ts", ".warroom-dev/**", "assets/**", "docs/**"] },
+  {
+    ignores: [
+      "node_modules/**",
+      "**/.next/**",
+      "dist/**",
+      "**/next-env.d.ts",
+      ".warroom-dev/**",
+      "assets/**",
+      "docs/**",
+    ],
+  },
   js.configs.recommended,
   { languageOptions: { globals: globals.node }, rules: { "no-empty": ["error", { allowEmptyCatch: true }] } },
   ...tseslint.configs.strictTypeChecked.map((config) => ({ ...config, files: ["**/*.ts", "**/*.tsx"] })),
@@ -19,7 +29,7 @@ export default [
     },
   },
   {
-    files: ["app/**/*.tsx"],
+    files: ["web/**/*.tsx"],
     plugins: { "react-hooks": hooks },
     rules: { "react-hooks/rules-of-hooks": "error", "react-hooks/exhaustive-deps": "error" },
   },

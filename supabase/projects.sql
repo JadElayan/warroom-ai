@@ -1,3 +1,4 @@
+begin;
 -- Sole room store. Reapply on upgrades, including projects previously mirrored to the relay.
 create table if not exists public.warroom_projects (
   id text primary key check (id ~ '^[0-9a-f]{16}$'),
@@ -12,7 +13,7 @@ create index if not exists warroom_projects_recovery on public.warroom_projects 
 
 drop trigger if exists warroom_project_activity on public.warroom_projects;
 drop function if exists public.warroom_project_relay();
-alter table public.warroom_projects drop column if exists relay_code;
+-- Retain legacy columns and relay tables, including their data.
 update public.warroom_projects set recovery_digests=array_append(recovery_digests,encode(sha256(convert_to('invite:'||(state->>'invite'),'UTF8')),'hex'))
 where not recovery_digests @> array[encode(sha256(convert_to('invite:'||(state->>'invite'),'UTF8')),'hex')];
 
@@ -40,7 +41,7 @@ create or replace function public.warroom_host_check(p_secret text) returns void
 language plpgsql stable security definer set search_path=public,pg_temp as $$
 begin
   if p_secret is null or length(p_secret) < 32
-     or not exists (select 1 from warroom_config where key = 'host_secret' and value = p_secret) then
+     or not exists (select 1 from warroom_config where (key = 'host_secret' and value = p_secret) or (key='host_secret_sha256' and value=encode(sha256(convert_to(p_secret,'UTF8')),'hex'))) then
     raise exception 'forbidden' using errcode = '42501';
   end if;
 end $$;
@@ -91,5 +92,5 @@ revoke all on function public.warroom_project_get(text,text), public.warroom_pro
 grant execute on function public.warroom_project_get(text,text), public.warroom_project_recover(text,text),
   public.warroom_project_save(text,text,jsonb,bigint,text[]), public.warroom_project_delete(text,text,bigint) to anon, authenticated;
 
--- Seed the host secret once, out of band (never commit it):
---   insert into public.warroom_config(key,value) values ('host_secret','<64 hex chars>');
+notify pgrst,'reload schema';
+commit;

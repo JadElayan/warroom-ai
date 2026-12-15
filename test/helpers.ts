@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { mkdtempSync } from "node:fs";
+import { mkdtempSync, realpathSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -10,7 +10,9 @@ delete process.env.WARROOM_DIR;
 delete process.env.CLAUDE_PROJECT_DIR;
 delete process.env.WARROOM_AGENT;
 
-export const tmp = (name: string) => mkdtempSync(join(tmpdir(), `warroom-${name}-`));
+export const tmp = (name: string) => mkdtempSync(join(realpathSync.native(tmpdir()), `warroom-${name}-`));
+
+process.env.WARROOM_CONNECTIONS = tmp("connections");
 
 export function git(cwd: string, ...args: string[]): string {
   return execFileSync("git", args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();

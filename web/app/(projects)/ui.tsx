@@ -91,7 +91,7 @@ export function Copy({ value }: { value: string }) {
   );
 }
 
-import type { Board } from "../rooms/types.ts";
+import type { Board } from "../../../rooms/types.ts";
 export function Details({ room }: { room?: Board }) {
   return (
     <>

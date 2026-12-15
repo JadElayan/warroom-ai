@@ -1,4 +1,4 @@
-import type { Member } from "../rooms/types.ts";
+import type { Member } from "../../../rooms/types.ts";
 const labels = ["owner", "blocker", "conflict", "brief", "goal", "decision"];
 export function Orbit({ members }: { members?: Member[] }) {
   const people = members?.slice(0, 10);

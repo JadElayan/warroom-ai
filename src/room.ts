@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
-import { join, relative, isAbsolute } from "node:path";
+import { join } from "node:path";
 import {
   readRoom,
   writeRoom,
@@ -85,56 +85,8 @@ export function once(root: string, key: string, windowMs: number, now = Date.now
 
 export const normalizeCode = (code: string) => code.toUpperCase().replace(/[^A-Z0-9]/g, "");
 
-const SECRETS: RegExp[] = [
-  /-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?(-----END [A-Z ]*PRIVATE KEY-----|$)/g,
-  /\b(sk|pk|rk)[-_](live|test|proj|ant)?[-_]?[A-Za-z0-9_-]{12,}/g,
-  /\b(ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{20,}/g,
-  /\bgithub_pat_[A-Za-z0-9_]{20,}/g,
-  /\bxox[abposr]-[A-Za-z0-9-]{10,}/g,
-  /\bAKIA[0-9A-Z]{16}\b/g,
-  /\bAIza[0-9A-Za-z_-]{30,}/g,
-  /\bsb_(secret|publishable)_[A-Za-z0-9_-]{10,}/g,
-  /\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{5,}/g,
-  /\b[a-z][a-z0-9+.-]*:\/\/[^\s:@/]+:[^\s@/]+@/gi, // credentials in URLs
-  /\b(password|passwd|pwd|secret|token|api[_-]?key|access[_-]?key|auth)\b(\s*[:=]\s*|\s+is\s+)("[^"]*"|'[^']*'|\S+)/gi,
-  /\b[A-Fa-f0-9]{32,}\b/g,
-  /\b[A-Za-z0-9+_-]{40,}={0,2}/g,
-];
-
-/** Strip anything that looks like a secret. Applied to every line before it leaves this machine. */
-export function scrub(text: string): string {
-  let out = text;
-  for (const re of SECRETS) {
-    out = out.replace(re, (m, ...groups) => {
-      if (/^(password|passwd|pwd|secret|token|api|access|auth)/i.test(m) && typeof groups[1] === "string") {
-        return `${groups[0]}${groups[1]}[redacted]`;
-      }
-      return "[redacted]";
-    });
-  }
-  return out;
-}
-
-/** The short, shareable gist of a prompt or reply: code blocks dropped, first sentences only, secrets removed. */
-export function gist(text: string, max = 180): string {
-  const cleaned = text
-    .replace(/```[\s\S]*?(```|$)/g, " [code] ")
-    .replace(/<[^>\n]{1,40}>[\s\S]*?<\/[^>\n]{1,40}>/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-  const safe = scrub(cleaned);
-  if (safe.length <= max) return safe;
-  const cut = safe.slice(0, max);
-  const stop = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf("? "), cut.lastIndexOf("! "));
-  return (stop > max * 0.5 ? cut.slice(0, stop + 1) : cut.replace(/\s+\S*$/, "")) + (stop > max * 0.5 ? "" : "…");
-}
-
-/** A path inside the project, shown relative to it; outside paths are reduced to their file name. */
-export function projectPath(root: string, file: string): string {
-  const rel = isAbsolute(file) ? relative(root, file) : file;
-  const clean = rel.replace(/\\/g, "/");
-  return clean.startsWith("../") || isAbsolute(clean) ? clean.split("/").pop() || clean : clean;
-}
+import { scrub } from "./privacy.ts";
+export { gist, projectPath, scrub } from "./privacy.ts";
 
 // ---------- feed cache ----------
 

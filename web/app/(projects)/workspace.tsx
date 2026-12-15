@@ -1,10 +1,10 @@
 import { useEffect, useState, useCallback, useRef } from "react";
 import { Orbit } from "./orbit.tsx";
 import { Copy, Form, Modal, api, Details } from "./ui.tsx";
-import { subscribe } from "../rooms/realtime.ts";
-import { advise, plan } from "../rooms/coordinator.ts";
-import { kinds, type Board, type Session, type Order } from "../rooms/types.ts";
-import type { RoomEvent } from "../src/room.ts";
+import { subscribe } from "../../../rooms/realtime.ts";
+import { advise, plan } from "../../../rooms/coordinator.ts";
+import { kinds, type Board, type Session, type Order } from "../../../rooms/types.ts";
+import type { RoomEvent } from "../../../src/room.ts";
 function describe(e: RoomEvent) {
   if (e.type === "activity") return e.text || e.files?.join(", ") || e.kind;
   if ("text" in e) return e.text;
@@ -471,6 +471,9 @@ export function Workspace({ session, update }: { session: Session; update: (titl
           {modal === "Invite people" && (
             <div className="stack">
               <p>Share the code or link with trusted teammates. Anyone who joins can read room activity.</p>
+              {room.invite?.length === 6 && (
+                <p>Anyone with this short code can also view the team feed without joining.</p>
+              )}
               <Copy value={room.invite ?? ""} />
               <Copy value={location.origin + "/#join=" + (room.invite ?? "")} />
             </div>
