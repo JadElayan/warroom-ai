@@ -18,7 +18,7 @@ function Message({ title, body }: { title: string; body: string }) {
       <Mark className="size-12 text-fg" />
       <h1 className="font-head text-3xl font-bold">{title}</h1>
       <p className="text-muted">{body}</p>
-      <Link href="/#open" className="text-sm underline underline-offset-4">
+      <Link href="/#watch" className="text-sm underline underline-offset-4">
         Open another room
       </Link>
     </main>
