@@ -6,10 +6,10 @@
   "license": "MIT",
   "repository": "https://github.com/JadElayan/warroom-ai",
   "bin": {
-    "warroom-ai": "bin/warroom-ai.js"
+    "warroom-ai": "scripts/warroom-ai.js"
   },
   "files": [
-    "bin",
+    "scripts",
     "dist",
     "prompts",
     "codex",
@@ -23,7 +23,7 @@
     "supabase"
   ],
   "scripts": {
-    "build": "node bin/build.js",
+    "build": "node scripts/build.js",
     "typecheck": "tsc",
     "test": "node --test test/*.test.ts",
     "validate": "claude plugin validate .",
