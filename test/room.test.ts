@@ -6,7 +6,7 @@ import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { git, repo, tmp } from "./helpers.ts";
 import { startRelay } from "./host.ts";
-import { localDir, board, connected } from "../src/connection.ts";
+import { change, localDir, board, connected } from "../src/connection.ts";
 import * as tools from "../src/tools.ts";
 import * as roomTools from "../src/roomtools.ts";
 import * as room from "../src/room.ts";
@@ -176,4 +176,34 @@ test("the dashboard shows the room's live feed", async () => {
   const state = await board(connected(ana));
   assert.equal(state.invite, connected(ana).code);
   assert.ok(state.feed?.some((e) => e.type === "activity" && e.text === "Wiring the live feed"));
+});
+
+test("the second editor sees a pre-commit hold, then a turn notice after handoff", async () => {
+  const first = teammate("Sam"),
+    second = teammate("Jad");
+  const owner = await room.connect(first, { goal: "Demo", template: "empty" }, "Claude", relay.url);
+  const other = await room.connect(second, { invite: owner.code }, "Claude", relay.url);
+  async function edit(dir: string, title: string) {
+    const client = connected(dir);
+    await change(client, "act", { action: "add", title, acceptance: "Renders" });
+    const order = (await board(client)).orders.find((o) => o.title === title);
+    assert.ok(order);
+    await change(client, "act", { action: "claim", id: order.id });
+    await runHook(dir, "PostToolUse", {
+      tool_name: "Edit",
+      tool_input: { file_path: join(dir, "ui", "EventCard.tsx") },
+    });
+    return order.id;
+  }
+  const id = await edit(first, "RSVP count");
+  await edit(second, "Cover");
+  const before = () =>
+    runHook(second, "PreToolUse", { tool_name: "Bash", tool_input: { command: "git commit -m cover" } });
+  assert.equal(await runHook(second, "PreToolUse", { tool_name: "Bash", tool_input: { command: "git status" } }), "");
+  assert.match(await before(), /Hold your commit.*Sam.*EventCard/);
+  await change(owner, "act", { action: "finish", id, message: "Verified count" });
+  assert.match(await before(), /Your turn.*Sam finished/);
+  const updated = await board(other);
+  assert.ok(updated.messages?.some((m) => m.to === other.member && m.text.startsWith("Your turn.")));
+  assert.equal(updated.orders.find((o) => o.title === "Cover")?.done, false);
 });

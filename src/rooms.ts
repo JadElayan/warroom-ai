@@ -1,3 +1,6 @@
+import { agentNotices } from "../rooms/workflow.ts";
+import { randomBytes } from "node:crypto";
+import { safeSummary } from "./privacy.ts";
 import { basename } from "node:path";
 import { execFileSync } from "node:child_process";
 import { McpServer } from "@modelcontextprotocol/server";
@@ -86,6 +89,7 @@ export function registerRooms(server: McpServer, root: () => string) {
       }
       return response({
         ...state,
+        workflowAlerts: agentNotices(state, b.member),
         syncError: error,
         dashboard: b.origin + "/#room=" + b.room,
         you: b.member,
@@ -108,10 +112,15 @@ export function registerRooms(server: McpServer, root: () => string) {
     "room_update",
     {
       description:
-        "Update the connected shared room. Add an order with title, acceptance and optional prerequisite ID (after), claim by id, note a message, or finish by id with a handoff message and optional artifact URL.",
+        "Update the connected shared room. Add an order with title, acceptance and optional prerequisite ID (after), claim or focus by id, report work by id with relative files and optional commit hash and safe change summary (message), note a message, or finish by id with a handoff message and optional artifact URL.",
       inputSchema: z.object({
-        action: z.enum(["add", "claim", "note", "finish"]),
+        action: z.enum(["add", "claim", "focus", "work", "note", "finish"]),
         id: label.optional(),
+        files: z.array(label).max(10).optional(),
+        commit: z
+          .string()
+          .regex(/^[a-f0-9]{7,64}$/)
+          .optional(),
         title: label.optional(),
         acceptance: label.optional(),
         after: label.optional(),
@@ -122,6 +131,22 @@ export function registerRooms(server: McpServer, root: () => string) {
     },
     async (args) => {
       const b = connected(root());
+      if (args.action === "work") {
+        if (!args.id || !b.share.files || !args.files?.length)
+          throw Error("Select an order, enable file sharing and supply project paths.");
+        const event = {
+          id: "a-" + randomBytes(8).toString("hex"),
+          ts: new Date().toISOString(),
+          type: "activity",
+          kind: "edit",
+          orderId: args.id,
+          files: args.files,
+          commit: args.commit,
+          text: safeSummary(args.message ?? "") || undefined,
+          agent: identity(root()).agent,
+        };
+        return response(await change(b, "sync", { events: [event] }));
+      }
       return response(await change(b, "act", args));
     },
   );

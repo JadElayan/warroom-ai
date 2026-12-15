@@ -8,7 +8,21 @@ export type PrivateMember = Member & {
   recoveredCredential?: string;
   pairing?: { digest: string; expires: number };
 };
+export type Work = {
+  prompts: string[];
+  files: string[];
+  commits: string[];
+  firstEdits: Record<string, number>;
+  updatedAt: string;
+  changed?: string;
+};
 export type Order = {
+  work?: Work;
+  finishedAt?: string;
+  summary?: string;
+  focus?: boolean;
+  releasedBy?: string;
+
   id: string;
   title: string;
   acceptance: string;

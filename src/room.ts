@@ -26,6 +26,8 @@ export type ActivityEvent = {
   ts: string;
   text?: string;
   files?: string[];
+  commit?: string;
+  orderId?: string;
 };
 /** What travels through the relay: any log event, or a live activity line, tagged with the sender's member id. */
 export type RoomEvent = (WarEvent | ActivityEvent) & { member?: string; seq?: number };
@@ -132,7 +134,7 @@ function enqueue(root: string, event: WarEvent | ActivityEvent): void {
 export function activity(
   root: string,
   kind: ActivityKind,
-  body: { text?: string; files?: string[] } = {},
+  body: Pick<ActivityEvent, "text" | "files" | "commit" | "orderId"> = {},
   agent?: string,
   now = new Date(),
 ): ActivityEvent {
@@ -143,6 +145,8 @@ export function activity(
     author: author(root),
     ...(agent ? { agent } : {}),
     ts: now.toISOString(),
+    ...(body.commit ? { commit: body.commit } : {}),
+    ...(body.orderId ? { orderId: body.orderId } : {}),
     ...(body.text ? { text: scrub(body.text) } : {}),
     ...(body.files?.length ? { files: body.files.slice(0, 10) } : {}),
   };
@@ -463,7 +467,7 @@ export function sharingSummary(share: Share): string {
   const on = [
     "a one-line status when your agent sets one",
     share.prompts ? "a short gist of each prompt you send (first sentence or two, code and secrets stripped)" : null,
-    share.files ? "the names of files your agent edits (paths only, never contents)" : null,
+    share.files ? "the names of files your agent edits (paths and commit IDs only, never contents)" : null,
     share.replies ? "a one-line gist of what your agent finished" : null,
     "every War Room decision, owner, blocker, goal and conflict",
   ].filter(Boolean);

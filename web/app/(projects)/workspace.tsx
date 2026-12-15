@@ -1,5 +1,6 @@
 import { useEffect, useState, useCallback, useRef } from "react";
-import { Orbit } from "./orbit.tsx";
+import { Workflow } from "./workflow.tsx";
+import { presence } from "../../../rooms/workflow.ts";
 import { Copy, Form, Modal, api, Details } from "./ui.tsx";
 import { subscribe } from "../../../rooms/realtime.ts";
 import { advise, plan } from "../../../rooms/coordinator.ts";
@@ -23,6 +24,7 @@ function Link({ url, label }: { url?: string; label: string }) {
   ) : null;
 }
 export function Workspace({ session, update }: { session: Session; update: (title?: string) => void }) {
+  const [now, tick] = useState(() => Date.now());
   const [room, set] = useState<Board>(),
     [error, fail] = useState(""),
     [modal, open] = useState(""),
@@ -34,6 +36,13 @@ export function Workspace({ session, update }: { session: Session; update: (titl
   const path = "/" + session.room,
     me = session.member,
     token = session.token;
+  useEffect(() => {
+    const key = "prompt-guide-" + session.member;
+    if (sessionStorage.getItem(key)) {
+      open("Connect agent");
+      sessionStorage.removeItem(key);
+    }
+  }, [session.member]);
   const version = useRef(0);
   const refresh = useCallback(async () => {
     const sequence = ++version.current;
@@ -41,6 +50,7 @@ export function Workspace({ session, update }: { session: Session; update: (titl
       const next = await api<Board>(path, undefined, token);
       if (sequence === version.current) {
         set(next);
+        tick(Date.now());
         fail("");
       }
     } catch (e) {
@@ -107,11 +117,11 @@ export function Workspace({ session, update }: { session: Session; update: (titl
         artifact: "",
       })),
   ].sort((a, b) => a.at.localeCompare(b.at));
-  const card = (o: Order) => {
+  const card = (o: Order, dismiss: () => void) => {
     const prev = room.orders.find((p) => p.id === o.after),
       blocked = prev && !prev.done;
     return (
-      <article className="step panel stack" key={o.id}>
+      <article className="stack" key={o.id}>
         <div className="row justify-between">
           <small className={blocked ? "text-ember" : ""}>
             {o.done ? "Complete" : blocked ? "Waiting" : o.preview?.state || (o.owner ? "In progress" : "Ready")}
@@ -122,6 +132,29 @@ export function Workspace({ session, update }: { session: Session; update: (titl
           <h3>{o.title}</h3>
           <p className="mt-1">{o.acceptance}</p>
         </div>
+        {!o.done && !o.preview && (owner || o.owner === me) && (
+          <Form
+            label="Update order"
+            submit={async (data) => {
+              await act({ action: "reorder", id: o.id, after: data.after });
+              dismiss();
+            }}
+          >
+            <label>
+              Must follow
+              <select name="after" defaultValue={o.after}>
+                <option value="">No prerequisite</option>
+                {room.orders
+                  .filter((other) => other.id !== o.id)
+                  .map((other) => (
+                    <option key={other.id} value={other.id}>
+                      {other.title}
+                    </option>
+                  ))}
+              </select>
+            </label>
+          </Form>
+        )}
         {prev && (
           <div className="rounded-lg bg-black/40 p-3">
             {blocked
@@ -133,10 +166,25 @@ export function Workspace({ session, update }: { session: Session; update: (titl
         <div className="row">
           <Link url={o.preview?.pr} label="Pull request" />
           <Link url={o.artifact} label="Open result" />
+          {o.owner === me &&
+            !o.done &&
+            room.orders.filter((item) => item.owner === me && !item.done).length > 1 &&
+            (o.focus ? (
+              <small>Receiving agent updates</small>
+            ) : (
+              <Form
+                label="Link my agent updates here"
+                submit={async () => {
+                  await act({ action: "focus", id: o.id });
+                  dismiss();
+                }}
+              />
+            ))}
           {!o.owner && <Form label="Claim order" submit={() => act({ action: "claim", id: o.id })} />}
           {o.owner === me && !o.done && !blocked && (
             <button
               onClick={() => {
+                dismiss();
                 open(o.id);
               }}
             >
@@ -146,6 +194,7 @@ export function Workspace({ session, update }: { session: Session; update: (titl
           {o.owner && o.owner !== me && (
             <button
               onClick={() => {
+                dismiss();
                 message(o.owner ?? "", "Can you review " + o.title + "?");
               }}
             >
@@ -158,26 +207,46 @@ export function Workspace({ session, update }: { session: Session; update: (titl
   };
   return (
     <>
-      <div className="row justify-between">
+      <nav className="room-tabs" aria-label="Room">
+        <a href="#projects">← Projects</a>
+        {["Workflow", "Coordinator", "Team", "Decisions", "Activity", "Resources"].map((n) => (
+          <button
+            aria-current={tab === n ? "page" : undefined}
+            key={n}
+            onClick={() => {
+              select(n);
+            }}
+          >
+            {n}
+            {n === "Team" ? " · " + String(room.members.length) : ""}
+          </button>
+        ))}
+        <button
+          onClick={() => {
+            open("New order");
+          }}
+        >
+          ＋ Order
+        </button>
+        {owner && (
+          <button
+            onClick={() => {
+              open("Project settings");
+            }}
+          >
+            Edit project
+          </button>
+        )}
+      </nav>
+      <div className="room-head">
         <div>
-          <a className="kicker" href="#projects">
-            ← Projects
-          </a>
-          <h1 className="mt-2">{room.name}</h1>
-          <p className="max-w-xl mt-2">
-            {room.goal} {room.deadline && " · " + room.deadline}
+          <h1>War Room</h1>
+          <p>
+            {room.name} · {room.goal} {room.deadline && " · " + room.deadline} ·{" "}
+            {room.members.filter((m) => presence(room, m, now).online).length} of {room.members.length} agents connected
           </p>
         </div>
         <div className="row">
-          {owner && (
-            <button
-              onClick={() => {
-                open("Project settings");
-              }}
-            >
-              Edit project
-            </button>
-          )}
           <button
             onClick={() => {
               open("Connect agent");
@@ -191,85 +260,49 @@ export function Workspace({ session, update }: { session: Session; update: (titl
               open("Invite people");
             }}
           >
-            ＋ Invite
+            Invite
           </button>
         </div>
       </div>
-      {error && (
-        <p className="text-ember" role="alert">
-          Sync paused · {error}
-        </p>
-      )}
-      <div className="row mt-7 border-b border-edge pb-3">
-        {["Workflow", "Coordinator", "Team", "Decisions", "Activity", "Resources"].map((n) => (
-          <button
-            className={tab === n ? "bg-[#303030]" : "bg-transparent border-transparent text-muted"}
-            key={n}
-            onClick={() => {
-              select(n);
-            }}
-          >
-            {n}
-            {n === "Team" ? " · " + String(room.members.length) : ""}
-          </button>
-        ))}
-        <button
-          className="ml-auto"
-          onClick={() => {
-            open("New order");
-          }}
-        >
-          ＋ Order
-        </button>
-      </div>
+      {error && <p role="alert">Sync paused · {error}</p>}
       {tab === "Workflow" ? (
-        <>
-          <Orbit members={room.members} />
-          <div className="stream stack relative max-w-[990px] mx-auto pt-6 pb-12">
-            {state.openConflicts.map((c) => (
-              <article key={c.id} className="step panel">
-                <span className="text-ember">Conflict</span>
-                <p>{c.reason}</p>
-                <button
-                  onClick={() => {
-                    select("Coordinator");
-                  }}
-                >
-                  Review
-                </button>
-              </article>
-            ))}
-            {state.openBlockers.map((b) => (
-              <article key={b.id} className="step panel">
-                <span className="text-ember">{b.author} is blocked</span>
-                <p>{b.text}</p>
-              </article>
-            ))}
-            {room.orders.map(card)}
-            {!room.orders.length && (
-              <article className="step panel stack">
-                <h3>What needs to happen first?</h3>
-                <p>Give the team a task and a way to tell when it’s done.</p>
-                <button
-                  onClick={() => {
-                    open("New order");
-                  }}
-                >
-                  Add first order
-                </button>
-              </article>
-            )}
-            {logItems.slice(-8).map((e, i) => (
-              <article className="step panel" key={i}>
-                <small>
-                  {e.by} · {e.kind} · {new Date(e.at).toLocaleTimeString()}
-                </small>
-                <p className="mt-2">{e.message}</p>
-                <Link url={e.artifact} label="Open preview" />
-              </article>
-            ))}
-          </div>
-        </>
+        <Workflow
+          room={room}
+          me={me}
+          now={now}
+          details={card}
+          message={message}
+          wait={async (to, text) => {
+            await act({ action: "message", kind: "dependency", to, message: text });
+          }}
+          open={open}
+          team={() => {
+            select("Team");
+          }}
+          warnings={
+            <>
+              {state.openConflicts.map((c) => (
+                <article key={c.id} className="notice">
+                  <span className="text-ember">Conflict</span>
+                  <p>{c.reason}</p>
+                  <button
+                    onClick={() => {
+                      select("Coordinator");
+                    }}
+                  >
+                    Review
+                  </button>
+                </article>
+              ))}
+              {state.openBlockers.map((b) => (
+                <article key={b.id} className="notice">
+                  <span className="text-ember">{b.author} is blocked</span>
+                  <p>{b.text}</p>
+                </article>
+              ))}
+            </>
+          }
+        />
       ) : (
         <div className="max-w-3xl mx-auto stack pt-8">
           {tab === "Team" && (
@@ -495,6 +528,8 @@ export function Workspace({ session, update }: { session: Session; update: (titl
                   }}
                 />
               )}
+              <p>Prompt summaries are optional. Only run this in your agent if you want to share future requests.</p>
+              <Copy value="Use the War Room live tool with share_prompts true in this checkout." />
               <small>After pairing, ask the agent for a room brief. Check the Team tab for the receipt.</small>
             </div>
           )}

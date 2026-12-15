@@ -51,9 +51,11 @@ export function Modal({ title, close, children }: { title: string; close: () => 
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
+    const trigger = document.activeElement;
     el.showModal();
     return () => {
       el.close();
+      if (trigger instanceof HTMLElement) trigger.focus({ preventScroll: true });
     };
   }, []);
   return (

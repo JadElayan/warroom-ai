@@ -1,3 +1,4 @@
+import { dependsOn, workflow } from "./workflow.ts";
 import { randomBytes, createHash, createHmac } from "node:crypto";
 import type { Room, Store, PrivateMember as Person, Fields, Session } from "./types.ts";
 import { sendMessage } from "./updates.ts";
@@ -220,7 +221,25 @@ export function act(room: Room, member: Person, body: Fields) {
     event(room, member, label(body.message, 600));
   } else {
     requireValue(order, "Order no longer exists.", 404);
-    if (body.action === "claim") {
+    if (body.action === "reorder") {
+      requireValue(!order.done && !order.preview, "Only pending orders can change prerequisites.");
+      requireValue(
+        order.owner === member.id || room.members[0]?.id === member.id,
+        "Ask the owner to change this order.",
+        403,
+      );
+      const after = body.after ? room.orders.find((o) => o.id === body.after) : undefined;
+      requireValue(!body.after || after, "Choose a prerequisite.");
+      requireValue(
+        !after || (after !== order && !dependsOn(room.orders, after, order.id)),
+        "That would create a cycle.",
+      );
+      order.after = after?.id ?? "";
+      event(room, member, "Changed prerequisite for " + order.title + " · " + (after?.title ?? "None"));
+    } else if (body.action === "focus") {
+      requireValue(!order.done && order.owner === member.id, "Select your own open order.", 403);
+      for (const o of room.orders) if (o.owner === member.id) o.focus = o.id === order.id;
+    } else if (body.action === "claim") {
       requireValue(!order.owner || order.owner === member.id, "Already claimed. Refresh for the latest owner.", 409);
       if (order.owner) return;
       order.owner = member.id;
@@ -250,10 +269,21 @@ export function act(room: Room, member: Person, body: Fields) {
         "Wait for the submitted PR preview.",
         409,
       );
+      const waiting = new Set(
+        workflow(room)
+          .filter((i) => i.waitingOn === order)
+          .map((i) => i.order),
+      );
       order.artifact = link(body.artifact);
       order.done = true;
+      order.finishedAt = new Date().toISOString();
+      order.summary = summary;
       event(room, member, order.title + " · " + summary, order.artifact);
-      for (const next of room.orders.filter((o) => o.after === order.id)) {
+      for (const item of workflow(room)) {
+        const next = item.order;
+        if (next.done || item.status === "On hold" || item.status === "Up next") continue;
+        if (next.after !== order.id && !waiting.has(next)) continue;
+        if (waiting.has(next)) next.releasedBy = member.id;
         event(room, member, "Ready to start · " + next.title, order.artifact);
         if (next.owner && next.owner !== member.id)
           sendMessage(
@@ -262,7 +292,14 @@ export function act(room: Room, member: Person, body: Fields) {
             {
               to: next.owner,
               kind: "dependency",
-              message: (order.title + " is ready for " + next.title + " " + order.artifact).slice(0, 600),
+              message: (
+                (waiting.has(next) ? "Your turn. " : "") +
+                order.title +
+                " is ready for " +
+                next.title +
+                " " +
+                order.artifact
+              ).slice(0, 600),
             },
             true,
           );

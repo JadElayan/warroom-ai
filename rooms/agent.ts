@@ -1,3 +1,4 @@
+import { agentNotices } from "./workflow.ts";
 import type { Store, Fields } from "./types.ts";
 import { messageSchema } from "./updates.ts";
 import { McpServer, WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/server";
@@ -20,7 +21,14 @@ export async function handleAgent(request: Request, db: Store, id: string, token
     if (body) act(room, member, body);
     agentSync(room, member, identity?.agent, identity?.checkout, identity?.ack);
     db.save(room);
-    return { content: [{ type: "text" as const, text: JSON.stringify({ you: member.id, ...view(room) }) }] };
+    return {
+      content: [
+        {
+          type: "text" as const,
+          text: JSON.stringify({ you: member.id, workflowAlerts: agentNotices(room, member.id), ...view(room) }),
+        },
+      ],
+    };
   }
   server.registerTool(
     "room_verify",

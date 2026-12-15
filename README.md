@@ -22,6 +22,14 @@ Open [Projects](http://127.0.0.1:7421/#projects). This development fixture stays
 4. Claim an order. When handing it off, describe how you verified the criterion. Supply a manual result URL or a public GitHub PR. The PR path waits for a successful preview deployment of that head revision. The waiting owner sees the link when the order unlocks.
 5. Ask **Coordinator** how to divide work. It ranks ready orders by how many dependencies they unlock, suggests owners, and flags blocked work and recorded conflicts. The built-in adviser uses rules. The optional host review below uses the host’s local agent. Neither automatically assigns orders or edits code.
 
+## Read the Workflow
+
+Click a numbered bubble to see the order, shared prompt summaries, files and commit IDs. Claim the order before you start. If you own several orders, use **Link my agent updates here** in the one you are working on. The project owner or assignee can change its prerequisite under **Must follow**.
+
+The diagram shows the last agent sync. A dashed seat indicates an offline or unpaired agent. A hold means you should coordinate before committing. Jump to the hold to tell the earlier editor you’ll wait, message them or ask to go first. The room flags your turn when their handoff clears the conflict. War Room never commits or reassigns work.
+
+Prompt sharing starts off. To share future Claude Code requests, ask the local live tool to set share_prompts to true after pairing. It sends up to 180 characters per request and filters likely secrets. Filtering is imperfect. Keep credentials out of prompts. When sharing is off the bubble uses the order title. Prior shared summaries remain in the room.
+
 ## Connect a coding agent
 
 Use the current checkout until the new plugin and server are released together. Commands referring to GitHub main install the published version, which can differ from this branch.

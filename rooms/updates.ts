@@ -1,3 +1,5 @@
+import { safeSummary } from "../src/privacy.ts";
+import { recordWork } from "./work.ts";
 import * as z from "zod/v4";
 import { randomUUID } from "node:crypto";
 import { requireValue, act } from "./model.ts";
@@ -12,7 +14,23 @@ const schema = z.discriminatedUnion("type", [
     type: z.literal("activity"),
     kind: z.enum(["join", "leave", "status", "prompt", "edit", "done"]),
     text: text.optional(),
-    files: z.array(z.string().max(1024)).max(10).optional(),
+    files: z
+      .array(
+        z
+          .string()
+          .trim()
+          .min(1)
+          .max(1024)
+          .transform((f) => f.replaceAll("\\", "/").replace(/^\.\//, ""))
+          .refine((f) => !/^([a-z]:|\/)/i.test(f) && !f.split("/").includes("..")),
+      )
+      .max(100)
+      .optional(),
+    commit: z
+      .string()
+      .regex(/^[a-f0-9]{7,64}$/)
+      .optional(),
+    orderId: short.optional(),
   }),
   base.extend({
     type: z.literal("decision"),
@@ -87,6 +105,11 @@ export function ingest(room: Room, member: PrivateMember, body: Fields) {
           id: order.id,
           message: "Acceptance verified",
         });
+    }
+    if (e.type === "activity") {
+      if (e.text) e.text = safeSummary(e.text) || undefined;
+      if (e.kind === "prompt" && !e.text) continue;
+      if (!imported) recordWork(room, member.id, e, (feed.at(-1)?.seq ?? 0) + 1);
     }
     feed.push({
       ...e,

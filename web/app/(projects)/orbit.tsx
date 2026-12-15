@@ -19,7 +19,7 @@ export function Orbit({ members }: { members?: Member[] }) {
           (2 * Math.PI * i) / names.length + (members && names.length % 2 === 0 ? Math.PI / names.length : 0);
         const x = Math.round(228 * Math.sin(angle)),
           y = Math.round(-228 * Math.cos(angle));
-        const hot = members ? !!people?.[i]?.synced : name === "conflict";
+        const hot = members ? false : name === "conflict";
         const color = hot ? "#ff4d4d" : "#fafafa";
         const label = name.length > 13 ? name.slice(0, 12) + "…" : name;
         const w = label.length * 10 + 30;

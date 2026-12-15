@@ -1,0 +1,315 @@
+import { Fragment, useState, type ReactNode } from "react";
+import type { Board, Order } from "../../../rooms/types.ts";
+import { presence, workflow, turnNotice } from "../../../rooms/workflow.ts";
+import { Modal, Form } from "./ui.tsx";
+
+type Props = {
+  room: Board;
+  me: string;
+  now: number;
+  details: (order: Order, close: () => void) => ReactNode;
+  open: (name: string) => void;
+  team: () => void;
+  message: (to: string, text?: string) => void;
+  wait: (to: string, text: string) => Promise<void>;
+  warnings: ReactNode;
+};
+export function Workflow({ room, me, now, details, open, team, warnings, message, wait }: Props) {
+  const [shown, show] = useState("");
+  const steps = workflow(room);
+  const selected = steps.find((w) => w.order.id === shown);
+  const name = (id?: string | null) => room.members.find((m) => m.id === id)?.name ?? "Teammate";
+  const mine = steps.find((i) => i.order.owner === me && i.status === "On hold");
+  const members = room.members.map((m) => {
+    const p = presence(room, m, now);
+    const hold = steps.find((i) => i.order.owner === m.id && i.status === "On hold");
+    let status = p.status;
+    if (hold)
+      status = !p.online
+        ? "On hold · " + status
+        : hold.waitingOn
+          ? "On hold, waiting for " + name(hold.waitingOn.owner)
+          : "On hold · Review needed";
+    return { ...m, ...p, status, held: !!hold };
+  });
+  const label = (id: string | null) => {
+    const m = members.find((x) => x.id === id);
+    return m ? [m.id === me ? "You" : m.name, m.agent].filter(Boolean).join(", ") : "Unassigned";
+  };
+  const size = members.length;
+  const groups = new Map<number, typeof steps>();
+  for (const step of steps) groups.set(step.step, [...(groups.get(step.step) ?? []), step]);
+
+  function alertFor(item: (typeof steps)[number]) {
+    const { order, waitingOn, file } = item;
+    if (order.owner !== me) return null;
+    const notice = turnNotice(item, room.members);
+    if (!notice) return null;
+    const to = waitingOn?.owner;
+    if (!to || !file)
+      return (
+        <article
+          key={order.id}
+          role="status"
+          id={"alert-" + order.id}
+          tabIndex={-1}
+          className={"notice" + (item.status === "On hold" ? " conflict" : "")}
+        >
+          <h3>{notice}</h3>
+          <p>{order.title}</p>
+        </article>
+      );
+    const previous = steps.find((i) => i.order === waitingOn);
+    const next = steps.find((i) => i.order.after === order.id && !i.order.done);
+    const person = name(to);
+    const confirmation = (
+      "I’ll wait for your handoff on " +
+      waitingOn.title +
+      " before committing " +
+      order.title
+    ).slice(0, 600);
+    const waiting = room.messages?.some(
+      (m) => m.from === me && m.to === to && m.kind === "dependency" && m.text === confirmation,
+    );
+    return (
+      <article
+        key={order.id}
+        id={"alert-" + order.id}
+        tabIndex={-1}
+        className="notice conflict"
+        aria-label="Commit conflict"
+      >
+        <h2 role="alert">
+          <span>Hold your commit.</span> {person} is editing the same file.
+        </h2>
+        <p>
+          You both changed <code>{file}</code>. Review {person}’s changes before committing yours.
+        </p>
+        <ol className="sequence">
+          {previous && (
+            <li>
+              <strong>
+                {previous.step}. {person} finishes
+              </strong>
+              {previous.order.title}
+            </li>
+          )}
+          <li>
+            <strong>{item.step}. You commit</strong>
+            {order.title}
+          </li>
+          {next && (
+            <li>
+              <strong>
+                {next.step}. {next.order.owner ? name(next.order.owner) : "Next order"} starts
+              </strong>
+              {next.order.title}
+            </li>
+          )}
+        </ol>
+        <div className="row">
+          {waiting ? (
+            <span role="status">Waiting for {person} · Message sent</span>
+          ) : (
+            <Form label={"Wait for " + person} submit={() => wait(to, confirmation)} />
+          )}
+          <button
+            onClick={() => {
+              message(to);
+            }}
+          >
+            Message {person}
+          </button>
+          <button
+            onClick={() => {
+              message(
+                to,
+                ("Can I go first on " + file + "? I’ll let you know when my changes are ready.").slice(0, 600),
+              );
+            }}
+          >
+            Ask to go first
+          </button>
+        </div>
+        {!waiting && <small>Waiting sends {person} a room message. Your assignments stay the same.</small>}
+      </article>
+    );
+  }
+  return (
+    <div className="flow">
+      {mine && (
+        <button
+          className="jump-hold"
+          onClick={() => {
+            const el = document.getElementById("alert-" + mine.order.id);
+            el?.focus({ preventScroll: true });
+            el?.scrollIntoView({ block: "center" });
+          }}
+        >
+          On hold · View step {mine.step} ↓
+        </button>
+      )}
+      <div className={"network" + (size > 7 ? " dense" : "")} aria-label="Team connections">
+        <svg viewBox="-300 -300 600 600" aria-hidden="true">
+          <circle r="218" fill="none" stroke="#343434" strokeWidth="1.65" />
+          <circle r="118" fill="none" stroke="#262626" strokeWidth="1.4" />
+          <path d="M0 54V300" stroke="#ddd" strokeWidth="1.7" />
+          {members.map((m, i) => {
+            const a = ((i + (size % 2 ? 0 : 0.5)) * 2 * Math.PI) / size;
+            const path = "M" + String(244 * Math.sin(a)) + " " + String(-244 * Math.cos(a)) + " L0 0";
+            return (
+              <g key={m.id}>
+                <path
+                  d={path}
+                  stroke={m.held ? "#ff4d4d" : m.online ? "#888" : "#555"}
+                  strokeDasharray={m.online ? undefined : "4 7"}
+                  strokeWidth="1.7"
+                />
+                {m.online && (
+                  <circle className="moving" r="2.5" fill={m.held ? "#ff4d4d" : "white"}>
+                    <animateMotion path={path} dur="4s" begin={String(-i * 0.7) + "s"} repeatCount="indefinite" />
+                  </circle>
+                )}
+              </g>
+            );
+          })}
+          <circle r="55" fill="#0a0a0a" />
+          <image href="/mark.svg" width="100" height="100" x="-50" y="-50" />
+        </svg>
+        {members.map((m, i) => {
+          const a = ((i + (size % 2 ? 0 : 0.5)) * 2 * Math.PI) / size;
+          return (
+            <button
+              key={m.id}
+              onClick={team}
+              title={label(m.id) + " · " + m.status}
+              className={"seat" + (m.held ? " held" : "") + (!m.online ? " offline" : "") + (a === 0 ? " north" : "")}
+              style={{ left: String(50 + 40.67 * Math.sin(a)) + "%", top: String(50 - 40.67 * Math.cos(a)) + "%" }}
+            >
+              <b>{label(m.id).charAt(0).toUpperCase()}</b>
+              <span>
+                <strong>{label(m.id)}</strong>
+                <span>
+                  {m.online && <span className="sr-only">Connected · </span>}
+                  {m.status}
+                </span>
+              </span>
+            </button>
+          );
+        })}
+      </div>
+      <div className="track">
+        {warnings}
+        {!steps.length && (
+          <div className="notice">
+            <h3>What needs to happen first?</h3>
+            <p>Add a task and a way to tell when it’s done.</p>
+            <button
+              onClick={() => {
+                open("New order");
+              }}
+            >
+              Add first order
+            </button>
+          </div>
+        )}
+        {[...groups].map(([number, items]) => (
+          <Fragment key={items[0]?.order.id}>
+            {items.map(alertFor)}
+            <div
+              className={
+                "stage" +
+                (items.some((w) => w.status === "On hold") ? " held" : "") +
+                (items.every((w) => w.order.done) ? " finished" : "") +
+                (items.some((w) => w.status === "Working now") ? " current" : "")
+              }
+            >
+              <span className="number">{number}</span>
+              {items.map(({ order: o, status, reason }, i) => (
+                <button
+                  key={o.id}
+                  onClick={() => {
+                    show(o.id);
+                  }}
+                  className={
+                    "bubble " +
+                    (status === "On hold" ? "held " : "") +
+                    (items.length === 1 ? (number % 2 ? "left" : "right") : i % 2 ? "right" : "left") +
+                    (status === "Working now" ? " active" : "") +
+                    (status === "Up next" ? " pending" : "")
+                  }
+                >
+                  <b>{label(o.owner).charAt(0).toUpperCase()}</b>
+                  <span className="bubble-body">
+                    <span className="who">
+                      <strong>{o.owner ? label(o.owner) : o.assignee || "Unassigned"}</strong>
+                      <span>
+                        {status}
+                        {o.finishedAt &&
+                          " · " + new Date(o.finishedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                      </span>
+                    </span>
+                    <strong className="request">“{o.work?.prompts[0] || o.title}”</strong>
+                    <span>
+                      {o.summary ||
+                        o.work?.changed ||
+                        (o.work?.commits.length
+                          ? "Committed changes to " + String(o.work.files.length) + " files."
+                          : o.acceptance)}
+                    </span>
+                    {o.work?.files.length ? (
+                      <code>
+                        {o.work.files.slice(0, 3).join(" · ")}
+                        {o.work.files.length > 3 ? " …" : ""}
+                      </code>
+                    ) : null}
+                    {!o.done && <small>{reason}</small>}
+                    {o.artifact && <code>View handoff ↗</code>}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </Fragment>
+        ))}
+      </div>
+      <div className="destination">
+        <strong>{room.deadline ? "Demo" : "Goal"}</strong>
+        {room.deadline || room.goal}
+      </div>
+      {selected && (
+        <Modal
+          title="Work details"
+          close={() => {
+            show("");
+          }}
+        >
+          <div className="stack wrap-anywhere">
+            <p>{selected.reason}</p>
+            {selected.order.work && (
+              <>
+                <h3>Shared prompts</h3>
+                {selected.order.work.prompts.length ? (
+                  selected.order.work.prompts.map((p, i) => <p key={i}>{p}</p>)
+                ) : (
+                  <p>No prompts shared.</p>
+                )}
+                <h3>Commits</h3>
+                {selected.order.work.commits.length ? (
+                  selected.order.work.commits.map((c) => <code key={c}>{c}</code>)
+                ) : (
+                  <p>No commits reported.</p>
+                )}
+                {selected.order.work.files.map((f) => (
+                  <code key={f}>{f}</code>
+                ))}
+              </>
+            )}
+            {details(selected.order, () => {
+              show("");
+            })}
+          </div>
+        </Modal>
+      )}
+    </div>
+  );
+}

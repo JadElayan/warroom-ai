@@ -54,30 +54,32 @@ export default function Page() {
   const current = sessions[id];
   return (
     <>
-      <header className="border-b border-edge">
-        <nav className="row mx-auto h-16 max-w-[1230px] px-5 sm:gap-8">
-          <a className="flex items-center gap-2 font-bold text-lg tracking-tight mr-auto" href="#projects">
-            <img src="/mark.svg" alt="" width="30" />
-            War Room
-          </a>
-          <a href="/about" className="text-muted hover:text-white">
-            Guide
-          </a>
-          {["Projects", "Settings"].map((n) => (
-            <a
-              key={n}
-              className={
-                "text-sm leading-[62px] " +
-                (settings === (n === "Settings") ? "border-b-2 border-ember" : "text-muted hover:text-white")
-              }
-              href={"#" + n.toLowerCase()}
-            >
-              {n}
+      {!current && (
+        <header className="border-b border-edge">
+          <nav className="row mx-auto h-16 max-w-[1230px] px-5 sm:gap-8">
+            <a className="flex items-center gap-2 font-bold text-lg tracking-tight mr-auto" href="#projects">
+              <img src="/mark.svg" alt="" width="30" />
+              War Room
             </a>
-          ))}
-        </nav>
-      </header>
-      <main className="max-w-[1230px] mx-auto px-5 py-9">
+            <a href="/about" className="text-muted hover:text-white">
+              Guide
+            </a>
+            {["Projects", "Settings"].map((n) => (
+              <a
+                key={n}
+                className={
+                  "text-sm leading-[62px] " +
+                  (settings === (n === "Settings") ? "border-b-2 border-ember" : "text-muted hover:text-white")
+                }
+                href={"#" + n.toLowerCase()}
+              >
+                {n}
+              </a>
+            ))}
+          </nav>
+        </header>
+      )}
+      <main className="max-w-[1230px] mx-auto px-5 py-5">
         {settings ? (
           <section className="max-w-xl stack mx-auto">
             <h1>Settings</h1>
@@ -233,8 +235,10 @@ export default function Page() {
                     data.invite = q.get("join") || q.get("invite") || raw;
                     if (data.invite.length !== 48) data.invite = data.invite.toUpperCase().replace(/[^A-Z0-9]/g, "");
                   }
-                  const session = await api<Session>(joining ? "/join" : "", { ...data, recovery: recovery() });
+                  const { prompts, ...fields } = data;
+                  const session = await api<Session>(joining ? "/join" : "", { ...fields, recovery: recovery() });
                   const result = await api<Board>("/" + session.room, undefined, session.token);
+                  if (prompts) sessionStorage.setItem("prompt-guide-" + session.member, "yes");
                   remember([{ ...session, name: result.name }]);
                   open("");
                   location.hash = "room=" + session.room;
@@ -262,6 +266,16 @@ export default function Page() {
                     </label>
                   </>
                 )}
+                <label>
+                  <span>
+                    <input type="checkbox" name="prompts" style={{ width: "auto" }} /> Include setup for sharing prompt
+                    summaries
+                  </span>
+                  <small>
+                    Off by default. Opt in locally after pairing to share up to 180 characters from future prompts with
+                    the room. Code blocks and detected credentials are filtered. Keep sensitive text out.
+                  </small>
+                </label>
               </Form>
             )}
           </Modal>
