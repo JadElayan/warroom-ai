@@ -1,6 +1,6 @@
 # War Room brand: Ops Board, black and white
 
-Sharp and confident. Black, white, two grays, and one red dot. Red only ever means "conflict".
+Sharp and confident. Black, white, two grays, and one red dot. The dot in the center of the mark is always red; everywhere else, red only ever means "conflict".
 
 ## Files
 
@@ -24,7 +24,7 @@ The wordmark is converted to outlines, so the SVGs need no fonts installed.
 | Line | `#262626` | Borders on dark (`#E5E5E5` on light) |
 | Muted | `#A1A1A1` | Secondary text on dark (`#666666` on light) |
 | White | `#FAFAFA` | Text (dark), background (light) |
-| Conflict | `#FF4D4D` on dark, `#E5484D` on light | Conflict alerts only. Never for buttons, links or decoration |
+| Conflict | `#FF4D4D` on dark, `#E5484D` on light | The center dot of the mark, and conflict alerts. Never for buttons, links or decoration |
 
 ## Type
 

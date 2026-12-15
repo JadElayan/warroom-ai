@@ -1,5 +1,5 @@
-/** The War Room mark. The center dot turns red while a conflict is open. */
-export function Mark({ className, alert = false }: { className?: string; alert?: boolean }) {
+/** The War Room mark. The center dot is always red, as in the logo files (assets/brand). */
+export function Mark({ className }: { className?: string }) {
   const holes = [
     [17.9, 17.9],
     [46.1, 17.9],
@@ -23,7 +23,7 @@ export function Mark({ className, alert = false }: { className?: string; alert?:
           <circle key={`${x}-${y}`} cx={x} cy={y} r="5.5" />
         ))}
       </g>
-      <circle cx="32" cy="32" r="6.5" className={alert ? "fill-alert" : "fill-current"} />
+      <circle cx="32" cy="32" r="6.5" className="fill-alert" />
     </svg>
   );
 }
