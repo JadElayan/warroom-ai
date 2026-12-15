@@ -8,7 +8,7 @@ import { CHANNEL_INSTRUCTIONS, startLive } from "./live.ts";
 import * as room from "./room.ts";
 import * as tools from "./tools.ts";
 
-export const VERSION = "2.2.0";
+export const VERSION = "2.3.0";
 
 type Result = { content: { type: "text"; text: string }[] };
 const text = (t: string): Result => ({ content: [{ type: "text", text: t }] });

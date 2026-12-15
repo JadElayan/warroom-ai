@@ -1,6 +1,7 @@
 // The Workflow tab's model: the room's work as numbered steps down one line. Pure, so it is unit-tested.
-// Stage 1 builds one work item per task; the same step number means the items can run at the same time.
-import type { State, Stored, Task } from "../../src/events.ts";
+// One work item is one piece of work, not one prompt: a person's prompts, edits and the commit they led to
+// become one item, and a task claims the pieces its assignee did while it was open.
+import type { ActivityEvent, State, Stored, Task } from "../../src/events.ts";
 import type { RoomInfo } from "../../src/supabase.ts";
 
 export type WorkStatus = "merged" | "working" | "hold" | "next";
@@ -9,7 +10,7 @@ export type WorkItem = {
   id: string;
   member: string;
   agent?: string;
-  /** What they asked for, in their words (stage 1: the task's title). */
+  /** What they asked for, in their words: their first prompt, else the task's title or the commit's subject. */
   asked: string;
   /** One sentence on the result; for work not started, what it waits for or when it is done. */
   changed?: string;
@@ -21,25 +22,84 @@ export type WorkItem = {
   after: string[];
   holdReason?: string;
   waitingOn?: string;
+  /** Every prompt behind this piece of work, oldest first (already scrubbed of secrets). */
+  prompts: string[];
+  /** Short hashes, oldest first. */
   commits: string[];
+  /** The task this work belongs to, when it differs from what was asked. */
+  task?: string;
   updatedAt: string;
 };
 
 export type Step = { step: number; items: WorkItem[] };
 
-const STATUS: Record<Task["status"], WorkStatus> = { done: "merged", active: "working", todo: "next" };
+/** One person's run of prompts and edits, closed by the commit(s) it led to. */
+type Piece = {
+  id: string;
+  member: string;
+  agent?: string;
+  prompts: string[];
+  files: string[];
+  commits: { sha: string; subject: string }[];
+  reply?: string;
+  status?: string;
+  start: string;
+  updated: string;
+};
 
-/** When each task reached its current status, by the room's event order. */
-function statusTimes(events: readonly Stored[]): Map<string, string> {
-  const times = new Map<string, string>();
+const ACTIVE_MS = 30 * 60_000;
+const union = (a: readonly string[], b: readonly string[] = []) => [...new Set([...a, ...b])];
+
+/**
+ * Each member's activity cut into pieces of work: a prompt after a commit starts a new piece, and so
+ * does a task of theirs starting or finishing. `ids` maps member names (tasks name people) to ids.
+ */
+function pieces(events: readonly Stored[], ids: ReadonlyMap<string, string>): Piece[] {
+  const out: Piece[] = [];
+  const current = new Map<string, Piece>();
+  const assignee = new Map<string, string>();
   for (const e of events) {
-    if (e.type === "task") times.set(e.id, e.ts);
-    if (e.type === "task_status" && !times.has(`done:${e.task_id}`)) {
-      times.set(e.task_id, e.ts);
-      if (e.status === "done") times.set(`done:${e.task_id}`, e.ts);
+    if (e.type === "task" && e.assignee) assignee.set(e.id, e.assignee);
+    if (e.type === "task_assign") assignee.set(e.task_id, e.assignee);
+    if (e.type === "task_status") {
+      const member = ids.get(assignee.get(e.task_id) ?? "");
+      if (member) current.delete(member);
     }
+    if (e.type !== "activity" || !e.member) continue;
+    const a: ActivityEvent = e;
+    if (a.kind === "join" || a.kind === "leave") continue;
+    let piece = current.get(e.member);
+    if (!piece || (a.kind === "prompt" && piece.commits.length > 0)) {
+      piece = { id: `w-${e.id}`, member: e.member, prompts: [], files: [], commits: [], start: e.ts, updated: e.ts };
+      current.set(e.member, piece);
+      out.push(piece);
+    }
+    piece.updated = e.ts;
+    if (e.agent) piece.agent = e.agent;
+    if (a.kind === "prompt" && a.text) piece.prompts.push(a.text);
+    if (a.kind === "edit") piece.files = union(piece.files, a.files);
+    if (a.kind === "commit" && a.commit) {
+      piece.commits.push({ sha: a.commit, subject: a.text ?? "" });
+      piece.files = union(piece.files, a.files);
+    }
+    if (a.kind === "done") piece.reply = a.text;
+    if (a.kind === "status") piece.status = a.text;
   }
-  return times;
+  // A piece that is only status lines is not work yet.
+  return out.filter((p) => p.prompts.length || p.files.length || p.commits.length);
+}
+
+/** When each task started and finished, by the room's event order. */
+function taskTimes(events: readonly Stored[]) {
+  const started = new Map<string, string>();
+  const finished = new Map<string, string>();
+  for (const e of events) {
+    if (e.type === "task") started.set(e.id, e.ts);
+    if (e.type !== "task_status" || finished.has(e.task_id)) continue;
+    if (e.status === "active") started.set(e.task_id, e.ts);
+    if (e.status === "done") finished.set(e.task_id, e.ts);
+  }
+  return { started, finished };
 }
 
 /** How many open tasks stand between `task` and work that is ready now (0 = ready now). */
@@ -50,67 +110,120 @@ function depth(task: Task, tasks: ReadonlyMap<string, Task>, seen = new Set<stri
   return 1 + depth(first, tasks, seen);
 }
 
-/** The latest of each member's agent names and live files, keyed by member name (tasks name people). */
-function byName(members: RoomInfo["members"], events: readonly Stored[]) {
-  const names = new Map(members.map((m) => [m.id, m.name]));
-  const out = new Map<string, { agent?: string; files: string[]; status?: string }>();
+/** Members' latest agent and status line, keyed by member id. */
+function latest(events: readonly Stored[]) {
+  const out = new Map<string, { agent?: string; status?: string; last: string }>();
   for (const e of events) {
-    const name = e.member ? names.get(e.member) : undefined;
-    if (!name) continue;
-    const now = out.get(name) ?? { files: [] };
+    if (!e.member) continue;
+    const now = out.get(e.member) ?? { last: e.ts };
+    now.last = e.ts;
     if (e.agent) now.agent = e.agent;
-    if (e.type === "activity" && (e.kind === "status" || e.kind === "prompt")) now.status = e.text;
-    if (e.type === "activity" && e.kind === "edit") now.files = [...new Set([...(e.files ?? []), ...now.files])];
-    out.set(name, now);
+    if (e.type === "activity" && e.kind === "status") now.status = e.text;
+    out.set(e.member, now);
   }
   return out;
 }
 
-/**
- * The room's tasks as work items in step order. Finished work keeps the order it finished in, one step
- * each. Open work follows: ready work shares the next step, and work that waits on other work sits one
- * step below what it waits for.
- */
-export function workItems(state: State, members: RoomInfo["members"], events: readonly Stored[]): WorkItem[] {
-  const times = statusTimes(events);
-  const people = byName(members, events);
-  const tasks = [...state.tasks.values()];
-  const done = tasks
-    .filter((t) => t.status === "done")
-    .sort((a, b) => (times.get(`done:${a.id}`) ?? a.ts).localeCompare(times.get(`done:${b.id}`) ?? b.ts));
-  const open = tasks.filter((t) => t.status !== "done");
+/** Several pieces as one: what was asked first, everything done since. */
+function merge(list: readonly Piece[]) {
+  return {
+    prompts: list.flatMap((p) => p.prompts),
+    files: list.reduce<string[]>((f, p) => union(f, p.files), []),
+    commits: list.flatMap((p) => p.commits),
+    reply: list.findLast((p) => p.reply)?.reply,
+    status: list.findLast((p) => p.status)?.status,
+    agent: list.findLast((p) => p.agent)?.agent,
+    updated: list.reduce((u, p) => (p.updated > u ? p.updated : u), ""),
+  };
+}
 
-  const item = (t: Task, step: number): WorkItem => {
-    const person = t.assignee ? people.get(t.assignee) : undefined;
+type Draft = Omit<WorkItem, "step"> & { depth: number };
+
+/**
+ * The room's work as items in step order. Finished work keeps the order it finished in, one step each.
+ * Open work follows: ready work shares the next step, and work that waits on other work sits one step
+ * below what it waits for.
+ */
+export function workItems(
+  state: State,
+  members: RoomInfo["members"],
+  events: readonly Stored[],
+  now = Date.now(),
+): WorkItem[] {
+  const names = new Map(members.map((m) => [m.id, m.name]));
+  const ids = new Map(members.map((m) => [m.name, m.id]));
+  const people = latest(events);
+  const times = taskTimes(events);
+  const unclaimed = new Set(pieces(events, ids));
+  const drafts: Draft[] = [];
+
+  for (const t of state.tasks.values()) {
+    const member = t.assignee ? ids.get(t.assignee) : undefined;
+    const from = times.started.get(t.id) ?? t.ts;
+    const until = times.finished.get(t.id);
+    // The task claims the work its assignee did while it was open.
+    const mine = [...unclaimed].filter(
+      (p) => p.member === member && p.start >= from && (until === undefined || p.start <= until),
+    );
+    mine.forEach((p) => unclaimed.delete(p));
+    const work = merge(mine);
     const first = t.after ? state.tasks.get(t.after) : undefined;
     const waiting = t.status !== "done" && first && first.status !== "done" ? first : undefined;
-    return {
+    const asked = work.prompts[0] ?? t.title;
+    drafts.push({
       id: t.id,
       member: t.assignee ?? "Unassigned",
-      agent: person?.agent,
-      asked: t.title,
+      agent: work.agent ?? (member ? people.get(member)?.agent : undefined),
+      asked,
       changed:
         t.status === "done"
-          ? t.proof
+          ? (work.commits.at(-1)?.subject ?? t.proof ?? work.reply)
           : waiting
             ? `"${waiting.title}"${waiting.assignee ? ` (${waiting.assignee})` : ""}`
             : t.status === "active"
-              ? person?.status
+              ? (work.reply ?? work.status ?? (member ? people.get(member)?.status : undefined))
               : t.acceptance,
-      files: t.status === "active" ? (person?.files.slice(0, 3) ?? []) : [],
-      status: STATUS[t.status],
-      step,
+      files: work.files,
+      status: t.status === "done" ? "merged" : t.status === "active" ? "working" : "next",
       after: t.after ? [t.after] : [],
       ...(waiting ? { waitingOn: waiting.id } : {}),
-      commits: [],
-      updatedAt: times.get(`done:${t.id}`) ?? times.get(t.id) ?? t.ts,
-    };
-  };
+      prompts: work.prompts,
+      commits: work.commits.map((c) => c.sha),
+      ...(asked !== t.title ? { task: t.title } : {}),
+      updatedAt: until ?? (work.updated || from),
+      depth: t.status === "done" ? 0 : depth(t, state.tasks),
+    });
+  }
 
+  for (const p of unclaimed) {
+    const done = p.commits.length > 0;
+    const person = people.get(p.member);
+    // Talk with no edits from someone who has gone quiet is not work in progress.
+    if (!done && !p.files.length && (!person || now - Date.parse(person.last) > ACTIVE_MS)) continue;
+    drafts.push({
+      id: p.id,
+      member: names.get(p.member) ?? "Someone",
+      agent: p.agent,
+      asked: p.prompts[0] ?? p.commits[0]?.subject ?? "Untitled work",
+      changed: done ? p.commits.at(-1)?.subject : (p.reply ?? p.status),
+      files: p.files,
+      status: done ? "merged" : "working",
+      after: [],
+      prompts: p.prompts,
+      commits: p.commits.map((c) => c.sha),
+      updatedAt: p.updated,
+      depth: 0,
+    });
+  }
+
+  const finished = drafts.filter((d) => d.status === "merged").sort((a, b) => a.updatedAt.localeCompare(b.updatedAt));
+  const open = drafts.filter((d) => d.status !== "merged");
+  /** Finished work has depth 0; open work goes `depth` steps below the first open step. */
+  const place = ({ depth, ...d }: Draft, first: number): WorkItem => ({ ...d, step: first + depth });
   return [
-    ...done.map((t, i) => item(t, i + 1)),
+    ...finished.map((d, i) => place(d, i + 1)),
     ...open
-      .map((t) => item(t, done.length + 1 + depth(t, state.tasks)))
+      .map((d) => place(d, finished.length + 1))
       .sort((a, b) => a.step - b.step || a.updatedAt.localeCompare(b.updatedAt)),
   ];
 }

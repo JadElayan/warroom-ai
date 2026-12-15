@@ -60216,7 +60216,8 @@ function activity(root, kind, body = {}) {
     type: "activity",
     kind,
     ...body.text ? { text: scrub(body.text) } : {},
-    ...body.files?.length ? { files: body.files.slice(0, 10) } : {}
+    ...body.files?.length ? { files: body.files.slice(0, 10) } : {},
+    ...body.commit ? { commit: body.commit } : {}
   });
 }
 async function flush(root, c) {
@@ -60617,6 +60618,8 @@ function describe2(e, decisions) {
           return `${by} ${e.text ?? "joined the room"}`;
         case "leave":
           return `${by} left the room`;
+        case "commit":
+          return `${by} committed ${e.commit ?? ""}: ${e.text ?? ""}`;
       }
       break;
     case "decision":
@@ -60701,7 +60704,7 @@ function sharingSummary(share) {
   const on = [
     "a one-line status when your agent sets one",
     share.prompts ? "a short gist of each prompt you send (first sentence or two, code and secrets stripped)" : null,
-    share.files ? "the names of files your agent edits (paths only, never contents)" : null,
+    share.files ? "the names of files your agent edits, and the hash and subject of each commit it makes (never contents)" : null,
     share.replies ? "a one-line gist of what your agent finished" : null,
     "every decision, owner, blocker, task, goal and conflict"
   ].filter(Boolean);
@@ -61089,7 +61092,7 @@ function inbox2(root, c, now = Date.now()) {
 }
 
 // src/server.ts
-var VERSION4 = "2.2.0";
+var VERSION4 = "2.3.0";
 var text = (t) => ({ content: [{ type: "text", text: t }] });
 async function inRoom(run) {
   const root = repoRoot();

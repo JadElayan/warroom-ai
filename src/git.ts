@@ -19,6 +19,15 @@ export function repoRoot(cwd = process.cwd()): string {
   return git(cwd, ["rev-parse", "--show-toplevel"]) || cwd;
 }
 
+/** The commit at HEAD: short hash, subject, changed files and when it was made. */
+export function lastCommit(root: string): { sha: string; subject: string; files: string[]; at: number } | null {
+  const out = git(root, ["log", "-1", "--format=%h%x1f%s%x1f%ct", "--name-only"]);
+  const [head, ...files] = (out ?? "").split("\n");
+  const [sha, subject, time] = (head ?? "").split("\x1f");
+  if (!sha || subject === undefined || !time) return null;
+  return { sha, subject, files: files.filter(Boolean), at: Number(time) * 1000 };
+}
+
 /** Which coding agent is writing (Claude, Codex...): WARROOM_AGENT, set by each agent's install. */
 export const agentName = () => process.env.WARROOM_AGENT?.trim() || undefined;
 

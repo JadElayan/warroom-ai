@@ -4,12 +4,13 @@
 //   SessionStart       pull, then tell the agent who is on what right now
 //   UserPromptSubmit   share a gist of the prompt, pull, tell the agent what teammates did since its last turn
 //   PostToolUse        (Edit/Write/Bash) pass on urgent messages from teammates' agents; for edits, share the file
-//                      name and warn when a teammate edited the same file recently
+//                      name and warn when a teammate edited the same file recently; after `git commit`, share
+//                      the commit (hash, subject, files) so the room can join it to the prompts that led to it
 //   Stop               share a gist of what the agent just finished
 import { readFileSync } from "node:fs";
 import { pendingDecisions } from "./check.ts";
 import * as feed from "./feed.ts";
-import { agentName, repoRoot } from "./git.ts";
+import { agentName, lastCommit, repoRoot } from "./git.ts";
 import { renderInbox, urgent } from "./messages.ts";
 import { gist, projectPath } from "./privacy.ts";
 import * as room from "./room.ts";
@@ -17,7 +18,7 @@ import * as room from "./room.ts";
 type Input = {
   cwd?: string;
   prompt?: string;
-  tool_input?: { file_path?: string; notebook_path?: string };
+  tool_input?: { file_path?: string; notebook_path?: string; command?: string };
   last_assistant_message?: string;
 };
 
@@ -34,6 +35,14 @@ function emit(event: string, context: string): void {
   process.stdout.write(
     JSON.stringify({ hookSpecificOutput: { hookEventName: event, additionalContext: context.slice(0, 9000) } }),
   );
+}
+
+/** After a Bash call that ran `git commit`, share the new commit once (not an old HEAD after a failed commit). */
+function shareCommit(root: string, c: room.RoomConfig, command: string | undefined, now = Date.now()): void {
+  if (!c.share.files || !command || !/\bgit\b[^|;&]*\bcommit\b/.test(command)) return;
+  const head = lastCommit(root);
+  if (!head || now - head.at > 2 * 60_000 || !room.once(root, `commit:${head.sha}`, 24 * 3_600_000)) return;
+  room.activity(root, "commit", { text: gist(head.subject, 120), files: head.files, commit: head.sha });
 }
 
 /** Run with a deadline: past it, give up quietly and leave the rest for next time. */
@@ -112,6 +121,7 @@ export async function run(event: string, input: Input): Promise<void> {
     const file = path ? projectPath(root, path) : undefined;
     if (file && c.share.files && room.once(root, `edit:${file}`, 90_000))
       room.activity(root, "edit", { files: [file] });
+    shareCommit(root, c, input.tool_input?.command);
     // Sync at most every 15s from here; prompts sync every time.
     if (room.once(root, "sync:tool", 15_000)) await syncWithin(root, 2000);
     const events = room.readEvents(root);

@@ -1,10 +1,12 @@
+"use client";
+import { useState } from "react";
 import type { Step, WorkItem, WorkStatus } from "../lib/workflow";
 
 const time = (ts: string) => new Date(ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 
 /** Status always as a word, never by color alone. */
 function statusWord(item: WorkItem): string {
-  if (item.status === "merged") return `Merged ${time(item.updatedAt)}`;
+  if (item.status === "merged") return `${item.commits.length ? "Committed" : "Done"} ${time(item.updatedAt)}`;
   if (item.status === "working") return "Working now";
   if (item.status === "hold") return "On hold";
   return "Up next";
@@ -25,7 +27,39 @@ const BORDER: Record<WorkStatus, string> = {
   next: "border-dashed border-line-2",
 };
 
+/** Everything behind one bubble: each prompt, the task it belongs to and its commits. */
+function History({ item }: { item: WorkItem }) {
+  return (
+    <div className="mt-3 space-y-2 border-t border-line pt-3 text-[13px]">
+      {item.task && (
+        <p>
+          <span className="text-muted">Task:</span> {item.task}
+        </p>
+      )}
+      {item.prompts.length > 0 ? (
+        <ol className="list-decimal space-y-1 pl-5 marker:text-dim">
+          {item.prompts.map((p, i) => (
+            <li key={i} className="break-words">
+              {p}
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <p className="text-muted">No prompts shared for this work.</p>
+      )}
+      {item.commits.length > 0 && (
+        <p className="font-mono text-[11.5px] text-muted">Commits: {item.commits.join(", ")}</p>
+      )}
+      {item.files.length > 3 && (
+        <p className="font-mono text-[11.5px] break-words text-muted">{item.files.join(", ")}</p>
+      )}
+    </div>
+  );
+}
+
 function Bubble({ item }: { item: WorkItem }) {
+  const [open, setOpen] = useState(false);
+  const more = item.prompts.length + item.commits.length;
   return (
     <article
       aria-label={`Step ${item.step}: ${item.member}, ${statusWord(item)}`}
@@ -56,8 +90,25 @@ function Bubble({ item }: { item: WorkItem }) {
           </p>
         )}
         {item.files.length > 0 && (
-          <p className="mt-1.5 truncate font-mono text-[11.5px] text-muted">{item.files.join(", ")}</p>
+          <p className="mt-1.5 truncate font-mono text-[11.5px] text-muted">
+            {item.files.slice(0, 3).join(", ")}
+            {item.files.length > 3 && ` +${item.files.length - 3}`}
+          </p>
         )}
+        {more > 0 && (
+          <button
+            type="button"
+            aria-expanded={open}
+            onClick={() => {
+              setOpen(!open);
+            }}
+            className="mt-2.5 cursor-pointer rounded-full border border-line px-3 py-1 text-xs text-muted hover:border-line-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg"
+          >
+            {open ? "Hide" : "Show"} {item.prompts.length} prompt{item.prompts.length === 1 ? "" : "s"}
+            {item.commits.length > 0 && `, ${item.commits.length} commit${item.commits.length === 1 ? "" : "s"}`}
+          </button>
+        )}
+        {open && <History item={item} />}
       </div>
     </article>
   );
