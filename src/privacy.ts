@@ -51,3 +51,16 @@ export function projectPath(root: string, file: string): string {
   const clean = rel.replace(/\\/g, "/");
   return clean.startsWith("../") || isAbsolute(clean) ? clean.split("/").pop() || clean : clean;
 }
+
+/** Keep only complete clauses before a credential, including multi-word values. */
+export function safeSummary(input: string) {
+  const filtered = scrub(input);
+  const marker = filtered.search(
+    /(?:password|passphrase|secret|passwd|\bpwd\b|token|bearer|api[ _-]?key|private[ _-]?key|credentials?|authorization|redacted|recovery[ _-]?code|\bpin\b|\b\w+\s*=\s*\S|https?:\/\/)/i,
+  );
+  if (marker < 0) return gist(filtered);
+  const prefix = filtered.slice(0, marker);
+  return gist(
+    prefix.slice(0, Math.max(0, prefix.lastIndexOf(","), prefix.lastIndexOf(". "), prefix.lastIndexOf("\n"))),
+  );
+}

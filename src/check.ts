@@ -2,8 +2,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { pairKey, who, type DecisionEvent, type State } from "./events.ts";
-import { append, loadState } from "./room.ts";
+import { append, loadState, pairKey, who, type DecisionEvent, type State } from "./log.ts";
 
 /** The four fields of a verdict, `reason` first so the model explains before it answers. */
 export const VERDICT_SCHEMA = {
@@ -57,7 +56,7 @@ function loadConfig(root: string): Config {
 
 /**
  * The active decisions this one has never been compared with, newest first.
- * For a new decision that's all of them. For one pulled from a teammate it's only the ones it was never checked against.
+ * For a new decision that's all of them. After a git pull it's only the ones that arrived from teammates.
  * Area is only a label, so it doesn't filter.
  */
 export function earlierDecisions(state: State, decision: DecisionEvent): DecisionEvent[] {
@@ -181,7 +180,9 @@ export function recordVerdict(root: string, decisionId: string, raw: unknown, mo
 
 export type ModelCall = (system: string, user: string, model: string) => Promise<unknown>;
 
-export const hasApiKey = () => Boolean(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN);
+export const hasApiKey = () =>
+  process.env.WARROOM_CHECK_MODE === "api" &&
+  Boolean(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN);
 
 /** The server-side check with the Anthropic API and structured outputs. */
 export const callAnthropic: ModelCall = async (system, user, model) => {

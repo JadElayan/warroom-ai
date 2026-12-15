@@ -1,227 +1,192 @@
--- War Room: the shared state of every room. Supabase is the single source of truth; GitHub keeps the code.
---
--- A room has a 6-character code, members, and an append-only list of events (goal, decisions, conflict
--- checks, conflicts, resolutions, owners, blockers, tasks, live activity, messages between agents). The tables are locked by row
--- level security: the publishable key can only call the functions below. Anyone with a room's code can
--- read it and join it; writing needs the member token that joining returns.
---
--- Apply in the Supabase SQL editor (or as a migration). Safe to re-run: it replaces earlier War Room
--- tables and functions, including the old relay and project-board schema.
+-- Install after projects.sql. Six-character clients share the authenticated project row.
+-- Only rooms explicitly created via this compatibility API allow code-only feed access.
+begin;
+alter table public.warroom_projects add column if not exists public_code text
+  unique check (public_code ~ '^[A-HJKMNP-Z2-9]{6}$');
+alter table public.warroom_projects add column if not exists created_at timestamptz not null default now();
 
--- Earlier War Room schemas (live-room relay and hosted project boards).
-drop function if exists public.warroom_project_relay() cascade;
-drop function if exists public.warroom_host_check(text);
-drop function if exists public.warroom_project_get(text, text);
-drop function if exists public.warroom_project_recover(text, text);
-drop function if exists public.warroom_project_save(text, text, jsonb, bigint, text[]);
-drop function if exists public.warroom_project_delete(text, text, bigint);
-drop function if exists public.warroom_create(text);
-drop function if exists public.warroom_push(text, jsonb);
-drop function if exists public.warroom_pull(text, bigint, int);
-drop table if exists public.warroom_projects, public.warroom_config cascade;
-do $$
+create or replace function public.warroom_short_room(p_code text) returns public.warroom_projects
+language plpgsql stable security definer set search_path='' as $fn$
+declare r public.warroom_projects;
 begin
-  -- The old relay keyed rooms by code with no id column; replace it.
-  if exists (select 1 from information_schema.columns
-             where table_schema = 'public' and table_name = 'warroom_rooms' and column_name = 'code')
-     and not exists (select 1 from information_schema.columns
-             where table_schema = 'public' and table_name = 'warroom_rooms' and column_name = 'id') then
-    drop table public.warroom_events, public.warroom_rooms cascade;
-  end if;
-end $$;
-
-create table if not exists public.warroom_rooms (
-  id uuid primary key default gen_random_uuid(),
-  code text not null unique check (code ~ '^[A-HJKMNP-Z2-9]{6}$'),
-  name text not null check (length(name) between 1 and 80),
-  created_at timestamptz not null default now(),
-  last_active timestamptz not null default now()
-);
-
-create table if not exists public.warroom_members (
-  id uuid primary key default gen_random_uuid(),
-  room_id uuid not null references public.warroom_rooms(id) on delete cascade,
-  name text not null check (length(name) between 1 and 60),
-  role text not null default 'member' check (role in ('host', 'member')),
-  token_hash text not null unique,
-  joined_at timestamptz not null default now()
-);
-create index if not exists warroom_members_room on public.warroom_members (room_id);
-
-create table if not exists public.warroom_events (
-  seq bigserial primary key,
-  room_id uuid not null references public.warroom_rooms(id) on delete cascade,
-  member_id uuid not null references public.warroom_members(id) on delete cascade,
-  event jsonb not null,
-  created_at timestamptz not null default now()
-);
-create index if not exists warroom_events_room_seq on public.warroom_events (room_id, seq);
--- A retried push must not duplicate events.
-create unique index if not exists warroom_events_room_event_id on public.warroom_events (room_id, (event ->> 'id'));
-
-alter table public.warroom_rooms enable row level security;
-alter table public.warroom_members enable row level security;
-alter table public.warroom_events enable row level security;
-revoke all on public.warroom_rooms, public.warroom_members, public.warroom_events from public, anon, authenticated;
-
--- ---------- helpers (not callable by clients) ----------
-
-create or replace function public.warroom_find_room(p_code text) returns public.warroom_rooms
-language plpgsql stable security definer set search_path = public, pg_temp as $$
-declare
-  r warroom_rooms;
-begin
-  select * into r from warroom_rooms where code = upper(p_code);
-  if not found then
-    raise exception 'room not found' using errcode = 'P0002';
-  end if;
+  select * into r from public.warroom_projects where public_code=upper(p_code);
+  if not found then raise exception 'room not found' using errcode='P0002'; end if;
   return r;
-end $$;
+end $fn$;
+revoke all on function public.warroom_short_room(text) from public,anon,authenticated;
 
-create or replace function public.warroom_find_member(p_code text, p_token text) returns public.warroom_members
-language plpgsql stable security definer set search_path = public, extensions, pg_temp as $$
+create or replace function public.warroom_room_join(p_code text,p_person text) returns jsonb
+language plpgsql security definer set search_path='' as $fn$
 declare
-  r warroom_rooms := warroom_find_room(p_code);
-  m warroom_members;
+  r public.warroom_projects;
+  token text := replace(gen_random_uuid()::text||gen_random_uuid()::text,'-','');
+  m jsonb := jsonb_build_object('id',left(replace(gen_random_uuid()::text,'-',''),12),
+    'name',left(coalesce(nullif(trim(p_person),''),'Teammate'),60),
+    'credential',encode(sha256(convert_to(token,'UTF8')),'hex'),
+    'agentKey',null,'synced',null,'joined_at',now());
 begin
-  select * into m from warroom_members
-    where room_id = r.id and token_hash = encode(digest(coalesce(p_token, ''), 'sha256'), 'hex');
-  if not found then
-    raise exception 'not a member of this room' using errcode = '42501';
-  end if;
-  return m;
-end $$;
+  select * into r from public.warroom_projects where public_code=upper(p_code) for update;
+  if not found then raise exception 'room not found' using errcode='P0002'; end if;
+  if jsonb_array_length(r.state->'members')>=40 then raise exception 'room is full'; end if;
+  r.state := jsonb_set(r.state,'{members}',(r.state->'members')||m);
+  if octet_length(r.state::text)>1000000 then raise exception 'project too large'; end if;
+  update public.warroom_projects set state=r.state,revision=revision+1,updated_at=now() where id=r.id;
+  return jsonb_build_object('code',r.public_code,'name',r.state->>'name','member',m->>'id','token',token);
+end $fn$;
 
-create or replace function public.warroom_add_member(p_room uuid, p_person text, p_role text) returns jsonb
-language plpgsql security definer set search_path = public, extensions, pg_temp as $$
-declare
-  token text := encode(gen_random_bytes(24), 'hex');
-  member_id uuid;
-begin
-  if (select count(*) from warroom_members where room_id = p_room) >= 40 then
-    raise exception 'room is full (40 members)';
-  end if;
-  insert into warroom_members (room_id, name, role, token_hash)
-    values (p_room, left(coalesce(nullif(trim(p_person), ''), 'Teammate'), 60), p_role,
-            encode(digest(token, 'sha256'), 'hex'))
-    returning id into member_id;
-  return jsonb_build_object('member', member_id, 'token', token);
-end $$;
-
--- ---------- the API ----------
-
--- Create a room. The creator becomes its host. Returns { code, name, member, token }.
-create or replace function public.warroom_room_create(p_name text, p_person text) returns jsonb
-language plpgsql security definer set search_path = public, pg_temp as $$
+create or replace function public.warroom_room_create(p_name text,p_person text) returns jsonb
+language plpgsql security definer set search_path='' as $fn$
 declare
   alphabet constant text := 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
   c text;
-  r warroom_rooms;
+  k text := left(replace(gen_random_uuid()::text,'-',''),16);
+  entropy bytea;
 begin
-  -- Rooms nobody has touched for 90 days are removed, with everything in them.
-  delete from warroom_rooms where last_active < now() - interval '90 days';
   loop
     c := '';
-    for i in 1..6 loop
-      c := c || substr(alphabet, 1 + floor(random() * length(alphabet))::int, 1);
+    entropy := uuid_send(gen_random_uuid());
+    for i in 0..5 loop
+      c := c || substr(alphabet,1+get_byte(entropy,i)%length(alphabet),1);
     end loop;
-    begin
-      insert into warroom_rooms (code, name)
-        values (c, left(coalesce(nullif(trim(p_name), ''), 'War Room'), 80))
-        returning * into r;
-      exit;
-    exception when unique_violation then
-      -- try another code
-    end;
+    insert into public.warroom_projects(id,public_code,recovery_digests,state)
+      values(k,c,array[encode(sha256(convert_to('invite:'||c,'UTF8')),'hex')],
+        jsonb_build_object('id',k,'invite',c,'name',left(coalesce(nullif(trim(p_name),''),'War Room'),80),
+          'goal','','repo','','deadline','','members','[]'::jsonb,'orders','[]'::jsonb,'events','[]'::jsonb,'feed','[]'::jsonb))
+      on conflict(public_code) do nothing;
+    exit when found;
   end loop;
-  return jsonb_build_object('code', r.code, 'name', r.name) || warroom_add_member(r.id, p_person, 'host');
-end $$;
+  return public.warroom_room_join(c,p_person);
+end $fn$;
 
--- Join a room by its code. Returns { code, name, member, token }.
-create or replace function public.warroom_room_join(p_code text, p_person text) returns jsonb
-language plpgsql security definer set search_path = public, pg_temp as $$
-declare
-  r warroom_rooms := warroom_find_room(p_code);
-begin
-  return jsonb_build_object('code', r.code, 'name', r.name) || warroom_add_member(r.id, p_person, 'member');
-end $$;
-
--- A room's name and members (never their tokens).
 create or replace function public.warroom_room_get(p_code text) returns jsonb
-language plpgsql stable security definer set search_path = public, pg_temp as $$
-declare
-  r warroom_rooms := warroom_find_room(p_code);
+language plpgsql stable security definer set search_path='' as $fn$
+declare r public.warroom_projects := public.warroom_short_room(p_code);
 begin
-  return jsonb_build_object(
-    'code', r.code, 'name', r.name, 'created_at', r.created_at, 'last_active', r.last_active,
-    'members', coalesce((
-      select jsonb_agg(jsonb_build_object('id', id, 'name', name, 'role', role, 'joined_at', joined_at) order by joined_at)
-      from warroom_members where room_id = r.id), '[]'::jsonb));
-end $$;
+  return jsonb_build_object('code',r.public_code,'name',r.state->>'name',
+    'created_at',r.created_at,'last_active',r.updated_at,'members',(
+      select jsonb_agg(jsonb_build_object('id',m->>'id','name',m->>'name',
+        'role',case when n=1 then 'host' else 'member' end,
+        'joined_at',coalesce(m->>'joined_at',r.created_at::text)) order by n)
+      from jsonb_array_elements(r.state->'members') with ordinality as members(m,n)));
+end $fn$;
 
--- Append events as a member. Each event needs a string "id" and "type"; the server stamps "member" and
--- "author" from the token, so nobody can write as someone else. Returns the room's latest seq.
-create or replace function public.warroom_events_push(p_code text, p_token text, p_events jsonb) returns bigint
-language plpgsql security definer set search_path = public, pg_temp as $$
-declare
-  m warroom_members := warroom_find_member(p_code, p_token);
-  last_seq bigint;
+create or replace function public.warroom_events_pull(p_code text,p_after bigint default 0,p_limit int default 200)
+returns jsonb language plpgsql stable security definer set search_path='' as $fn$
+declare r public.warroom_projects := public.warroom_short_room(p_code);
 begin
-  if jsonb_typeof(p_events) <> 'array' or jsonb_array_length(p_events) > 50 then
-    raise exception 'send an array of at most 50 events';
-  end if;
-  if exists (select 1 from jsonb_array_elements(p_events) e
-             where jsonb_typeof(e) <> 'object' or jsonb_typeof(e -> 'id') <> 'string'
-                or jsonb_typeof(e -> 'type') <> 'string' or octet_length(e::text) > 4000) then
-    raise exception 'each event needs a string id and type, and at most 4 KB';
-  end if;
-  -- Messages between agents: short, a bounded thread depth, and a hard cap per member per 10 minutes so two
-  -- agents can't talk to each other forever (the plugin stops them well before this).
-  if exists (select 1 from jsonb_array_elements(p_events) e
-             where e ->> 'type' = 'message'
-               and (jsonb_typeof(e -> 'text') <> 'string' or length(e ->> 'text') > 1500
-                    or jsonb_typeof(e -> 'depth') <> 'number' or (e ->> 'depth')::numeric > 4)) then
-    raise exception 'a message needs text of at most 1500 characters and a depth of at most 4';
-  end if;
-  if (select count(*) from jsonb_array_elements(p_events) e where e ->> 'type' = 'message')
-     + (select count(*) from warroom_events
-        where room_id = m.room_id and member_id = m.id and event ->> 'type' = 'message'
-          and created_at > now() - interval '10 minutes') > 40 then
-    raise exception 'too many messages from this member; wait a few minutes';
-  end if;
-  if (select count(*) from warroom_events where room_id = m.room_id) > 50000 then
-    raise exception 'room is full; create a new one';
-  end if;
-  insert into warroom_events (room_id, member_id, event)
-    select m.room_id, m.id, e || jsonb_build_object('member', m.id, 'author', m.name)
-    from jsonb_array_elements(p_events) e
-    on conflict (room_id, (event ->> 'id')) do nothing;
-  update warroom_rooms set last_active = now() where id = m.room_id;
-  select max(seq) into last_seq from warroom_events where room_id = m.room_id;
-  return coalesce(last_seq, 0);
-end $$;
+  return coalesce((select jsonb_agg(jsonb_build_object('seq',seq,'event',e-'seq') order by seq)
+    from (select (e->>'seq')::bigint seq,e from jsonb_array_elements(r.state->'feed') e
+          where (e->>'seq')::bigint>coalesce(p_after,0)
+          order by seq limit least(500,greatest(1,coalesce(p_limit,200)))) page),'[]'::jsonb);
+end $fn$;
 
--- Read events after a seq, oldest first: [{ seq, event }]. At most 500 per call.
-create or replace function public.warroom_events_pull(p_code text, p_after bigint default 0, p_limit int default 200)
-returns jsonb language plpgsql stable security definer set search_path = public, pg_temp as $$
+create or replace function public.warroom_events_push(p_code text,p_token text,p_events jsonb) returns bigint
+language plpgsql security definer set search_path='' as $fn$
 declare
-  r warroom_rooms := warroom_find_room(p_code);
+  r public.warroom_projects;
+  m jsonb;
+  e jsonb;
+  feed jsonb;
+  seq bigint;
+  starting_seq bigint;
+  idx int;
+  item jsonb;
 begin
-  return coalesce((
-    select jsonb_agg(jsonb_build_object('seq', seq, 'event', event) order by seq)
-    from (
-      select seq, event from warroom_events
-      where room_id = r.id and seq > coalesce(p_after, 0)
-      order by seq limit least(greatest(coalesce(p_limit, 200), 1), 500)
-    ) page
-  ), '[]'::jsonb);
-end $$;
+  select * into r from public.warroom_projects where public_code=upper(p_code) for update;
+  if not found then raise exception 'room not found' using errcode='P0002'; end if;
+  select person into m from jsonb_array_elements(r.state->'members') person
+    where person->>'credential'=encode(sha256(convert_to(p_token,'UTF8')),'hex');
+  if not found then raise exception 'not a member of this room' using errcode='42501'; end if;
+  if jsonb_typeof(p_events) is distinct from 'array' or jsonb_array_length(p_events)>50 then
+    raise exception 'expected up to 50 events';
+  end if;
+  feed := r.state->'feed';
+  seq := coalesce((feed->-1->>'seq')::bigint,0);
+  starting_seq := seq;
+  for e in select value from jsonb_array_elements(p_events) loop
+    if octet_length(e::text)>4000 or jsonb_typeof(e->'id') is distinct from 'string'
+      or (e->>'id') !~ '^[a-z]-[a-f0-9]{6,32}$'
+      or coalesce(e->>'type','') not in ('activity','decision','goal','owner','blocker','unblock','check',
+        'supersede','conflict','resolution','task','task_status','task_assign','message')
+      or exists(select 1 from jsonb_each(e) f where f.key not in ('files','supersedes','against','result','confidence')
+        and not (f.key='depth' and e->>'type'='message')
+        and not (f.key='to_member' and f.value='null'::jsonb)
+        and jsonb_typeof(f.value)<>'string')
+      or (e->>'type'='owner' and not (e ?& array['area','person']))
+      or (e->>'type' in ('goal','decision','blocker') and not (e ? 'text'))
+      or (e->>'type'='decision' and not (e ? 'supersedes'))
+      or (e->>'type'='check' and not (e ? 'against'))
+      or (e->>'type'='activity' and coalesce(e->>'kind','') not in ('join','leave','status','prompt','edit','done','commit'))
+      or (e->>'kind'='commit' and coalesce(e->>'commit','') !~ '^[0-9a-f]{7,64}$')
+      or (e ? 'confidence' and jsonb_typeof(e->'confidence')<>'number')
+      or exists(select 1 from jsonb_each(e) f where f.key in ('files','supersedes','against')
+        and (jsonb_typeof(f.value)<>'array' or jsonb_path_exists(f.value,'$[*] ? (@.type() != "string")')))
+    then raise exception 'invalid room event'; end if;
+    if exists(select 1 from jsonb_array_elements(feed) old where old->>'id'=e->>'id') then continue; end if;
+    if e->>'type'='message' then
+      if not (e ?& array['text','depth','kind','to_member','to_name','priority'])
+         or length(trim(e->>'text')) not between 1 and 1500
+         or jsonb_typeof(e->'depth')<>'number' or e->>'depth' !~ '^[0-4]$'
+         or e->>'priority' not in ('next','now')
+         or e->>'kind' not in ('question','answer','heads_up','conflict','dependency','review_request','proposal')
+         or (e->>'to_member' is not null and not exists (
+             select 1 from jsonb_array_elements(r.state->'members') p where p->>'id'=e->>'to_member'))
+      then raise exception 'invalid message'; end if;
+      if (select count(*) from jsonb_array_elements(feed) x
+          where x->>'type'='message' and x->>'member'=m->>'id'
+          and (x->>'ts')::timestamptz > now()-interval '10 minutes')>=40 then
+        raise exception 'too many messages';
+      end if;
+    elsif e->>'type'='goal' then
+      r.state := jsonb_set(r.state,'{goal}',e->'text');
+    elsif e->>'type'='task' then
+      if coalesce(trim(e->>'title'),'')='' or jsonb_array_length(r.state->'orders')>=200 then
+        raise exception 'invalid task or order limit reached';
+      end if;
+      if e ? 'after' and not exists (select 1 from jsonb_array_elements(r.state->'orders') dep
+         where dep->>'id'=e->>'after') then raise exception 'missing prerequisite'; end if;
+      item := jsonb_build_object('id',e->>'id','title',e->>'title','owner',null,'assignee',e->>'assignee',
+        'acceptance',coalesce(e->>'acceptance',''),'after',coalesce(e->>'after',''),'done',false,'artifact','');
+      r.state := jsonb_set(r.state,'{orders}',(r.state->'orders')||item);
+    elsif e->>'type' in ('task_status','task_assign') then
+      select n-1,o into idx,item from jsonb_array_elements(r.state->'orders') with ordinality as orders(o,n)
+        where o->>'id'=e->>'task_id' and o->>'id' like 't-%';
+      if not found or item->>'owner'<>m->>'id' or item ? 'preview' or (item->>'done')::boolean then
+        raise exception 'invalid task transition';
+      end if;
+      if e->>'type'='task_assign' then
+        if coalesce(trim(e->>'assignee'),'')='' then raise exception 'missing assignee'; end if;
+        item := item || jsonb_build_object('assignee',e->>'assignee','owner',null);
+      else
+        if coalesce(e->>'status','') not in ('todo','active','done')
+           or (e ? 'preview' and e->>'preview' !~ '^https://[^[:space:]/@]+(/[^[:space:]]*)?$')
+           or (e->>'status'<>'todo' and item->>'after'<>'' and not exists(
+              select 1 from jsonb_array_elements(r.state->'orders') dep
+               where dep->>'id'=item->>'after' and (dep->>'done')::boolean))
+        then raise exception 'invalid task transition'; end if;
+        item := item || jsonb_build_object('done',e->>'status'='done',
+          'artifact',coalesce(e->>'preview',''),
+          'owner',case when e->>'status'<>'todo' then m->>'id' end);
+      end if;
+      r.state := jsonb_set(r.state,array['orders',idx::text],item);
+    end if;
+    seq := seq+1;
+    feed := feed || (e || jsonb_build_object('member',m->>'id','author',m->>'name','seq',seq,
+      'ts',to_char(clock_timestamp() at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')));
+  end loop;
+  if seq>starting_seq then
+    r.state := jsonb_set(r.state,'{feed}',feed);
+    if octet_length(r.state::text)>1000000 then raise exception 'project too large'; end if;
+    update public.warroom_projects set state=r.state,revision=revision+1,updated_at=now() where id=r.id;
+  end if;
+  return seq;
+end $fn$;
 
-revoke all on function public.warroom_find_room(text), public.warroom_find_member(text, text),
-  public.warroom_add_member(uuid, text, text) from public, anon, authenticated;
-revoke all on function public.warroom_room_create(text, text), public.warroom_room_join(text, text),
-  public.warroom_room_get(text), public.warroom_events_push(text, text, jsonb),
-  public.warroom_events_pull(text, bigint, int) from public;
-grant execute on function public.warroom_room_create(text, text), public.warroom_room_join(text, text),
-  public.warroom_room_get(text), public.warroom_events_push(text, text, jsonb),
-  public.warroom_events_pull(text, bigint, int) to anon, authenticated;
+revoke all on function public.warroom_room_create(text,text), public.warroom_room_join(text,text),
+  public.warroom_room_get(text), public.warroom_events_push(text,text,jsonb),
+  public.warroom_events_pull(text,bigint,int) from public;
+grant execute on function public.warroom_room_create(text,text), public.warroom_room_join(text,text),
+  public.warroom_room_get(text), public.warroom_events_push(text,text,jsonb),
+  public.warroom_events_pull(text,bigint,int) to anon,authenticated;
+notify pgrst,'reload schema';
+commit;

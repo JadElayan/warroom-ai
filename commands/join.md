@@ -1,8 +1,6 @@
 ---
-description: Join a teammate's War Room by its code
-argument-hint: "<CODE> [your name]"
+description: Join a teammate’s War Room or pair this checkout
+argument-hint: "<code or private link> [your name]"
 ---
 
-Call the War Room `join` tool with `code` set to the first word of the text below, and `name` set to the rest of it when there is more (leave `name` out otherwise): $ARGUMENTS
-
-Show the result: which room you joined, who is working on what right now, and the privacy text, briefly. If it failed, show its message as is.
+Call room_connect with the first word of $ARGUMENTS as invite. Pass the remaining words as person if given. Never echo private links. Read room_brief and summarize assignments. Explain that prompt sharing is off by default. Ask before using live to enable filtered summaries in this checkout.

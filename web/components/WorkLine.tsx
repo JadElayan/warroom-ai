@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { endTimes, stepTimes } from "../lib/motion";
 import type { Step, WorkItem, WorkStatus } from "../lib/workflow";
 
@@ -11,7 +11,7 @@ const time = (ts: string) => new Date(ts).toLocaleTimeString([], { hour: "2-digi
 
 /** Status always as a word, never by color alone. */
 function statusWord(item: WorkItem): string {
-  if (item.status === "merged") return `Merged ${time(item.updatedAt)}`;
+  if (item.status === "merged") return `${item.commits.length ? "Committed" : "Done"} ${time(item.updatedAt)}`;
   if (item.status === "working") return "Working now";
   if (item.status === "hold") return "On hold";
   return "Up next";
@@ -32,7 +32,39 @@ const BORDER: Record<WorkStatus, string> = {
   next: "border-dashed border-line-2",
 };
 
+/** Everything behind one bubble: each prompt, the task it belongs to and its commits. */
+function History({ item }: { item: WorkItem }) {
+  return (
+    <div className="mt-3 space-y-2 border-t border-line pt-3 text-[13px]">
+      {item.task && (
+        <p>
+          <span className="text-muted">Task:</span> {item.task}
+        </p>
+      )}
+      {item.prompts.length > 0 ? (
+        <ol className="list-decimal space-y-1 pl-5 marker:text-dim">
+          {item.prompts.map((p, i) => (
+            <li key={i} className="break-words">
+              {p}
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <p className="text-muted">No prompts shared for this work.</p>
+      )}
+      {item.commits.length > 0 && (
+        <p className="font-mono text-[11.5px] text-muted">Commits: {item.commits.join(", ")}</p>
+      )}
+      {item.files.length > 3 && (
+        <p className="font-mono text-[11.5px] break-words text-muted">{item.files.join(", ")}</p>
+      )}
+    </div>
+  );
+}
+
 function Bubble({ item, side, delay }: { item: WorkItem; side: "left" | "right"; delay?: number }) {
+  const [open, setOpen] = useState(false);
+  const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
   return (
     <article
       aria-label={`Step ${item.step}: ${item.member}, ${statusWord(item)}`}
@@ -64,8 +96,25 @@ function Bubble({ item, side, delay }: { item: WorkItem; side: "left" | "right";
           </p>
         )}
         {item.files.length > 0 && (
-          <p className="mt-1.5 truncate font-mono text-[11.5px] text-muted">{item.files.join(", ")}</p>
+          <p className="mt-1.5 truncate font-mono text-[11.5px] text-muted">
+            {item.files.slice(0, 3).join(", ")}
+            {item.files.length > 3 && ` +${item.files.length - 3}`}
+          </p>
         )}
+        {item.prompts.length + item.commits.length > 0 && (
+          <button
+            type="button"
+            aria-expanded={open}
+            onClick={() => {
+              setOpen(!open);
+            }}
+            className="mt-2.5 cursor-pointer rounded-full border border-line px-3 py-1 text-xs text-muted hover:border-line-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg"
+          >
+            {open ? "Hide" : "Show"} {plural(item.prompts.length, "prompt")}
+            {item.commits.length > 0 && `, ${plural(item.commits.length, "commit")}`}
+          </button>
+        )}
+        {open && <History item={item} />}
       </div>
     </article>
   );
@@ -99,17 +148,65 @@ function StepNode({ step, delay }: { step: Step; delay?: number }) {
 }
 
 /**
+ * Holds a step's drawing until it scrolls into view, so scrolling down plays the line on to each step
+ * instead of it having finished out of sight. Returns how far to pull the step's opening times forward
+ * (ms), so a step seen late starts drawing at once, or null while it is out of view.
+ */
+function useSeen<T extends Element>(start: number) {
+  const ref = useRef<T>(null);
+  const [shift, setShift] = useState<number | null>(null);
+  useEffect(() => {
+    const el = ref.current;
+    const mounted = performance.now();
+    const show = () => {
+      setShift(Math.min(start, performance.now() - mounted));
+    };
+    if (!el || typeof IntersectionObserver === "undefined") {
+      show();
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        show();
+        io.disconnect();
+      },
+      { rootMargin: "0px 0px -10% 0px" },
+    );
+    io.observe(el);
+    return () => {
+      io.disconnect();
+    };
+  }, [start]);
+  return { ref, shift };
+}
+
+/**
  * One step: its number on the line, and its work branching off to the sides. On phones the line runs
  * down the left edge and every bubble sits to its right. `at` times the opening animation; without it
  * (after the opening) new work just slides in.
  */
-function StepRow({ step, next, at }: { step: Step; next?: Step; at?: ReturnType<typeof stepTimes> }) {
+function StepRow({ step, next, at: opening }: { step: Step; next?: Step; at?: ReturnType<typeof stepTimes> }) {
+  // The times it mounted with: a step still out of view when the opening ends keeps its order.
+  const [planned] = useState(opening);
+  const { ref, shift } = useSeen<HTMLLIElement>(planned?.top ?? 0);
+  const at = planned && {
+    ...planned,
+    top: planned.top - (shift ?? 0),
+    node: planned.node - (shift ?? 0),
+    arms: planned.arms - (shift ?? 0),
+    work: planned.work - (shift ?? 0),
+    bottom: planned.bottom - (shift ?? 0),
+  };
   const left = step.items.filter((_, i) => (step.step % 2 === 1 ? i % 2 === 0 : i % 2 === 1));
   const right = step.items.filter((i) => !left.includes(i));
   const arm = "absolute top-1/2 h-0 border-t-[1.5px] border-line-2";
   const work = (i: number) => (at ? at.work + i * 90 : undefined);
   return (
-    <li className="grid grid-cols-[40px_minmax(0,1fr)] sm:grid-cols-[minmax(0,1fr)_80px_minmax(0,1fr)]">
+    <li
+      ref={ref}
+      className={`grid grid-cols-[40px_minmax(0,1fr)] sm:grid-cols-[minmax(0,1fr)_80px_minmax(0,1fr)] ${shift === null ? "wait-in-view" : ""}`}
+    >
       <h3 className="sr-only">Step {step.step}</h3>
       <div className="col-start-1 row-span-2 row-start-1 flex flex-col items-center sm:col-start-2 sm:row-span-1">
         <span

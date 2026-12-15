@@ -8,6 +8,8 @@ const config: NextConfig = {
   turbopack: { root: repoRoot },
   outputFileTracingRoot: repoRoot,
   poweredByHeader: false,
+  devIndicators: false,
+  allowedDevOrigins: ["127.0.0.1"],
   headers() {
     return Promise.resolve([
       {

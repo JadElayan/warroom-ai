@@ -1,0 +1,209 @@
+.sky {
+  position: relative;
+  container-type: inline-size;
+  margin: 18px auto 0;
+}
+.sky .network {
+  margin-top: 0;
+  pointer-events: none;
+}
+.sky .seat {
+  pointer-events: auto;
+}
+.memory-map {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.memory-map svg {
+  width: 100%;
+  height: 100%;
+  mask-image: linear-gradient(to right, black 19%, #0003 42%, #0003 58%, black 81%);
+}
+.memory-map line {
+  stroke: #fff;
+  opacity: 0.16;
+  stroke-width: 1;
+  transition: opacity 0.2s;
+}
+.memory-map .lit {
+  opacity: 0.33;
+}
+.memory-open {
+  position: absolute;
+  left: 0;
+  top: 2%;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 14px;
+  background: #111;
+  font-size: 13px;
+}
+.memory-open svg {
+  color: #bdbdbd;
+}
+.memory-open small {
+  border-left: 1px solid #353535;
+  padding-left: 10px;
+}
+.memory-map .memory-dot {
+  position: absolute;
+  pointer-events: auto;
+  width: 36px;
+  height: 36px;
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #969696;
+}
+.memory-dot:before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow:
+    0 0 0 4px #0a0a0a,
+    0 0 12px #fff2;
+  transition: scale 0.2s;
+  animation: arrive 0.35s ease-out;
+}
+.memory-dot.hub {
+  color: #ddd;
+}
+.memory-dot.hub:before {
+  width: 11px;
+  height: 11px;
+  box-shadow:
+    0 0 0 5px #111,
+    0 0 0 6px #424242,
+    0 0 26px #fff3;
+}
+.memory-dot:is(:hover, :focus-visible, .linked) {
+  color: white;
+  z-index: 2;
+}
+.memory-dot:is(:hover, :focus-visible, .linked):before {
+  scale: 1.35;
+}
+.memory-dot.blocked {
+  color: var(--red);
+}
+.memory-dot span {
+  position: absolute;
+  top: 100%;
+  max-width: min(165px, 16cqw);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  background: #0a0a0a;
+  padding: 2px 6px;
+  color: #bbb;
+  font:
+    12px "JetBrains Mono Variable",
+    monospace;
+  pointer-events: none;
+}
+.memory-dot:not(:hover, :focus-visible) span:not(.persistent) {
+  display: none;
+}
+.memory-dot:is(:hover, :focus-visible) span {
+  color: white;
+}
+.memory-body {
+  overflow-wrap: anywhere;
+}
+.flow .memory-body .memory-row {
+  border-radius: 14px;
+  display: grid;
+  gap: 4px;
+  text-align: left;
+  font-weight: 400;
+  padding: 14px;
+}
+.memory-row span {
+  color: #bbb;
+}
+.satellites {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.satellites i {
+  position: absolute;
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+  border: 1px solid #9b9b9b;
+  border-radius: 50%;
+  background: #1a1a1a;
+  color: #eee;
+  box-shadow: 0 0 0 3px #0a0a0a;
+  width: clamp(13px, 3.15cqw, 22px);
+  aspect-ratio: 1;
+  font:
+    600 clamp(8px, 1.55cqw, 11px) "Inter Variable",
+    sans-serif;
+  animation: arrive 0.28s ease-out;
+}
+.compact-nodes {
+  display: none;
+}
+@container (max-width: 1039px) {
+  .sky .network {
+    width: min(65%, 650px);
+  }
+  .memory-dot span {
+    font-size: 10px;
+  }
+  .memory-open {
+    font-size: 12px;
+    padding: 6px 10px;
+  }
+}
+@container (max-width: 810px) {
+  .sky .network {
+    width: min(76%, 600px);
+  }
+  .memory-map .memory-dot {
+    display: none;
+  }
+  .memory-map {
+    top: 45px;
+    opacity: 0.48;
+  }
+  .compact-nodes {
+    display: block;
+  }
+  .memory-map line {
+    stroke-width: 1.7;
+    opacity: 0.22;
+  }
+  .memory-map svg {
+    mask-image: linear-gradient(to right, black 12%, #0004 30%, #0004 70%, black 88%);
+  }
+  .memory-open {
+    position: relative;
+    margin: 0 auto 22px;
+  }
+}
+@container (max-width:660px) {
+  .sky .network {
+    width: min(100%, 380px);
+  }
+  .memory-map {
+    opacity: 0.3;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .memory-dot:before,
+  .satellites i,
+  .memory-map line {
+    animation: none;
+    transition: none;
+  }
+}

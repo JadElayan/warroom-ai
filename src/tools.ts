@@ -1,16 +1,9 @@
+import { snapshot } from "./room.ts";
 import { renderBrief } from "./brief.ts";
 import { check, hasApiKey, pendingDecisions, recordVerdict, reviewRequest, type ModelCall } from "./check.ts";
-import { replay, who, type TaskStatus } from "./events.ts";
-import { describe, renderNow, sharingSummary, unseen } from "./feed.ts";
-import { advise, renderAdvice } from "./coordinator.ts";
-import { inbox as inboxFor, MAX_TEXT, prepare, renderInbox, roster, type Draft } from "./messages.ts";
-import { isPullRequest, resolvePreview, type Preview } from "./previews.ts";
-import { gist, scrub } from "./privacy.ts";
-import * as room from "./room.ts";
-import { append, loadState } from "./room.ts";
-import { normalizeCode, RoomError } from "./supabase.ts";
+import { append, loadState, who } from "./log.ts";
 
-// Each function backs one MCP tool. They take the project root and return text for the agent to show.
+// Each function is one MCP tool. They take the project root and return text for the agent to show.
 
 /** Log a decision, then check it against earlier ones. */
 export async function decide(
@@ -30,7 +23,7 @@ export function recordCheck(root: string, decisionId: string, verdict: unknown):
   return recordVerdict(root, decisionId, verdict, "agent");
 }
 
-/** Check anything not yet compared (such as teammates' decisions), then list open conflicts. */
+/** Check anything not yet compared (such as decisions pulled from teammates), then list open conflicts. */
 export async function conflicts(root: string, call?: ModelCall, maxChecks = 10): Promise<string> {
   const notes: string[] = [];
   const useApi = hasApiKey() || Boolean(call);
@@ -77,7 +70,7 @@ export function resolve(root: string, conflictId: string, choice: string, text?:
   const pick = choice.trim().toUpperCase();
   const a = state.decisions.get(c.decision_a);
   const b = state.decisions.get(c.decision_b);
-  if (!a || !b) return `Conflict ${conflictId} points at a decision that is not in the log.`;
+  if (!a || !b) return "Conflict references a missing decision.";
   let outcome: string;
   if (pick === "A") outcome = a.text;
   else if (pick === "B") outcome = b.text;
@@ -124,224 +117,26 @@ export function unblock(root: string, blockerId: string): string {
 }
 
 export function goal(root: string, text?: string): string {
-  if (!text) return loadState(root).goal?.text ?? "No goal set yet.";
+  if (!text) return snapshot(root)?.goal ?? loadState(root).goal?.text ?? "No goal set yet.";
   const g = append(root, { type: "goal", text });
   return `Goal set by ${who(g)}: ${g.text}`;
 }
 
 export function brief(root: string): string {
-  const events = room.readEvents(root);
-  const state = replay(events);
-  const advice = advise(state, [...new Set(roster(events).values())]);
-  return [
-    renderBrief(state),
-    ...(advice.length ? ["", "## Next (coordinator)", ...advice.map((a) => `- ${a.text}`)] : []),
-  ].join("\n");
-}
-
-export function task(root: string, title: string, assignee?: string, acceptance?: string, after?: string): string {
-  if (after && !loadState(root).tasks.has(after)) return `No task ${after} to wait for. The brief lists task ids.`;
-  const t = append(root, {
-    type: "task",
-    title,
-    ...(assignee ? { assignee } : {}),
-    ...(acceptance ? { acceptance } : {}),
-    ...(after ? { after } : {}),
-  });
-  return `Task ${t.id} added by ${who(t)}: ${t.title}${t.assignee ? ` (for ${t.assignee})` : ""}${t.after ? `, after ${t.after}` : ""}`;
-}
-
-export function taskStatus(root: string, taskId: string, status: TaskStatus, proof?: string): string {
-  const t = loadState(root).tasks.get(taskId);
-  if (!t) return `No task ${taskId}. The brief lists task ids.`;
-  if (t.status === "done") return `Task ${taskId} is already done.`;
-  if (t.status === status) return `Task ${taskId} is already ${status}.`;
-  const clean = proof?.trim() ? scrub(proof.trim()).slice(0, 300) : undefined;
-  append(root, { type: "task_status", task_id: taskId, status, ...(clean ? { proof: clean } : {}) });
-  return `Task ${taskId} is now ${status}: ${t.title}${clean ? ` (proof: ${clean})` : ""}`;
-}
-
-export function assign(root: string, taskId: string, person: string): string {
-  const t = loadState(root).tasks.get(taskId);
-  if (!t) return `No task ${taskId}. The brief lists task ids.`;
-  if (t.status === "done") return `Task ${taskId} is already done.`;
-  append(root, { type: "task_assign", task_id: taskId, assignee: person.trim() });
-  return `Task ${taskId} is now ${person.trim()}'s: ${t.title}`;
-}
-
-/** Finish a task with its pull request; when the PR has a preview deployment, the room gets its link. */
-export async function handoff(root: string, taskId: string, pr: string, find = resolvePreview): Promise<string> {
-  const t = loadState(root).tasks.get(taskId);
-  if (!t) return `No task ${taskId}. The brief lists task ids.`;
-  if (t.status === "done") return `Task ${taskId} is already done.`;
-  if (!isPullRequest(pr)) return "Give the pull request's GitHub link, such as https://github.com/owner/repo/pull/12.";
-  let preview: Preview;
-  try {
-    preview = await find(pr.trim());
-  } catch (err) {
-    preview = { state: `couldn't check the preview (${errorText(err)})` };
-  }
-  append(root, {
-    type: "task_status",
-    task_id: taskId,
-    status: "done",
-    proof: pr.trim(),
-    ...(preview.url ? { preview: preview.url } : {}),
-  });
-  return [
-    `Task ${taskId} is done: ${t.title}`,
-    `Pull request: ${pr.trim()}`,
-    preview.url ? `Preview: ${preview.url}` : `Preview: ${preview.state}.`,
-    t.acceptance ? `Teammates can check it against: ${t.acceptance}` : "",
-  ]
-    .filter(Boolean)
-    .join("\n");
-}
-
-/** What the team should do next. With notify, each piece of advice goes to the person it's for. */
-export function coordinate(root: string, c: room.RoomConfig, notify = false): string {
-  const events = room.readEvents(root);
-  const advice = advise(replay(events), [...new Set(roster(events).values())]);
-  const out = [renderAdvice(advice)];
-  if (notify) {
-    const sent: string[] = [];
-    for (const a of advice) {
-      if (!a.to) continue;
-      const kind = a.kind === "conflict" ? "conflict" : a.kind === "assign" ? "proposal" : "heads_up";
-      const body = prepare(room.readEvents(root), c.member, { to: a.to, kind, text: `Coordinator: ${a.text}` });
-      if ("error" in body) continue; // yourself, someone not in the room, or already told
-      append(root, body);
-      sent.push(body.to_name);
+  const state = loadState(root),
+    project = snapshot(root);
+  if (project) {
+    state.orders.clear();
+    for (const o of project.orders) {
+      const missing = o.after && project.orders.find((p) => p.id === o.after && !p.done);
+      state.orders.set(o.id, {
+        title: o.title,
+        assignee: project.members.find((m) => m.id === o.owner)?.name ?? o.assignee ?? "Unassigned",
+        acceptance:
+          o.acceptance + (missing ? " · Wait for " + missing.title : "") + (o.artifact ? " · " + o.artifact : ""),
+        status: o.done ? "done" : o.owner ? "active" : "ready",
+      });
     }
-    out.push(
-      "",
-      sent.length
-        ? `Sent to ${[...new Set(sent)].join(", ")}.`
-        : "Nothing new to send (already sent, or it's all for you).",
-    );
   }
-  return out.join("\n");
-}
-
-// ---------- the room itself ----------
-
-const joinLine = (code: string) => `Teammates join with:  /warroom:join ${code}   (Codex: $war-room join ${code})`;
-const watchLine = (code: string) => `Watch the room live: https://warroom-ai-flax.vercel.app/r/${code}`;
-const errorText = (err: unknown) => (err instanceof Error ? err.message : String(err));
-
-export async function createRoom(root: string, name: string): Promise<string> {
-  try {
-    const c = await room.create(root, name);
-    return [
-      `Created War Room ${c.code} ("${c.name}"). You are its host.`,
-      joinLine(c.code),
-      watchLine(c.code),
-      "",
-      sharingSummary(c.share),
-    ].join("\n");
-  } catch (err) {
-    return `Could not create a room: ${errorText(err)}`;
-  }
-}
-
-export async function joinRoom(root: string, code: string, name?: string): Promise<string> {
-  const clean = normalizeCode(code);
-  if (clean.length !== 6) return "Give the 6-character room code, such as /warroom:join K7Q2XM.";
-  try {
-    const c = await room.join(root, clean, name);
-    return [
-      `Joined War Room ${c.code} ("${c.name}"). Teammates' updates now reach this agent as they happen.`,
-      watchLine(c.code),
-      "",
-      "Right now:",
-      ...renderNow(room.readEvents(root), c.member),
-      "",
-      sharingSummary(c.share),
-    ].join("\n");
-  } catch (err) {
-    return err instanceof RoomError && err.notFound
-      ? `No room ${clean}. Check the code with whoever created it.`
-      : `Could not join: ${errorText(err)}`;
-  }
-}
-
-export async function leaveRoom(root: string): Promise<string> {
-  const code = await room.leave(root);
-  return code
-    ? `Left War Room ${code}. The room keeps its history; rejoin with /warroom:join ${code}.`
-    : "You're not in a room.";
-}
-
-export function status(root: string, text: string): string {
-  const e = room.activity(root, "status", { text: gist(text, 200) });
-  return `Shared with the room: ${e?.text ?? text}`;
-}
-
-/** The room view: who is on what, the recent feed, and what this person shares. */
-export function showRoom(root: string, c: room.RoomConfig, limit = 20, error?: string): string {
-  const events = room.readEvents(root);
-  const decisions = new Map(events.flatMap((e) => (e.type === "decision" ? [[e.id, e] as const] : [])));
-  const recent = events
-    .slice(-limit * 3)
-    .map((e) => (describe(e, decisions) ? `- ${e.ts.slice(11, 16)} ${describe(e, decisions)}` : ""))
-    .filter(Boolean)
-    .slice(-limit);
-  room.markSeen(root, Math.max(c.seen, ...events.map((e) => e.seq ?? 0)));
-  return [
-    `# War Room ${c.code} ("${c.name}")`,
-    joinLine(c.code),
-    ...(error ? [`(Can't reach War Room right now: ${error} Showing what this checkout last saw.)`] : []),
-    "",
-    "## Right now",
-    ...renderNow(events, c.member),
-    "",
-    "## Recent",
-    ...(recent.length ? recent : ["Nothing yet."]),
-    "",
-    "## Privacy",
-    sharingSummary(c.share),
-  ].join("\n");
-}
-
-/** The live part of the brief. */
-export function briefLive(root: string, c: room.RoomConfig, error?: string): string {
-  const events = room.readEvents(root);
-  const lines = unseen(events, c.member, c.seen, 10);
-  room.markSeen(root, Math.max(c.seen, ...events.map((e) => e.seq ?? 0)));
-  return [
-    "",
-    `## Room ${c.code}`,
-    ...(error ? [`Can't reach War Room: ${error}`] : []),
-    ...renderNow(events, c.member),
-    ...(lines.length ? ["", "New since last look:", ...lines.map((l) => `- ${l}`)] : []),
-  ].join("\n");
-}
-
-// ---------- messages between agents ----------
-
-/** Send a message to a teammate's agent, an area's owner, or the room. */
-export function send(root: string, c: room.RoomConfig, draft: Draft): string {
-  const body = prepare(room.readEvents(root), c.member, { ...draft, text: scrub(draft.text).slice(0, MAX_TEXT) });
-  if ("error" in body) return body.error;
-  const m = append(root, body);
-  const when =
-    m.priority === "now"
-      ? "It reaches their agent mid-task if it's running, or at its next step"
-      : m.to_member
-        ? "Their agent sees it at its next step"
-        : "Every teammate's agent sees it at its next step";
-  return `Sent ${m.id} to ${m.to_name}. ${when}. Answers arrive with your War Room updates, or check with the \`inbox\` tool.`;
-}
-
-/** Messages for this person's agent from the last day, newest last. */
-export function inbox(root: string, c: room.RoomConfig, now = Date.now()): string {
-  const events = room.readEvents(root);
-  const messages = inboxFor(events, c.member)
-    .filter((m) => now - Date.parse(m.ts) < 24 * 3600_000)
-    .slice(-15);
-  room.markDelivered(
-    root,
-    messages.map((m) => m.id),
-  );
-  return renderInbox(messages) || "No messages from teammates' agents in the last day.";
+  return renderBrief(state, 10, project?.goal);
 }

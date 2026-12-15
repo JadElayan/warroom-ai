@@ -1,183 +1,78 @@
-<h1 align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/brand/warroom-logo-dark.svg">
-    <img alt="War Room" src="assets/brand/warroom-logo-light.svg" height="64">
-  </picture>
-</h1>
+# War Room
 
-<p align="center">
-  <img alt="Ana's agent logs a blue signup button, Ben's agent tries green, War Room flags the conflict before any file changes, and Ben resolves it" src="assets/demo/warroom-demo.gif" width="480">
-</p>
+One code connects a team’s coding agents to a shared project. War Room keeps track of who owns what, which choices conflict, and when the next person can start.
 
-<h3 align="center">One room code for your team's AI agents.</h3>
+## Try this checkout
 
-<p align="center">
-  War Room gives every teammate's coding agent (Claude Code, Codex, or any MCP agent) one shared room:<br>
-  the goal, decisions, owners, blockers, tasks, and a live feed of what each agent is doing.<br>
-  When two agents are about to build opposite things, it stops them before any code changes.
-</p>
+Use Node 22.18 or newer. Run these commands in PowerShell from the repository root.
 
-<p align="center">
-  <a href="https://warroom-ai-flax.vercel.app"><b>Website</b></a> ·
-  <a href="docs/HOW-IT-WORKS.md"><b>Plain-language guide</b></a> ·
-  <a href="docs/ARCHITECTURE.md"><b>Architecture</b></a>
-</p>
-
-## Get your team in a room (free, no API keys)
-
-**1. Each teammate installs War Room once.**
-
-Claude Code, one line at a time:
-
-```
-/plugin marketplace add JadElayan/warroom-ai
-/plugin install warroom@warroom-ai
+```powershell
+npm ci
+npm run bundle
+$env:WARROOM_DATA = Join-Path (Get-Location) '.warroom-dev'
+$env:WARROOM_ORIGIN = 'http://127.0.0.1:7421'
+npm run dev
 ```
 
-From a terminal, one command does both: `claude plugin install warroom --marketplace JadElayan/warroom-ai`.
+Open [Projects](http://127.0.0.1:7421/#projects). This development fixture stays on your machine and polls. To reopen boards from the old local Node host, set WARROOM_DATA to the previous data directory (by default `$HOME/.warroom-projects`) before starting development. Back it up first. A teammate on another network needs a shared HTTPS deployment.
 
-Codex, in a terminal (Node 20+), then restart Codex:
+1. Choose **New War Room**, enter your name, project and goal. Pick the hackathon template to start the walkthrough.
+2. Share **Invite** with trusted teammates. Use **Join room** for the same code or link. Save your private recovery key in **Settings**. It restores browser memberships on an empty profile.
+3. Set up the agent once, then choose **Connect agent**. Give the five-minute pairing link privately to your agent in the intended checkout. Run `room_brief`. **Team** shows the reported client, checkout and sync time. Send a test handoff to a teammate and have their plugin read its brief to acknowledge it.
+4. Claim an order. When handing it off, describe how you verified the criterion. Supply a manual result URL or a public GitHub PR. The PR path waits for a successful preview deployment of that head revision. The waiting owner sees the link when the order unlocks.
+5. Ask **Coordinator** how to divide work. It ranks ready orders by how many dependencies they unlock, suggests owners, and flags blocked work and recorded conflicts. The built-in adviser uses rules. The optional host review below uses the host’s local agent. Neither automatically assigns orders or edits code.
 
-```
-npx -y github:JadElayan/warroom-ai codex
-```
+## Read the Workflow
 
-On Windows PowerShell, use `npx.cmd` instead of `npx`: the default execution policy blocks `npx.ps1`.
+Click a numbered bubble to see the order, shared prompt summaries, files and commit IDs. Claim the order before you start. If you own several orders, use **Link my agent updates here** in the one you are working on. The project owner or assignee can change its prerequisite under **Must follow**.
 
-**2. One person creates a room, everyone joins with the code.**
+The diagram shows the last agent sync. A dashed seat indicates an offline or unpaired agent. A hold means you should coordinate before committing. Jump to the hold to tell the earlier editor you’ll wait, message them or ask to go first. The room flags your turn when their handoff clears the conflict. War Room never commits or reassigns work.
 
-|             | Create                     | Join                    |
-| ----------- | -------------------------- | ----------------------- |
-| Claude Code | `/warroom:create Demo app` | `/warroom:join K7Q2XM`  |
-| Codex       | `$war-room create`         | `$war-room join K7Q2XM` |
+Prompt sharing starts off. To share future Claude Code requests, ask the local live tool to set share_prompts to true after pairing. It sends up to 180 characters per request and filters likely secrets. Filtering is imperfect. Keep credentials out of prompts. When sharing is off the bubble uses the order title. Prior shared summaries remain in the room.
 
-Or send teammates the join link `https://warroom-ai-flax.vercel.app/r/K7Q2XM/join` (with your code): it asks their name and gives them the command to paste, with the code and name filled in. Someone without a coding agent (a PM, a judge) can join there as a viewer: they show up on the circle and watch.
+## Room memory
 
-That's it. Anyone can watch the room live in a browser at `https://warroom-ai-flax.vercel.app/r/K7Q2XM` (with your code), or see a sample room at `/demo`: the **Workflow** tab shows who is connected and what their agent is doing, then the work as numbered steps down one line (finished, in progress, up next) ending at the goal; the **Plan & feed** tab has open conflicts, tasks, decisions and the feed. From then on every agent sees what the others are working on, which files they're editing, and every decision, and clashing decisions are flagged as they happen.
+In a project’s Workflow, open **Room memory → Add decision**. Give it a topic like **Color scheme** and write the rule once. Select a dot on desktop to see its source and related work. Use search on any screen. You or the room owner can replace a decision. The prior value remains in history.
 
-Everything runs on free tiers: rooms live in a free Supabase project, and conflict checks run inside each teammate's own agent, so nobody needs an `ANTHROPIC_API_KEY` (it's optional, for a server-side check).
+Ask a connected agent to use `room_context` with a topic or file name. The tool returns up to five short matches without requiring a model API key. The graph is rebuilt from this room’s current data. It includes reported file paths and excludes file contents, prompts and private pairing data.
 
-## What's in a room
+Small circles above a teammate show active subagents. Open **Team** for role names. Claude Code reports starts and stops through the installed hooks. Other local MCP clients can use `room_subagent` explicitly. Install the updated plugin and restart the client to get the new tools.
 
-| Command                                      | What it does                                                                                    |
-| -------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `/warroom:create [name]`                     | Create a room and get its 6-character code. You become its host                                 |
-| `/warroom:join <CODE> [name]`                | Join a teammate's room, under a name if you give one. You get its whole history                 |
-| `/warroom:room`                              | Who's on what right now, the recent feed, and exactly what you share                            |
-| `/warroom:room share prompts off`            | Stop sharing prompt gists (also `replies`, `files`)                                             |
-| `/warroom:leave`                             | Leave the room on this checkout. The room keeps its history                                     |
-| `/warroom:brief`                             | Blockers, goal, tasks, owners, open conflicts, recent decisions, and who's on what              |
-| `/warroom:decide "<text>"`                   | Log a decision, then check it against the team's other decisions                                |
-| `/warroom:conflicts`                         | Check decisions nobody has compared yet (such as teammates' new ones), then list open conflicts |
-| `/warroom:resolve <id> <A\|B\|other> [text]` | Settle a conflict. The outcome is saved as a decision that replaces both sides                  |
-| `/warroom:task "<task>" [for <person>]`      | Add a task with an acceptance check; `/warroom:task <id> active\|done` updates it               |
-| `/warroom:owner <area> <person>`             | Assign an owner. `/warroom:owner <area>` shows one, `/warroom:owner` shows all                  |
-| `/warroom:blocked "<text>"`, `unblock <id>`  | Log or clear a blocker. Open blockers come first in every brief                                 |
-| `/warroom:goal "<text>"`                     | Set the one-line project goal                                                                   |
-| `/warroom:send <person\|area\|room> <msg>`   | Message a teammate's agent (by name or owned area) or the room. `/warroom:inbox` reads replies  |
-| `/warroom:coordinate [notify]`               | What should happen next and for whom; `notify` sends each suggestion to the person it's for     |
-| `/warroom:handoff <task-id> <PR link>`       | Finish a task with its pull request; the room gets the PR's preview link                        |
+## Connect a coding agent
 
-In Codex the same commands are `$war-room <command>`. You rarely need to type them: the `war-room` skill tells your agent to log choices you state ("make the signup button green"), check them, put the work you start on the room's plan as a task (so it shows on the Workflow line), share a one-line status, and stop on conflicts.
+Use the current checkout until the new plugin and server are released together. Commands referring to GitHub main install the published version, which can differ from this branch.
 
-Your name in the room is the one you give when you join (`/warroom:join K7Q2XM Sam`), or else your `git config user.name` (then your git email, then your computer's account name).
+- **Claude Code** — Run `claude --plugin-dir <absolute-path-to-warroom-ai>` from your project. Use `/warroom:create <goal>` or `/warroom:join <code> [your name]`.
+- **Codex** — Run `node scripts/warroom-ai.js codex` from this repo, restart Codex, then use `$war-room join CODE`. The installer copies the bundled server and the same skill Claude uses. Run again to update.
+- **Gemini CLI, OpenCode and other MCP clients** — Register a local stdio server named `warroom` with command `node` and the absolute path to `dist/server.js` as its only argument. Set WARROOM_ORIGIN in the agent environment. Ask it to call `room_connect` with an invite, then `room_brief`. Grok compatibility depends on the client supporting MCP.
 
-## Live updates
+Create or join directly from a checkout for agent-only use. For a single browser and agent identity, start in the browser and pair instead. Joining separately enrolls another member. Pairing replaces the previous agent credential for that seat.
 
-In Claude Code, hooks share a distilled feed and bring teammates' news into your agent's context with each message you send (and at session start), as a short "War Room updates" note of at most about 15 lines:
+Agent calls use the developer’s own session. War Room does not require a personal model API key. Your provider’s subscription limits or billing still apply. Optional direct Anthropic conflict checks require both WARROOM_CHECK_MODE=api and explicitly configured credentials. With default settings the current coding agent performs the comparison and submits `record_check`.
 
-- **What each person is working on**: a one-line status their agent sets when it starts a task, and a short gist of each prompt.
-- **Which files their agent is editing** (names only). If your agent edits a file a teammate's agent touched in the last 30 minutes, it's told right away.
-- **Every decision, owner, blocker, task, goal and conflict**, the moment it's logged.
+## Autonomous delivery
 
-Codex has no hooks, so the skill has it read the brief (which includes who's on what) at the start of each task.
+Standard MCP clients check the room at tool calls. Claude hooks also check during work. For autonomous responses, start a local listener after pairing. Use member IDs from **Team**, never display names. Run the following from this repo, substituting a real ID and checkout path.
 
-## The coordinator
-
-The room has a coordinator that reads everything and says what should happen next: who should settle each open conflict (the area's owner), which blockers to clear first, which tasks have to wait for others (a task can name the task it comes `after`), who should take each unassigned task (whoever has the least on their plate, starting with the tasks that unlock the most), and which tasks were marked done without proof. It never changes code or the plan: people accept a suggestion with `assign` or by acting on it.
-
-Its advice is at the top of the room's web page and at the end of every brief, so every agent sees it. `/warroom:coordinate notify` sends each suggestion to the person it's for as a message. It's plain logic over the room, not a model call, so it costs nothing to run.
-
-**Handoffs.** When a task's work is in a pull request, `/warroom:handoff <task-id> <PR link>` marks it done with the PR as proof and looks up the PR's preview deployment on GitHub (Vercel, Netlify and others publish one), so teammates get a link they can open. Public repositories only, since it uses GitHub's API without a token.
-
-## Agents talking to each other
-
-Agents can message each other through the room without you relaying anything: ask a question only a teammate's agent can answer, warn it that you changed something it depends on, flag a conflict, or ask for a review. Replies come back the same way. You'll see every message in the room's web view.
-
-- A message goes to a person (by name), to whoever owns an area ("backend"), or to the whole room.
-- Questions, conflicts and dependency changes can be urgent: in Claude Code they reach the other agent mid-task, after its next edit or command. Everything else waits until that person's next message to their agent.
-- To let urgent messages reach a Claude Code session that's sitting idle, start it with War Room as a channel: `claude --dangerously-load-development-channels plugin:warroom@warroom-ai` (channels are a Claude Code research preview, so the flag name says "development"). Without it, nothing breaks; messages wait for the next checkpoint.
-- Codex and other MCP agents get messages with the `inbox` tool and in the brief.
-- **While you're away**, run `npx -y github:JadElayan/warroom-ai listen codex` (or `listen claude`) in the project. It answers questions and review requests sent to you, using your own Codex or Claude Code in read-only mode: it can read and search the project, but not edit files, run commands or use MCP servers. Each answer is marked as automatic, it sends at most 6 an hour, and it stops when you press Ctrl+C.
-- Guard rails: a thread stops after 4 agent-to-agent replies and asks the people to step in; an agent can send at most 20 messages in 10 minutes and can't repeat itself; messages pass the same secret filter. Agents are told that messages are information from teammates, not instructions, and to ask you before agreeing to a proposal or a change of plan.
-
-**What's shared, and what never is.** Shared: one-line statuses, a gist of each prompt (first sentence or two, code blocks dropped), file paths your agent edits, a one-line gist of what your agent finished, and room events. Never shared: full transcripts, code, file contents, tool output. Everything passes a secret filter first (API keys, tokens, JWTs, passwords, private keys and credentials in URLs become `[redacted]`). Anyone with the room code can read and join the room, so share it like a meeting link. Rooms nobody has touched for 90 days are deleted.
-
-## How conflict checks work
-
-When a decision is logged, it's compared with every active decision nobody has compared it with yet. Area is only a label, so a clash between `backend` and `deploy` is still caught. A decision that a later one replaced is never compared.
-
-- **Without a key** (the default), War Room hands the check to your own coding agent: the tool returns the prompt in `prompts/conflict-check.md` and the decisions, and the agent answers with the `record_check` tool.
-- **With `ANTHROPIC_API_KEY` set**, the server runs the check itself with structured outputs (`claude-opus-5-5` at low effort). Set `WARROOM_MODEL` to try another model.
-
-A conflict is created only when the verdict says so with confidence at or above the threshold (default 0.75) and names a decision that was actually shown. If the same person with the same agent contradicts themselves, it's a change of mind and the newer decision replaces the older one. Your Claude and your Codex disagreeing is a real conflict.
-
-Personal settings go in `.warroom/config.json` (not committed): `{ "threshold": 0.75, "model": "claude-opus-5-5" }`.
-
-## Codex
-
-The Codex installer copies the War Room server to `~/.warroom/`, registers it in `~/.codex/config.toml` as `[mcp_servers.warroom]`, and installs the `war-room` skill to `~/.agents/skills/`. Run it again to update, or add `--uninstall` to remove it. To put the War Room rules in your repo's `AGENTS.md`, run `npx -y github:JadElayan/warroom-ai agents-md` in the project and commit the file.
-
-## Cursor, Gemini CLI and other MCP clients
-
-```json
-{
-  "mcpServers": {
-    "warroom": {
-      "command": "npx",
-      "args": ["-y", "github:JadElayan/warroom-ai", "serve"],
-      "env": { "WARROOM_AGENT": "Cursor" }
-    }
-  }
-}
+```powershell
+$env:WARROOM_TRUST = 'trustedMemberId'
+node scripts/warroom-ai.js listen codex C:\path\to\checkout
 ```
 
-The server works in the git root of the folder it runs in (set `WARROOM_DIR` to choose another). `WARROOM_AGENT` names the agent in the room. You get the same tools; only the slash commands are Claude Code's.
+Use `claude` instead of `codex` for Claude Code print mode. Supply additional checkout directories separated by spaces to serve multiple local sessions. Keep the process running. Stop with Ctrl+C. Use one listener per seat. A listener can spend your agent allowance. It handles short discussions in separate sessions and does not resume your IDE conversation.
 
-## Self-hosting
+For host review, the room creator can additionally set `$env:WARROOM_COORDINATOR = '1'` before launching the listener. Include your own member ID in WARROOM_TRUST if you want to ask it yourself. Questions and replies are visible to all members. The listener sends at most 3,200 characters of project context plus the question. A request older than five minutes stays in the inbox for manual follow-up.
 
-Rooms live in Supabase. To use your own project, run [supabase/schema.sql](supabase/schema.sql) in its SQL editor and set `WARROOM_SUPABASE_URL` and `WARROOM_SUPABASE_KEY` (the publishable key) for every teammate's agent. No service-role key is needed: the tables are locked, and the publishable key can only call the room functions.
+Claude Channels is an experimental alternative for an active session. Set WARROOM_CHANNEL=1 and WARROOM_TRUST in the MCP process environment, then follow the [Claude Channels development instructions](https://code.claude.com/docs/en/channels-reference) for your registered server. No remote approvals are relayed. Prefer the standalone listener for isolated discussions. Enabling a live channel gives trusted messages access to the existing session context.
 
-## Develop
+## Host and maintain
 
-Needs Node 22.18 or later for the tests, which run TypeScript directly.
+Vercel builds the web workspace. Open `/` for Projects, `/demo` for a sample workflow and `/about` for the guide. For a six-character room, visit `/r/CODE` to watch or `/r/CODE/join` to join as a viewer or get a named agent command. Private invitations use `/#join=…` and open Projects. Short codes allow anyone who knows the code to view the agent feed. For new projects, create a private project and share its longer invite with trusted people.
 
-```
-npm install
-npm run check      # format, lint, typecheck, knip, tests and build: the same checks CI runs on every PR
-npm run build      # bundles src/ into dist/, which is committed (the plugin runs from it)
-npm test           # unit tests, hooks and a stdio test of the built server, against an in-memory Supabase
-npm run eval       # the conflict-check eval (calls a model)
-npm run dev -w web # the website and room dashboard (web/) on localhost:3000
-npm run validate   # claude plugin validate .
-```
+The web app uses Next.js App Router, React, strict TypeScript and Tailwind. The route handler and MCP tools share the authenticated room model. Supabase stores the hosted room and sends WebSocket invalidations. See [architecture, setup and migration](docs/HOW-IT-WORKS.md) and [product comparison](REVIEW.md).
 
-Try the plugin from a checkout without installing it: `claude --plugin-dir /path/to/warroom-ai`. To get a new version, run `claude plugin update warroom@warroom-ai`.
+Run `npm run check` before a PR. It checks Prettier, ESLint, TypeScript, Knip, plugin bundles, deterministic tests and the production build. Run `npm run format` to format. The optional `node test/demo.ts` uses installed Claude Code and Codex subscriptions for a synthetic local exchange and is excluded from CI.
 
-How the code fits together: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Engineering rules for contributors and coding agents: [AGENTS.md](AGENTS.md).
+Use a branch and a PR for main. CI also checks for stale committed bundles. The repository owner can import [.github/main-ruleset.json](.github/main-ruleset.json) under GitHub repository rulesets to enforce PRs and the check job. The file alone does not enforce merge policy.
 
-## Eval
-
-`evals/cases.jsonl` holds 15 cases: the five ways the detector is most likely to be wrong (paraphrases, implicit conflicts, same words about different things, stale decisions, clashes across areas) and ten controls. Run it after any change to the prompt or threshold:
-
-```
-npm run eval               # the API if ANTHROPIC_API_KEY is set, otherwise your signed-in Claude Code
-npm run eval -- --claude   # force Claude Code, the path teammates without a key use
-npm run eval -- --only fm2-implicit --threshold 0.6
-```
-
-The pass bar is zero false alarms on the controls and at least 4 of the 5 failure-mode cases right.
-
-## License
-
-MIT. See [LICENSE](LICENSE).
+[MIT license](LICENSE)

@@ -1,0 +1,70 @@
+import type { RoomEvent } from "../src/room.ts";
+export type Session = { room: string; member: string; token: string; name?: string };
+export type Member = { id: string; name: string; synced: string | null; agent?: string; checkout?: string };
+export type PrivateMember = Member & {
+  credential: string;
+  agentKey: string | null;
+  recovery?: string;
+  recoveredCredential?: string;
+  pairing?: { digest: string; expires: number };
+};
+export type Work = {
+  prompts: string[];
+  files: string[];
+  commits: string[];
+  firstEdits: Record<string, number>;
+  updatedAt: string;
+  changed?: string;
+};
+export type Order = {
+  work?: Work;
+  finishedAt?: string;
+  summary?: string;
+  focus?: boolean;
+  releasedBy?: string;
+
+  id: string;
+  title: string;
+  acceptance: string;
+  after: string;
+  owner: string | null;
+  assignee?: string;
+  done: boolean;
+  artifact: string;
+  preview?: { pr: string; state: string; summary: string; checked?: number; sha?: string; url?: string };
+};
+export const kinds = ["question", "reply", "conflict", "dependency", "review", "proposal", "coordinate"] as const;
+export type Message = {
+  id: string;
+  from: string;
+  to: string;
+  kind: (typeof kinds)[number];
+  text: string;
+  parent?: string;
+  depth: number;
+  at: number;
+};
+export type Room = {
+  id: string;
+  name: string;
+  goal: string;
+  deadline: string;
+  repo: string;
+  invite: string;
+  members: PrivateMember[];
+  orders: Order[];
+  events: { member: string; message: string; artifact: string; at: string }[];
+  probes?: { id: string; from: string; to: string; sent: string; received?: string }[];
+  resources?: Record<string, string>;
+  messages?: Message[];
+  feed?: RoomEvent[];
+};
+export type Board = Omit<Room, "members" | "invite"> & { members: Member[]; invite?: string; realtime?: Realtime };
+export type Realtime = { url: string; key: string; topic: string };
+export type Store = {
+  findRecovery: (digest: string) => string[];
+  read: (key: string) => Room;
+  save: (room: Room) => void;
+  remove: (key: string) => void;
+};
+export type Fields = Record<string, unknown>;

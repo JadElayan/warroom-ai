@@ -1,8 +1,6 @@
 ---
-description: Finish a task with its pull request and share the PR's preview link with the room
-argument-hint: "<task-id> <pull request link>"
+description: Hand off verified work and its deployment preview
+argument-hint: "<order ID> <GitHub PR URL>"
 ---
 
-Call the War Room `handoff` tool with the task id and the pull request link from $ARGUMENTS. If no link was given, use the pull request for the current branch if you know it; otherwise ask for it.
-
-Show its output exactly as returned.
+Use room_brief to check the order in $ARGUMENTS, its owner, workflowAlerts and acceptance criteria. Pause for the human if on hold. Once verified, use room_update with action finish, id, the verification summary as message and the supplied public GitHub URL as pr. Report pending preview checks accurately.

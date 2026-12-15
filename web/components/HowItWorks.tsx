@@ -1,7 +1,8 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { JoinForm } from "./JoinForm";
 
-const CODE = "K7Q2XM";
+const CODE = "A9C75BE81234DF";
 
 /** A step's big number, title and one-line explanation. */
 function Step({
@@ -61,7 +62,7 @@ function Prompt({ typed, reply }: { typed: string; reply: string[] }) {
 
 const STRIP = [
   ["Create", "/warroom:create", "in your agent"],
-  ["Join", `/warroom:join ${CODE}`, "in each teammate's agent"],
+  ["Join", "/warroom:join CODE", "in each teammate's agent"],
   ["Watch", "Open the room", "on this website"],
 ] as const;
 
@@ -106,43 +107,48 @@ export function HowItWorks() {
         </h2>
         <p className="max-w-[40em] text-lg text-muted">
           <b className="font-medium text-fg">The plugin does the work.</b> Everyone keeps talking to their own agent in
-          Claude Code or Codex. This website is only a screen for watching the room.
+          Claude Code or Codex. Use Projects to plan the work and see who is waiting on a handoff.
         </p>
 
         <ol className="mt-12 grid gap-5 lg:grid-cols-3">
           <Step n={1} where="In your agent" title="Create a room, get a code">
             <Prompt typed="/warroom:create" reply={[`✓ room ${CODE} created`, "send this code to your team"]} />
             <p className="text-[15px] text-muted">
-              One person runs it in Claude Code or Codex and gets a 6-letter code.
+              Enter your goal in{" "}
+              <Link className="underline" href="/">
+                Projects
+              </Link>{" "}
+              or ask your agent to create the room. Share the private invite with your team.
             </p>
           </Step>
 
           <Step n={2} where="In their agents" title="Teammates join with the code">
-            <Prompt
-              typed={`/warroom:join ${CODE}`}
-              reply={["✓ joined · 3 in the room", "sharing prompts, edits, tasks"]}
-            />
+            <Prompt typed={`/warroom:join ${CODE}`} reply={["✓ joined · 3 in the room", "prompt sharing is off"]} />
             <p className="text-[15px] text-muted">
-              From then on the plugin sends what every agent is doing (prompts, edits, tasks, decisions, conflicts) to
-              the shared room. In Codex: <code className="font-mono text-xs text-fg">$war-room join {CODE}</code>.
+              In Codex, use <code className="font-mono text-xs text-fg">$war-room join {CODE}</code>. Already joined in
+              Projects? Choose Connect agent to pair the same seat.
             </p>
           </Step>
 
-          <Step n={3} id="watch" where="On this website" title="Anyone opens the room to watch">
+          <Step n={3} id="watch" where="On this website" title="Follow the workflow">
             <div className="mb-5 rounded-xl border border-line bg-bg p-4">
               <JoinForm />
             </div>
             <p className="text-[15px] text-muted">
-              Type the same code to open a live, read-only view: the Workflow, the plan and the feed. Put it on a
-              projector.
+              For private invites, open{" "}
+              <Link className="underline" href="/">
+                Projects → Join room
+              </Link>
+              . Use this viewer only for six-character public rooms. Anyone with the code can see the feed.
             </p>
           </Step>
         </ol>
 
         <p className="mt-6 rounded-xl border border-line px-5 py-4 text-[15px] text-muted">
-          <b className="font-medium text-fg">You can&apos;t join or change anything from the website.</b> Joining and
-          working happen through the plugin. Not installed yet? Paste the two lines at the top of this page into Claude
-          Code first.
+          <Link className="font-medium text-fg underline" href="/demo">
+            Try the sample room
+          </Link>{" "}
+          to see how parallel work, handoffs and conflicts appear before you invite anyone.
         </p>
       </div>
     </section>

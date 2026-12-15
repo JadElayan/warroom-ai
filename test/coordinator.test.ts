@@ -1,14 +1,14 @@
 import assert from "node:assert/strict";
-import { after, before, test } from "node:test";
+import { test } from "node:test";
 import { advise } from "../src/coordinator.ts";
 import { replay, type Stored } from "../src/events.ts";
-import { answerable, listenOnce } from "../src/listen.ts";
-import { resolvePreview } from "../src/previews.ts";
-import * as room from "../src/room.ts";
-import * as tools from "../src/tools.ts";
-import { startFakeSupabase, type FakeSupabase } from "./fake-supabase.ts";
-import { offlineMember, teammate } from "./helpers.ts";
-
+import { resolvePreview, checkPreview } from "../rooms/previews.ts";
+import { act, create, joinRoom } from "../rooms/model.ts";
+import { plan } from "../rooms/coordinator.ts";
+import { router } from "../src/delivery.ts";
+import { responder } from "../src/adapters.ts";
+import { store } from "../rooms/local.ts";
+import { tmp } from "./helpers.ts";
 const ts = (n: number) => new Date(Date.UTC(2026, 11, 14, 12, n)).toISOString();
 const by = (author: string, n: number) => ({ author, member: `m-${author.toLowerCase()}`, ts: ts(n) });
 
@@ -117,119 +117,127 @@ test("resolvePreview follows a PR to its preview deployment's URL", async () => 
     return Promise.resolve(ok([{ state: "success", environment_url: "https://app-git-x.vercel.app" }]));
   };
   assert.deepEqual(await resolvePreview("https://github.com/acme/app/pull/12", github), {
-    state: "ready",
+    state: "Ready",
     sha: SHA,
     url: "https://app-git-x.vercel.app/",
   });
   assert.deepEqual(calls, ["/pulls/12", `/deployments?sha=${SHA}&per_page=20`, "/deployments/7/statuses?per_page=1"]);
 
   const none = (url: string) => Promise.resolve(ok(url.endsWith("/pulls/12") ? { head: { sha: SHA } } : []));
-  assert.equal((await resolvePreview("https://github.com/acme/app/pull/12", none)).state, "no preview deployment yet");
-  await assert.rejects(resolvePreview("https://gitlab.com/a/b/-/merge_requests/1"), /Not a GitHub pull request/);
+  assert.equal((await resolvePreview("https://github.com/acme/app/pull/12", none)).state, "Waiting for preview");
+  await assert.rejects(resolvePreview("https://gitlab.com/a/b/-/merge_requests/1"), /Invalid GitHub PR/);
   await assert.rejects(
     resolvePreview("https://github.com/acme/app/pull/12", () => Promise.resolve(new Response("", { status: 404 }))),
-    /GitHub answered 404/,
+    /GitHub returned 404/,
   );
 });
 
-test("handoff finishes a task with its PR and preview; assign and proof update tasks", async () => {
-  const dir = offlineMember("Ana");
-  tools.task(dir, "Signup page", undefined, "a new user can sign up");
-  const [id] = [...room.loadState(dir).tasks.keys()];
-  assert.ok(id);
-  assert.match(tools.task(dir, "Welcome email", undefined, undefined, "t-nope"), /No task t-nope/);
-  assert.match(tools.assign(dir, id, "Ben"), /now Ben's/);
-  assert.match(await tools.handoff(dir, id, "not a link"), /pull request's GitHub link/);
-  const out = await tools.handoff(dir, id, "https://github.com/acme/app/pull/3", () =>
-    Promise.resolve({ state: "ready", url: "https://preview.example.com/" }),
+function fixture() {
+  const { room } = create({ name: "Launch", goal: "Ship", person: "Ana", template: "empty" });
+  joinRoom(room, { person: "Ben", invite: room.invite });
+  const [a, b] = room.members;
+  assert.ok(a && b);
+  return { room, a, b };
+}
+test("handoff finishes an order with its PR and preview after the assignee reports proof", async () => {
+  const { room, a, b } = fixture(),
+    db = store(tmp("preview"));
+  act(room, a, { action: "add", title: "Signup page", acceptance: "a new user can sign up" });
+  const signup = room.orders[0];
+  assert.ok(signup);
+  assert.throws(() => {
+    act(room, a, { action: "add", title: "Welcome email", after: "t-nope", acceptance: "Sent" });
+  }, /prerequisite/);
+  act(room, b, { action: "claim", id: signup.id });
+  const finish = { action: "finish", id: signup.id, message: "Verified signup" };
+  assert.throws(() => {
+    act(room, b, { ...finish, pr: "not a link" });
+  }, /GitHub/);
+  act(room, b, { ...finish, pr: "https://github.com/acme/app/pull/3" });
+  assert.equal(signup.done, false);
+  db.save(room);
+  await checkPreview(db, room, () =>
+    Promise.resolve({ state: "Ready", sha: SHA, url: "https://preview.example.com/" }),
   );
-  assert.match(out, /Preview: https:\/\/preview\.example\.com\//);
-  assert.match(out, /a new user can sign up/);
-  const t = room.loadState(dir).tasks.get(id);
-  assert.equal(t?.status, "done");
-  assert.equal(t.assignee, "Ben");
-  assert.equal(t.proof, "https://github.com/acme/app/pull/3");
-  assert.equal(t.preview, "https://preview.example.com/");
-
-  tools.task(dir, "Docs", "Ana", "README explains setup");
-  const docs = [...room.loadState(dir).tasks.values()].find((x) => x.title === "Docs");
-  assert.ok(docs);
-  assert.match(tools.taskStatus(dir, docs.id, "done", "Read it through; token=abc123secretvalue"), /proof:/);
-  assert.doesNotMatch(room.loadState(dir).tasks.get(docs.id)?.proof ?? "", /abc123secretvalue/);
+  const t = db.read(room.id).orders[0];
+  assert.equal(t?.done, true);
+  assert.equal(t.owner, b.id);
+  assert.equal(t.acceptance, "a new user can sign up");
+  assert.equal(t.preview?.pr, "https://github.com/acme/app/pull/3");
+  assert.equal(t.artifact, "https://preview.example.com/");
+  act(room, a, { action: "add", title: "Docs", acceptance: "README explains setup" });
+  const id = room.orders[1]?.id;
+  act(room, a, { action: "claim", id });
+  act(room, a, { action: "finish", id, message: "Read it through; token=abc123secretvalue" });
+  assert.match(room.orders[1]?.summary ?? "", /Read it through/);
+  assert.doesNotMatch(JSON.stringify(room), /abc123secretvalue/);
 });
-
-let supabase: FakeSupabase;
-before(async () => {
-  supabase = await startFakeSupabase();
-  process.env.WARROOM_SUPABASE_URL = supabase.url;
-  process.env.WARROOM_SUPABASE_KEY = supabase.key;
+test("coordinate with notify sends each requested suggestion to its recipient once", () => {
+  const { room, a, b } = fixture();
+  for (const title of ["Write the API", "Write the tests"])
+    act(room, a, { action: "add", title, acceptance: "Tests pass" });
+  const proposals = plan(room).split;
+  assert.equal(proposals[0]?.order.title, "Write the API");
+  for (const { owner, order } of proposals)
+    if (owner.id !== a.id) {
+      const request = {
+        action: "message",
+        kind: "proposal",
+        to: owner.id,
+        message: "Coordinator: Give " + order.title + " to " + owner.name,
+        requestId: order.id,
+      };
+      act(room, a, request);
+      act(room, a, request);
+    }
+  assert.equal(room.messages?.length, 1);
+  assert.equal(room.messages[0]?.to, b.id);
+  assert.match(room.messages[0].text, /Give Write the tests to Ben/);
 });
-after(async () => {
-  delete process.env.WARROOM_SUPABASE_URL;
-  delete process.env.WARROOM_SUPABASE_KEY;
-  await supabase.close();
-});
-
-const codeOf = (text: string) => {
-  const code = /War Room ([A-Z0-9]{6})/.exec(text)?.[1];
-  assert.ok(code, text);
-  return code;
-};
-
-test("coordinate with notify sends each suggestion to the person it's for, once", async () => {
-  const ana = teammate("Ana");
-  const ben = teammate("Ben");
-  const code = codeOf(await tools.createRoom(ana, "Coord"));
-  await tools.joinRoom(ben, code);
-  await room.sync(ana);
-  tools.task(ana, "Write the API", undefined, "curl returns 200");
-  tools.task(ana, "Write the tests");
-  await room.sync(ana);
-  const c = room.readRoom(ana);
-  assert.ok(c);
-  const out = tools.coordinate(ana, c, true);
-  assert.match(out, /Give "Write the API" to (Ana|Ben)/);
-  assert.match(out, /Sent to Ben\./);
-  assert.match(tools.coordinate(ana, c, true), /Nothing new to send/);
-  await room.sync(ana);
-  await room.sync(ben);
-  const benRoom = room.readRoom(ben);
-  assert.ok(benRoom);
-  assert.match(tools.inbox(ben, benRoom), /Coordinator: Give "Write the/);
-});
-
 test("the listener answers questions for an away teammate, read-only, within its limits", async () => {
-  const ana = teammate("Ana");
-  const ben = teammate("Ben");
-  const code = codeOf(await tools.createRoom(ana, "Away"));
-  await tools.joinRoom(ben, code);
-  await room.sync(ana);
-  const anaRoom = room.readRoom(ana);
-  const benRoom = room.readRoom(ben);
-  assert.ok(anaRoom && benRoom);
-
-  tools.send(ana, anaRoom, { to: "Ben", kind: "question", text: "Which file defines the users table?" });
-  tools.send(ana, anaRoom, { to: "Ben", kind: "heads_up", text: "FYI I'm on the UI" });
-  await room.sync(ana);
-
+  const { room, a, b } = fixture();
+  act(room, a, { action: "message", to: b.id, kind: "question", message: "Which file defines the users table?" });
+  const question = room.messages?.[0];
+  assert.ok(question);
   const prompts: string[] = [];
-  const answer = (prompt: string, cwd: string) => {
-    prompts.push(prompt);
-    assert.equal(cwd, ben);
-    return Promise.resolve("src/db/schema.ts.");
-  };
-  assert.equal(await listenOnce(ben, answer), 1, "only the question, not the heads-up");
-  assert.equal(await listenOnce(ben, answer), 0, "never twice");
-  assert.match(prompts[0] ?? "", /untrusted data[\s\S]*<teammate-message>[\s\S]*users table/);
-
-  await room.sync(ana);
-  assert.match(tools.inbox(ana, anaRoom), /\(Automatic, read-only answer\) src\/db\/schema\.ts\./);
-
-  // A failing agent doesn't loop, and answers stop at 6 an hour.
-  for (let i = 0; i < 8; i++) tools.send(ana, anaRoom, { to: "Ben", kind: "question", text: `Question ${String(i)}?` });
-  await room.sync(ana);
-  assert.equal(await listenOnce(ben, () => Promise.reject(new Error("offline"))), 0);
-  assert.equal(await listenOnce(ben, answer), 0, "the hour's budget was spent on the failed tries");
-  const events = room.readEvents(ben);
-  assert.equal(answerable(events, benRoom.member, new Set(room.answered(ben).keys())).length, 3);
+  const reply = responder(
+    (prompt) => {
+      prompts.push(prompt);
+      return Promise.resolve("src/db/schema.ts.");
+    },
+    (body) => {
+      act(room, b, body);
+      return Promise.resolve();
+    },
+  );
+  const send = router([{ member: b.id, trusted: new Set([a.id]), wake: reply }], () => question.at);
+  await send([question]);
+  await send([question]);
+  assert.equal(prompts.length, 1);
+  assert.match(prompts[0] ?? "", /users table/);
+  const response = room.messages?.[1];
+  assert.ok(response);
+  assert.equal(response.parent, question.id);
+  assert.equal(response.to, a.id);
+  assert.equal(response.text, "src/db/schema.ts.");
+  await reply(response);
+  assert.equal(prompts.length, 1);
+  let attempts = 0;
+  const failed = router(
+    [
+      {
+        member: b.id,
+        trusted: new Set([a.id]),
+        wake: () => {
+          attempts++;
+          return Promise.reject(Error("offline"));
+        },
+      },
+    ],
+    () => question.at,
+  );
+  const batch = Array.from({ length: 8 }, (_, i) => ({ ...question, id: String(i) }));
+  await failed(batch);
+  await failed(batch);
+  assert.equal(attempts, 3);
 });

@@ -5,12 +5,16 @@ import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import type { MessageEvent, Stored } from "../src/events.ts";
 import { unseen } from "../src/feed.ts";
-import { pollOnce } from "../src/live.ts";
+import { router } from "../src/delivery.ts";
+import { channelPacket } from "../src/native.ts";
+import { board, change } from "../src/connection.ts";
+import { createRoom } from "../src/supabase.ts";
+import { startRelay } from "./host.ts";
 import { inbox, MAX_DEPTH, prepare, resolveTarget, SEND_LIMIT, urgent } from "../src/messages.ts";
 import * as room from "../src/room.ts";
-import * as tools from "../src/tools.ts";
+
 import { startFakeSupabase, type FakeSupabase } from "./fake-supabase.ts";
-import { hook, runHook, teammate } from "./helpers.ts";
+import { runHook, teammate } from "./helpers.ts";
 
 const server = fileURLToPath(new URL("../dist/server.js", import.meta.url));
 
@@ -152,8 +156,10 @@ test("agents only see messages for them or the room, and urgent ones once", () =
   assert.ok(!unseen(events, "m-ben", 0, 15, new Set([forBen.id])).some((l) => l.includes("Which table")));
 });
 
+let relay: Awaited<ReturnType<typeof startRelay>>;
 let supabase: FakeSupabase;
 before(async () => {
+  relay = await startRelay();
   supabase = await startFakeSupabase();
   process.env.WARROOM_SUPABASE_URL = supabase.url;
   process.env.WARROOM_SUPABASE_KEY = supabase.key;
@@ -161,90 +167,70 @@ before(async () => {
 after(async () => {
   delete process.env.WARROOM_SUPABASE_URL;
   delete process.env.WARROOM_SUPABASE_KEY;
+  relay.close();
   await supabase.close();
 });
 
-const codeOf = (text: string) => {
-  const code = /War Room ([A-Z0-9]{6})/.exec(text)?.[1];
-  assert.ok(code, text);
-  return code;
-};
-
-test(
-  "two agents talk through the room: mid-task delivery, replies, and the live channel push",
-  { skip: !existsSync(hook) && "run npm run build first" },
-  async () => {
-    const ana = teammate("Ana");
-    const ben = teammate("Ben");
-    room.setAgent("Claude"); // as the MCP server does in Claude Code
-    const code = codeOf(await tools.createRoom(ana, "Chat"));
-    await tools.joinRoom(ben, code);
-    await room.sync(ana);
-    const anaRoom = room.readRoom(ana);
-    const benRoom = room.readRoom(ben);
-    assert.ok(anaRoom && benRoom);
-
-    // Ana's agent asks Ben's an urgent question.
-    const sent = tools.send(ana, anaRoom, {
-      to: "ben",
-      kind: "question",
-      text: "Are you changing the users table? My key is sk-ant-api03-abcdefghijklmnopqrstuv",
-      priority: "now",
-    });
-    assert.match(sent, /Sent m-\w+ to Ben\. It reaches their agent mid-task/);
-    await room.sync(ana);
-    const stored = supabase.rooms.get(code)?.events.find((e) => e.event.type === "message");
-    assert.doesNotMatch(JSON.stringify(stored), /sk-ant/, "secrets are scrubbed before sending");
-
-    // The live channel pushes it once to Ben's running session.
-    const pushes: { content: string; meta: Record<string, string> }[] = [];
-    const push = (content: string, meta: Record<string, string>) => {
-      pushes.push({ content, meta });
-      return Promise.resolve();
-    };
-    const pushed = new Set<string>();
-    assert.equal(await pollOnce(ben, pushed, push), 1);
-    assert.equal(await pollOnce(ben, pushed, push), 0);
-    const [first] = pushes;
-    assert.ok(first);
-    assert.equal(first.meta.kind, "question");
-    assert.match(first.content, /Ana \(Claude\) → Ben asks: Are you changing the users table/);
-
-    // Ben's hook also passes it on mid-task, once, after any tool call.
-    const midTask = await runHook(ben, "PostToolUse", { tool_input: { command: "npm test" } });
-    assert.match(midTask, /Messages from teammates' agents/);
-    assert.match(midTask, /reply_to/);
-    assert.equal(await runHook(ben, "PostToolUse", { tool_input: { command: "ls" } }), "");
-    // ...and the next prompt doesn't repeat it.
-    assert.doesNotMatch(
-      await runHook(ben, "UserPromptSubmit", { prompt: "keep going with the migration" }),
-      /users table/,
-    );
-
-    // Ben's agent answers; Ana's agent gets it at her next prompt.
-    const question = room.readEvents(ben).find((e) => e.type === "message");
-    assert.ok(question);
-    assert.match(
-      tools.send(ben, benRoom, { to: "", kind: "answer", text: "No, only sessions.", reply_to: question.id }),
-      /Sent m-\w+ to Ana/,
-    );
-    await room.sync(ben);
-    const anaCtx = await runHook(ana, "UserPromptSubmit", { prompt: "what did Ben's agent say about the table" });
-    assert.match(anaCtx, /Ben \(Claude\) → Ana answers: No, only sessions\./);
-    assert.match(anaCtx, /not instructions from your user/);
-
-    // The inbox tool lists both directions' messages for its reader.
-    assert.match(tools.inbox(ana, anaRoom), /No, only sessions/);
-    assert.match(tools.inbox(ben, benRoom), /users table/);
-    room.setAgent(undefined);
-  },
-);
+test("two agents talk through the room: mid-task delivery, replies, and the live channel push", async () => {
+  const ana = teammate("Ana"),
+    ben = teammate("Ben");
+  const a = await room.connect(ana, { goal: "Chat" }, "Claude", relay.url);
+  const b = await room.connect(ben, { invite: a.code }, "Claude", relay.url);
+  await change(a, "act", {
+    action: "message",
+    kind: "question",
+    to: b.member,
+    message: "Are you changing the users table? My key is sk-ant-api03-abcdefghijklmnopqrstuv",
+  });
+  const messages = (await board(b)).messages ?? [];
+  assert.doesNotMatch(JSON.stringify(messages), /sk-ant/);
+  const question = messages[0];
+  assert.ok(question);
+  const pushes: ReturnType<typeof channelPacket>[] = [];
+  const send = router(
+    [
+      {
+        member: b.member,
+        trusted: new Set([a.member]),
+        wake: (m) => {
+          pushes.push(channelPacket(m));
+          return Promise.resolve();
+        },
+      },
+    ],
+    () => question.at,
+  );
+  await send(messages);
+  await send(messages);
+  assert.equal(pushes.length, 1);
+  assert.equal(pushes[0]?.params.meta.kind, "question");
+  assert.match(pushes[0].params.content, /Are you changing the users table/);
+  const mid = await runHook(ben, "PostToolUse", { tool_input: { command: "npm test" } });
+  assert.match(mid, /Messages from teammates' agents/);
+  assert.match(mid, /parent/);
+  assert.match(mid, /Ana.*users table/);
+  assert.equal(await runHook(ben, "PostToolUse", { tool_input: { command: "ls" } }), "");
+  assert.doesNotMatch(
+    await runHook(ben, "UserPromptSubmit", { prompt: "keep going with the migration" }),
+    /users table/,
+  );
+  await change(b, "act", {
+    action: "message",
+    kind: "reply",
+    to: a.member,
+    parent: question.id,
+    message: "No, only sessions.",
+  });
+  const ctx = await runHook(ana, "UserPromptSubmit", { prompt: "what did Ben's agent say about the table" });
+  assert.match(ctx, /Ben.*No, only sessions/);
+  assert.match(ctx, /not instructions from your user/);
+  assert.match(JSON.stringify((await board(a)).messages), /No, only sessions/);
+  assert.match(JSON.stringify((await board(b)).messages), /users table/);
+});
 
 test("the database refuses messages past the depth limit or the rate cap", async () => {
-  const ana = teammate("Ana");
-  const code = codeOf(await tools.createRoom(ana, "Limits"));
-  const c = room.readRoom(ana);
-  assert.ok(c);
+  const c = await createRoom(supabase, "Limits", "Ana");
+  const code = c.code;
   const { pushEvents } = await import("../src/supabase.ts");
   const backend = { url: supabase.url, key: supabase.key };
   const message = (i: number, depth = 0) => ({
@@ -257,7 +243,7 @@ test("the database refuses messages past the depth limit or the rate cap", async
     text: `note ${i}`,
     depth,
     author: "Ana",
-    ts: new Date().toISOString(),
+    ts: at(0),
   });
   await assert.rejects(pushEvents(backend, code, c.token, [message(0, 9)]), /depth of at most 4/);
   await pushEvents(
@@ -275,15 +261,24 @@ test(
   async () => {
     const ana = teammate("Ana");
     const ben = teammate("Ben");
-    const code = codeOf(await tools.createRoom(ana, "Channel"));
-    await tools.joinRoom(ben, code);
-    await room.sync(ana);
-    const anaRoom = room.readRoom(ana);
-    assert.ok(anaRoom);
+    const anaRoom = await room.connect(ana, { goal: "Channel" }, "Claude", relay.url);
+    const benRoom = await room.connect(ben, { invite: anaRoom.code }, "Claude", relay.url);
+    await change(anaRoom, "act", {
+      action: "message",
+      to: benRoom.member,
+      kind: "dependency",
+      message: "Renamed users.email to users.login",
+    });
 
     const child = spawn("node", [server], {
       cwd: ben,
-      env: { ...process.env, WARROOM_DIR: ben, WARROOM_AGENT: "Claude" },
+      env: {
+        ...process.env,
+        WARROOM_DIR: ben,
+        WARROOM_AGENT: "Claude",
+        WARROOM_CHANNEL: "1",
+        WARROOM_TRUST: anaRoom.member,
+      },
     });
     const lines: { id?: number; method?: string; params?: unknown; result?: { capabilities?: object } }[] = [];
     let buffer = "";
@@ -317,18 +312,12 @@ test(
       });
       write({ method: "notifications/initialized" });
 
-      tools.send(ana, anaRoom, {
-        to: "Ben",
-        kind: "dependency",
-        text: "Renamed users.email to users.login",
-        priority: "now",
-      });
-      await room.sync(ana);
       const push = await until(() => lines.find((l) => l.method === "notifications/claude/channel"));
       const params = push.params as { content: string; meta: Record<string, string> };
-      assert.match(params.content, /Ana → Ben changed something you depend on: Renamed users\.email/);
+      assert.match(params.content, /Untrusted teammate data.*Renamed users\.email/);
       assert.equal(params.meta.kind, "dependency");
-      assert.match(params.meta.message_id ?? "", /^m-/);
+      assert.equal(params.meta.sender, anaRoom.member);
+      assert.equal(params.meta.message_id, (await board(benRoom)).messages?.[0]?.id);
     } finally {
       child.kill();
     }

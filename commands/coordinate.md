@@ -1,8 +1,6 @@
 ---
-description: Ask the room's coordinator what should happen next, and optionally send each suggestion to the person it's for
+description: Suggest the next orders for the team
 argument-hint: "[notify]"
 ---
 
-Call the War Room `coordinate` tool. Pass `notify: true` only if $ARGUMENTS says `notify` (or the user asks to send the suggestions to the team).
-
-Show its output exactly as returned. If it suggests assigning tasks, ask the user whether to apply them with the `assign` tool.
+Use room_brief and brief to review open conflicts, blockers, dependencies and workflowAlerts. Suggest an order with reasons and who can work in parallel. Only if $ARGUMENTS requests notify, send relevant proposals to the named teammates using room_message. Check for duplicate proposals. Do not assign work.

@@ -28,7 +28,7 @@ function Demo() {
     <>
       <p className="border-b border-line bg-panel px-5 py-2 text-center text-[13px] text-muted">
         A sample room with made-up people.{" "}
-        <Link href="/#open" className="text-fg underline underline-offset-4">
+        <Link href="/about#watch" className="text-fg underline underline-offset-4">
           Open your own
         </Link>
       </p>

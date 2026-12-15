@@ -1,160 +1,56 @@
-<h1 align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../assets/brand/warroom-logo-dark.svg">
-    <img alt="War Room" src="../assets/brand/warroom-logo-light.svg" height="56">
-  </picture>
-</h1>
+# How War Room works
 
-<p align="center"><b>How War Room works, in plain words.</b><br>For teammates, friends, hackathon crews and anyone who just installed it.</p>
+## One authenticated room
 
----
+The Projects page, active room and setup guide share the Next.js app. Web requests and local stdio agents call the same route in web/app/api/rooms. The HTTP MCP handler for separately paired clients uses the same permissions and model. The former standalone dashboards, Worker, Git synchronization, independent relay and second skill are retired. The [earlier design](design/orchestrator-and-live-agents.md) records proposals, including features that have not shipped.
 
-## The problem it solves
+- rooms/model.ts owns enrollment, recovery, pairing, task transitions and test receipts. The invite opens a new membership. Existing bearer credentials protect reads. Only the creator edits project settings or deletes a room by exact name. Personal recovery keys are generated in the browser. The host indexes digests and derives a separate membership token per room. Protect browser storage as you would a session cookie.
+- rooms/host.ts reads a private snapshot through Supabase RPCs. A compare-and-swap revision retries concurrent edits up to three times. The indexed invitation digest resolves a code without scanning other rooms. The production handler refuses to fall back to development files.
+- rooms/updates.ts validates event shapes and stamps membership. rooms/replay.ts rebuilds active decisions, supersessions, conflicts, ownership and blockers. Kickoff materializes project orders. Web and agent briefs use the current project goal and orders.
+- src/connection.ts isolates membership outside the checkout in ~/.warroom-connections. Decisions, snapshots and delivery markers are local caches scoped to host, room and member. Pending updates retry at sync. Disconnected decisions stay local. They do not silently publish on join. Git supplies repository root, branch and default author. With file sharing enabled, a successful Claude Code Bash commit can also share the abbreviated hash, filtered subject and changed paths after matching the reported hash against HEAD.
+- Browser memberships and project names are stored per origin. A checkout binding is independent of browser storage. Use the pairing link when the agent should occupy the same seat. Verification demonstrates credential possession and receipt, not cryptographic proof of the runtime or repository.
+- The agent transmits decisions, statuses and optionally edited paths. Claude prompt and reply summaries are off by default. Redaction is best effort. Do not send credentials. Resources stores HTTPS references to a PRD, deployment, slides, demo, pitch and the environment vault. Keep secret values in the vault.
 
-When a team builds with AI coding agents, every person talks to their own agent. Your agent doesn't hear what your teammate told theirs. So Ana tells her agent "make the signup button blue", Ben tells his "make it green", and both agents happily do it. Nobody notices until the code collides.
+## Hosting on Vercel and Supabase
 
-War Room is a shared room that every teammate's agent sits in. When someone makes a choice, it goes on the room's record, and every other agent hears about it. When a new choice contradicts an old one, War Room stops and says so, before any code is written.
+1. Back up existing room tables and review [supabase/projects.sql](../supabase/projects.sql). Apply it first in the intended Supabase project's SQL editor, then run [supabase/schema.sql](../supabase/schema.sql) from this branch. Do not run a previous reset script. This script replaces the activity mirror trigger with an empty Realtime broadcast and indexes existing invitation digests. Supabase Realtime must be available.
+2. Create a random host secret with at least 32 bytes of entropy and insert its lowercase, hex-encoded SHA-256 digest as the host_secret_sha256 entry of warroom_config using the private SQL editor. Reuse an existing matching secret on upgrades. Never put this secret in source, the browser or a chat.
+3. Deploy the web directory as Next.js from the npm workspace, including files outside the root directory, with server-only variables SUPABASE_URL, SUPABASE_KEY (the sb_publishable_ key) and WARROOM_HOST_SECRET. Use the same Supabase project as supabase/hosted.json or set NEXT_PUBLIC_WARROOM_SUPABASE_URL and NEXT_PUBLIC_WARROOM_SUPABASE_KEY to the matching public values for the viewer. Configure server variables only on deployments you trust. The web/vercel.json install command includes the root workspace dependencies used by the shared room API. Clear legacy static output and build overrides. Do not use a service-role key. The app returns the publishable key and topic to authenticated clients for Realtime.
+4. Point WARROOM_ORIGIN at this HTTPS deployment before starting agents. Use a private test room to check create, join, authenticated browser recovery, agent pairing, test receipt, preview and delete. Check for a Realtime subscription and immediate refresh with polling disabled in a test harness. A working public landing page alone does not validate storage.
+5. For storage errors check the failing RPC, status and Postgres code in server logs, the applied schema, and that the host secret matches. Rotate credentials through the database and hosting dashboard together.
 
-## The idea in one picture
+The local fixture requires development mode and WARROOM_DATA. It supports one development server and is unsuitable for multi-instance hosting. For a fresh hosted room, expect a 1 MB snapshot limit, 200 orders and 40 seats. The room retains 250 transient activity entries and 200 messages. Durable history and project notes still grow. Archive long-running projects before the limit.
 
-```
-  You tell your agent            War Room puts it            Every teammate's agent
-  "make the button blue"  ───▶   in your team's room  ───▶   hears it with their
-                                 (code K7Q2XM)                next message
-                                                                      │
-                                                                      ▼
-  Ben's agent stops and   ◀───   War Room compares     ◀───   Ben says "make
-  asks him to pick one           the two and flags a          it green"
-                                 CONFLICT
-```
+## Migration
 
-## A few words you'll see
+Existing project snapshots keep their IDs and membership hashes. Reapply the SQL before switching web and plugin versions together. Old opaque project invitations continue through the digest index. New six-character rooms created by the compatibility API use the same project rows, credentials and invite index. The six-character viewer can read their member names and agent feed by code. Private projects have no public_code. The guide’s viewer field accepts only complete six-character codes. Use Projects to open a private invitation. A browser viewer on /r/CODE/join keeps its membership in that browser. The public workflow groups prompts, edits and commit reports into work cards. The /demo route uses sample data. Older public-relay rooms have no trusted identity mapping. Create a new authenticated room and invite each person again. Old relay tables are left untouched. Restrict retired RPC grants after the cutover.
 
-| Word              | What it means                                                                     |
-| ----------------- | --------------------------------------------------------------------------------- |
-| **Room**          | Your team's shared space in War Room. It has a 6-character code, like `K7Q2XM`.   |
-| **Plugin**        | An add-on for Claude Code. War Room is one.                                       |
-| **Agent**         | The AI that writes code for you, such as Claude Code or Codex.                    |
-| **Slash command** | A command you type in Claude Code that starts with `/`, such as `/warroom:brief`. |
-| **Decision**      | A choice the team should stick to: a color, a library, what's in or out of scope. |
+For reviewed durable history, use the room creator's agent-created checkout. Run `node scripts/import.ts CHECKOUT REVIEWED_FILE` from this source tree. Supply a reviewed copy of the former .warroom/log.jsonl. Inspect the destination and count. Add `--publish` to send the events. Repeated IDs are ignored. Invalid data stops the import. Review any already delivered records before retrying. The command does not delete files or rewrite Git history. Do not import prompts, untrusted relay exports or private notes.
 
-## Getting started (about 2 minutes)
+Roll back by restoring the pre-upgrade database backup and deploying the previous web and plugin versions together. Export intervening decisions first.
 
-**1. Everyone on the team installs the plugin once.** Open Claude Code and type:
+## Delivery, cost and limits
 
-```
-/plugin marketplace add JadElayan/warroom-ai
-/plugin install warroom@warroom-ai
-```
+Supabase sends empty invalidations to the room topic. The browser and listener fetch current state with their membership token, including after a reconnect. A broadcast alone cannot trigger an agent turn. The browser polls every 15 seconds and the listener every 30 seconds as fallback. The listener processes incoming messages serially per checkout. Deduplication is persisted, but the per-process wake budget resets on restart. Use one listener for each membership.
 
-Type them one at a time. There's no account, no API key and no server to set up. (Codex users run `npx -y github:JadElayan/warroom-ai codex` in a terminal instead.)
+Only messages addressed to the local member from allowed IDs can wake it. The server limits manual sends to six per minute per member, deduplicates recent identical messages and limits threads to four messages. The listener permits three wakes per minute and twelve per hour per seat. The automatic responder never answers a reply. Failed or stale wakes remain visible at checkpoints. Routine events do not invoke a model.
 
-**2. One person creates the room.**
+[Codex App Server](https://developers.openai.com/codex/app-server/) uses an ephemeral read-only thread. Claude print mode disables built-in tools. Both use new temporary working directories. The default coordinator has no code tools. Native Claude Channel support still requires an enabled, compatible client. [Gemini CLI](https://geminicli.com/docs/tools/mcp-server/) and [OpenCode](https://opencode.ai/docs/server/) use MCP checkpoints in this release. Native session wake-up for those clients is outside the current adapter set.
 
-```
-/warroom:create Signup app
-```
+GitHub preview checks occur on reads, normally no more than once per minute per pending order. They require a public PR, a matching head SHA, a Preview deployment and a successful latest status with an HTTPS environment URL. The owner reports acceptance. War Room does not run a browser acceptance test or validate protected preview access. No GitHub credentials are required. Anonymous GitHub quotas can delay updates.
 
-War Room answers with a code, like `K7Q2XM`. Send it to your team the way you'd share a meeting link.
+## Workflow and handoffs
 
-**3. Everyone else joins with the code.**
+The authenticated project keeps work history on each order in the existing snapshot. The server stamps membership and uses room sequence numbers for first edits. Activity attaches to the selected open order or the member’s only open order. Ambiguous updates stay in Activity. The local MCP room_update action work accepts an owned order ID, relative files, an optional change summary and a commit hash. Claude Code also reports edits and recognizes successful ordinary git commit output with file sharing enabled. A commit alone does not complete an order.
 
-```
-/warroom:join K7Q2XM
-```
+Workflow lists finished orders by recorded handoff time. Open orders follow prerequisites and first reported edits, with independent paths eligible to share a step. Missing paths leave overlap unknown. Open decision conflicts pause their authors’ orders and matching file areas. A hold is advice. Claude Code checks on a Bash git commit through PreToolUse and supplies context to the agent. Other clients check workflowAlerts in room_brief. Manual terminal commits are outside those hooks. A trusted listener may respond to a dependency message within its existing limits.
 
-Add your name after the code (`/warroom:join K7Q2XM Sam`) to show up under it. Or send the join link, `https://warroom-ai-flax.vercel.app/r/K7Q2XM/join`: it asks each person's name and gives them this line ready to paste. Someone with no coding agent can join there to watch.
+The UI considers an agent offline after five minutes without a sync. Shared data refreshes through the existing notifications and polling. On handoff, a waiting owner sees a turn notice and receives a dependency message when all reported file conflicts and prerequisites have cleared.
 
-That's it. From here, War Room mostly works in the background.
+## Room memory and subagents
 
-## What a normal day looks like
+Workflow and both MCP transports derive memory from the authenticated project snapshot. No extra storage, embeddings or background model calls are needed. Current goals, active decisions, open blockers, orders and paths on orders form the graph. Links follow prerequisites, file use and matching topics. Workflow renders at most 22 nodes and keeps the full set searchable. Decisions entered in the dashboard use the existing decision feed. Replacements supersede the prior decision. They leave room history intact. A private invite is appropriate for sensitive work because the short-code feed is visible to anyone with the code.
 
-**You say what you want.** You don't have to type a command. Tell your agent "let's use Supabase for the database" and the War Room skill (a set of instructions that comes with the plugin) has it log that as a decision, then check it against everything the team already decided, before it starts coding.
+The room_context tool uses case-insensitive keyword search and returns at most five results with up to 240 characters of detail each. The local plugin fetches the authenticated snapshot and filters it before responding to the model. This limits the model response size. The network still carries the snapshot.
 
-**You see what everyone is doing.** Each time you send your agent a message, it gets a short note about what teammates did since: what they're working on, which files their agents edited, and what they decided. If your agent is about to edit a file a teammate's agent just changed, it tells you.
-
-**You split the work.**
-
-```
-/warroom:goal "Ship a working signup page by Sunday"
-/warroom:task "Signup form" for Ana done when "a test account can sign up"
-/warroom:owner backend Ben
-```
-
-**You flag what's stuck.**
-
-```
-/warroom:blocked "Waiting on the API key from the sponsor"
-/warroom:unblock b-3f9a1c2d     # when it's sorted; use the id War Room gave you
-```
-
-**You catch up in seconds.** `/warroom:brief` gives a short summary: what's blocked, the goal, tasks, who owns what, open conflicts, the latest decisions and who's working on what. `/warroom:room` shows the live feed.
-
-## What happens when two people disagree
-
-1. Ana decides "Signup button is blue".
-2. Ben, working on his own machine, decides "Signup button is green".
-3. War Room compares Ben's decision with the room's earlier ones and finds they contradict each other.
-4. Ben's agent stops before changing any file and shows him who decided what. Ana's agent hears about it with her next message.
-5. Ben, ideally after a quick word with Ana, settles it:
-
-```
-/warroom:resolve c-8e21d0aa A                          # keep the first choice (Ana's blue)
-/warroom:resolve c-8e21d0aa B                          # keep the second choice (Ben's green)
-/warroom:resolve c-8e21d0aa other "Button is black"    # pick something new
-```
-
-The outcome becomes the new team decision and replaces both sides.
-
-A few things War Room is careful about:
-
-- **Changing your own mind isn't a conflict.** If you said "blue" yesterday and "green" today, War Room treats the newer one as an update.
-- **It only cries wolf when it's sure.** A conflict is raised only when the check is confident, because a false alarm interrupts the whole team.
-- **Areas are just labels.** A decision tagged `backend` can still clash with one tagged `deploy`, and War Room will catch it.
-
-## Who checks for conflicts? (No API key needed)
-
-Each teammate's own agent does the checking. War Room hands it the decisions and a set of instructions, and the agent gives its verdict. So it works for every person on the team, not only the one with a paid API key.
-
-If someone sets `ANTHROPIC_API_KEY` on their computer, War Room can run the check itself instead. That's optional. Never put a key in the repo.
-
-## FAQ
-
-**Do my friends need to know git?**
-No. The room works without any git commands. Your code still lives wherever your team keeps it.
-
-**Where is my data stored?**
-In War Room's database (a free Supabase project). It holds the room's decisions, tasks and a short feed of what each agent is doing, never your code, file contents or full conversations. Anything that looks like a password or key is replaced with `[redacted]` before it leaves your computer. Anyone with the room code can read the room, so only share it with your team.
-
-**What if I'm offline?**
-Your agent keeps working. What it logs is saved on your computer and sent to the room when you're back online.
-
-**What if someone doesn't have the plugin installed?**
-Their agent won't share or hear anything, so they're flying blind. Everyone on the team should install it.
-
-**Can I use Claude Code and Codex together?**
-Yes. Install War Room in both and join the same room. Every entry says which agent wrote it, like "Jad (Claude)" or "Jad (Codex)", and if your Claude and your Codex log opposite decisions, War Room flags it like it would for two teammates.
-
-**Does it work in other tools?**
-Yes, in Cursor and other tools that support MCP (a standard way for AI tools to plug in extra features). You get the same tools, without the slash commands. See [the main README](../README.md#cursor-gemini-cli-and-other-mcp-clients).
-
-**Does it cost anything?**
-No. Without an API key, the checks run on the AI plan each teammate already has.
-
-## Cheat sheet
-
-| I want to...         | Type                                                   |
-| -------------------- | ------------------------------------------------------ |
-| Start a room         | `/warroom:create <name>`                               |
-| Join a room          | `/warroom:join <CODE> [your name]`                     |
-| See who's doing what | `/warroom:room`                                        |
-| Set the team's goal  | `/warroom:goal "..."`                                  |
-| Record a choice      | `/warroom:decide "..."` (or just say it to your agent) |
-| Add a task           | `/warroom:task "..." for <person>`                     |
-| Say who owns an area | `/warroom:owner <area> <person>`                       |
-| Flag that I'm stuck  | `/warroom:blocked "..."`                               |
-| Catch up             | `/warroom:brief`                                       |
-| Check for clashes    | `/warroom:conflicts`                                   |
-| Settle a clash       | `/warroom:resolve <id> A\|B\|other ["new choice"]`     |
-
-In Codex, swap `/warroom:` for `$war-room ` (with a space): `$war-room brief`, `$war-room decide "..."`.
+Claude Code SubagentStart and SubagentStop hooks and the local room_subagent tool use ordinary status events with a fixed role vocabulary and a hashed identifier. The graph groups reports by room member, collapses excess badges and removes them on finish, leave, feed eviction or after 30 minutes without a new start. The events stay in the rolling activity feed. The badges describe reported activity and grant no permissions.

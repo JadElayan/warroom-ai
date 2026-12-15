@@ -1,9 +1,8 @@
 {
-  "$schema": "https://unpkg.com/knip@6/schema.json",
   "workspaces": {
     ".": {
-      "entry": ["src/server.ts", "src/hook.ts", "src/listen.ts", "scripts/*.js", "test/**/*.test.ts"],
-      "project": ["src/**/*.ts", "test/**/*.ts", "evals/**/*.ts", "scripts/**/*.js"]
+      "entry": ["scripts/*.{js,ts}", "src/{server,hook,listen}.ts", "test/*.ts"],
+      "project": ["scripts/*.{js,ts}", "rooms/**/*.ts", "src/**/*.ts", "test/**/*.ts", "evals/*.ts"]
     },
     "web": {
       "project": ["**/*.{ts,tsx,css}"]

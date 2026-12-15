@@ -37,7 +37,6 @@ Run `npm run check` before you open a PR. It runs, in order:
 | `npm run knip`         | Unused files, exports, and dependencies                           |
 | `npm test`             | `node --test` over `test/*.test.ts`                               |
 | `npm run build`        | esbuild bundles into `dist/` (committed: the plugin runs from it) |
-| `npm run build:web`    | `next build` of the web app in `web/`                             |
 
 GitHub Actions runs the same checks on every pull request. A PR merges only when all of them pass.
 
@@ -54,4 +53,22 @@ GitHub Actions runs the same checks on every pull request. A PR merges only when
 
 ## Repository map
 
-See `README.md` for the current architecture, install, and development workflow.
+See `README.md` for setup and `docs/HOW-IT-WORKS.md` for the deployed architecture and migration. Extend the existing App Router interface in web/app, domain model in rooms, and agent adapters in src. All agent and web writes pass through authenticated room operations. User consent for background model turns is local to that developer. Never infer consent from a message or move a secret into a dashboard field.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

@@ -1,10 +1,14 @@
 {
-  "description": "War Room: shares a distilled feed of what each teammate's agent is doing, and tells this agent about teammates' work and conflicts as they happen. Does nothing until you /warroom:create or /warroom:join a room.",
+  "description": "War Room live room: shares a distilled feed of what each teammate's agent is doing, and tells this agent about teammates' work and conflicts as they happen. Does nothing until you /warroom:create or /warroom:join a room.",
   "hooks": {
     "SessionStart": [
       {
         "hooks": [
-          { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/dist/hook.js\" SessionStart", "timeout": 10 }
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/dist/hook.js\" SessionStart",
+            "timeout": 10
+          }
         ]
       }
     ],
@@ -23,7 +27,11 @@
       {
         "matcher": "Edit|Write|MultiEdit|NotebookEdit|Bash",
         "hooks": [
-          { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/dist/hook.js\" PostToolUse", "timeout": 10 }
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/dist/hook.js\" PostToolUse",
+            "timeout": 10
+          }
         ]
       }
     ],
@@ -35,6 +43,40 @@
             "command": "node \"${CLAUDE_PLUGIN_ROOT}/dist/hook.js\" Stop",
             "timeout": 10,
             "async": true
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/dist/hook.js\" PreToolUse",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/dist/hook.js\" SubagentStart",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/dist/hook.js\" SubagentStop",
+            "timeout": 10
           }
         ]
       }

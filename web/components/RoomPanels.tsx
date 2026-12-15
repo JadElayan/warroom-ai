@@ -64,7 +64,7 @@ export function RoomPanels({ state, people }: { state: State; people: readonly s
               {t.assignee ?? "unassigned"}
               {t.after && ` · after ${state.tasks.get(t.after)?.title ?? t.after}`}
               {t.acceptance && ` · done when ${t.acceptance}`}
-              {t.preview ? (
+              {t.preview?.startsWith("https://") ? (
                 <>
                   {" · "}
                   <a href={t.preview} className="underline underline-offset-2" target="_blank" rel="noreferrer">

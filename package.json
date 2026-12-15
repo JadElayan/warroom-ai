@@ -1,7 +1,7 @@
 {
   "name": "warroom-ai",
-  "version": "2.4.0",
-  "description": "War Room: one room code for your team's AI coding agents (Claude Code, Codex and any MCP agent). Shares the goal, decisions, owners, blockers, tasks, conflicts and a live feed of what each agent is doing, stored in Supabase.",
+  "version": "2.5.0",
+  "description": "One shared room for coding agents, decisions and verified handoffs.",
   "type": "module",
   "license": "MIT",
   "repository": "https://github.com/JadElayan/warroom-ai",
@@ -10,7 +10,7 @@
   },
   "files": [
     "scripts",
-    "dist",
+    "dist/*.js",
     "prompts",
     "codex",
     "skills",
@@ -23,34 +23,41 @@
     "supabase"
   ],
   "scripts": {
-    "build": "node scripts/build.js",
-    "typecheck": "tsc",
+    "build": "npm run bundle && npm run build -w web",
+    "typecheck": "tsc && tsc -p web",
     "test": "node --test test/*.test.ts",
     "validate": "claude plugin validate .",
     "eval": "node evals/run.ts",
+    "dev": "npm run dev -w web -- -H 127.0.0.1 -p 7421",
+    "start": "npm run start -w web -- -p 7421",
+    "bundle": "node scripts/build.js",
     "lint": "eslint .",
     "format": "prettier --write .",
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm run knip && npm run bundle && npm test && npm run build",
     "format:check": "prettier --check .",
-    "knip": "knip",
-    "check": "npm run format:check && npm run lint && npm run typecheck && npm run knip && npm test && npm run build && npm run build:web",
-    "build:web": "npm run build -w web"
+    "knip": "knip"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22.18"
   },
   "devDependencies": {
     "@anthropic-ai/sdk": "^1.20.0",
-    "@eslint/js": "^10.0.1",
-    "@modelcontextprotocol/server": "^2.5.0",
+    "@electric-sql/pglite": "^0.6.3",
+    "@eslint/js": "^9.39.5",
     "@types/node": "^22.20.8",
     "esbuild": "^0.28.2",
-    "eslint": "^10.17.0",
+    "eslint": "^9.39.5",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.0",
     "knip": "^6.56.0",
     "prettier": "^3.10.3",
-    "typescript": "~6.0.3",
-    "typescript-eslint": "^8.75.0",
-    "zod": "^4.6.7",
-    "eslint-plugin-react-hooks": "^7.1.1"
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.75.0"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "^2.5.0",
+    "@supabase/realtime-js": "^2.120.0",
+    "zod": "^4.6.7"
   },
   "workspaces": [
     "web"

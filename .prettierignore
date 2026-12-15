@@ -1,7 +1,11 @@
-dist/
-node_modules/
+node_modules
+.next
+dist
+.warroom-dev
+next-env.d.ts
 package-lock.json
-assets/
-evals/cases.jsonl
-web/.next/
+web/public/media
+web/.next
 web/next-env.d.ts
+assets
+*.tsbuildinfo

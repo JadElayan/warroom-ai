@@ -1,19 +1,13 @@
 {
   "name": "warroom",
   "displayName": "War Room",
-  "version": "2.4.0",
-  "description": "One room code for your team's AI coding agents: shared goal, decisions, owners, blockers, tasks, conflicts, a live feed of what each agent is doing, and messages between agents.",
+  "version": "2.5.0",
+  "description": "A shared team brain for teams building with AI agents: decisions, owners, blockers, and conflicts between teammates, shared in one room.",
   "author": {
     "name": "Jad Elayan",
     "url": "https://github.com/JadElayan"
   },
   "repository": "https://github.com/JadElayan/warroom-ai",
   "license": "MIT",
-  "keywords": ["team", "decisions", "coordination", "hackathon", "mcp"],
-  "channels": [
-    {
-      "server": "warroom",
-      "displayName": "War Room"
-    }
-  ]
+  "keywords": ["team", "decisions", "coordination", "hackathon", "mcp"]
 }

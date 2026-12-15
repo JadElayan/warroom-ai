@@ -1,0 +1,91 @@
+import { replay } from "./replay.ts";
+import type { Board } from "./types.ts";
+
+export type Memory = {
+  id: string;
+  kind: "Goal" | "Decision" | "Order" | "File" | "Blocker";
+  title: string;
+  text: string;
+  author?: string;
+  links: string[];
+};
+
+export function roomMemory(room: Pick<Board, "orders" | "members" | "feed" | "goal">) {
+  const state = replay((room.feed ?? []).flatMap((e) => (e.type === "activity" ? [] : [e])));
+  const nodes = new Map<string, Memory>();
+  function add(node: Omit<Memory, "links">) {
+    nodes.set(node.id, { ...node, links: [] });
+  }
+  function link(a: string, b: string) {
+    const left = nodes.get(a),
+      right = nodes.get(b);
+    if (!left || !right || a === b || left.links.includes(b)) return;
+    left.links.push(b);
+    right.links.push(a);
+  }
+  if (room.goal) add({ id: "goal", kind: "Goal", title: "Project goal", text: room.goal });
+  const areas = new Map<string, string>();
+  for (const d of [...state.active].reverse()) {
+    add({ id: d.id, kind: "Decision", title: d.area || "Decision", text: d.text, author: d.author });
+    const topic = d.area?.toLowerCase();
+    const related = topic && areas.get(topic);
+    link(d.id, related || "goal");
+    if (topic && !related) areas.set(topic, d.id);
+  }
+  for (const b of state.openBlockers) {
+    add({ id: b.id, kind: "Blocker", title: b.area || "Blocker", text: b.text, author: b.author });
+    link(b.id, areas.get(b.area?.toLowerCase() ?? "") ?? "goal");
+  }
+  for (const o of room.orders) {
+    add({
+      id: o.id,
+      kind: "Order",
+      title: o.title,
+      text: o.summary || o.work?.changed || o.acceptance,
+      author: room.members.find((m) => m.id === o.owner)?.name,
+    });
+  }
+  for (const o of room.orders) {
+    link(o.id, o.after || "goal");
+    for (const file of o.work?.files ?? []) {
+      const id = "file:" + file;
+      if (!nodes.has(id)) add({ id, kind: "File", title: file.split("/").pop() || file, text: file });
+      link(o.id, id);
+      for (const part of file.toLowerCase().split("/")) {
+        const topic = areas.get(part);
+        if (topic) link(id, topic);
+      }
+    }
+  }
+  return Array.from(nodes.values());
+}
+
+export function searchMemory(nodes: Memory[], query: string) {
+  const phrase = query.trim().toLowerCase();
+  if (!phrase) return nodes;
+  const terms = phrase.split(/\s+/);
+  return nodes
+    .map((node) => {
+      const title = node.title.toLowerCase();
+      const text = [title, node.text, node.kind, node.author].join(" ").toLowerCase();
+      const score = terms.every((t) => text.includes(t))
+        ? 1 + Number(text.includes(phrase)) + 2 * Number(title.includes(phrase)) + 4 * Number(title === phrase)
+        : 0;
+      return { node, score };
+    })
+    .filter((r) => r.score)
+    .sort((a, b) => b.score - a.score)
+    .map((r) => r.node);
+}
+
+export function recall(room: Board, query: string) {
+  if (!query.trim()) return [];
+  return searchMemory(roomMemory(room), query)
+    .slice(0, 5)
+    .map((n) => ({
+      kind: n.kind,
+      title: n.title.slice(0, 90),
+      text: n.text.slice(0, 240),
+      author: n.author?.slice(0, 60),
+    }));
+}

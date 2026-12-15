@@ -1,214 +1,221 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { after, before, test } from "node:test";
-import { replay } from "../src/events.ts";
-import { gist, scrub } from "../src/privacy.ts";
-import * as room from "../src/room.ts";
-import { normalizeCode } from "../src/supabase.ts";
+import { fileURLToPath } from "node:url";
+import { git, runHook, teammate } from "./helpers.ts";
+import { startRelay } from "./host.ts";
+import { change, localDir, board, connected } from "../src/connection.ts";
 import * as tools from "../src/tools.ts";
-import { startFakeSupabase, type FakeSupabase } from "./fake-supabase.ts";
-import { hook, runHook, teammate } from "./helpers.ts";
+import * as roomTools from "../src/roomtools.ts";
+import * as room from "../src/room.ts";
+import { readEvents } from "../src/log.ts";
 
-let supabase: FakeSupabase;
+const hook = fileURLToPath(new URL("../dist/hook.js", import.meta.url));
+let relay: { url: string; close: () => void };
 
 before(async () => {
-  supabase = await startFakeSupabase();
-  process.env.WARROOM_SUPABASE_URL = supabase.url;
-  process.env.WARROOM_SUPABASE_KEY = supabase.key;
+  relay = await startRelay();
 });
-after(async () => {
-  delete process.env.WARROOM_SUPABASE_URL;
-  delete process.env.WARROOM_SUPABASE_KEY;
-  await supabase.close();
+after(() => {
+  relay.close();
 });
-
-const codeOf = (text: string) => {
-  const code = /War Room ([A-Z0-9]{6})/.exec(text)?.[1];
-  assert.ok(code, text);
-  return code;
-};
 
 test("scrub removes secrets and gist keeps prompts short", () => {
-  const s = scrub(
+  const s = room.scrub(
     "use key sk-ant-api03-abcdefghijklmnopqrstuv and ghp_abcdefghijklmnopqrstuvwxyz123456, password: hunter2, postgres://me:pw@db.example.com/x",
   );
   assert.doesNotMatch(s, /sk-ant|ghp_|hunter2|me:pw/);
   assert.match(s, /\[redacted\]/);
-  assert.match(scrub("edit src/components/dashboard/widgets/RevenueChartPanel.tsx"), /RevenueChartPanel/);
-  const g = gist("Make the signup button blue. Then also refactor every form on the site, " + "and more ".repeat(40));
-  assert.ok(g.length <= 181, g);
-  assert.equal(gist("fix this:\n```js\nconst apiKey = 'x'\n```\nplease"), "fix this: [code] please");
-  assert.equal(normalizeCode(" k7q-2xm "), "K7Q2XM");
-});
-
-test("tools refuse to write outside a room", () => {
-  const dir = teammate("Ana");
-  assert.throws(() => tools.goal(dir, "Ship it"), room.NotInRoom);
-  assert.equal(room.readRoom(dir), null);
-});
-
-test("joining a code that doesn't exist says so", async () => {
-  assert.match(await tools.joinRoom(teammate("Ben"), "nope99"), /No room NP99|6-character/);
-  assert.match(await tools.joinRoom(teammate("Ben"), "ZZZZZZ"), /No room ZZZZZZ/);
-});
-
-test("joining with a name uses it instead of the git name", async () => {
-  const code = codeOf(await tools.createRoom(teammate("Ana"), "Named"));
-  const carl = teammate("Carl");
-  assert.match(await tools.joinRoom(carl, code, "  Sam  "), /Joined War Room/);
-  const stored = supabase.rooms.get(code);
-  assert.ok(stored);
-  assert.deepEqual(
-    stored.members.map((m) => m.name),
-    ["Ana", "Sam"],
+  assert.match(room.scrub("edit src/components/dashboard/widgets/RevenueChartPanel.tsx"), /RevenueChartPanel/);
+  const g = room.gist(
+    "Make the signup button blue. Then also refactor every form on the site, " + "and more ".repeat(40),
   );
-  assert.ok(stored.events.some((e) => e.event.author === "Sam" && e.event.kind === "join"));
+  assert.ok(g.length <= 181, g);
+  assert.equal(room.gist("fix this:\n```js\nconst apiKey = 'x'\n```\nplease"), "fix this: [code] please");
+  assert.equal(room.normalizeCode(" k7q-2xm "), "K7Q2XM");
 });
 
 test(
-  "two teammates share one room: state, live activity and hooks",
+  "two teammates in a live room see each other's work without git",
   { skip: !existsSync(hook) && "run npm run build first" },
   async () => {
     const ana = teammate("Ana");
     const ben = teammate("Ben");
 
-    const created = await tools.createRoom(ana, "Signup app");
-    const code = codeOf(created);
-    assert.match(created, /You are its host/);
+    const { code } = await room.connect(ana, { goal: "Demo" }, "Claude", relay.url);
+    assert.match(code, /^[0-9A-F]{14}$/);
+    const created = await roomTools.show(ana);
     assert.match(created, /\/warroom:join/);
     assert.match(created, /Never shared/);
-    assert.equal(
-      readFileSync(join(ana, ".warroom", ".gitignore"), "utf8")
-        .trim()
-        .split("\n")
-        .at(-1),
-      "*",
-    );
+    assert.ok(!existsSync(join(ana, ".warroom", "local")), "room credentials are outside the repository");
+    assert.equal(connected(ana).share.prompts, false);
+    await roomTools.show(ana, { share: { prompts: true, replies: true } });
 
-    const joined = await tools.joinRoom(ben, code.toLowerCase());
-    assert.match(joined, new RegExp(`Joined War Room ${code} \\("Signup app"\\)`));
-
-    // Ana works: a status, a prompt through the hook, a decision and a task through the tools, an edit through the hook.
-    room.setAgent("Claude");
-    tools.status(ana, "Building the login form");
-    await tools.decide(ana, "Sessions are httpOnly cookies", "auth");
-    tools.task(ana, "Login form", "Ana", "Signing in with a test account works");
-    room.setAgent(undefined);
-    await room.sync(ana);
+    await assert.rejects(room.connect(ben, { invite: "nope99" }, "Codex", relay.url), /not found/i);
+    assert.equal((await room.connect(ben, { invite: code.toLowerCase() }, "Codex", relay.url)).code, code);
+    await roomTools.show(ben, { share: { prompts: true, replies: true } });
+    // Ana works: a status, a prompt through the hook, a decision through the tool, an edit through the hook.
+    await roomTools.status(ana, "Building the login form", "Claude");
     await runHook(ana, "UserPromptSubmit", { prompt: "Add session cookies to the login flow, token=abc123secret" });
-    await runHook(ana, "PostToolUse", { tool_input: { file_path: join(ana, "src", "auth.ts") } });
-    await room.sync(ana);
+    await tools.decide(ana, "Sessions are httpOnly cookies", "auth");
+    await runHook(ana, "PostToolUse", { tool_name: "Edit", tool_input: { file_path: join(ana, "src", "auth.ts") } });
+    await room.flush(ana);
 
-    // Ben's next prompt carries Ana's news, and her decision and task are in his room state.
+    // Ben's next prompt carries Ana's news, and her decision is in his log for conflict checks.
     const ctx = await runHook(ben, "UserPromptSubmit", { prompt: "Store sessions in localStorage as a JWT" });
-    assert.match(ctx, /War Room updates from teammates/);
+    assert.match(ctx, /Live War Room updates/);
     assert.match(ctx, /Ana \(Claude\) is working on: Building the login form/);
     assert.match(ctx, /Ana \(Claude\) asked their agent: "Add session cookies to the login flow/);
     assert.doesNotMatch(ctx, /abc123secret/);
-    assert.match(ctx, /Ana \(Claude\) decided \(auth\): Sessions are httpOnly cookies/);
+    assert.match(ctx, /Ana decided \(auth\): Sessions are httpOnly cookies/);
     assert.match(ctx, /Ana \(Claude\) edited src\/auth\.ts/);
-    const benState = room.loadState(ben);
-    assert.ok(benState.active.some((d) => d.text === "Sessions are httpOnly cookies"));
-    assert.deepEqual(
-      [...benState.tasks.values()].map((t) => [t.title, t.status]),
-      [["Login form", "todo"]],
-    );
+    assert.ok(readEvents(ben).some((e) => e.type === "decision" && e.text === "Sessions are httpOnly cookies"));
 
     // A new session is told to put its work on the plan, under this person's name in the room.
     const start = await runHook(ben, "SessionStart", {});
-    assert.match(start, /If no task covers it, add one with the `task` tool, assigned to "Ben"/);
-    assert.match(start, /mark it active with `task_status`/);
+    assert.match(start, /If no task covers it, add one with room_update action add/);
+    assert.match(start, /Your room name .*"Ben"/);
+    assert.match(start, /Claim the matching order with room_update action claim/);
 
     // Nothing new: no context added.
     assert.equal(await runHook(ben, "UserPromptSubmit", { prompt: "and keep going with that please" }), "");
 
     // Ben's agent edits the same file: it's warned once.
-    const edit = { tool_input: { file_path: join(ben, "src", "auth.ts") } };
-    assert.match(await runHook(ben, "PostToolUse", edit), /Ana \(Claude\) also edited src\/auth\.ts/);
-    assert.equal(await runHook(ben, "PostToolUse", edit), "");
-
-    // The server stamps the author from the member token, whatever the local git name says.
-    const ids = room.readEvents(ana).map((e) => e.id);
-    assert.equal(new Set(ids).size, ids.length, "no duplicates after the round trip");
-    assert.ok(
-      room.readEvents(ana).every((e) => e.seq !== undefined),
-      "everything reached the room",
+    const warn = await runHook(ben, "PostToolUse", {
+      tool_name: "Write",
+      tool_input: { file_path: join(ben, "src", "auth.ts") },
+    });
+    assert.match(warn, /Ana \(Claude\) also edited src\/auth\.ts/);
+    assert.equal(
+      await runHook(ben, "PostToolUse", { tool_name: "Write", tool_input: { file_path: join(ben, "src", "auth.ts") } }),
+      "",
     );
 
-    // Ben's decision and task progress reach Ana.
-    const taskId = [...benState.tasks.keys()][0]!;
+    // Ben's decision reaches Ana; it is not duplicated in Ben's own log.
     await tools.decide(ben, "Store sessions as a JWT in localStorage", "auth");
-    assert.match(tools.taskStatus(ben, taskId, "active"), /now active/);
-    assert.match(tools.taskStatus(ben, "t-nope", "done"), /No task t-nope/);
     await room.sync(ben);
-    await room.sync(ana);
-    const show = tools.showRoom(ana, room.readRoom(ana)!);
-    assert.match(show, new RegExp(`# War Room ${code}`));
-    assert.match(show, /Ben/);
+    const show = await roomTools.show(ana);
+    assert.match(show, new RegExp(`# Live room ${code}`));
+    assert.match(show, /Ben \(Codex\)/);
     assert.match(show, /JWT in localStorage/);
-    assert.equal(room.loadState(ana).tasks.get(taskId)?.status, "active");
-    assert.match(tools.brief(ana), /## Tasks\n- \[t-[0-9a-f]+\] active · Ana · Login form/);
+    assert.equal(readEvents(ben).filter((e) => e.type === "decision" && e.text.includes("JWT")).length, 1);
 
-    // The Stop hook shares what the agent finished.
+    // The brief shows the room; the Stop hook shares what the agent finished.
+    assert.match(tools.brief(ana) + (await roomTools.briefSection(ana)), /## Live room/);
     await runHook(ana, "Stop", {
       last_assistant_message: "Added the login form with httpOnly session cookies and tests.",
     });
-    const stored = supabase.rooms.get(code)!.events.map((e) => e.event);
-    assert.ok(stored.some((e) => e.kind === "done" && /login form/.test(String(e.text))));
-    assert.ok(stored.filter((e) => e.type === "decision").every((e) => e.author === "Ana" || e.author === "Ben"));
+    const feed = (await board(connected(ana))).feed!.map((event) => ({ event }));
+    assert.ok(
+      feed.some((r) => r.event.type === "activity" && r.event.kind === "done" && /login form/.test(r.event.text ?? "")),
+    );
 
     // Sharing can be turned off.
-    room.setShare(ben, { prompts: false });
-    assert.match(tools.showRoom(ben, room.readRoom(ben)!), /Turned off: prompts/);
+    assert.match(await roomTools.show(ben, { share: { prompts: false } }), /Turned off: prompts/);
     await runHook(ben, "UserPromptSubmit", { prompt: "Secret plan that should stay on this machine" });
-    assert.ok(!supabase.rooms.get(code)!.events.some((e) => /Secret plan/.test(String(e.event.text))));
+    await room.flush(ben);
+    assert.ok(
+      !(await board(connected(ana)))
+        .feed!.map((event) => ({ event }))
+        .some((r) => "text" in r.event && /Secret plan/.test(r.event.text ?? "")),
+    );
 
-    // Leaving forgets the membership here; the room keeps its history.
-    assert.match(await tools.leaveRoom(ben), new RegExp(`Left War Room ${code}`));
+    assert.match(await roomTools.leave(ben, "Codex"), new RegExp(`Left room ${code}`));
     assert.equal(room.readRoom(ben), null);
     assert.equal(await runHook(ben, "UserPromptSubmit", { prompt: "anything at all here" }), "");
-    assert.ok(supabase.rooms.get(code)!.events.some((e) => e.event.kind === "leave"));
   },
 );
 
-test("writes made while Supabase is unreachable are kept and sent later", async () => {
+test("the relay queues while unreachable and sends later", async () => {
   const ana = teammate("Ana");
-  const code = codeOf(await tools.createRoom(ana, "Offline test"));
-  supabase.down = true;
-  try {
-    tools.goal(ana, "Work offline");
-    const { error } = await room.sync(ana);
-    assert.ok(error);
-    assert.equal(room.loadState(ana).goal?.text, "Work offline", "readable here at once");
-    assert.ok(readFileSync(join(ana, ".warroom", "outbox.jsonl"), "utf8").includes("Work offline"));
-  } finally {
-    supabase.down = false;
-  }
-  const { error } = await room.sync(ana);
-  assert.equal(error, undefined);
-  assert.ok(supabase.rooms.get(code)!.events.some((e) => e.event.text === "Work offline"));
-  assert.equal(readFileSync(join(ana, ".warroom", "outbox.jsonl"), { encoding: "utf8", flag: "a+" }), "");
+  const r2 = await startRelay();
+  await room.connect(ana, { goal: "Demo" }, "Claude", r2.url);
+  const code = room.readRoom(ana)!.code;
+  r2.close();
+  const msg = await roomTools.status(ana, "Offline for a bit");
+  assert.match(msg, /queued/);
+  assert.ok(readFileSync(join(localDir(ana), "outbox.jsonl"), "utf8").includes("Offline for a bit"));
+  assert.equal(room.readRoom(ana)!.code, code);
 });
 
-test("replay folds tasks, supersedes and resolved conflicts", () => {
-  const base = { author: "Ana", ts: "2026-12-14T10:00:00Z" };
-  const state = replay([
-    { ...base, id: "d-1", type: "decision", text: "REST", source: "decide", supersedes: [] },
-    { ...base, id: "d-2", type: "decision", text: "tRPC", source: "decide", supersedes: [] },
-    { ...base, id: "s-1", type: "supersede", decision_id: "d-2", replaces: "d-1" },
-    { ...base, id: "c-1", type: "conflict", decision_a: "d-1", decision_b: "d-2", reason: "x", confidence: 0.9 },
-    { ...base, id: "r-1", type: "resolution", conflict_id: "c-1", choice: "B", decision_id: "d-2" },
-    { ...base, id: "t-1", type: "task", title: "Ship" },
-    { ...base, id: "p-1", type: "task_status", task_id: "t-1", status: "done" },
-    { ...base, id: "p-2", type: "task_status", task_id: "t-1", status: "active" },
-    { ...base, id: "p-3", type: "task_status", task_id: "t-missing", status: "done" },
-  ]);
-  assert.deepEqual(
-    state.active.map((d) => d.id),
-    ["d-2"],
-  );
-  assert.equal(state.openConflicts.length, 0);
-  assert.equal(state.tasks.get("t-1")?.status, "done", "done is final");
-  assert.equal(state.tasks.size, 1);
+test("the dashboard shows the room's live feed", async () => {
+  const ana = teammate("Ana");
+  await room.connect(ana, { goal: "Demo" }, "Claude", relay.url);
+  await roomTools.status(ana, "Wiring the live feed", "Claude");
+  const state = await board(connected(ana));
+  assert.equal(state.invite, connected(ana).code);
+  assert.ok(state.feed?.some((e) => e.type === "activity" && e.text === "Wiring the live feed"));
+});
+
+test("the second editor sees a pre-commit hold, then a turn notice after handoff", async () => {
+  const first = teammate("Sam"),
+    second = teammate("Jad");
+  const owner = await room.connect(first, { goal: "Demo", template: "empty" }, "Claude", relay.url);
+  const other = await room.connect(second, { invite: owner.code }, "Claude", relay.url);
+  async function edit(dir: string, title: string) {
+    const client = connected(dir);
+    await change(client, "act", { action: "add", title, acceptance: "Renders" });
+    const order = (await board(client)).orders.find((o) => o.title === title);
+    assert.ok(order);
+    await change(client, "act", { action: "claim", id: order.id });
+    await runHook(dir, "PostToolUse", {
+      tool_name: "Edit",
+      tool_input: { file_path: join(dir, "ui", "EventCard.tsx") },
+    });
+    return order.id;
+  }
+  const id = await edit(first, "RSVP count");
+  await edit(second, "Cover");
+  const before = () =>
+    runHook(second, "PreToolUse", { tool_name: "Bash", tool_input: { command: "git commit -m cover" } });
+  assert.equal(await runHook(second, "PreToolUse", { tool_name: "Bash", tool_input: { command: "git status" } }), "");
+  assert.match(await before(), /Hold your commit.*Sam.*EventCard/);
+  await change(owner, "act", { action: "finish", id, message: "Verified count" });
+  assert.match(await before(), /Your turn.*Sam finished/);
+  const updated = await board(other);
+  assert.ok(updated.messages?.some((m) => m.to === other.member && m.text.startsWith("Your turn.")));
+  assert.equal(updated.orders.find((o) => o.title === "Cover")?.done, false);
+});
+
+test("an agent commit is shared once, with its files and filtered subject", async () => {
+  const ana = teammate("Ana");
+  await room.connect(ana, { goal: "Commits" }, "Claude", relay.url);
+  writeFileSync(join(ana, "card.tsx"), "export {};\n");
+  git(ana, "add", "card.tsx");
+  const stdout = git(ana, "commit", "-m", "Add RSVP count, token=abc123secret");
+  const commits = () => room.readFeed(ana).filter((e) => e.type === "activity" && e.kind === "commit");
+  const post = (command: string, result: string) =>
+    runHook(ana, "PostToolUse", { tool_name: "Bash", tool_input: { command }, tool_response: { stdout: result } });
+  await post("npm test", stdout);
+  await post("git commit", "nothing to commit");
+  assert.equal(commits().length, 0);
+  await post("git add -A && git commit -m example", stdout);
+  await post("git commit --amend --no-edit", stdout);
+  const [commit, ...rest] = commits();
+  assert.equal(rest.length, 0);
+  assert.ok(commit?.type === "activity");
+  assert.equal(commit.commit, git(ana, "rev-parse", "--short", "HEAD"));
+  assert.deepEqual(commit.files, ["card.tsx"]);
+  assert.match(commit.text ?? "", /^Add RSVP count/);
+  assert.doesNotMatch(commit.text ?? "", /abc123secret/);
+});
+
+test("Claude lifecycle hooks report a role and opaque ID only", async () => {
+  const dir = teammate("Ana");
+  const session = await room.connect(dir, { goal: "Demo" }, "Claude", relay.url);
+  const input = {
+    agent_id: "private-child-id",
+    agent_type: "Explore",
+    last_assistant_message: "private child result",
+    agent_transcript_path: "private transcript",
+  };
+  await runHook(dir, "SubagentStart", input);
+  await runHook(dir, "SubagentStop", input);
+  await runHook(dir, "SubagentStart", { agent_type: "Explore" });
+  const feed = (await board(session)).feed?.filter((e) => e.type === "activity" && e.kind === "status");
+  assert.equal(feed?.length, 2);
+  assert.match(JSON.stringify(feed), /Subagent started · Explore/);
+  assert.match(JSON.stringify(feed), /Subagent finished · Explore/);
+  assert.doesNotMatch(JSON.stringify(feed), /private/);
 });

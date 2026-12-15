@@ -1,35 +1,40 @@
-// Lint config for all TypeScript in the repo: the plugin (src/), its tests, and the web app (web/).
 import js from "@eslint/js";
-import reactHooks from "eslint-plugin-react-hooks";
 import tseslint from "typescript-eslint";
-
-export default tseslint.config(
+import hooks from "eslint-plugin-react-hooks";
+import globals from "globals";
+export default [
   {
     ignores: [
-      "dist/",
-      "node_modules/",
-      "docs/",
-      "assets/",
-      "scripts/",
-      "eslint.config.js",
-      "web/.next/",
-      "web/next-env.d.ts",
-      "web/*.mjs",
+      "node_modules/**",
+      "**/.next/**",
+      "dist/**",
+      "**/next-env.d.ts",
+      ".warroom-dev/**",
+      "assets/**",
+      "docs/**",
     ],
   },
   js.configs.recommended,
-  ...tseslint.configs.strictTypeChecked,
+  { languageOptions: { globals: globals.node }, rules: { "no-empty": ["error", { allowEmptyCatch: true }] } },
+  ...tseslint.configs.strictTypeChecked.map((config) => ({ ...config, files: ["**/*.ts", "**/*.tsx"] })),
   {
+    files: ["**/*.ts", "**/*.tsx"],
     languageOptions: { parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname } },
-    rules: { "@typescript-eslint/restrict-template-expressions": ["error", { allowNumber: true }] },
-  },
-  { files: ["web/**/*.tsx", "web/**/*.ts"], ...reactHooks.configs.flat.recommended },
-  {
-    // node:test's test() returns a promise that the runner awaits itself.
-    files: ["test/**/*.ts"],
     rules: {
-      "@typescript-eslint/no-floating-promises": "off",
-      "@typescript-eslint/no-non-null-assertion": "off",
+      "@typescript-eslint/restrict-template-expressions": ["error", { allowNumber: true }],
+      "@typescript-eslint/no-unused-vars": [
+        "error",
+        { argsIgnorePattern: "^_", varsIgnorePattern: "^_", ignoreRestSiblings: true },
+      ],
     },
   },
-);
+  {
+    files: ["web/**/*.tsx"],
+    plugins: { "react-hooks": hooks },
+    rules: { "react-hooks/rules-of-hooks": "error", "react-hooks/exhaustive-deps": "error" },
+  },
+  {
+    files: ["test/**/*.ts"],
+    rules: { "@typescript-eslint/no-floating-promises": "off", "@typescript-eslint/no-non-null-assertion": "off" },
+  },
+];

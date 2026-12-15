@@ -1,12 +1,7 @@
+import { describeMessage } from "./messages.ts";
 // How room events read to people and agents: one-line descriptions, who is on what right now,
 // and teammate updates this agent hasn't seen. Pure functions over events, shared with the web app.
 import { who, type DecisionEvent, type Stored } from "./events.ts";
-import { describeMessage } from "./messages.ts";
-
-const ago = (ts: string, now: number) => {
-  const m = Math.max(0, Math.round((now - Date.parse(ts)) / 60000));
-  return m < 1 ? "just now" : m < 60 ? `${m}m ago` : `${Math.round(m / 60)}h ago`;
-};
 
 /** One line for a room event. */
 export function describe(e: Stored, decisions?: ReadonlyMap<string, DecisionEvent>): string {
@@ -20,6 +15,8 @@ export function describe(e: Stored, decisions?: ReadonlyMap<string, DecisionEven
           return `${by} asked their agent: "${e.text ?? ""}"`;
         case "edit":
           return `${by} edited ${(e.files ?? []).join(", ")}`;
+        case "commit":
+          return by + " committed " + (e.commit ?? "");
         case "done":
           return `${by}'s agent finished: ${e.text ?? ""}`;
         case "join":
@@ -48,11 +45,15 @@ export function describe(e: Stored, decisions?: ReadonlyMap<string, DecisionEven
     case "supersede":
       return `${by} replaced decision ${e.replaces} with ${e.decision_id}`;
     case "task":
-      return `${by} added task ${e.id}: ${e.title}${e.assignee ? ` (for ${e.assignee})` : ""}${e.after ? ` after ${e.after}` : ""}`;
+      return `${by} added task ${e.id}: ${e.title}${e.assignee ? ` (for ${e.assignee})` : ""}`;
     case "task_status":
-      return `${by} marked task ${e.task_id} ${e.status}${e.preview ? ` (preview: ${e.preview})` : e.proof ? ` (proof: ${e.proof})` : ""}`;
+      return `${by} marked task ${e.task_id} ${e.status}`;
+    case "kickoff":
+      return by + " planned " + String(e.orders.length) + " orders";
+    case "progress":
+      return by + " marked " + e.order_id + " " + e.status;
     case "task_assign":
-      return `${by} assigned task ${e.task_id} to ${e.assignee}`;
+      return by + " assigned " + e.task_id + " to " + e.assignee;
     case "message":
       return describeMessage(e);
     case "check":
@@ -60,62 +61,6 @@ export function describe(e: Stored, decisions?: ReadonlyMap<string, DecisionEven
   }
 }
 
-export type Teammate = { who: string; working?: string; last: string; ago: string; files: string[] };
-
-/** Latest status per teammate other than `member`, active in the last 3 hours, newest first. */
-export function teammatesNow(events: readonly Stored[], member: string, now = Date.now()): Teammate[] {
-  const people = new Map<string, Omit<Teammate, "ago">>();
-  for (const e of events) {
-    if (!e.member || e.member === member) continue;
-    const key = who(e);
-    if (e.type === "activity" && e.kind === "leave") {
-      people.delete(key);
-      continue;
-    }
-    const p = people.get(key) ?? { who: key, last: e.ts, files: [] };
-    if (e.ts > p.last) p.last = e.ts;
-    if (e.type === "activity" && (e.kind === "status" || e.kind === "prompt")) p.working = e.text;
-    if (e.type === "activity" && e.kind === "edit")
-      p.files = [...new Set([...(e.files ?? []), ...p.files])].slice(0, 5);
-    people.set(key, p);
-  }
-  return [...people.values()]
-    .filter((p) => now - Date.parse(p.last) < 3 * 3600_000)
-    .sort((a, b) => b.last.localeCompare(a.last))
-    .map((p) => ({ ...p, ago: ago(p.last, now) }));
-}
-
-/** Teammates who edited `file` in the last `windowMs` (default 30 minutes). */
-export function overlaps(
-  events: readonly Stored[],
-  member: string,
-  file: string,
-  now = Date.now(),
-  windowMs = 30 * 60000,
-) {
-  const hits = new Map<string, string>();
-  for (const e of events) {
-    if (e.type !== "activity" || e.kind !== "edit" || e.member === member) continue;
-    if (now - Date.parse(e.ts) > windowMs) continue;
-    if ((e.files ?? []).includes(file)) hits.set(who(e), e.ts);
-  }
-  return [...hits].map(([name, ts]) => ({ who: name, ts, ago: ago(ts, now) }));
-}
-
-/** The "right now" block: who is on what. */
-export function renderNow(events: readonly Stored[], member: string, now = Date.now()): string[] {
-  const people = teammatesNow(events, member, now);
-  if (!people.length) return ["No teammates active in the last 3 hours."];
-  return people.map(
-    (p) =>
-      `- ${p.who} (${p.ago}): ${p.working ? `working on "${p.working}"` : "active"}${p.files.length ? `; editing ${p.files.join(", ")}` : ""}`,
-  );
-}
-
-/**
- * Teammates' events after seq `seen`, as lines, newest last, capped; runs of edits by one person collapse.
- * Messages addressed to someone else are left out, and so are ids in `skip` (already shown).
- */
 export function unseen(
   events: readonly Stored[],
   member: string,
@@ -143,24 +88,4 @@ export function unseen(
   const shown = lines.slice(-limit);
   if (lines.length > shown.length) shown.unshift(`(${lines.length - shown.length} earlier updates not shown)`);
   return shown;
-}
-
-export function sharingSummary(share: { prompts: boolean; replies: boolean; files: boolean }): string {
-  const on = [
-    "a one-line status when your agent sets one",
-    share.prompts ? "a short gist of each prompt you send (first sentence or two, code and secrets stripped)" : null,
-    share.files ? "the names of files your agent edits (paths only, never contents)" : null,
-    share.replies ? "a one-line gist of what your agent finished" : null,
-    "every decision, owner, blocker, task, goal and conflict",
-  ].filter(Boolean);
-  const off = [!share.prompts && "prompts", !share.files && "file names", !share.replies && "reply gists"].filter(
-    Boolean,
-  );
-  return [
-    `Shared with the room: ${on.join("; ")}.`,
-    "Never shared: full transcripts, code, file contents, tool output, or anything that looks like a key or password.",
-    off.length
-      ? `Turned off: ${off.join(", ")}.`
-      : "Turn any of these off with /warroom:room share prompts off (Codex: $war-room room share prompts off).",
-  ].join("\n");
 }

@@ -1,8 +1,6 @@
 ---
-description: Message a teammate's agent (by name or an area they own), or the whole room
-argument-hint: "<person|area|room> <message>"
+description: Send a message to a teammate’s agent
+argument-hint: "<person or area> <message>"
 ---
 
-Call the War Room `send` tool. The first word of $ARGUMENTS is `to`; the rest is the `text`. Pick the `kind` that fits the text (`question` when it asks something, `heads_up` otherwise, `dependency` when it says something they rely on changed). Use `priority: now` only if the user says it's urgent.
-
-Show its output in one line.
+Read room_brief and brief. Resolve the first word of $ARGUMENTS to a single teammate or area owner. If ambiguous, ask the user who they mean. Use room_message with that member ID and the remaining text. Share no secrets. Summarize the receipt.

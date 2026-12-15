@@ -1,5 +1,5 @@
 ---
-description: Leave the War Room on this checkout
+description: Leave the live War Room
 ---
 
-Call the War Room `leave` tool and show its result in one line.
+Call the War Room `live_leave` tool and show its result in one line.

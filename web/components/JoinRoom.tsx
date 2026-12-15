@@ -74,7 +74,7 @@ export function JoinRoom({ code }: { code: string }) {
             ? "Check the code with whoever sent it to you."
             : "Check your connection and reload the page."}
         </p>
-        <Link href="/#open" className="text-sm underline underline-offset-4">
+        <Link href="/about#watch" className="text-sm underline underline-offset-4">
           Open another room
         </Link>
       </main>

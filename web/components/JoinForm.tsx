@@ -1,24 +1,24 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { normalizeCode } from "../../src/supabase.ts";
+import { viewerCode } from "../lib/joinCommands";
 
 /** Open a room's dashboard by its code. */
 export function JoinForm() {
   const router = useRouter();
-  const [code, setCode] = useState("");
+  const [input, setInput] = useState("");
+  const code = viewerCode(input);
   const open = () => {
     if (code.length === 6) router.push(`/r/${code}`);
   };
   return (
     <form action={open} className="flex max-w-xl flex-wrap items-end gap-3">
       <label className="flex min-w-[11rem] flex-1 flex-col gap-2 text-sm text-muted">
-        Room code
+        Public room code
         <input
-          value={code}
+          value={input}
           onChange={(e) => {
-            // Keep only valid code characters and stop at 6, so pasting "K7Q-2XM" still works.
-            setCode(normalizeCode(e.target.value).slice(0, 6));
+            setInput(e.target.value);
           }}
           placeholder="K7Q2XM"
           autoComplete="off"

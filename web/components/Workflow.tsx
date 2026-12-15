@@ -20,7 +20,7 @@ export function Workflow({
   now: number;
 }) {
   const everyone = seats(members, events, now);
-  const items = workItems(state, members, events);
+  const items = workItems(state, members, events, now);
   const connected = everyone.filter((s) => s.active).length;
   return (
     <div className="mx-auto w-full max-w-5xl px-4 pt-6 pb-16 sm:px-8">

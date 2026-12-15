@@ -5,7 +5,7 @@ import { who, type State, type Task } from "./events.ts";
 
 type AdviceKind = "conflict" | "blocker" | "order" | "assign" | "proof" | "start";
 /** One piece of advice. `to` names the person it is for, when there is one. */
-export type Advice = { kind: AdviceKind; text: string; to?: string; ref?: string };
+type Advice = { kind: AdviceKind; text: string; to?: string; ref?: string };
 
 /** How many open tasks wait, directly or not, on task `id`. */
 function unlocks(id: string, open: readonly Task[], seen = new Set<string>()): number {
@@ -92,9 +92,4 @@ export function advise(state: State, people: readonly string[]): Advice[] {
     });
 
   return out;
-}
-
-export function renderAdvice(advice: readonly Advice[]): string {
-  if (!advice.length) return "Nothing to coordinate: no conflicts, blockers, unassigned or unproven tasks.";
-  return ["Coordinator's advice (suggestions; people decide):", ...advice.map((a) => `- ${a.text}`)].join("\n");
 }

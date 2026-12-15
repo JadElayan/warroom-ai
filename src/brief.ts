@@ -1,10 +1,10 @@
 import { pendingDecisions } from "./check.ts";
-import { who, type State } from "./events.ts";
+import { who, type State } from "./log.ts";
 
 const day = (ts: string) => ts.slice(0, 16).replace("T", " ");
 
 /** A short project brief, blockers first, that can be pasted into any agent as context. */
-export function renderBrief(state: State, recent = 10): string {
+export function renderBrief(state: State, recent = 10, goal?: string): string {
   const out: string[] = ["# War Room brief", ""];
 
   out.push("## Blockers");
@@ -12,15 +12,12 @@ export function renderBrief(state: State, recent = 10): string {
   for (const b of state.openBlockers) out.push(`- [${b.id}] ${b.text} (${who(b)}${b.area ? `, ${b.area}` : ""})`);
   out.push("");
 
-  out.push("## Goal", state.goal ? state.goal.text : "Not set. Use /warroom:goal to set one.", "");
+  out.push("## Goal", goal ?? state.goal?.text ?? "Not set. Use /warroom:goal to set one.", "");
 
-  const open = [...state.tasks.values()].filter((t) => t.status !== "done");
-  if (open.length) {
-    out.push("## Tasks");
-    for (const t of open)
-      out.push(
-        `- [${t.id}] ${t.status} · ${t.assignee ?? "unassigned"} · ${t.title}${t.acceptance ? ` (done when: ${t.acceptance})` : ""}${t.after ? ` (after ${t.after})` : ""}`,
-      );
+  if (state.orders.size) {
+    out.push("## Work orders");
+    for (const [id, o] of state.orders)
+      out.push(`- [${id}] ${o.status} · ${o.assignee} · ${o.title} — Done when: ${o.acceptance}`);
     out.push("");
   }
 

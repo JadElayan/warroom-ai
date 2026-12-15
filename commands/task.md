@@ -1,12 +1,8 @@
 ---
-description: Add a task to the room's plan, or mark one active or done
-argument-hint: "<task> [for <person>] [done when <criterion>] | <id> active|done"
+description: Add a work order or update progress
+argument-hint: "<task> for <person> done when <criterion> | <id> active|done"
 ---
 
-If $ARGUMENTS is a task id (such as `t-1a2b3c4d`) followed by `active`, `done` or `todo`, call the War Room `task_status` tool with them. Before marking a task done, check its acceptance criterion and say how you checked it.
-
-Otherwise call the War Room `task` tool: `title` is the task, `assignee` the person after "for", and `acceptance` the criterion after "done when", if given. Read the brief first if you haven't this session, so you don't add a duplicate.
+Read the brief. For an existing assigned order call order_progress with its ID and status. Verify the acceptance criterion first. Use the Projects dashboard to attach a deployment or finish an order that requires a preview. For a new task, call kickoff with the current goal and just the new order. Ask for missing assignment or acceptance details.
 
 Arguments: $ARGUMENTS
-
-Show the result in one line.

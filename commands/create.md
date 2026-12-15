@@ -1,14 +1,5 @@
 ---
-description: Create a War Room for your team and get the code teammates join with
-argument-hint: "[room name]"
+description: Create a room for a goal
 ---
 
-Call the War Room `create` tool with `name` set to: $ARGUMENTS
-If that is empty, use the name of the current project folder.
-
-Then tell the user, in this order and briefly:
-
-1. The room code, large and alone on its own line, and the exact line teammates type: `/warroom:join CODE` (Codex users: `$war-room join CODE`).
-2. What is shared and what never is, copied from the tool's privacy text, and that `/warroom:room` shows the room.
-
-If the tool says it could not create a room, show its message as is.
+Call room_connect with $ARGUMENTS as goal. Ask for the goal if omitted. Give the invite code and URL to the user privately. Explain that the team sees milestones, decisions and edited paths. Prompt and reply gists default off.

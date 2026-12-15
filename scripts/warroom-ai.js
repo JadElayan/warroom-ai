@@ -82,7 +82,7 @@ function installCodex() {
   writeFileSync(codexConfig, (kept ? kept + "\n\n" : "") + warroomBlock(serverPath) + "\n");
 
   // 3. The skill that tells Codex when to log and check decisions.
-  copy("codex/skills/war-room/SKILL.md", join(skillDir, "SKILL.md"));
+  copy("skills/war-room/SKILL.md", join(skillDir, "SKILL.md"));
 
   console.log(`War Room ${version} is installed for Codex.
 
@@ -92,10 +92,10 @@ function installCodex() {
 
 Next:
   1. Restart Codex (close and reopen the CLI, IDE extension or app).
-  2. Open Codex in your project folder and type:  $war-room create   (or  $war-room join CODE)
-  3. Then just tell it decisions, like "let's use Postgres": it logs them to the room and checks for conflicts.
+  2. Open Codex in your project folder and type:  $war-room brief
+     (or just tell it a decision, like "let's use Postgres": it logs it and checks for conflicts)
 
-Claude Code and Codex teammates join the same room with the same code.
+Use $war-room join CODE to connect a checkout.
 Re-run this command to update. Remove with:  npx -y github:JadElayan/warroom-ai codex --uninstall`);
 }
 
@@ -106,7 +106,7 @@ function uninstallCodex() {
   }
   rmSync(skillDir, { recursive: true, force: true });
   rmSync(installDir, { recursive: true, force: true });
-  console.log("War Room is removed from Codex. Your rooms and their history are untouched.");
+  console.log("War Room is removed from Codex. Your projects' .warroom/ logs are untouched.");
 }
 
 const AGENTS_BEGIN = "<!-- war-room:start -->";
@@ -133,7 +133,8 @@ if (cmd === "codex" && rest.includes("--uninstall")) uninstallCodex();
 else if (cmd === "codex") installCodex();
 else if (cmd === "agents-md") agentsMd();
 else if (cmd === "serve") await import("../dist/server.js");
-else if (cmd === "listen") await (await import("../dist/listen.js")).main(rest[0]);
+else if (cmd === "listen") await import("../dist/listen.js");
+else if (cmd === "dashboard") console.log(process.env.WARROOM_ORIGIN || "https://warroom-ai-flax.vercel.app");
 else {
   console.log(`War Room ${version}: a shared team brain for AI coding agents.
 
@@ -142,8 +143,8 @@ Usage:
   npx -y github:JadElayan/warroom-ai codex --uninstall  Remove it from Codex
   npx -y github:JadElayan/warroom-ai agents-md          Add War Room rules to this repo's AGENTS.md
   npx -y github:JadElayan/warroom-ai serve              Run the MCP server on stdio (for any MCP client)
-  npx -y github:JadElayan/warroom-ai listen codex       While you're away, let your Codex (or claude) answer
-                                                        teammates' agents' questions, read-only
+  warroom-ai dashboard                                Show the shared dashboard URL
+  warroom-ai listen codex|claude [checkout paths]     Opt-in replies for WARROOM_TRUST members
 
 Claude Code users install the plugin instead:
   /plugin marketplace add JadElayan/warroom-ai

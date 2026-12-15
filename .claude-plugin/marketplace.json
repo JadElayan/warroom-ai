@@ -6,7 +6,7 @@
     {
       "name": "warroom",
       "source": "./",
-      "description": "Log decisions, owners and blockers in the repo, and flag conflicts between teammates"
+      "description": "Log decisions, owners and blockers in one live room, and flag conflicts between teammates"
     }
   ]
 }

@@ -15,3 +15,9 @@ export function joinCommands(agent: AgentKind, code: string, name: string): { in
       }
     : { install: ["npx -y github:JadElayan/warroom-ai codex"], join: `$war-room join ${code}${tail}` };
 }
+
+/** Never shorten a private invite into a public room URL. */
+export function viewerCode(input: string) {
+  const code = input.toUpperCase().replace(/[\s-]/g, "");
+  return /^[A-HJKMNP-Z2-9]{6}$/.test(code) ? code : "";
+}

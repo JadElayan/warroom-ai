@@ -1,13 +1,17 @@
 import assert from "node:assert/strict";
-import { writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { earlierDecisions, flags, normalize, pendingDecisions, type ModelCall } from "../src/check.ts";
-import { loadState, setAgent } from "../src/room.ts";
+import { loadState, setAgent } from "../src/log.ts";
 import * as tools from "../src/tools.ts";
-import { git, offlineMember } from "./helpers.ts";
+import { git, repo, tmp } from "./helpers.ts";
 
-const fresh = (name = "Ana") => offlineMember(name);
+const fresh = (name = "Ana") => {
+  const dir = tmp("check");
+  git(dir, "init", "-b", "main");
+  return repo(dir, name);
+};
 
 /** A fake model that flags the newest earlier decision it is shown, with a fixed confidence. */
 const flagFirst =
@@ -66,6 +70,7 @@ test("below the threshold nothing is created", async () => {
 test("the threshold comes from .warroom/config.json", async () => {
   const dir = fresh("Ana");
   await tools.decide(dir, "Use Postgres", "backend", "decide", noConflict);
+  mkdirSync(join(dir, ".warroom"), { recursive: true });
   writeFileSync(join(dir, ".warroom", "config.json"), JSON.stringify({ threshold: 0.5 }));
   git(dir, "config", "user.name", "Ben");
   await tools.decide(dir, "Use MongoDB", "backend", "decide", flagFirst(0.6));
@@ -182,4 +187,20 @@ test("decisions already compared are not sent again", async () => {
   const state = loadState(dir);
   assert.equal(earlierDecisions(state, state.decisions.get(d2)!).length, 0);
   assert.equal(pendingDecisions(state).length, 0);
+});
+
+test("inherited provider credentials do not opt a team into paid conflict checks", async () => {
+  const { hasApiKey } = await import("../src/check.ts");
+  const previous = process.env.WARROOM_CHECK_MODE;
+  try {
+    process.env.ANTHROPIC_API_KEY = "test-credential";
+    delete process.env.WARROOM_CHECK_MODE;
+    assert.equal(hasApiKey(), false);
+    process.env.WARROOM_CHECK_MODE = "api";
+    assert.equal(hasApiKey(), true);
+  } finally {
+    delete process.env.ANTHROPIC_API_KEY;
+    if (previous === undefined) delete process.env.WARROOM_CHECK_MODE;
+    else process.env.WARROOM_CHECK_MODE = previous;
+  }
 });
