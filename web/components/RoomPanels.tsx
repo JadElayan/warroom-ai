@@ -9,7 +9,7 @@ function Panel({ title, count, children }: { title: string; count: number; child
         {title}
         <span className="text-dim">{count}</span>
       </h2>
-      <ul className="space-y-2 text-[13.5px]">{children}</ul>
+      <ul className="space-y-2 text-[13.5px] break-words">{children}</ul>
     </section>
   );
 }

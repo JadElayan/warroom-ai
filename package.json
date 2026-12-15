@@ -6,10 +6,10 @@
   "license": "MIT",
   "repository": "https://github.com/JadElayan/warroom-ai",
   "bin": {
-    "warroom-ai": "bin/warroom-ai.js"
+    "warroom-ai": "scripts/warroom-ai.js"
   },
   "files": [
-    "bin",
+    "scripts",
     "dist/*.js",
     "prompts",
     "codex",
@@ -30,7 +30,7 @@
     "eval": "node evals/run.ts",
     "dev": "npm run dev -w web -- -H 127.0.0.1 -p 7421",
     "start": "npm run start -w web -- -p 7421",
-    "bundle": "node bin/build.js",
+    "bundle": "node scripts/build.js",
     "lint": "eslint .",
     "format": "prettier --write .",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm run knip && npm run bundle && npm test && npm run build",

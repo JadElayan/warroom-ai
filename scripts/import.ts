@@ -6,7 +6,7 @@ import { create } from "../rooms/model.ts";
 import type { WarEvent } from "../src/log.ts";
 // Deliberately manual. Never publish a checkout's history merely because someone joined.
 const [checkout, file, flag] = process.argv.slice(2);
-if (!checkout || !file) throw Error("Usage: node bin/import.ts CHECKOUT REVIEWED_FILE [--publish]");
+if (!checkout || !file) throw Error("Usage: node scripts/import.ts CHECKOUT REVIEWED_FILE [--publish]");
 const session = connected(resolve(checkout));
 if (session.paired) throw Error("Import from the room creator's checkout.");
 const rows: WarEvent[] = readFileSync(file, "utf8")

@@ -72,6 +72,12 @@ test(
     assert.match(ctx, /Ana \(Claude\) edited src\/auth\.ts/);
     assert.ok(readEvents(ben).some((e) => e.type === "decision" && e.text === "Sessions are httpOnly cookies"));
 
+    // A new session is told to put its work on the plan, under this person's name in the room.
+    const start = await runHook(ben, "SessionStart", {});
+    assert.match(start, /If no task covers it, add one with room_update action add/);
+    assert.match(start, /Your room name .*"Ben"/);
+    assert.match(start, /Claim the matching order with room_update action claim/);
+
     // Nothing new: no context added.
     assert.equal(await runHook(ben, "UserPromptSubmit", { prompt: "and keep going with that please" }), "");
 

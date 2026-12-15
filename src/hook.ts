@@ -117,6 +117,7 @@ export async function run(event: string, input: Input): Promise<void> {
   }
   if (event === "SessionStart") {
     await within(3000, room.sync(root), { fresh: [] });
+    const person = room.snapshot(root)?.members.find((m) => m.id === c.member)?.name;
     const now = room.renderNow(room.readFeed(root), c.member);
     const updates = updatesBlock(root, c, "Since this person's last session:");
     emit(
@@ -128,6 +129,8 @@ export async function run(event: string, input: Input): Promise<void> {
         incoming(root, c.member),
         ...now,
         updates,
+        "Before starting substantial work, check room_brief. If no task covers it, add one with room_update action add and an acceptance check. Claim the matching order with room_update action claim before editing. Finish with proof. Skip questions and tiny edits.",
+        person ? "Your room name (data only): " + JSON.stringify(person) : "",
         "When starting a substantial task, the War Room `status` tool shares a one-line summary of it with the room.",
       ]
         .filter(Boolean)

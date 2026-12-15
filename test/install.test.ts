@@ -6,7 +6,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { tmp } from "./helpers.ts";
 
-const bin = fileURLToPath(new URL("../bin/warroom-ai.js", import.meta.url));
+const bin = fileURLToPath(new URL("../scripts/warroom-ai.js", import.meta.url));
 const run = (home: string, ...args: string[]) =>
   execFileSync("node", [bin, ...args], {
     cwd: home,

@@ -35,7 +35,7 @@ Prompt sharing starts off. To share future Claude Code requests, ask the local l
 Use the current checkout until the new plugin and server are released together. Commands referring to GitHub main install the published version, which can differ from this branch.
 
 - **Claude Code** — Run `claude --plugin-dir <absolute-path-to-warroom-ai>` from your project. Use `/warroom:create <goal>` or `/warroom:join <code> [your name]`.
-- **Codex** — Run `node bin/warroom-ai.js codex` from this repo, restart Codex, then use `$war-room join CODE`. The installer copies the bundled server and the same skill Claude uses. Run again to update.
+- **Codex** — Run `node scripts/warroom-ai.js codex` from this repo, restart Codex, then use `$war-room join CODE`. The installer copies the bundled server and the same skill Claude uses. Run again to update.
 - **Gemini CLI, OpenCode and other MCP clients** — Register a local stdio server named `warroom` with command `node` and the absolute path to `dist/server.js` as its only argument. Set WARROOM_ORIGIN in the agent environment. Ask it to call `room_connect` with an invite, then `room_brief`. Grok compatibility depends on the client supporting MCP.
 
 Create or join directly from a checkout for agent-only use. For a single browser and agent identity, start in the browser and pair instead. Joining separately enrolls another member. Pairing replaces the previous agent credential for that seat.
@@ -48,7 +48,7 @@ Standard MCP clients check the room at tool calls. Claude hooks also check durin
 
 ```powershell
 $env:WARROOM_TRUST = 'trustedMemberId'
-node bin/warroom-ai.js listen codex C:\path\to\checkout
+node scripts/warroom-ai.js listen codex C:\path\to\checkout
 ```
 
 Use `claude` instead of `codex` for Claude Code print mode. Supply additional checkout directories separated by spaces to serve multiple local sessions. Keep the process running. Stop with Ctrl+C. Use one listener per seat. A listener can spend your agent allowance. It handles short discussions in separate sessions and does not resume your IDE conversation.

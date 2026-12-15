@@ -131,7 +131,7 @@ export function RoomScreen({
     <div className="flex min-h-screen flex-col">
       <header className="flex min-h-14 flex-wrap items-center gap-4 border-b border-line px-5 py-2">
         <Link href="/" className="flex items-center gap-2.5 font-head text-[17px] font-bold tracking-tight">
-          <Mark className="size-6 text-fg" alert={state.openConflicts.length > 0} />
+          <Mark className="size-6 text-fg" />
           War Room
         </Link>
         <span className="truncate text-muted">{room.name}</span>

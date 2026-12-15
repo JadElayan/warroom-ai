@@ -1,8 +1,8 @@
 {
   "workspaces": {
     ".": {
-      "entry": ["bin/*.{js,ts}", "src/{server,hook,listen}.ts", "test/*.ts"],
-      "project": ["bin/*.{js,ts}", "rooms/**/*.ts", "src/**/*.ts", "test/**/*.ts", "evals/*.ts"]
+      "entry": ["scripts/*.{js,ts}", "src/{server,hook,listen}.ts", "test/*.ts"],
+      "project": ["scripts/*.{js,ts}", "rooms/**/*.ts", "src/**/*.ts", "test/**/*.ts", "evals/*.ts"]
     },
     "web": {
       "project": ["**/*.{ts,tsx,css}"]

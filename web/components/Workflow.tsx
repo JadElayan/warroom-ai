@@ -33,7 +33,7 @@ export function Workflow({
           Join from your agent: /warroom:join {code} · Codex: $war-room join {code}
         </p>
       </header>
-      <Orbit seats={everyone} alert={state.openConflicts.length > 0} now={now} />
+      <Orbit seats={everyone} now={now} />
       <WorkLine steps={steps(items)} goal={state.goal?.text} />
     </div>
   );
