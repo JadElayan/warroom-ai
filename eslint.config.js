@@ -10,7 +10,7 @@ export default tseslint.config(
       "node_modules/",
       "docs/",
       "assets/",
-      "bin/",
+      "scripts/",
       "eslint.config.js",
       "web/.next/",
       "web/next-env.d.ts",

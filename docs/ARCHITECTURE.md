@@ -38,7 +38,7 @@ War Room has three parts: an agent-side plugin (an MCP server plus Claude Code h
 | `src/server.ts`                | MCP tool registration. Every room tool syncs before and after it runs                                                                        |
 | `src/hook.ts`                  | Claude Code hooks: share activity, inject teammates' updates, warn on file overlap                                                           |
 | `src/git.ts`                   | Project root, author name, agent name                                                                                                        |
-| `bin/warroom-ai.js`            | `npx` entry: Codex installer, `agents-md`, `serve`. Plain JS so `npx` runs it without a build                                                |
+| `scripts/warroom-ai.js`        | `npx` entry: Codex installer, `agents-md`, `serve`. Plain JS so `npx` runs it without a build                                                |
 
 **Writes** go to the local cache and the outbox at once (so the agent reads its own write immediately, even offline), then `sync` pushes the outbox and pulls anything newer than the cursor. If Supabase is unreachable, the outbox keeps the events until the next sync.
 
