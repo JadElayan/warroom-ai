@@ -1,3 +1,6 @@
+import "@fontsource-variable/inter/index.css";
+import "@fontsource-variable/space-grotesk/index.css";
+import "@fontsource-variable/jetbrains-mono/index.css";
 import "./globals.css";
 export const metadata = {
   title: "War Room · Projects",
