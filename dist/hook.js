@@ -428,6 +428,11 @@ function pendingDecisions(state) {
 // src/messages.ts
 var MAX_DEPTH = 4;
 var WINDOW_MS = 10 * 6e4;
+function roster(events) {
+  const names = /* @__PURE__ */ new Map();
+  for (const e of events) if (e.member) names.set(e.member, e.author);
+  return names;
+}
 function inbox(events, member, after = 0) {
   return events.filter(
     (e) => e.type === "message" && (e.seq ?? 0) > after && e.member !== member && (e.to_member === member || e.to_member === null)
@@ -630,7 +635,9 @@ async function run(event2, input) {
   setAgent(agentName() ?? "Claude");
   if (event2 === "SessionStart") {
     await syncWithin(root, 3e3);
-    const now = renderNow(readEvents(root), c.member);
+    const events = readEvents(root);
+    const now = renderNow(events, c.member);
+    const me = roster(events).get(c.member);
     emit(
       event2,
       [
@@ -638,6 +645,7 @@ async function run(event2, input) {
         "Teammates right now:",
         ...now,
         updatesBlock(root, c, "Since this person's last session:"),
+        `Before starting substantial work, check the War Room \`brief\`. If no task covers it, add one with the \`task\` tool${me ? `, assigned to "${me}" (this user's name in the room)` : ""}, and mark it active with \`task_status\`; mark it done with proof when it's finished. Skip questions and tiny edits.`,
         "When starting a substantial task, the War Room `status` tool shares a one-line summary of it with the room."
       ].filter(Boolean).join("\n")
     );

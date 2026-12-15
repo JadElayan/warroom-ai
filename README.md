@@ -78,7 +78,7 @@ Everything runs on free tiers: rooms live in a free Supabase project, and confli
 | `/warroom:coordinate [notify]`               | What should happen next and for whom; `notify` sends each suggestion to the person it's for     |
 | `/warroom:handoff <task-id> <PR link>`       | Finish a task with its pull request; the room gets the PR's preview link                        |
 
-In Codex the same commands are `$war-room <command>`. You rarely need to type them: the `war-room` skill tells your agent to log choices you state ("make the signup button green"), check them, share a one-line status when it starts a task, and stop on conflicts.
+In Codex the same commands are `$war-room <command>`. You rarely need to type them: the `war-room` skill tells your agent to log choices you state ("make the signup button green"), check them, put the work you start on the room's plan as a task (so it shows on the Workflow line), share a one-line status, and stop on conflicts.
 
 Your name in the room is the one you give when you join (`/warroom:join K7Q2XM Sam`), or else your `git config user.name` (then your git email, then your computer's account name).
 

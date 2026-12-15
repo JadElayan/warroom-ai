@@ -61089,7 +61089,7 @@ function inbox2(root, c, now = Date.now()) {
 }
 
 // src/server.ts
-var VERSION4 = "2.3.0";
+var VERSION4 = "2.4.0";
 var text = (t) => ({ content: [{ type: "text", text: t }] });
 async function inRoom(run) {
   const root = repoRoot();
