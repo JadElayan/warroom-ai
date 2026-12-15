@@ -1,3 +1,5 @@
+import { RoomMemory, Satellites } from "./memory.tsx";
+import { activeSubagents } from "../../../rooms/subagents.ts";
 import { Fragment, useState, type ReactNode } from "react";
 import type { Board, Order } from "../../../rooms/types.ts";
 import { presence, workflow, turnNotice } from "../../../rooms/workflow.ts";
@@ -5,6 +7,7 @@ import { Modal, Form } from "./ui.tsx";
 
 type Props = {
   room: Board;
+  save: (body: object) => Promise<void>;
   me: string;
   now: number;
   details: (order: Order, close: () => void) => ReactNode;
@@ -14,7 +17,7 @@ type Props = {
   wait: (to: string, text: string) => Promise<void>;
   warnings: ReactNode;
 };
-export function Workflow({ room, me, now, details, open, team, warnings, message, wait }: Props) {
+export function Workflow({ room, save, me, now, details, open, team, warnings, message, wait }: Props) {
   const [shown, show] = useState("");
   const steps = workflow(room);
   const selected = steps.find((w) => w.order.id === shown);
@@ -30,7 +33,7 @@ export function Workflow({ room, me, now, details, open, team, warnings, message
         : hold.waitingOn
           ? "On hold, waiting for " + name(hold.waitingOn.owner)
           : "On hold · Review needed";
-    return { ...m, ...p, status, held: !!hold };
+    return { ...m, ...p, roles: activeSubagents(room.feed ?? [], m.id, now), status, held: !!hold };
   });
   const label = (id: string | null) => {
     const m = members.find((x) => x.id === id);
@@ -149,54 +152,59 @@ export function Workflow({ room, me, now, details, open, team, warnings, message
           On hold · View step {mine.step} ↓
         </button>
       )}
-      <div className={"network" + (size > 7 ? " dense" : "")} aria-label="Team connections">
-        <svg viewBox="-300 -300 600 600" aria-hidden="true">
-          <circle r="218" fill="none" stroke="#343434" strokeWidth="1.65" />
-          <circle r="118" fill="none" stroke="#262626" strokeWidth="1.4" />
-          <path d="M0 54V300" stroke="#ddd" strokeWidth="1.7" />
+      <div className="sky">
+        <RoomMemory room={room} me={me} save={save} />
+        <div className={"network" + (size > 7 ? " dense" : "")} aria-label="Team connections">
+          <svg viewBox="-300 -300 600 600" aria-hidden="true">
+            <circle r="218" fill="none" stroke="#343434" strokeWidth="1.65" />
+            <circle r="118" fill="none" stroke="#262626" strokeWidth="1.4" />
+            <path d="M0 54V300" stroke="#ddd" strokeWidth="1.7" />
+            {members.map((m, i) => {
+              const a = ((i + (size % 2 ? 0 : 0.5)) * 2 * Math.PI) / size;
+              const path = "M" + String(244 * Math.sin(a)) + " " + String(-244 * Math.cos(a)) + " L0 0";
+              return (
+                <g key={m.id}>
+                  <path
+                    d={path}
+                    stroke={m.held ? "#ff4d4d" : m.online ? "#888" : "#555"}
+                    strokeDasharray={m.online ? undefined : "4 7"}
+                    strokeWidth="1.7"
+                  />
+                  {m.online && (
+                    <circle className="moving" r="2.5" fill={m.held ? "#ff4d4d" : "white"}>
+                      <animateMotion path={path} dur="4s" begin={String(-i * 0.7) + "s"} repeatCount="indefinite" />
+                    </circle>
+                  )}
+                </g>
+              );
+            })}
+            <circle r="55" fill="#0a0a0a" />
+            <image href="/mark.svg" width="100" height="100" x="-50" y="-50" />
+          </svg>
           {members.map((m, i) => {
             const a = ((i + (size % 2 ? 0 : 0.5)) * 2 * Math.PI) / size;
-            const path = "M" + String(244 * Math.sin(a)) + " " + String(-244 * Math.cos(a)) + " L0 0";
             return (
-              <g key={m.id}>
-                <path
-                  d={path}
-                  stroke={m.held ? "#ff4d4d" : m.online ? "#888" : "#555"}
-                  strokeDasharray={m.online ? undefined : "4 7"}
-                  strokeWidth="1.7"
-                />
-                {m.online && (
-                  <circle className="moving" r="2.5" fill={m.held ? "#ff4d4d" : "white"}>
-                    <animateMotion path={path} dur="4s" begin={String(-i * 0.7) + "s"} repeatCount="indefinite" />
-                  </circle>
-                )}
-              </g>
+              <button
+                key={m.id}
+                onClick={team}
+                title={[label(m.id), m.status, ...m.roles].join(" · ")}
+                className={"seat" + (m.held ? " held" : "") + (!m.online ? " offline" : "") + (a === 0 ? " north" : "")}
+                style={{ left: String(50 + 40.67 * Math.sin(a)) + "%", top: String(50 - 40.67 * Math.cos(a)) + "%" }}
+              >
+                <Satellites roles={m.roles} />
+                <b>{label(m.id).charAt(0).toUpperCase()}</b>
+                <span>
+                  <strong>{label(m.id)}</strong>
+                  <span>
+                    {m.online && <span className="sr-only">Connected · </span>}
+                    {m.status}
+                    {m.roles.length > 0 && <span className="sr-only"> · Active subagents: {m.roles.join(", ")}</span>}
+                  </span>
+                </span>
+              </button>
             );
           })}
-          <circle r="55" fill="#0a0a0a" />
-          <image href="/mark.svg" width="100" height="100" x="-50" y="-50" />
-        </svg>
-        {members.map((m, i) => {
-          const a = ((i + (size % 2 ? 0 : 0.5)) * 2 * Math.PI) / size;
-          return (
-            <button
-              key={m.id}
-              onClick={team}
-              title={label(m.id) + " · " + m.status}
-              className={"seat" + (m.held ? " held" : "") + (!m.online ? " offline" : "") + (a === 0 ? " north" : "")}
-              style={{ left: String(50 + 40.67 * Math.sin(a)) + "%", top: String(50 - 40.67 * Math.cos(a)) + "%" }}
-            >
-              <b>{label(m.id).charAt(0).toUpperCase()}</b>
-              <span>
-                <strong>{label(m.id)}</strong>
-                <span>
-                  {m.online && <span className="sr-only">Connected · </span>}
-                  {m.status}
-                </span>
-              </span>
-            </button>
-          );
-        })}
+        </div>
       </div>
       <div className="track">
         {warnings}

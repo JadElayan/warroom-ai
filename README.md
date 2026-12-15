@@ -30,6 +30,14 @@ The diagram shows the last agent sync. A dashed seat indicates an offline or unp
 
 Prompt sharing starts off. To share future Claude Code requests, ask the local live tool to set share_prompts to true after pairing. It sends up to 180 characters per request and filters likely secrets. Filtering is imperfect. Keep credentials out of prompts. When sharing is off the bubble uses the order title. Prior shared summaries remain in the room.
 
+## Room memory
+
+In a project’s Workflow, open **Room memory → Add decision**. Give it a topic like **Color scheme** and write the rule once. Select a dot on desktop to see its source and related work. Use search on any screen. You or the room owner can replace a decision. The prior value remains in history.
+
+Ask a connected agent to use `room_context` with a topic or file name. The tool returns up to five short matches without requiring a model API key. The graph is rebuilt from this room’s current data. It includes reported file paths and excludes file contents, prompts and private pairing data.
+
+Small circles above a teammate show active subagents. Open **Team** for role names. Claude Code reports starts and stops through the installed hooks. Other local MCP clients can use `room_subagent` explicitly. Install the updated plugin and restart the client to get the new tools.
+
 ## Connect a coding agent
 
 Use the current checkout until the new plugin and server are released together. Commands referring to GitHub main install the published version, which can differ from this branch.

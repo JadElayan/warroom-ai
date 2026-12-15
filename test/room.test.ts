@@ -200,3 +200,22 @@ test("an agent commit is shared once, with its files and filtered subject", asyn
   assert.match(commit.text ?? "", /^Add RSVP count/);
   assert.doesNotMatch(commit.text ?? "", /abc123secret/);
 });
+
+test("Claude lifecycle hooks report a role and opaque ID only", async () => {
+  const dir = teammate("Ana");
+  const session = await room.connect(dir, { goal: "Demo" }, "Claude", relay.url);
+  const input = {
+    agent_id: "private-child-id",
+    agent_type: "Explore",
+    last_assistant_message: "private child result",
+    agent_transcript_path: "private transcript",
+  };
+  await runHook(dir, "SubagentStart", input);
+  await runHook(dir, "SubagentStop", input);
+  await runHook(dir, "SubagentStart", { agent_type: "Explore" });
+  const feed = (await board(session)).feed?.filter((e) => e.type === "activity" && e.kind === "status");
+  assert.equal(feed?.length, 2);
+  assert.match(JSON.stringify(feed), /Subagent started · Explore/);
+  assert.match(JSON.stringify(feed), /Subagent finished · Explore/);
+  assert.doesNotMatch(JSON.stringify(feed), /private/);
+});

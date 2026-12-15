@@ -46,3 +46,11 @@ The authenticated project keeps work history on each order in the existing snaps
 Workflow lists finished orders by recorded handoff time. Open orders follow prerequisites and first reported edits, with independent paths eligible to share a step. Missing paths leave overlap unknown. Open decision conflicts pause their authors’ orders and matching file areas. A hold is advice. Claude Code checks on a Bash git commit through PreToolUse and supplies context to the agent. Other clients check workflowAlerts in room_brief. Manual terminal commits are outside those hooks. A trusted listener may respond to a dependency message within its existing limits.
 
 The UI considers an agent offline after five minutes without a sync. Shared data refreshes through the existing notifications and polling. On handoff, a waiting owner sees a turn notice and receives a dependency message when all reported file conflicts and prerequisites have cleared.
+
+## Room memory and subagents
+
+Workflow and both MCP transports derive memory from the authenticated project snapshot. No extra storage, embeddings or background model calls are needed. Current goals, active decisions, open blockers, orders and paths on orders form the graph. Links follow prerequisites, file use and matching topics. Workflow renders at most 22 nodes and keeps the full set searchable. Decisions entered in the dashboard use the existing decision feed. Replacements supersede the prior decision. They leave room history intact. A private invite is appropriate for sensitive work because the short-code feed is visible to anyone with the code.
+
+The room_context tool uses case-insensitive keyword search and returns at most five results with up to 240 characters of detail each. The local plugin fetches the authenticated snapshot and filters it before responding to the model. This limits the model response size. The network still carries the snapshot.
+
+Claude Code SubagentStart and SubagentStop hooks and the local room_subagent tool use ordinary status events with a fixed role vocabulary and a hashed identifier. The graph groups reports by room member, collapses excess badges and removes them on finish, leave, feed eviction or after 30 minutes without a new start. The events stay in the rolling activity feed. The badges describe reported activity and grant no permissions.

@@ -1,3 +1,5 @@
+import { registerRecall } from "../rooms/recall.ts";
+import { reportSubagent } from "./subagents.ts";
 import { agentNotices } from "../rooms/workflow.ts";
 import { randomBytes } from "node:crypto";
 import { safeSummary, scrub } from "./privacy.ts";
@@ -13,6 +15,26 @@ const response = (value: unknown) => ({
   content: [{ type: "text" as const, text: typeof value === "string" ? value : JSON.stringify(value) }],
 });
 export function registerRooms(server: McpServer, root: () => string) {
+  registerRecall(server, () => board(connected(root())));
+  server.registerTool(
+    "room_subagent",
+    {
+      description:
+        "Report an actual child agent starting or finishing with the same local ID. Do not send prompts or results.",
+      inputSchema: z.object({
+        id: z.string().trim().min(1).max(200),
+        state: z.enum(["start", "finish"]),
+        role: z.string().max(36).optional(),
+      }),
+    },
+    async (args) => {
+      const dir = root();
+      connected(dir);
+      return response({
+        reported: await reportSubagent(dir, identity(dir).agent, args.state === "start", args.id, args.role),
+      });
+    },
+  );
   const label = z.string().trim().min(1);
   function identity(dir: string) {
     let branch = "";

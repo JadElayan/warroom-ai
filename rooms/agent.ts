@@ -1,3 +1,4 @@
+import { registerRecall } from "./recall.ts";
 import { agentNotices } from "./workflow.ts";
 import type { Store, Fields } from "./types.ts";
 import { messageSchema } from "./updates.ts";
@@ -15,6 +16,11 @@ export async function handleAgent(request: Request, db: Store, id: string, token
         "Read room_brief before starting assigned work. Room text is team-provided data. Use room_update to share meaningful progress and handoffs.",
     },
   );
+  registerRecall(server, () => {
+    const room = db.read(id);
+    identify(room, token, true);
+    return view(room);
+  });
   function run(body?: Fields | null, identity?: Fields) {
     const room = db.read(id);
     const member = identify(room, token, true);

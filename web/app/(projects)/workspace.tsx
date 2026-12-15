@@ -1,3 +1,4 @@
+import { activeSubagents } from "../../../rooms/subagents.ts";
 import { useEffect, useState, useCallback, useRef } from "react";
 import { Workflow } from "./workflow.tsx";
 import { presence } from "../../../rooms/workflow.ts";
@@ -87,6 +88,7 @@ export function Workspace({ session, update }: { session: Session; update: (titl
   const host = room.members[0]?.id ?? "";
   const owner = host === me;
   const name = (id?: string | null) => room.members.find((m) => m.id === id)?.name;
+  const roles = (id: string) => activeSubagents(room.feed ?? [], id, now).join(", ");
   const { state, split } = plan(room);
   const finish = room.orders.find((o) => o.id === modal);
   const close = () => {
@@ -267,6 +269,7 @@ export function Workspace({ session, update }: { session: Session; update: (titl
       {error && <p role="alert">Sync paused · {error}</p>}
       {tab === "Workflow" ? (
         <Workflow
+          save={act}
           room={room}
           me={me}
           now={now}
@@ -320,6 +323,7 @@ export function Workspace({ session, update }: { session: Session; update: (titl
                     {m.agent || "No agent paired"} {m.checkout}{" "}
                     {m.synced && " · Last sync " + new Date(m.synced).toLocaleString()}
                   </p>
+                  {roles(m.id) && <p>Active subagents · {roles(m.id)}</p>}
                   {m.id !== me && (
                     <div className="row">
                       <button

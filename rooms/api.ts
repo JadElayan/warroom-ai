@@ -1,6 +1,6 @@
 import { handleAgent } from "./agent.ts";
 import type { Store } from "./types.ts";
-import { ingest } from "./updates.ts";
+import { ingest, remember } from "./updates.ts";
 import {
   hash,
   create,
@@ -125,7 +125,8 @@ export async function roomApi(req: Request, db: Store, realtime?: { url: string;
     else if (action === "sync") {
       requireValue(!body.importHistory || !agent, "Member access required.", 403);
       ingest(room, member, body);
-    } else if (action === "act") act(room, member, body);
+    } else if (action === "act" && body.action === "remember") remember(room, member, body);
+    else if (action === "act") act(room, member, body);
     else requireValue(false, "Unknown action.", 404);
     db.save(room);
     return json({ ok: true });

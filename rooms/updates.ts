@@ -1,3 +1,5 @@
+import { replay } from "./replay.ts";
+import { subagentNotice } from "./subagents.ts";
 import { safeSummary, scrub } from "../src/privacy.ts";
 import { recordWork } from "./work.ts";
 import * as z from "zod/v4";
@@ -67,7 +69,51 @@ const schema = z.discriminatedUnion("type", [
   }),
   base.extend({ type: z.literal("progress"), order_id: id, status: z.enum(["active", "done"]) }),
 ]);
-export function ingest(room: Room, member: PrivateMember, body: Fields) {
+export function remember(room: Room, member: PrivateMember, body: Fields) {
+  const { area, text, replaces } = z
+    .object({
+      area: short.max(64).transform((s) => s.replace(/\s+/g, " ")),
+      text: short.max(180).transform((s) => s.replace(/\s+/g, " ")),
+      replaces: id.optional(),
+    })
+    .parse(body);
+  requireValue(
+    [area, text].every((s) => safeSummary(s) === s),
+    "Use plain text without secrets, code blocks or links.",
+  );
+  if (replaces) {
+    const state = replay((room.feed ?? []).flatMap((e) => (e.type === "activity" ? [] : [e])));
+    requireValue(
+      state.active.some((d) => d.id === replaces),
+      "That decision has changed. Refresh and try again.",
+      409,
+    );
+    requireValue(
+      room.members[0]?.id === member.id || room.feed?.some((e) => e.id === replaces && e.member === member.id),
+      "Only the author or room owner can replace this decision.",
+      403,
+    );
+  }
+  ingest(
+    room,
+    member,
+    {
+      events: [
+        {
+          type: "decision",
+          id: "d-" + randomUUID().replaceAll("-", "").slice(0, 16),
+          area,
+          text,
+          ts: new Date().toISOString(),
+          source: "decide",
+          supersedes: replaces ? [replaces] : [],
+        },
+      ],
+    },
+    false,
+  );
+}
+export function ingest(room: Room, member: PrivateMember, body: Fields, syncAgent = true) {
   const feed = (room.feed ??= []);
   const known = new Set(feed.map((e) => e.id));
   const imported = body.importHistory === true;
@@ -109,7 +155,8 @@ export function ingest(room: Room, member: PrivateMember, body: Fields) {
     if (e.type === "activity") {
       if (e.text) e.text = safeSummary(e.text) || undefined;
       if (e.kind === "prompt" && !e.text) continue;
-      if (!imported) recordWork(room, member.id, e, (feed.at(-1)?.seq ?? 0) + 1);
+      if (!imported && !subagentNotice({ ...e, author: member.name }))
+        recordWork(room, member.id, e, (feed.at(-1)?.seq ?? 0) + 1);
     }
     feed.push({
       ...e,
@@ -118,7 +165,7 @@ export function ingest(room: Room, member: PrivateMember, body: Fields) {
       seq: (feed.at(-1)?.seq ?? 0) + 1,
     });
   }
-  member.synced = new Date().toISOString();
+  if (syncAgent) member.synced = new Date().toISOString();
   // Keep the durable decision graph. Only discard transient activity.
   let transient = feed.filter((e) => e.type === "activity").length;
   if (transient > 250) room.feed = feed.filter((e) => e.type !== "activity" || transient-- <= 250);

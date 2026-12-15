@@ -1,3 +1,4 @@
+import { subagentNotice } from "./subagents.ts";
 import type { Board, Member, Order } from "./types.ts";
 
 export function presence(room: Board, member: Member, now: number) {
@@ -6,7 +7,10 @@ export function presence(room: Board, member: Member, now: number) {
   const online = !!member.agent && elapsed < 5;
   const recent = room.feed?.findLast(
     (e) =>
-      e.member === member.id && e.type === "activity" && ["edit", "status", "done", "leave", "join"].includes(e.kind),
+      e.member === member.id &&
+      !subagentNotice(e) &&
+      e.type === "activity" &&
+      ["edit", "status", "done", "leave", "join"].includes(e.kind),
   );
   let status = room.orders.find((o) => o.owner === member.id && !o.done)?.title ?? "Ready for the next task";
   if (recent?.type === "activity") {

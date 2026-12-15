@@ -91,7 +91,9 @@ test(
       "resolve",
       "room_brief",
       "room_connect",
+      "room_context",
       "room_message",
+      "room_subagent",
       "room_update",
       "room_verify",
       "status",
@@ -222,12 +224,16 @@ test("Claude plugin connects a checkout, reads repository activity and delivers 
       ["owner", { area: "UI", person: "Ana" }],
       ["decide", { text: "Use the existing War Room colors" }],
       ["room_update", { action: "note", message: "Preview ready" }],
+      ["room_context", { query: "colors" }],
       ["room_brief", {}],
     ],
     { client: "Claude Code", env },
   );
   const state = JSON.parse(result.results.at(-1)!.result.content[0]!.text) as import("./host.ts").TestResult;
   assert.equal(state.feed.find((e) => e.type === "owner")?.person, "Ana");
+  const match = result.results.at(-2)?.result.content[0]?.text ?? "";
+  assert.match(match, /Use the existing War Room colors/);
+  assert.doesNotMatch(match, /Preview ready|credential|invite/);
   assert.match(JSON.stringify(state.feed), /Use the existing War Room colors/);
   assert.equal(state.events.at(-1)!.message, "Preview ready");
 });

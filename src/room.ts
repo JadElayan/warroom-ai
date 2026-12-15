@@ -1,3 +1,4 @@
+import { subagentNotice } from "../rooms/subagents.ts";
 import { randomBytes } from "node:crypto";
 import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -398,7 +399,7 @@ export function describe(e: RoomEvent, decisions?: Map<string, { text: string }>
 export function teammatesNow(feed: RoomEvent[], member: string, now = Date.now()) {
   const people = new Map<string, { who: string; working?: string; last: string; files: string[] }>();
   for (const e of feed) {
-    if (e.member === member || !e.member) continue;
+    if (e.member === member || !e.member || subagentNotice(e)) continue;
     const key = who(e);
     const p = people.get(key) ?? { who: key, last: e.ts, files: [] };
     if (e.ts > p.last) p.last = e.ts;
@@ -442,7 +443,7 @@ export function unseen(root: string, limit = 15): { lines: string[]; latest: num
   if (!room) return { lines: [], latest: 0 };
   const decisions = new Map(readEvents(root).flatMap((e) => (e.type === "decision" ? [[e.id, e] as const] : [])));
   const events = readFeed(root).filter(
-    (e) => (e.seq ?? 0) > room.seen && e.member !== room.member && e.type !== "check",
+    (e) => (e.seq ?? 0) > room.seen && e.member !== room.member && e.type !== "check" && !subagentNotice(e),
   );
   const latest = Math.max(room.seen, ...readFeed(root).map((e) => e.seq ?? 0));
   // Collapse a run of edit pings from the same person into one line.
