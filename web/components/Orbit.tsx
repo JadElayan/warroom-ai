@@ -49,7 +49,7 @@ function Label({ seat, now, className = "" }: { seat: OrbitSeat; now: number; cl
 }
 
 /** Everyone's agents around the War Room mark: solid while connected, dashed when away, red on hold. */
-export function Orbit({ seats, alert, now }: { seats: OrbitSeat[]; alert: boolean; now: number }) {
+export function Orbit({ seats, now }: { seats: OrbitSeat[]; now: number }) {
   const placed = seats.map((seat, i) => {
     const deg = angle(i, seats.length);
     // At the top the line to the center runs under the node, so its label goes to the side.
@@ -93,7 +93,7 @@ export function Orbit({ seats, alert, now }: { seats: OrbitSeat[]; alert: boolea
           className="absolute flex -translate-1/2 items-center justify-center rounded-full bg-bg p-2"
           style={{ left: `${(CX / W) * 100}%`, top: `${(CY / H) * 100}%` }}
         >
-          <Mark className="size-12 text-fg sm:size-16" alert={alert} />
+          <Mark className="size-12 text-fg sm:size-16" />
         </div>
         <ul>
           {placed.map(({ seat, side, x, y }, i) => {
