@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { after, before, test } from "node:test";
 import { replay } from "../src/events.ts";
@@ -8,7 +8,7 @@ import * as room from "../src/room.ts";
 import { normalizeCode } from "../src/supabase.ts";
 import * as tools from "../src/tools.ts";
 import { startFakeSupabase, type FakeSupabase } from "./fake-supabase.ts";
-import { hook, runHook, teammate } from "./helpers.ts";
+import { git, hook, runHook, teammate } from "./helpers.ts";
 
 let supabase: FakeSupabase;
 
@@ -164,6 +164,31 @@ test(
     assert.equal(room.readRoom(ben), null);
     assert.equal(await runHook(ben, "UserPromptSubmit", { prompt: "anything at all here" }), "");
     assert.ok(supabase.rooms.get(code)!.events.some((e) => e.event.kind === "leave"));
+  },
+);
+
+test(
+  "a commit made by the agent is shared once, with its files",
+  { skip: !existsSync(hook) && "run npm run build first" },
+  async () => {
+    const ana = teammate("Ana");
+    await tools.createRoom(ana, "Commits");
+    writeFileSync(join(ana, "card.tsx"), "export {};\n");
+    git(ana, "add", "card.tsx");
+    git(ana, "commit", "-q", "-m", "Add RSVP count, token=abc123secret");
+    const commits = () => room.readEvents(ana).filter((e) => e.type === "activity" && e.kind === "commit");
+
+    await runHook(ana, "PostToolUse", { tool_input: { command: "npm test" } });
+    assert.equal(commits().length, 0, "not a commit command");
+    await runHook(ana, "PostToolUse", { tool_input: { command: 'git add -A && git commit -m "Add RSVP count"' } });
+    await runHook(ana, "PostToolUse", { tool_input: { command: "git commit --amend --no-edit" } });
+    const [commit, ...rest] = commits();
+    assert.equal(rest.length, 0, "the same commit is shared once");
+    assert.ok(commit?.type === "activity");
+    assert.equal(commit.commit, git(ana, "rev-parse", "--short", "HEAD"));
+    assert.deepEqual(commit.files, ["card.tsx"]);
+    assert.match(commit.text ?? "", /^Add RSVP count/);
+    assert.doesNotMatch(commit.text ?? "", /abc123secret/);
   },
 );
 

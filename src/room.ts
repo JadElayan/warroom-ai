@@ -209,7 +209,7 @@ export function append<B extends EventBody>(root: string, body: B, now = new Dat
 export function activity(
   root: string,
   kind: ActivityKind,
-  body: { text?: string; files?: string[] } = {},
+  body: { text?: string; files?: string[]; commit?: string } = {},
 ): ActivityEvent | null {
   if (!readRoom(root)) return null;
   return append(root, {
@@ -217,6 +217,7 @@ export function activity(
     kind,
     ...(body.text ? { text: scrub(body.text) } : {}),
     ...(body.files?.length ? { files: body.files.slice(0, 10) } : {}),
+    ...(body.commit ? { commit: body.commit } : {}),
   });
 }
 

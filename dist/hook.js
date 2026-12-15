@@ -121,6 +121,13 @@ function repoRoot(cwd = process.cwd()) {
   if (explicit) return explicit;
   return git(cwd, ["rev-parse", "--show-toplevel"]) || cwd;
 }
+function lastCommit(root) {
+  const out = git(root, ["log", "-1", "--format=%h%x1f%s%x1f%ct", "--name-only"]);
+  const [head, ...files] = (out ?? "").split("\n");
+  const [sha, subject, time] = (head ?? "").split("");
+  if (!sha || subject === void 0 || !time) return null;
+  return { sha, subject, files: files.filter(Boolean), at: Number(time) * 1e3 };
+}
 var agentName = () => process.env.WARROOM_AGENT?.trim() || void 0;
 function author(root) {
   const name = git(root, ["config", "user.name"]);
@@ -346,7 +353,8 @@ function activity(root, kind, body = {}) {
     type: "activity",
     kind,
     ...body.text ? { text: scrub(body.text) } : {},
-    ...body.files?.length ? { files: body.files.slice(0, 10) } : {}
+    ...body.files?.length ? { files: body.files.slice(0, 10) } : {},
+    ...body.commit ? { commit: body.commit } : {}
   });
 }
 async function flush(root, c) {
@@ -488,6 +496,8 @@ function describe(e, decisions) {
           return `${by} ${e.text ?? "joined the room"}`;
         case "leave":
           return `${by} left the room`;
+        case "commit":
+          return `${by} committed ${e.commit ?? ""}: ${e.text ?? ""}`;
       }
       break;
     case "decision":
@@ -592,6 +602,12 @@ function emit(event2, context) {
     JSON.stringify({ hookSpecificOutput: { hookEventName: event2, additionalContext: context.slice(0, 9e3) } })
   );
 }
+function shareCommit(root, c, command, now = Date.now()) {
+  if (!c.share.files || !command || !/\bgit\b[^|;&]*\bcommit\b/.test(command)) return;
+  const head = lastCommit(root);
+  if (!head || now - head.at > 2 * 6e4 || !once(root, `commit:${head.sha}`, 24 * 36e5)) return;
+  activity(root, "commit", { text: gist(head.subject, 120), files: head.files, commit: head.sha });
+}
 var within = (ms, p, fallback) => Promise.race([
   p,
   new Promise(
@@ -656,6 +672,7 @@ async function run(event2, input) {
     const file = path2 ? projectPath(root, path2) : void 0;
     if (file && c.share.files && once(root, `edit:${file}`, 9e4))
       activity(root, "edit", { files: [file] });
+    shareCommit(root, c, input.tool_input?.command);
     if (once(root, "sync:tool", 15e3)) await syncWithin(root, 2e3);
     const events = readEvents(root);
     const now = urgent(events, c.member, delivered(root));

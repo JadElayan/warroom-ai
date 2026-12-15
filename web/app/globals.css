@@ -79,6 +79,14 @@
     stroke-dashoffset: 1;
   }
 }
+/* A Workflow step below the fold holds its drawing until it scrolls into view. */
+@utility wait-in-view {
+  & *,
+  & {
+    animation-play-state: paused;
+  }
+}
+
 @utility animate-draw-y {
   transform-origin: top;
   /* Linear, so the halves of the line above and below each step join into one steady stroke. */

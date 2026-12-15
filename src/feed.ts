@@ -26,6 +26,8 @@ export function describe(e: Stored, decisions?: ReadonlyMap<string, DecisionEven
           return `${by} ${e.text ?? "joined the room"}`;
         case "leave":
           return `${by} left the room`;
+        case "commit":
+          return `${by} committed ${e.commit ?? ""}: ${e.text ?? ""}`;
       }
       break;
     case "decision":
@@ -149,7 +151,9 @@ export function sharingSummary(share: { prompts: boolean; replies: boolean; file
   const on = [
     "a one-line status when your agent sets one",
     share.prompts ? "a short gist of each prompt you send (first sentence or two, code and secrets stripped)" : null,
-    share.files ? "the names of files your agent edits (paths only, never contents)" : null,
+    share.files
+      ? "the names of files your agent edits, and the hash and subject of each commit it makes (never contents)"
+      : null,
     share.replies ? "a one-line gist of what your agent finished" : null,
     "every decision, owner, blocker, task, goal and conflict",
   ].filter(Boolean);

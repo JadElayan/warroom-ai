@@ -72,8 +72,15 @@ export type MessageEvent = Base & {
   files?: string[];
 };
 
-export type ActivityKind = "join" | "leave" | "status" | "prompt" | "edit" | "done";
-export type ActivityEvent = Base & { type: "activity"; kind: ActivityKind; text?: string; files?: string[] };
+export type ActivityKind = "join" | "leave" | "status" | "prompt" | "edit" | "done" | "commit";
+/** commit: the short hash, on a "commit" line (text is then the commit's subject). */
+export type ActivityEvent = Base & {
+  type: "activity";
+  kind: ActivityKind;
+  text?: string;
+  files?: string[];
+  commit?: string;
+};
 
 export type RoomEvent =
   | DecisionEvent
