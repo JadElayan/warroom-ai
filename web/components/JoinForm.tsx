@@ -12,7 +12,7 @@ export function JoinForm() {
   };
   return (
     <form action={open} className="flex max-w-xl flex-wrap items-end gap-3">
-      <label className="flex min-w-0 flex-1 flex-col gap-2 text-sm text-muted">
+      <label className="flex min-w-[11rem] flex-1 flex-col gap-2 text-sm text-muted">
         Room code
         <input
           value={code}

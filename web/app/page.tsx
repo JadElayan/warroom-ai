@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { InstallBox } from "../components/CopyLine";
-import { JoinForm } from "../components/JoinForm";
+import { HowItWorks, StepStrip } from "../components/HowItWorks";
 
 const REPO = "https://github.com/JadElayan/warroom-ai";
 const GUIDE = `${REPO}/blob/main/docs/HOW-IT-WORKS.md`;
@@ -9,16 +9,6 @@ const CLAUDE_INSTALL = [
   { prefix: "1", text: "/plugin marketplace add JadElayan/warroom-ai" },
   { prefix: "2", text: "/plugin install warroom@warroom-ai" },
 ];
-
-const STEPS = [
-  ["Everyone installs it once", "One command in Claude Code or Codex. No account, no server, no API key."],
-  ["One person creates a room", "/warroom:create gives a 6-character code. Teammates type /warroom:join K7Q2XM."],
-  [
-    "Agents share as they work",
-    "What each agent is on, which files it edits, and every decision reach everyone, live.",
-  ],
-  ["Clashes get stopped", "A choice that contradicts an earlier one is flagged before any file changes."],
-] as const;
 
 const COMMANDS = [
   ["/warroom:create", "Create a room and get the code your team joins with"],
@@ -85,14 +75,15 @@ export default function Home() {
           <a href="#how" className="hover:text-fg max-sm:hidden">
             How it works
           </a>
-          <a href="#open" className="hover:text-fg max-sm:hidden">
-            Open a room
+          <a href="#watch" className="hover:text-fg max-sm:hidden">
+            Watch a room
           </a>
           <a href={REPO} className={btn}>
             GitHub
           </a>
         </nav>
       </header>
+      <StepStrip />
 
       <main>
         <div className="mx-auto grid max-w-6xl items-center gap-16 px-6 pt-16 pb-24 lg:grid-cols-[1.15fr_.85fr]">
@@ -115,8 +106,8 @@ export default function Home() {
               <a className={primary} href={REPO}>
                 View on GitHub
               </a>
-              <a className={btn} href={GUIDE}>
-                Read the 2-minute guide
+              <a className={btn} href="#how">
+                See the 3 steps
               </a>
             </div>
           </div>
@@ -134,6 +125,8 @@ export default function Home() {
             />
           </div>
         </div>
+
+        <HowItWorks />
 
         <Section>
           <div className="grid items-center gap-14 lg:grid-cols-2">
@@ -167,21 +160,6 @@ export default function Home() {
               />
             </div>
           </div>
-        </Section>
-
-        <Section id="how">
-          <Eyebrow>How it works</Eyebrow>
-          <h2 className={h2}>One code. Every agent in the room.</h2>
-          <p className={sub}>No new app to live in. You keep talking to your agent the way you already do.</p>
-          <ol className="mt-12 grid gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
-            {STEPS.map(([title, body], i) => (
-              <li key={title} className="bg-bg px-6 pt-7 pb-8">
-                <span className="font-mono text-xs text-muted">{String(i + 1).padStart(2, "0")}</span>
-                <h3 className="mt-4 mb-2.5 font-head text-xl font-bold">{title}</h3>
-                <p className="text-[15px] text-muted">{body}</p>
-              </li>
-            ))}
-          </ol>
         </Section>
 
         <Section>
@@ -232,20 +210,6 @@ export default function Home() {
                 <code className="font-mono text-xs text-fg">$war-room join K7Q2XM</code>.
               </p>
             </div>
-          </div>
-        </Section>
-
-        <Section id="open">
-          <div className="grid items-center gap-14 lg:grid-cols-2">
-            <div>
-              <Eyebrow>The room, on a screen</Eyebrow>
-              <h2 className={h2}>Watch your team at the table.</h2>
-              <p className={sub}>
-                Every member and their agent at one table: what each is working on, the plan, every decision, and
-                conflicts in red. Put it on a projector during the hackathon.
-              </p>
-            </div>
-            <JoinForm />
           </div>
         </Section>
 
