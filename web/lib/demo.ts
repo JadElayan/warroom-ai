@@ -1,113 +1,111 @@
-// A made-up team for the demo room at /demo: enough events to fill the Workflow tab, and a few more
-// that arrive while you watch. Times are relative to when the page opens.
+// A made-up room for /demo, so anyone can see the Workflow without a room of their own. Times are relative
+// to `now`, so the people on it always look live.
 import type { Stored } from "../../src/events.ts";
 import type { RoomInfo } from "../../src/supabase.ts";
+import { VIEWER_AGENT } from "./seats";
 
-type Agent = "Claude Code" | "Codex" | "Gemini CLI";
-const TEAM: [id: string, name: string, agent: Agent][] = [
-  ["m-maya", "Maya", "Claude Code"],
-  ["m-leo", "Leo", "Codex"],
-  ["m-priya", "Priya", "Gemini CLI"],
-  ["m-sam", "Sam", "Codex"],
-  ["m-you", "You", "Claude Code"],
-];
+type Person = { id: string; name: string; agent: string };
+const ANA: Person = { id: "demo-ana", name: "Ana", agent: "Claude" };
+const BEN: Person = { id: "demo-ben", name: "Ben", agent: "Codex" };
+const CARA: Person = { id: "demo-cara", name: "Cara", agent: "Claude" };
+const DEV: Person = { id: "demo-dev", name: "Dev", agent: VIEWER_AGENT };
 
-type Body = {
-  [K in Stored["type"]]: Omit<Extract<Stored, { type: K }>, "author" | "agent" | "member" | "ts">;
-}[Stored["type"]];
-type Line = [member: string, minutesAgo: number, body: Body];
-
-const TASKS: Line[] = [
-  ["m-maya", 180, { id: "g-1", type: "goal", text: "Campus events app, demo-ready by Friday 5 PM" }],
-  ["m-maya", 170, { id: "t-1", type: "task", title: "Store events and RSVPs", assignee: "Maya" }],
-  ["m-maya", 169, { id: "t-2", type: "task", title: "Load upcoming events", assignee: "Leo", after: "t-1" }],
-  ["m-maya", 168, { id: "t-3", type: "task", title: "Calmer visual style", assignee: "Priya" }],
-  ["m-maya", 167, { id: "t-4", type: "task", title: "RSVP count on cards", assignee: "Sam", after: "t-2" }],
-  ["m-maya", 166, { id: "t-5", type: "task", title: "Bigger cards with photos", assignee: "You" }],
-  ["m-maya", 165, { id: "t-6", type: "task", title: "RSVP button", assignee: "Leo", after: "t-5" }],
-];
-
-const act = (id: string, kind: "prompt" | "edit" | "commit" | "status" | "leave", extra = {}) =>
-  ({ id, type: "activity", kind, ...extra }) as Body;
-const status = (id: string, task_id: string, s: "active" | "done", proof?: string) =>
-  ({ id, type: "task_status", task_id, status: s, ...(proof ? { proof } : {}) }) as Body;
-
-const HISTORY: Line[] = [
-  ["m-maya", 150, status("p-1", "t-1", "active")],
-  ["m-maya", 149, act("a-1", "prompt", { text: "Add a place to store events so people can RSVP." })],
-  ["m-maya", 140, act("a-2", "edit", { files: ["db/schema.sql"] })],
-  ["m-maya", 130, act("a-3", "prompt", { text: "Add an index on the event date too." })],
-  [
-    "m-maya",
-    121,
-    act("a-4", "commit", { commit: "9f2c1ab", text: "Add events and rsvps tables", files: ["db/schema.sql"] }),
-  ],
-  ["m-maya", 120, status("p-2", "t-1", "done")],
-  ["m-leo", 110, status("p-3", "t-2", "active")],
-  ["m-leo", 109, act("a-5", "prompt", { text: "Let the app load upcoming events." })],
-  [
-    "m-leo",
-    96,
-    act("a-6", "commit", { commit: "41be07d", text: "New endpoint, sorted by date", files: ["api/events.ts"] }),
-  ],
-  ["m-leo", 95, status("p-4", "t-2", "done")],
-  ["m-priya", 100, status("p-5", "t-3", "active")],
-  ["m-priya", 99, act("a-7", "prompt", { text: "Make the whole site feel calmer." })],
-  [
-    "m-priya",
-    81,
-    act("a-8", "commit", { commit: "c03d9e2", text: "New spacing and color tokens", files: ["styles/tokens.css"] }),
-  ],
-  ["m-priya", 80, status("p-6", "t-3", "done")],
-  ["m-sam", 30, status("p-7", "t-4", "active")],
-  ["m-sam", 29, act("a-9", "prompt", { text: "Show how many people are going on each card." })],
-  ["m-you", 25, status("p-8", "t-5", "active")],
-  ["m-you", 24, act("a-10", "prompt", { text: "Make the event cards bigger with a photo on top." })],
-  ["m-priya", 12, act("a-11", "leave")],
-  ["m-sam", 5, act("a-12", "status", { text: "Adding an RSVP count to the event card" })],
-  ["m-sam", 4, act("a-13", "edit", { files: ["ui/EventCard.tsx"] })],
-  ["m-you", 3, act("a-14", "edit", { files: ["ui/EventCard.tsx", "ui/Photo.tsx"] })],
-  ["m-maya", 2, act("a-15", "status", { text: "Writing seed data" })],
-  ["m-leo", 1, act("a-16", "status", { text: "Ready for the next task" })],
-];
-
-/** What happens while you watch: seconds after the page opens, and the events that arrive then. */
-const LIVE: [seconds: number, lines: Line[]][] = [
-  [6, [["m-you", 0, act("a-17", "prompt", { text: "Use a 16:9 crop and lazy-load the photo." })]]],
-  [
-    10,
-    [
-      [
-        "m-sam",
-        0,
-        act("a-18", "commit", {
-          commit: "7d1f3a0",
-          text: "Add RSVP count to the event card",
-          files: ["ui/EventCard.tsx"],
-        }),
-      ],
-      ["m-sam", 0, status("p-9", "t-4", "done")],
-    ],
-  ],
-  [14, [["m-maya", 0, act("a-19", "prompt", { text: "Seed 20 sample events for the demo." })]]],
-];
-
-const stamp = (now: number, [member, minutesAgo, body]: Line): Stored => {
-  const [, name, agent] = TEAM.find(([id]) => id === member) ?? ["", "Someone", "Claude Code"];
-  return { ...body, author: name, agent, member, ts: new Date(now - minutesAgo * 60_000).toISOString() };
-};
-
-export function demoRoom(now: number): { room: RoomInfo; events: Stored[]; live: [number, Stored[]][] } {
-  const created = new Date(now - 200 * 60_000).toISOString();
+export function demoRoom(now: number): { room: RoomInfo; events: Stored[] } {
+  const at = (minAgo: number) => new Date(now - minAgo * 60_000).toISOString();
+  let n = 0;
+  const by = (p: Person, minAgo: number) => ({
+    id: `demo-${++n}`,
+    author: p.name,
+    agent: p.agent,
+    member: p.id,
+    ts: at(minAgo),
+  });
+  const events: Stored[] = [
+    { ...by(ANA, 95), type: "goal", text: "Ship sign-up with email login by Friday" },
+    {
+      ...by(ANA, 94),
+      id: "t-schema",
+      type: "task",
+      title: "Add the users table",
+      assignee: "Ana",
+      acceptance: "Migration runs on a fresh database",
+    },
+    {
+      ...by(ANA, 93),
+      id: "t-api",
+      type: "task",
+      title: "Sign-up API with email codes",
+      assignee: "Ben",
+      after: "t-schema",
+      acceptance: "POST /signup sends a code",
+    },
+    {
+      ...by(ANA, 93),
+      id: "t-form",
+      type: "task",
+      title: "Sign-up form",
+      assignee: "Cara",
+      acceptance: "Form validates email on blur",
+    },
+    {
+      ...by(ANA, 92),
+      id: "t-wire",
+      type: "task",
+      title: "Wire the form to the API",
+      assignee: "Cara",
+      after: "t-api",
+      acceptance: "A new account can sign in end to end",
+    },
+    {
+      ...by(ANA, 92),
+      id: "t-mail",
+      type: "task",
+      title: "Welcome email",
+      assignee: "Ben",
+      after: "t-api",
+      acceptance: "Sent once per new account",
+    },
+    { ...by(ANA, 70), type: "task_status", task_id: "t-schema", status: "active" },
+    {
+      ...by(ANA, 48),
+      type: "task_status",
+      task_id: "t-schema",
+      status: "done",
+      proof: "users table with unique email, migration tested",
+    },
+    { ...by(BEN, 40), type: "task_status", task_id: "t-api", status: "active" },
+    { ...by(CARA, 30), type: "task_status", task_id: "t-form", status: "active" },
+    { ...by(BEN, 6), type: "activity", kind: "status", text: "Sending one-time codes through Resend" },
+    { ...by(BEN, 4), type: "activity", kind: "edit", files: ["api/signup.ts", "lib/codes.ts"] },
+    {
+      ...by(CARA, 5),
+      type: "activity",
+      kind: "prompt",
+      text: "Make the sign-up form check the email as soon as you leave the field",
+    },
+    { ...by(CARA, 3), type: "activity", kind: "edit", files: ["app/signup/Form.tsx"] },
+    { ...by(ANA, 8), type: "activity", kind: "status", text: "Reviewing Ben's API" },
+    { ...by(DEV, 12), type: "activity", kind: "join", text: "is watching the room" },
+  ];
+  const member = (p: Person, role: "host" | "member", minAgo: number) => ({
+    id: p.id,
+    name: p.name,
+    role,
+    joined_at: at(minAgo),
+  });
   return {
     room: {
-      code: "DEMO00",
-      name: "Campus events (demo)",
-      created_at: created,
-      last_active: created,
-      members: TEAM.map(([id, name], i) => ({ id, name, role: i === 0 ? "host" : "member", joined_at: created })),
+      code: "DEMO22",
+      name: "Sign-up sprint (demo)",
+      created_at: at(100),
+      last_active: at(3),
+      members: [
+        member(ANA, "host", 100),
+        member(BEN, "member", 99),
+        member(CARA, "member", 98),
+        member(DEV, "member", 20),
+      ],
     },
-    events: [...TASKS, ...HISTORY].map((l) => stamp(now, l)).sort((a, b) => a.ts.localeCompare(b.ts)),
-    live: LIVE.map(([s, lines]) => [s * 1000, lines.map((l) => stamp(now + s * 1000, l))]),
+    events,
   };
 }

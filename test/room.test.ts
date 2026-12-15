@@ -53,6 +53,19 @@ test("joining a code that doesn't exist says so", async () => {
   assert.match(await tools.joinRoom(teammate("Ben"), "ZZZZZZ"), /No room ZZZZZZ/);
 });
 
+test("joining with a name uses it instead of the git name", async () => {
+  const code = codeOf(await tools.createRoom(teammate("Ana"), "Named"));
+  const carl = teammate("Carl");
+  assert.match(await tools.joinRoom(carl, code, "  Sam  "), /Joined War Room/);
+  const stored = supabase.rooms.get(code);
+  assert.ok(stored);
+  assert.deepEqual(
+    stored.members.map((m) => m.name),
+    ["Ana", "Sam"],
+  );
+  assert.ok(stored.events.some((e) => e.event.author === "Sam" && e.event.kind === "join"));
+});
+
 test(
   "two teammates share one room: state, live activity and hooks",
   { skip: !existsSync(hook) && "run npm run build first" },

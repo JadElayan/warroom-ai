@@ -1,44 +1,11 @@
 "use client";
-import { createContext, useContext, useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { endTimes, stepTimes } from "../lib/motion";
 import type { Step, WorkItem, WorkStatus } from "../lib/workflow";
 
-/** When the page started drawing itself (performance.now()), so a step knows its place in that sequence. */
-export const DrawStart = createContext(0);
-
-/**
- * Draws an element when it scrolls into view, so scrolling down plays the line on to each step instead
- * of it having finished out of sight. `at` is the element's place in the opening sequence (ms after the
- * page started drawing); seen later than that, it draws at once. Until seen, its animations wait.
- */
-function useDraw<T extends Element>(at: number) {
-  const t0 = useContext(DrawStart);
-  const ref = useRef<T>(null);
-  const [delay, setDelay] = useState<number | null>(null);
-  useEffect(() => {
-    const el = ref.current;
-    const show = () => {
-      setDelay(Math.max(0, Math.round(at - (performance.now() - t0))));
-    };
-    if (!el || typeof IntersectionObserver === "undefined") {
-      show();
-      return;
-    }
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (!entries.some((e) => e.isIntersecting)) return;
-        show();
-        io.disconnect();
-      },
-      { rootMargin: "0px 0px -12% 0px" },
-    );
-    io.observe(el);
-    return () => {
-      io.disconnect();
-    };
-  }, [at, t0]);
-  const style = { "--d": `${delay ?? 0}ms` } as CSSProperties;
-  return { ref, style, wait: delay === null ? "wf-wait" : "" };
-}
+/** Start an animation after `ms`, lasting `dur` where it takes one (see animate-* in globals.css). */
+const after = (ms: number | undefined, dur?: number): CSSProperties | undefined =>
+  ms === undefined ? undefined : ({ "--d": `${ms}ms`, ...(dur ? { "--dur": `${dur}ms` } : {}) } as CSSProperties);
 
 const time = (ts: string) => new Date(ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 
@@ -95,17 +62,14 @@ function History({ item }: { item: WorkItem }) {
   );
 }
 
-function Bubble({ item, side, row, drawn }: { item: WorkItem; side: "l" | "r"; row: CSSProperties; drawn: boolean }) {
+function Bubble({ item, side, delay }: { item: WorkItem; side: "left" | "right"; delay?: number }) {
   const [open, setOpen] = useState(false);
-  // Work that arrives in a step already drawn appears at once, not after the step's opening delay.
-  const [late] = useState(drawn);
-  const style = late ? ({ "--d": "-560ms" } as CSSProperties) : row;
-  const more = item.prompts.length + item.commits.length;
+  const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
   return (
     <article
       aria-label={`Step ${item.step}: ${item.member}, ${statusWord(item)}`}
-      style={style}
-      className={`wf-bubble-${side} flex gap-3.5 rounded-[28px] border bg-panel p-5 sm:gap-4 sm:p-6 ${BORDER[item.status]}`}
+      style={after(delay)}
+      className={`flex gap-3.5 rounded-[28px] border bg-panel p-5 sm:gap-4 sm:p-6 ${BORDER[item.status]} ${side === "left" ? "max-sm:animate-slide-r sm:animate-slide-l" : "animate-slide-r"}`}
     >
       <span
         aria-hidden
@@ -137,7 +101,7 @@ function Bubble({ item, side, row, drawn }: { item: WorkItem; side: "l" | "r"; r
             {item.files.length > 3 && ` +${item.files.length - 3}`}
           </p>
         )}
-        {more > 0 && (
+        {item.prompts.length + item.commits.length > 0 && (
           <button
             type="button"
             aria-expanded={open}
@@ -146,8 +110,8 @@ function Bubble({ item, side, row, drawn }: { item: WorkItem; side: "l" | "r"; r
             }}
             className="mt-2.5 cursor-pointer rounded-full border border-line px-3 py-1 text-xs text-muted hover:border-line-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg"
           >
-            {open ? "Hide" : "Show"} {item.prompts.length} prompt{item.prompts.length === 1 ? "" : "s"}
-            {item.commits.length > 0 && `, ${item.commits.length} commit${item.commits.length === 1 ? "" : "s"}`}
+            {open ? "Hide" : "Show"} {plural(item.prompts.length, "prompt")}
+            {item.commits.length > 0 && `, ${plural(item.commits.length, "commit")}`}
           </button>
         )}
         {open && <History item={item} />}
@@ -159,7 +123,7 @@ function Bubble({ item, side, row, drawn }: { item: WorkItem; side: "l" | "r"; r
 const started = (s: Step | undefined) => Boolean(s?.items.some((i) => i.status === "merged" || i.status === "working"));
 const segment = (solid: boolean) => `w-0 border-l-[1.5px] ${solid ? "border-fg" : "border-dashed border-dim"}`;
 
-function StepNode({ step, style }: { step: Step; style: CSSProperties }) {
+function StepNode({ step, delay }: { step: Step; delay?: number }) {
   const status = step.items.some((i) => i.status === "hold")
     ? "hold"
     : step.items.some((i) => i.status === "working")
@@ -175,8 +139,8 @@ function StepNode({ step, style }: { step: Step; style: CSSProperties }) {
   }[status];
   return (
     <span
-      style={style}
-      className={`wf-node z-10 flex size-9 flex-none items-center justify-center rounded-full border-[1.5px] font-head text-sm font-bold ${look}`}
+      style={after(delay)}
+      className={`animate-pop z-10 flex size-9 flex-none items-center justify-center rounded-full border-[1.5px] font-head text-sm font-bold ${look}`}
     >
       {step.step}
     </span>
@@ -184,56 +148,124 @@ function StepNode({ step, style }: { step: Step; style: CSSProperties }) {
 }
 
 /**
- * One step: its number on the line, and its work branching off to the sides. On phones the line runs
- * down the left edge and every bubble sits to its right.
+ * Holds a step's drawing until it scrolls into view, so scrolling down plays the line on to each step
+ * instead of it having finished out of sight. Returns how far to pull the step's opening times forward
+ * (ms), so a step seen late starts drawing at once, or null while it is out of view.
  */
-function StepRow({ step, next, start }: { step: Step; next?: Step; start: number }) {
-  const { ref, style, wait } = useDraw<HTMLLIElement>(start);
+function useSeen<T extends Element>(start: number) {
+  const ref = useRef<T>(null);
+  const [shift, setShift] = useState<number | null>(null);
+  useEffect(() => {
+    const el = ref.current;
+    const mounted = performance.now();
+    const show = () => {
+      setShift(Math.min(start, performance.now() - mounted));
+    };
+    if (!el || typeof IntersectionObserver === "undefined") {
+      show();
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        show();
+        io.disconnect();
+      },
+      { rootMargin: "0px 0px -10% 0px" },
+    );
+    io.observe(el);
+    return () => {
+      io.disconnect();
+    };
+  }, [start]);
+  return { ref, shift };
+}
+
+/**
+ * One step: its number on the line, and its work branching off to the sides. On phones the line runs
+ * down the left edge and every bubble sits to its right. `at` times the opening animation; without it
+ * (after the opening) new work just slides in.
+ */
+function StepRow({ step, next, at: opening }: { step: Step; next?: Step; at?: ReturnType<typeof stepTimes> }) {
+  // The times it mounted with: a step still out of view when the opening ends keeps its order.
+  const [planned] = useState(opening);
+  const { ref, shift } = useSeen<HTMLLIElement>(planned?.top ?? 0);
+  const at = planned && {
+    ...planned,
+    top: planned.top - (shift ?? 0),
+    node: planned.node - (shift ?? 0),
+    arms: planned.arms - (shift ?? 0),
+    work: planned.work - (shift ?? 0),
+    bottom: planned.bottom - (shift ?? 0),
+  };
   const left = step.items.filter((_, i) => (step.step % 2 === 1 ? i % 2 === 0 : i % 2 === 1));
   const right = step.items.filter((i) => !left.includes(i));
-  const stub = "absolute top-1/2 h-0 border-t-[1.5px] border-line-2";
+  const arm = "absolute top-1/2 h-0 border-t-[1.5px] border-line-2";
+  const work = (i: number) => (at ? at.work + i * 90 : undefined);
   return (
     <li
       ref={ref}
-      className={`grid grid-cols-[40px_minmax(0,1fr)] sm:grid-cols-[minmax(0,1fr)_80px_minmax(0,1fr)] ${wait}`}
+      className={`grid grid-cols-[40px_minmax(0,1fr)] sm:grid-cols-[minmax(0,1fr)_80px_minmax(0,1fr)] ${shift === null ? "wait-in-view" : ""}`}
     >
       <h3 className="sr-only">Step {step.step}</h3>
       <div className="col-start-1 row-span-2 row-start-1 flex flex-col items-center sm:col-start-2 sm:row-span-1">
-        <span style={style} className={`wf-seg-in h-7 flex-none sm:h-auto sm:flex-1 ${segment(started(step))}`} />
+        <span
+          style={after(at?.top, at && at.period / 2)}
+          className={`animate-draw-y h-7 flex-none sm:h-auto sm:flex-1 ${segment(started(step))}`}
+        />
         <div className="relative flex w-full justify-center">
           {left.length > 0 && (
-            <span aria-hidden style={style} className={`wf-stub-l ${stub} right-1/2 left-0 max-sm:hidden`} />
+            <span
+              aria-hidden
+              style={after(at?.arms)}
+              className={`${arm} animate-draw-x-l right-1/2 left-0 max-sm:hidden`}
+            />
           )}
           <span
             aria-hidden
-            style={style}
-            className={`wf-stub-r ${stub} right-0 left-1/2 ${right.length ? "" : "sm:hidden"}`}
+            style={after(at?.arms)}
+            className={`${arm} animate-draw-x-r right-0 left-1/2 ${right.length ? "" : "sm:hidden"}`}
           />
-          <StepNode step={step} style={style} />
+          <StepNode step={step} delay={at?.node} />
         </div>
-        <span style={style} className={`wf-seg-out flex-1 ${segment(started(next))}`} />
+        <span
+          style={after(at?.bottom, at && at.period / 2)}
+          className={`animate-draw-y flex-1 ${segment(started(next))}`}
+        />
       </div>
       <div className="col-start-2 row-start-1 flex flex-col justify-center gap-3 py-3 max-sm:pl-2 sm:col-start-1">
-        {left.map((item) => (
-          <Bubble key={item.id} item={item} side="l" row={style} drawn={!wait} />
+        {left.map((item, i) => (
+          <Bubble key={item.id} item={item} side="left" delay={work(i)} />
         ))}
       </div>
       <div className="col-start-2 row-start-2 flex flex-col justify-center gap-3 py-3 max-sm:pl-2 max-sm:empty:hidden sm:col-start-3 sm:row-start-1">
-        {right.map((item) => (
-          <Bubble key={item.id} item={item} side="r" row={style} drawn={!wait} />
+        {right.map((item, i) => (
+          <Bubble key={item.id} item={item} side="right" delay={work(left.length + i)} />
         ))}
       </div>
     </li>
   );
 }
 
-/** When the line starts drawing (after the circle), and how long each step takes to draw. */
-export const LINE_START_MS = 1300;
-const STEP_MS = 520;
+/** True until the opening animation has played, so work that arrives later doesn't wait its turn. */
+function useOpening(steps: number): boolean {
+  const [opening, setOpening] = useState(true);
+  const [total] = useState(() => endTimes(steps).done);
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setOpening(false);
+    }, total);
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [total]);
+  return opening;
+}
 
 /** The work line: one line down the page, numbered steps, ending at the goal. */
 export function WorkLine({ steps, goal }: { steps: Step[]; goal?: string }) {
-  const { ref, style: end, wait } = useDraw<HTMLDivElement>(LINE_START_MS + steps.length * STEP_MS);
+  const opening = useOpening(steps.length);
+  const end = opening ? endTimes(steps.length) : undefined;
   return (
     <section aria-label="Order of work">
       {steps.length === 0 && (
@@ -243,15 +275,17 @@ export function WorkLine({ steps, goal }: { steps: Step[]; goal?: string }) {
       )}
       <ol>
         {steps.map((step, i) => (
-          <StepRow key={step.step} step={step} next={steps[i + 1]} start={LINE_START_MS + i * STEP_MS} />
+          <StepRow
+            key={step.step}
+            step={step}
+            next={steps[i + 1]}
+            at={opening ? stepTimes(i, steps.length) : undefined}
+          />
         ))}
       </ol>
-      <div
-        ref={ref}
-        className={`grid grid-cols-[40px_minmax(0,1fr)] items-center gap-x-2 sm:flex sm:flex-col sm:items-center ${wait}`}
-      >
-        <span style={end} className={`wf-seg-in h-8 justify-self-center sm:h-10 ${segment(false)}`} />
-        <div style={end} className="wf-node col-span-2 flex items-center gap-3 sm:flex-col">
+      <div className="grid grid-cols-[40px_minmax(0,1fr)] items-center gap-x-2 sm:flex sm:flex-col sm:items-center">
+        <span style={after(end?.line)} className={`animate-draw-y h-8 justify-self-center sm:h-10 ${segment(false)}`} />
+        <div style={after(end?.goal)} className="animate-pop col-span-2 flex items-center gap-3 sm:flex-col">
           <span
             aria-hidden
             className="flex size-10 flex-none items-center justify-center rounded-full border-[1.5px] border-dashed border-muted font-mono text-[10px] text-muted sm:hidden"
