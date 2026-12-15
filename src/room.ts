@@ -312,9 +312,9 @@ export async function create(root: string, name: string): Promise<RoomConfig> {
   return current(root);
 }
 
-/** Join a room by code. Late joiners get the room's whole history. */
-export async function join(root: string, code: string): Promise<RoomConfig> {
-  const m = await supabase.joinRoom(backend(), supabase.normalizeCode(code), author(root));
+/** Join a room by code, under `name` if given (else the git name). Late joiners get the room's whole history. */
+export async function join(root: string, code: string, name?: string): Promise<RoomConfig> {
+  const m = await supabase.joinRoom(backend(), supabase.normalizeCode(code), name?.trim() || author(root));
   startLocal(root, m, readRoom(root)?.share);
   activity(root, "join", { text: "joined the room" });
   await sync(root);

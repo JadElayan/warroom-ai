@@ -63,6 +63,8 @@ War Room answers with a code, like `K7Q2XM`. Send it to your team the way you'd 
 /warroom:join K7Q2XM
 ```
 
+Add your name after the code (`/warroom:join K7Q2XM Sam`) to show up under it. Or send the join link, `https://warroom-ai-flax.vercel.app/r/K7Q2XM/join`: it asks each person's name and gives them this line ready to paste. Someone with no coding agent can join there to watch.
+
 That's it. From here, War Room mostly works in the background.
 
 ## What a normal day looks like
@@ -144,7 +146,7 @@ No. Without an API key, the checks run on the AI plan each teammate already has.
 | I want to...         | Type                                                   |
 | -------------------- | ------------------------------------------------------ |
 | Start a room         | `/warroom:create <name>`                               |
-| Join a room          | `/warroom:join <CODE>`                                 |
+| Join a room          | `/warroom:join <CODE> [your name]`                     |
 | See who's doing what | `/warroom:room`                                        |
 | Set the team's goal  | `/warroom:goal "..."`                                  |
 | Record a choice      | `/warroom:decide "..."` (or just say it to your agent) |

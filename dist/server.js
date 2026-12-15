@@ -60295,8 +60295,8 @@ async function create(root, name) {
   await sync(root);
   return current(root);
 }
-async function join2(root, code) {
-  const m = await joinRoom(backend(), normalizeCode(code), author(root));
+async function join2(root, code, name) {
+  const m = await joinRoom(backend(), normalizeCode(code), name?.trim() || author(root));
   startLocal(root, m, readRoom(root)?.share);
   activity(root, "join", { text: "joined the room" });
   await sync(root);
@@ -61013,11 +61013,11 @@ async function createRoom2(root, name) {
     return `Could not create a room: ${errorText2(err)}`;
   }
 }
-async function joinRoom2(root, code) {
+async function joinRoom2(root, code, name) {
   const clean = normalizeCode(code);
   if (clean.length !== 6) return "Give the 6-character room code, such as /warroom:join K7Q2XM.";
   try {
-    const c = await join2(root, clean);
+    const c = await join2(root, clean, name);
     return [
       `Joined War Room ${c.code} ("${c.name}"). Teammates' updates now reach this agent as they happen.`,
       watchLine(c.code),
@@ -61089,7 +61089,7 @@ function inbox2(root, c, now = Date.now()) {
 }
 
 // src/server.ts
-var VERSION4 = "2.2.0";
+var VERSION4 = "2.3.0";
 var text = (t) => ({ content: [{ type: "text", text: t }] });
 async function inRoom(run) {
   const root = repoRoot();
@@ -61134,10 +61134,13 @@ function makeServer() {
   server.registerTool(
     "join",
     {
-      description: "Join a teammate's War Room by its code (such as K7Q2XM).",
-      inputSchema: object({ code: label })
+      description: "Join a teammate's War Room by its code (such as K7Q2XM). Pass name only when the user gives one (as in /warroom:join K7Q2XM Sam); otherwise the git name is used.",
+      inputSchema: object({
+        code: label,
+        name: label.max(60).optional().describe("The name to show in the room")
+      })
     },
-    ({ code }) => setup((root) => joinRoom2(root, code))
+    ({ code, name }) => setup((root) => joinRoom2(root, code, name))
   );
   server.registerTool(
     "leave",

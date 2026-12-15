@@ -8,7 +8,7 @@ import { CHANNEL_INSTRUCTIONS, startLive } from "./live.ts";
 import * as room from "./room.ts";
 import * as tools from "./tools.ts";
 
-export const VERSION = "2.2.0";
+export const VERSION = "2.3.0";
 
 type Result = { content: { type: "text"; text: string }[] };
 const text = (t: string): Result => ({ content: [{ type: "text", text: t }] });
@@ -67,10 +67,14 @@ function makeServer(): McpServer {
   server.registerTool(
     "join",
     {
-      description: "Join a teammate's War Room by its code (such as K7Q2XM).",
-      inputSchema: z.object({ code: label }),
+      description:
+        "Join a teammate's War Room by its code (such as K7Q2XM). Pass name only when the user gives one (as in /warroom:join K7Q2XM Sam); otherwise the git name is used.",
+      inputSchema: z.object({
+        code: label,
+        name: label.max(60).optional().describe("The name to show in the room"),
+      }),
     },
-    ({ code }) => setup((root) => tools.joinRoom(root, code)),
+    ({ code, name }) => setup((root) => tools.joinRoom(root, code, name)),
   );
 
   server.registerTool(

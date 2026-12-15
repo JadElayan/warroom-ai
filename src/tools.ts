@@ -244,11 +244,11 @@ export async function createRoom(root: string, name: string): Promise<string> {
   }
 }
 
-export async function joinRoom(root: string, code: string): Promise<string> {
+export async function joinRoom(root: string, code: string, name?: string): Promise<string> {
   const clean = normalizeCode(code);
   if (clean.length !== 6) return "Give the 6-character room code, such as /warroom:join K7Q2XM.";
   try {
-    const c = await room.join(root, clean);
+    const c = await room.join(root, clean, name);
     return [
       `Joined War Room ${c.code} ("${c.name}"). Teammates' updates now reach this agent as they happen.`,
       watchLine(c.code),
