@@ -40,3 +40,14 @@
     transition: none !important;
   }
 }
+
+/* New work on the line fades in (off for reduced motion, above). */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@utility animate-rise {
+  animation: rise 400ms ease-out both;
+}
