@@ -115,6 +115,11 @@ test(
       [["Login form", "todo"]],
     );
 
+    // A new session is told to put its work on the plan, under this person's name in the room.
+    const start = await runHook(ben, "SessionStart", {});
+    assert.match(start, /If no task covers it, add one with the `task` tool, assigned to "Ben"/);
+    assert.match(start, /mark it active with `task_status`/);
+
     // Nothing new: no context added.
     assert.equal(await runHook(ben, "UserPromptSubmit", { prompt: "and keep going with that please" }), "");
 

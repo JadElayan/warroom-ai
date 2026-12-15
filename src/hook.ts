@@ -10,7 +10,7 @@ import { readFileSync } from "node:fs";
 import { pendingDecisions } from "./check.ts";
 import * as feed from "./feed.ts";
 import { agentName, repoRoot } from "./git.ts";
-import { renderInbox, urgent } from "./messages.ts";
+import { renderInbox, roster, urgent } from "./messages.ts";
 import { gist, projectPath } from "./privacy.ts";
 import * as room from "./room.ts";
 
@@ -81,7 +81,9 @@ export async function run(event: string, input: Input): Promise<void> {
 
   if (event === "SessionStart") {
     await syncWithin(root, 3000);
-    const now = feed.renderNow(room.readEvents(root), c.member);
+    const events = room.readEvents(root);
+    const now = feed.renderNow(events, c.member);
+    const me = roster(events).get(c.member);
     emit(
       event,
       [
@@ -89,6 +91,7 @@ export async function run(event: string, input: Input): Promise<void> {
         "Teammates right now:",
         ...now,
         updatesBlock(root, c, "Since this person's last session:"),
+        `Before starting substantial work, check the War Room \`brief\`. If no task covers it, add one with the \`task\` tool${me ? `, assigned to "${me}" (this user's name in the room)` : ""}, and mark it active with \`task_status\`; mark it done with proof when it's finished. Skip questions and tiny edits.`,
         "When starting a substantial task, the War Room `status` tool shares a one-line summary of it with the room.",
       ]
         .filter(Boolean)
