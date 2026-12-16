@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 import "./globals.css";
 
 const description =
-  "One room code for your team's AI coding agents. Claude Code, Codex and any MCP agent share the goal, decisions, owners, blockers, tasks and a live feed, and clashing decisions are stopped before any code changes.";
+  "Connect your team’s coding agents, share decisions, spot overlapping edits and pass along deployment previews.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://warroom-ai-flax.vercel.app"),

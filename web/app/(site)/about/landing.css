@@ -1,0 +1,294 @@
+.landing {
+  --page: min(89%, 1440px);
+  background: #08090b;
+  color: #fafafa;
+}
+.landing header,
+.landing footer,
+.landing-end,
+.introduction,
+.chapter {
+  width: var(--page);
+  margin: auto;
+}
+.landing header,
+.landing footer,
+.landing nav,
+.start-links,
+.landing-end {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(18px, 3vw, 54px);
+}
+.landing header {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 2;
+  height: 98px;
+}
+.landing nav,
+.landing footer,
+.start-links {
+  font-size: 14px;
+  font-weight: 500;
+  color: #b6b8be;
+}
+.landing a:hover {
+  color: white;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.landing nav a:last-child {
+  color: #fff;
+}
+.stagecraft {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  margin-bottom: -100svh;
+  pointer-events: none;
+  overflow: hidden;
+}
+.stagecraft img {
+  position: absolute;
+  left: 74%;
+  top: 54%;
+  width: 14%;
+  transform: translate(-50%, -50%);
+}
+.stagecraft canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  background: #08090b;
+  transition: opacity 0.45s;
+}
+.stagecraft:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, #08090b 5%, #08090bf5 32%, transparent 62%),
+    linear-gradient(#08090b, transparent 20%, transparent 85%, #08090b);
+}
+.introduction,
+.chapter {
+  position: relative;
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  padding-block: 110px 55px;
+}
+.pitch,
+.chapter > div {
+  width: min(52%, 630px);
+}
+.landing h1,
+.landing h2 {
+  font-family: "Space Grotesk Variable", sans-serif;
+  letter-spacing: -0.062em;
+  font-weight: 580;
+  text-wrap: balance;
+  line-height: 1.035;
+  font-size: clamp(38px, 5.05vw, 78px);
+}
+.landing p {
+  color: #acafb6;
+  font-size: clamp(16px, 1.28vw, 19px);
+  line-height: 1.55;
+  margin-top: 21px;
+  max-width: 46ch;
+}
+.installer {
+  margin-top: 32px;
+  width: min(100%, 540px);
+}
+.installer [role="group"] {
+  display: flex;
+  gap: 24px;
+  font-size: 14px;
+  color: #a2a5ac;
+}
+.installer [role="group"] button {
+  padding: 8px 0 12px;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+}
+.installer [aria-pressed="true"],
+.installer button:hover {
+  color: white;
+}
+.installer [role="group"] button[aria-pressed="true"] {
+  border-color: #ff4d4d;
+}
+.installer > div + div {
+  background: #101114;
+  border-color: #303136;
+  border-radius: 7px;
+}
+.installer code {
+  font-size: clamp(11px, 1vw, 14px);
+  color: #edeef2;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.installer code span {
+  margin-right: 5px;
+  color: #868991;
+}
+.installer code + button {
+  padding: 0 10px;
+  font-size: 12px;
+  background: transparent;
+  color: #cbced3;
+}
+.installer p {
+  margin-top: 13px;
+  font-size: 14px;
+  max-width: 54ch;
+  min-height: 3.1em;
+}
+.start-links {
+  margin-top: 26px;
+  justify-content: flex-start;
+  gap: 26px;
+}
+.start-links span {
+  margin-left: 8px;
+}
+.start-links a:first-child {
+  padding: 13px 19px;
+  background: #fafafa;
+  color: #08090b;
+  border-radius: 7px;
+}
+.start-links a:first-child:hover {
+  text-decoration: none;
+  background: #ddd;
+}
+.chapter small,
+.example {
+  font: 13px/1.6 var(--font-mono);
+}
+.chapter small {
+  color: #ff6464;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+}
+.chapter h2 {
+  margin-top: 24px;
+  font-size: clamp(40px, 4.6vw, 70px);
+}
+.example {
+  margin: 32px 0;
+  color: #d7d9de;
+  padding-left: 18px;
+  border-left: 2px solid #666;
+}
+#prevent-conflicts .example {
+  border-color: #ff4d4d;
+}
+.landing-end,
+.landing footer {
+  position: relative;
+  border-top: 1px solid #25262a;
+  padding-block: 90px;
+}
+.landing-end h2 {
+  font-size: clamp(28px, 3.6vw, 50px);
+}
+.landing-end p a {
+  text-decoration: underline;
+}
+.landing footer {
+  padding-block: 38px;
+  flex-wrap: wrap;
+}
+@media (max-width: 799px) {
+  .landing header {
+    height: 70px;
+  }
+  .landing header img {
+    width: 106px;
+  }
+  .landing nav {
+    font-size: 12px;
+    gap: 14px;
+  }
+  .landing nav a:nth-child(2) {
+    display: none;
+  }
+  .introduction,
+  .chapter {
+    align-items: flex-start;
+    padding-block: 96px max(260px, 35svh);
+  }
+  .pitch,
+  .chapter > div {
+    width: 100%;
+    max-width: 550px;
+    margin: auto;
+  }
+  .chapter > div {
+    margin-block: auto;
+  }
+  .landing h1,
+  .chapter h2 {
+    font-size: clamp(34px, 9.9vw, 58px);
+  }
+  .landing p {
+    font-size: 15px;
+    margin-top: 14px;
+  }
+  .installer {
+    margin-top: 16px;
+  }
+  .installer p {
+    font-size: 13px;
+  }
+  .installer [role="group"] {
+    font-size: 13px;
+    gap: 18px;
+  }
+  .installer > div + div > div {
+    padding: 4px 7px 4px 10px;
+  }
+  .installer code {
+    word-break: normal;
+  }
+  .start-links {
+    font-size: 13px;
+    gap: 16px;
+    margin-top: 16px;
+    flex-wrap: wrap;
+  }
+  .start-links a:first-child {
+    padding: 12px;
+  }
+  .stagecraft img {
+    left: 50%;
+    top: 81%;
+    width: 24%;
+  }
+  .stagecraft:after {
+    background: linear-gradient(#08090b 55%, transparent 76%, transparent 94%, #08090b);
+  }
+  .pitch,
+  .chapter > div {
+    background: linear-gradient(#08090b 90%, #08090bbf);
+    box-shadow: 0 -40px 24px #08090b;
+  }
+  .landing-end {
+    display: block;
+    padding-block: 48px;
+  }
+  .landing-end > div:first-child {
+    margin-bottom: 26px;
+  }
+  .landing footer {
+    font-size: 12px;
+  }
+}

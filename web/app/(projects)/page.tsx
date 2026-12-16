@@ -1,4 +1,5 @@
 "use client";
+import { entry } from "../../lib/tour";
 import { useEffect, useState } from "react";
 import { Orbit } from "./orbit.tsx";
 import { api, Form, Modal, Copy, Details } from "./ui.tsx";
@@ -16,18 +17,22 @@ function recovery() {
 }
 export default function Page() {
   const [sessions, set] = useState<Record<string, Session>>({}),
-    [route, go] = useState("projects"),
+    [route, go] = useState(""),
     [dialog, open] = useState(""),
     [person, name] = useState(""),
     [key, reveal] = useState("");
   useEffect(() => {
     function load() {
       const hash = location.hash.slice(1) || "projects";
-      const params = new URLSearchParams(hash);
-      const code = params.get("join") || params.get("invite");
-      set(get());
-      go(code ? "projects" : hash);
-      open(code ? "Join room" : "");
+      const saved = get();
+      const target = entry(location.hash, Object.keys(saved).length > 0);
+      if (target === "guide") {
+        location.replace("/about");
+        return;
+      }
+      set(saved);
+      go(target === "join" || target === "create" ? "projects" : hash);
+      open(target === "join" ? "Join room" : target === "create" ? "New War Room" : "");
       reveal("");
       name((JSON.parse(localStorage.getItem("warroom.preferences") || "{}") as { person?: string }).person || "");
     }
@@ -37,6 +42,7 @@ export default function Page() {
       window.removeEventListener("hashchange", load);
     };
   }, []);
+  if (!route) return null;
   const remember = (list: Session[], forget?: string) => {
     const all = get();
     if (forget) Reflect.deleteProperty(all, forget);
@@ -48,7 +54,8 @@ export default function Page() {
     settings = route === "settings";
   const close = () => {
     open("");
-    if (location.hash.includes("join=") || location.hash.includes("invite=")) location.hash = "projects";
+    if (location.hash === "#create" || location.hash.includes("join=") || location.hash.includes("invite="))
+      location.hash = "projects";
   };
   const params = typeof window === "undefined" ? null : new URLSearchParams(location.hash.slice(1));
   const current = sessions[id];
