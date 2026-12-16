@@ -23,8 +23,8 @@ export default function Home() {
           <section className="introduction" id="install" data-chapter="">
             <div className="pitch">
               <h1>
-                One room.
-                <br /> All agents.
+                Cross-platform
+                <br /> AI communication
               </h1>
               <p>Keep your team’s coding agents in sync. Share decisions, catch overlapping edits and hand off work.</p>
               <Installer />

@@ -93,7 +93,7 @@
   font-weight: 580;
   text-wrap: balance;
   line-height: 1.035;
-  font-size: clamp(38px, 5.05vw, 78px);
+  font-size: clamp(36px, 4.85vw, 71px);
 }
 .landing p {
   color: #acafb6;
@@ -242,7 +242,7 @@
   }
   .landing h1,
   .chapter h2 {
-    font-size: clamp(34px, 9.9vw, 58px);
+    font-size: clamp(29px, 9.6vw, 58px);
   }
   .landing p {
     font-size: 15px;
