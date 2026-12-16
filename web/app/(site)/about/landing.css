@@ -103,8 +103,13 @@
   max-width: 46ch;
 }
 .installer {
-  margin-top: 32px;
+  margin-top: 24px;
   width: min(100%, 540px);
+}
+.landing .installer h2 {
+  font-size: 20px;
+  letter-spacing: -0.035em;
+  margin-bottom: 6px;
 }
 .installer [role="group"] {
   display: flex;

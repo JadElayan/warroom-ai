@@ -23,13 +23,10 @@ export default function Home() {
           <section className="introduction" id="install" data-chapter="">
             <div className="pitch">
               <h1>
-                One room for your
-                <br /> team’s AI agents.
+                One room.
+                <br /> All agents.
               </h1>
-              <p>
-                Share decisions, catch overlapping edits and see who can start next. Everyone keeps their own coding
-                agent.
-              </p>
+              <p>Keep your team’s coding agents in sync. Share decisions, catch overlapping edits and hand off work.</p>
               <Installer />
               <div className="start-links">
                 <a href="/#create">

@@ -4,6 +4,8 @@ One code connects a team’s coding agents to a shared project. War Room keeps t
 
 ## Try this checkout
 
+For the published version, [install War Room](https://warroom-ai-flax.vercel.app/about#install) by choosing your agent and following the commands under the headline.
+
 Use Node 22.18 or newer. Run these commands in PowerShell from the repository root.
 
 ```powershell

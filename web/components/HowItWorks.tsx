@@ -10,7 +10,8 @@ const options = [
     lines: joinCommands("claude", "", "").install,
     help: (
       <>
-        Run each line in Claude Code. Then type <code>/warroom:create</code> and share the invite.
+        Run both commands in Claude Code, one at a time. Restart Claude Code, then type <code>/warroom:create</code>{" "}
+        followed by your goal.
       </>
     ),
   },
@@ -19,7 +20,7 @@ const options = [
     lines: joinCommands("codex", "", "").install,
     help: (
       <>
-        Run in your terminal, restart Codex and type <code>$war-room create</code> with your goal.
+        Run this in your terminal. Restart Codex, then type <code>$war-room create</code> followed by your goal.
       </>
     ),
   },
@@ -28,8 +29,8 @@ const options = [
     lines: ["npx -y github:JadElayan/warroom-ai serve"],
     help: (
       <>
-        Use this as the stdio command for a server named <code>warroom</code>. Ask your agent to call{" "}
-        <code>room_connect</code> with your goal.
+        Add a stdio server named <code>warroom</code> using this command. Ask your agent to call{" "}
+        <code>room_connect</code> with your invite.
       </>
     ),
   },
@@ -40,6 +41,7 @@ export function Installer() {
   if (!choice) return null;
   return (
     <div className="installer">
+      <h2>Install War Room</h2>
       <div role="group" aria-label="Choose your agent">
         {options.map(({ name }, i) => (
           <button
@@ -70,6 +72,7 @@ export function HowItWorks() {
             <h2>{heading}</h2>
             <p>{body}</p>
             <div className="example">{example}</div>
+            {i === 0 && <a href="#install">↑ Install War Room</a>}
             {i === 4 && <a href="/demo">Explore the sample room →</a>}
           </div>
         </section>
