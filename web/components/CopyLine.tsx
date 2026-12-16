@@ -5,6 +5,10 @@ import { useState } from "react";
 function CopyLine({ prefix, text }: { prefix: string; text: string }) {
   const [label, setLabel] = useState("Copy");
   const copy = () => {
+    if (!("clipboard" in navigator)) {
+      setLabel("Select it");
+      return;
+    }
     navigator.clipboard.writeText(text).then(
       () => {
         setLabel("Copied");
@@ -26,7 +30,7 @@ function CopyLine({ prefix, text }: { prefix: string; text: string }) {
       <button
         type="button"
         onClick={copy}
-        aria-label={`Copy: ${text}`}
+        aria-label={label === "Copy" ? `Copy: ${text}` : label}
         className="h-9 flex-none cursor-pointer rounded-md border border-line bg-bg px-3.5 text-[13px] font-medium hover:border-line-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg"
       >
         {label}
