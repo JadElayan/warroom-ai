@@ -16,7 +16,7 @@ export function Workflow({
   state: State;
   members: RoomInfo["members"];
   events: readonly Stored[];
-  code: string;
+  code?: string;
   now: number;
 }) {
   const everyone = seats(members, events, now);
@@ -29,9 +29,11 @@ export function Workflow({
           {state.goal ? `${state.goal.text}. ` : ""}
           {connected} of {everyone.length} {everyone.length === 1 ? "person" : "people"} connected.
         </p>
-        <p className="mt-1 font-mono text-[11px] text-dim">
-          Join from your agent: /warroom:join {code} · Codex: $war-room join {code}
-        </p>
+        {code && (
+          <p className="mt-1 font-mono text-[11px] text-dim">
+            Join from your agent: /warroom:join {code} · Codex: $war-room join {code}
+          </p>
+        )}
       </header>
       <Orbit seats={everyone} now={now} />
       <WorkLine steps={steps(items)} goal={state.goal?.text} />

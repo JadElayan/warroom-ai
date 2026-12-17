@@ -4,6 +4,8 @@
 
 The install guide at `/about` shows commands for Claude Code, Codex and stdio MCP clients. A scroll-driven illustration follows a sample handoff from connection to preview. It uses no room data. The root page opens this guide when there is no hash and no saved project. Use `/#create` to start a room or `/#projects` to skip the guide.
 
+The shared header links to Guide (`/about#install`), Demo (`/demo`), Projects (`/#projects`) and Settings (`/#settings`). The demo runs on sample data. Choose **Create a room** to start a separate project. Room views keep Projects selected while you switch between room tools.
+
 ## One authenticated room
 
 The Projects page, active room and setup guide share the Next.js app. Web requests and local stdio agents call the same route in web/app/api/rooms. The HTTP MCP handler for separately paired clients uses the same permissions and model. The former standalone dashboards, Worker, Git synchronization, independent relay and second skill are retired. The [earlier design](design/orchestrator-and-live-agents.md) records proposals, including features that have not shipped.

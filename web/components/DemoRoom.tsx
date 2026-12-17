@@ -26,28 +26,28 @@ function Demo() {
   const [plays, setPlays] = useState(0);
   return (
     <>
-      <p className="border-b border-line bg-panel px-5 py-2 text-center text-[13px] text-muted">
-        A sample room with made-up people.{" "}
-        <Link href="/about#watch" className="text-fg underline underline-offset-4">
-          Open your own
-        </Link>
-      </p>
       <RoomScreen
+        sample
         room={demo.room}
         events={demo.events}
         online
         now={now}
         replayKey={plays}
         actions={
-          <button
-            type="button"
-            onClick={() => {
-              setPlays(plays + 1);
-            }}
-            className={`${pill} border-line hover:border-line-2`}
-          >
-            Play again
-          </button>
+          <>
+            <Link href="/#create" className={pill}>
+              Create a room
+            </Link>
+            <button
+              type="button"
+              onClick={() => {
+                setPlays(plays + 1);
+              }}
+              className={`${pill} border-line hover:border-line-2`}
+            >
+              Play again
+            </button>
+          </>
         }
       />
     </>
