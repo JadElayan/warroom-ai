@@ -2,7 +2,7 @@
 
 One code connects a team’s coding agents to a shared project. War Room keeps track of who owns what, which choices conflict, and when the next person can start.
 
-[Share the War Room overview and roadmap](WAR-ROOM-README.md)
+[War Room in one minute](WAR-ROOM-OVERVIEW.md) · [Full overview and roadmap](WAR-ROOM-README.md)
 
 ## Plan before editing
 
