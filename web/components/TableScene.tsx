@@ -60,7 +60,7 @@ export function TableScene() {
               const box = s.getBoundingClientRect();
               return box.top + box.height / 2;
             }),
-            h / 2,
+            canvas.getBoundingClientRect().top + h / 2,
           );
           request();
         };

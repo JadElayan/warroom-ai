@@ -209,42 +209,11 @@ export function Workspace({ session, update }: { session: Session; update: (titl
   };
   return (
     <>
-      <nav className="room-tabs" aria-label="Room">
-        <a href="#projects">← Projects</a>
-        {["Workflow", "Coordinator", "Team", "Decisions", "Activity", "Resources"].map((n) => (
-          <button
-            aria-current={tab === n ? "page" : undefined}
-            key={n}
-            onClick={() => {
-              select(n);
-            }}
-          >
-            {n}
-            {n === "Team" ? " · " + String(room.members.length) : ""}
-          </button>
-        ))}
-        <button
-          onClick={() => {
-            open("New order");
-          }}
-        >
-          ＋ Order
-        </button>
-        {owner && (
-          <button
-            onClick={() => {
-              open("Project settings");
-            }}
-          >
-            Edit project
-          </button>
-        )}
-      </nav>
       <div className="room-head">
         <div>
-          <h1>War Room</h1>
+          <h1>{room.name}</h1>
           <p>
-            {room.name} · {room.goal} {room.deadline && " · " + room.deadline} ·{" "}
+            {room.goal} {room.deadline && " · " + room.deadline} ·{" "}
             {room.members.filter((m) => presence(room, m, now).online).length} of {room.members.length} agents connected
           </p>
         </div>
@@ -266,6 +235,37 @@ export function Workspace({ session, update }: { session: Session; update: (titl
           </button>
         </div>
       </div>
+      <nav className="room-tabs" aria-label="Room">
+        {["Workflow", "Coordinator", "Team", "Decisions", "Activity", "Resources"].map((n) => (
+          <button
+            aria-current={tab === n ? "page" : undefined}
+            key={n}
+            onClick={() => {
+              select(n);
+            }}
+          >
+            {n}
+            {n === "Team" ? " · " + String(room.members.length) : ""}
+          </button>
+        ))}
+        <button
+          className="room-add"
+          onClick={() => {
+            open("New order");
+          }}
+        >
+          ＋ Order
+        </button>
+        {owner && (
+          <button
+            onClick={() => {
+              open("Project settings");
+            }}
+          >
+            Edit project
+          </button>
+        )}
+      </nav>
       {error && <p role="alert">Sync paused · {error}</p>}
       {tab === "Workflow" ? (
         <Workflow

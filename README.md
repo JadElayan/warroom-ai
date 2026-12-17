@@ -2,6 +2,8 @@
 
 One code connects a team’s coding agents to a shared project. War Room keeps track of who owns what, which choices conflict, and when the next person can start.
 
+Use **Guide** to install War Room, **Demo** to try a sample workflow, **Projects** to create or join a room, and **Settings** to update your name or restore projects. Inside a room, the tools sit below its name.
+
 ## Try this checkout
 
 For the published version, [install War Room](https://warroom-ai-flax.vercel.app/about#install) by choosing your agent and following the commands under the headline.

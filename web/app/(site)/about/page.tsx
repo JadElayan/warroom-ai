@@ -7,16 +7,6 @@ const repo = "https://github.com/JadElayan/warroom-ai";
 export default function Home() {
   return (
     <div className="landing">
-      <header>
-        <a href="#install" aria-label="War Room home">
-          <img src="/media/warroom-logo-dark.svg" alt="War Room" width="134" height="30" />
-        </a>
-        <nav>
-          <a href="#how">How it works</a>
-          <a href={repo}>GitHub ↗</a>
-          <a href="/#projects">Projects ↗</a>
-        </nav>
-      </header>
       <main>
         <div className="journey">
           <TableScene />
@@ -53,6 +43,7 @@ export default function Home() {
       </main>
       <footer>
         <a href="#install">↑ Install War Room</a>
+        <a href="#how">How it works</a>
         <a href={repo + "/blob/main/docs/HOW-IT-WORKS.md"}>Documentation ↗</a>
         <a href={repo + "/issues"}>Report an issue ↗</a>
       </footer>
