@@ -1,3 +1,4 @@
+import { planningFields } from "../rooms/intent.ts";
 import { registerRecall } from "../rooms/recall.ts";
 import { reportSubagent } from "./subagents.ts";
 import { agentNotices } from "../rooms/workflow.ts";
@@ -135,9 +136,10 @@ export function registerRooms(server: McpServer, root: () => string) {
     "room_update",
     {
       description:
-        "Update the connected shared room. Add an order with title, acceptance and optional prerequisite ID (after), claim or focus by id, report work by id with relative files and optional commit hash and safe change summary (message), note a message, or finish by id with a handoff message and optional artifact URL.",
+        "Before edits use action intent with claimed id, topics, needs and provides (shared interface names), optional approved relative files and minutes. Respect mayStart, coordinate warnings. Refresh within 30 minutes. Use release for files. Use additional for extra prerequisite IDs. Update the connected shared room. Add an order with title, acceptance and optional prerequisite ID (after), claim or focus by id, report work by id with relative files and optional commit hash and safe change summary (message), note a message, or finish by id with a handoff message and optional artifact URL.",
       inputSchema: z.object({
-        action: z.enum(["add", "claim", "focus", "work", "note", "finish"]),
+        ...planningFields,
+        action: z.enum(["intent", "release", "add", "claim", "focus", "work", "note", "finish"]),
         id: label.optional(),
         files: z.array(label).max(10).optional(),
         commit: z
@@ -154,6 +156,8 @@ export function registerRooms(server: McpServer, root: () => string) {
     },
     async (args) => {
       const b = connected(root());
+      if (args.action === "intent" && args.files?.length && !b.share.files)
+        throw Error("Enable file sharing or omit files.");
       if (args.action === "work") {
         if (!args.id || !b.share.files || !args.files?.length)
           throw Error("Select an order, enable file sharing and supply project paths.");

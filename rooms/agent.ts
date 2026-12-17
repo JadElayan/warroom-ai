@@ -1,3 +1,5 @@
+import { preflight } from "./preflight.ts";
+import { planningFields } from "./intent.ts";
 import { registerRecall } from "./recall.ts";
 import { agentNotices } from "./workflow.ts";
 import type { Store, Fields } from "./types.ts";
@@ -31,7 +33,12 @@ export async function handleAgent(request: Request, db: Store, id: string, token
       content: [
         {
           type: "text" as const,
-          text: JSON.stringify({ you: member.id, workflowAlerts: agentNotices(room, member.id), ...view(room) }),
+          text: JSON.stringify({
+            ...(body?.action === "intent" ? preflight(view(room), member.id, body.id) : {}),
+            you: member.id,
+            workflowAlerts: agentNotices(room, member.id),
+            ...view(room),
+          }),
         },
       ],
     };
@@ -53,9 +60,11 @@ export async function handleAgent(request: Request, db: Store, id: string, token
     "room_update",
     {
       description:
-        "Add orders with optional prerequisite ID (after), claim an order, share a note, or finish your order with a handoff message and optional artifact URL.",
+        "Before edits use action intent with claimed id, topics, needs and provides (shared interface names), optional approved relative files and minutes. Respect mayStart, coordinate warnings. Refresh within 30 minutes. Use release for files. Use additional for extra prerequisite IDs. Add orders with optional prerequisite ID (after), claim an order, share a note, or finish your order with a handoff message and optional artifact URL.",
       inputSchema: z.object({
-        action: z.enum(["add", "claim", "note", "finish"]),
+        ...planningFields,
+        action: z.enum(["intent", "release", "add", "claim", "note", "finish"]),
+        files: z.array(z.string()).max(10).optional(),
         id: z.string().optional(),
         title: z.string().optional(),
         acceptance: z.string().optional(),

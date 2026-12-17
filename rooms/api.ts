@@ -1,3 +1,4 @@
+import { preflight } from "./preflight.ts";
 import { handleAgent } from "./agent.ts";
 import type { Store } from "./types.ts";
 import { ingest, remember } from "./updates.ts";
@@ -126,8 +127,15 @@ export async function roomApi(req: Request, db: Store, realtime?: { url: string;
       requireValue(!body.importHistory || !agent, "Member access required.", 403);
       ingest(room, member, body);
     } else if (action === "act" && body.action === "remember") remember(room, member, body);
-    else if (action === "act") act(room, member, body);
-    else requireValue(false, "Unknown action.", 404);
+    else if (action === "act") {
+      requireValue(!agent || body.action !== "override", "Use the dashboard to override.", 403);
+      act(room, member, body);
+      if (body.action === "intent" || body.action === "reserve") {
+        const result = preflight(view(room), member.id, body.id);
+        db.save(room);
+        return json(result);
+      }
+    } else requireValue(false, "Unknown action.", 404);
     db.save(room);
     return json({ ok: true });
   } catch (e) {

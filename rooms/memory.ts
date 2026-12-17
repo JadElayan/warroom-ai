@@ -1,3 +1,4 @@
+import { schedule } from "./schedule.ts";
 import { replay } from "./replay.ts";
 import type { Board } from "./types.ts";
 
@@ -45,9 +46,13 @@ export function roomMemory(room: Pick<Board, "orders" | "members" | "feed" | "go
       author: room.members.find((m) => m.id === o.owner)?.name,
     });
   }
+  const graph = schedule(room.orders, Date.now());
   for (const o of room.orders) {
-    link(o.id, o.after || "goal");
-    for (const file of o.work?.files ?? []) {
+    const parents = graph.parents.get(o.id);
+    if (!parents?.size) link(o.id, "goal");
+    else for (const id of parents) link(o.id, id);
+    for (const tag of o.intent?.topics ?? []) link(o.id, areas.get(tag) ?? "goal");
+    for (const file of new Set([...(o.work?.files ?? []), ...(o.intent?.files ?? [])])) {
       const id = "file:" + file;
       if (!nodes.has(id)) add({ id, kind: "File", title: file.split("/").pop() || file, text: file });
       link(o.id, id);

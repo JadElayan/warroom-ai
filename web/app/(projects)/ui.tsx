@@ -106,8 +106,12 @@ export function Details({ room }: { room?: Board }) {
         <textarea name="goal" required maxLength={600} defaultValue={room?.goal} />
       </label>
       <label>
+        Class or organization (optional)
+        <input name="group" maxLength={80} defaultValue={room?.group} />
+      </label>
+      <label>
         Deadline (optional)
-        <input name="deadline" placeholder="Sunday, 4 PM PT" defaultValue={room?.deadline} />
+        <input name="deadline" placeholder="2026-12-20T16:00-08:00" defaultValue={room?.deadline} />
       </label>
       <label>
         Repository (optional)

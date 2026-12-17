@@ -1,3 +1,5 @@
+import { prerequisites, schedule } from "../../../rooms/schedule.ts";
+import { workflow } from "../../../rooms/workflow.ts";
 import { activeSubagents } from "../../../rooms/subagents.ts";
 import { useEffect, useState, useCallback, useRef } from "react";
 import { Workflow } from "./workflow.tsx";
@@ -7,6 +9,44 @@ import { subscribe } from "../../../rooms/realtime.ts";
 import { advise, plan } from "../../../rooms/coordinator.ts";
 import { kinds, type Board, type Session, type Order } from "../../../rooms/types.ts";
 import type { RoomEvent } from "../../../src/room.ts";
+function dependencies(values: Record<string, string>) {
+  const selected = Object.keys(values)
+    .filter((k) => k.startsWith("requires-"))
+    .map((k) => k.slice(9));
+  return {
+    after: selected[0] ?? "",
+    additional: selected.slice(1),
+    minutes: values.minutes ? Number(values.minutes) : undefined,
+  };
+}
+function PlanFields({ orders, current }: { orders: Order[]; current?: Order }) {
+  return (
+    <>
+      <label>
+        Remaining minutes · optional
+        <input type="number" min="1" max="43200" name="minutes" defaultValue={current?.minutes} />
+      </label>
+      <fieldset>
+        <legend>Must follow · select all that apply</legend>
+        <div className="max-h-44 overflow-auto">
+          {orders
+            .filter((p) => p.id !== current?.id)
+            .map((p) => (
+              <label key={p.id} className="flex gap-2 py-1">
+                <input
+                  style={{ width: "auto" }}
+                  type="checkbox"
+                  name={"requires-" + p.id}
+                  defaultChecked={!!current && prerequisites(current).includes(p.id)}
+                />
+                {p.title}
+              </label>
+            ))}
+        </div>
+      </fieldset>
+    </>
+  );
+}
 function describe(e: RoomEvent) {
   if (e.type === "activity") return e.text || e.files?.join(", ") || e.kind;
   if ("text" in e) return e.text;
@@ -24,7 +64,7 @@ function Link({ url, label }: { url?: string; label: string }) {
     </a>
   ) : null;
 }
-export function Workspace({ session, update }: { session: Session; update: (title?: string) => void }) {
+export function Workspace({ session, update }: { session: Session; update: (title?: string, group?: string) => void }) {
   const [now, tick] = useState(() => Date.now());
   const [room, set] = useState<Board>(),
     [error, fail] = useState(""),
@@ -120,8 +160,10 @@ export function Workspace({ session, update }: { session: Session; update: (titl
       })),
   ].sort((a, b) => a.at.localeCompare(b.at));
   const card = (o: Order, dismiss: () => void) => {
-    const prev = room.orders.find((p) => p.id === o.after),
-      blocked = prev && !prev.done;
+    const graph = schedule(room.orders, now),
+      parents = room.orders.filter((p) => graph.parents.get(o.id)?.has(p.id)),
+      step = workflow(room, now).find((i) => i.order === o),
+      blocked = step?.status === "On hold" || step?.status === "Up next";
     return (
       <article className="stack" key={o.id}>
         <div className="row justify-between">
@@ -138,32 +180,73 @@ export function Workspace({ session, update }: { session: Session; update: (titl
           <Form
             label="Update order"
             submit={async (data) => {
-              await act({ action: "reorder", id: o.id, after: data.after });
+              await act({ action: "reorder", id: o.id, ...dependencies(data) });
               dismiss();
             }}
           >
-            <label>
-              Must follow
-              <select name="after" defaultValue={o.after}>
-                <option value="">No prerequisite</option>
-                {room.orders
-                  .filter((other) => other.id !== o.id)
-                  .map((other) => (
-                    <option key={other.id} value={other.id}>
-                      {other.title}
-                    </option>
-                  ))}
-              </select>
-            </label>
+            <PlanFields orders={room.orders} current={o} />
           </Form>
         )}
-        {prev && (
-          <div className="rounded-lg bg-black/40 p-3">
-            {blocked
-              ? "Waiting on " + prev.title
-              : prev.title + " is ready" + (/record/i.test(o.title) ? " to record" : "")}{" "}
+        {parents.map((prev) => (
+          <div key={prev.id}>
+            {prev.done ? prev.title + " ready" : "Waiting on " + prev.title}{" "}
             <Link url={prev.artifact} label="Open handoff" />
           </div>
+        ))}
+        {o.owner === me && !o.done && !o.preview && (
+          <>
+            <details>
+              <summary>Plan work before editing</summary>
+              <Form
+                label="Share plan and reserve files"
+                submit={async (data) => {
+                  const list = (v?: string) =>
+                    v
+                      ?.split(",")
+                      .map((t) => t.trim())
+                      .filter(Boolean) ?? [];
+                  await act({
+                    action: "intent",
+                    id: o.id,
+                    topics: list(data.topics),
+                    files: list(data.files),
+                    needs: list(data.needs),
+                    provides: list(data.provides),
+                  });
+                  dismiss();
+                }}
+              >
+                <small>
+                  Comma-separated values. Share only approved paths and interface names. File reservations last 30
+                  minutes.
+                </small>
+                {(["topics", "files", "needs", "provides"] as const).map((field, i) => (
+                  <label key={field}>
+                    {["Features", "Relative files", "Needs", "Provides"][i]}
+                    <input name={field} defaultValue={o.intent?.[field].join(", ")} />
+                  </label>
+                ))}
+              </Form>
+            </details>
+            {!!o.intent?.files.length && (
+              <Form
+                label="Release files"
+                submit={async () => {
+                  await act({ action: "release", id: o.id });
+                  dismiss();
+                }}
+              />
+            )}
+            {step?.file && (
+              <Form
+                label="Override file hold"
+                submit={async () => {
+                  await act({ action: "override", id: o.id });
+                  dismiss();
+                }}
+              />
+            )}
+          </>
         )}
         <div className="row">
           <Link url={o.preview?.pr} label="Pull request" />
@@ -543,7 +626,7 @@ export function Workspace({ session, update }: { session: Session; update: (titl
                 label="Save changes"
                 submit={async (data) => {
                   await api(path + "/edit", data, token);
-                  update(data.name);
+                  update(data.name, data.group?.trim());
                   await refresh();
                   close();
                 }}
@@ -575,7 +658,12 @@ export function Workspace({ session, update }: { session: Session; update: (titl
             </Form>
           )}
           {modal === "New order" && (
-            <Form label="Add order" submit={(data) => act({ ...data, action: "add" })}>
+            <Form
+              label="Add order"
+              submit={(data) =>
+                act({ title: data.title, acceptance: data.acceptance, ...dependencies(data), action: "add" })
+              }
+            >
               <label>
                 Order
                 <input name="title" required maxLength={240} />
@@ -584,17 +672,7 @@ export function Workspace({ session, update }: { session: Session; update: (titl
                 Done when
                 <textarea name="acceptance" required maxLength={240} />
               </label>
-              <label>
-                Starts after
-                <select name="after">
-                  <option value="">No prerequisite</option>
-                  {room.orders.map((o) => (
-                    <option value={o.id} key={o.id}>
-                      {o.title}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              <PlanFields orders={room.orders} />
             </Form>
           )}
           {finish && (

@@ -1,3 +1,4 @@
+import { schedule, prerequisites } from "./schedule.ts";
 import { subagentNotice } from "./subagents.ts";
 import type { Board, Member, Order } from "./types.ts";
 
@@ -36,25 +37,23 @@ export type Item = {
   reason: string;
   waitingOn?: Order;
   file?: string;
+  predictive?: boolean;
   decision?: string;
 };
-export function dependsOn(orders: Order[], order: Order, id: string) {
-  const seen = new Set<string>();
-  let after = order.after;
-  while (after && !seen.has(after)) {
-    if (after === id) return true;
-    seen.add(after);
-    after = orders.find((o) => o.id === after)?.after ?? "";
-  }
-  return false;
-}
 function shared(a: Order, b: Order) {
   return a.work?.files.find((file) => b.work?.files.includes(file));
 }
-function independent(a: Order, b: Order) {
-  return a.work?.files.length && b.work?.files.length && !shared(a, b);
+function independent(a: Order, b: Order, now?: number) {
+  const paths = (o: Order) => [
+    ...(o.work?.files ?? []),
+    ...(now && o.intent && o.intent.until > now ? o.intent.files : []),
+  ];
+  const left = paths(a),
+    right = paths(b);
+  return left.length && right.length && !left.some((f) => right.includes(f));
 }
-export function workflow(room: Pick<Board, "orders" | "feed" | "members">) {
+export function workflow(room: Pick<Board, "orders" | "feed" | "members">, now = Date.now()) {
+  const graph = schedule(room.orders, now);
   const { orders } = room,
     feed = room.feed ?? [];
   const { openConflicts } = replay(feed.flatMap((e) => (e.type === "activity" ? [] : [e])));
@@ -76,7 +75,11 @@ export function workflow(room: Pick<Board, "orders" | "feed" | "members">) {
   for (const order of orders
     .filter((o) => o.done)
     .sort((a, b) => (a.finishedAt ?? "").localeCompare(b.finishedAt ?? ""))) {
-    const parallel = previous && previous.after && previous.after === order.after && independent(previous, order);
+    const parallel =
+      previous &&
+      previous.after &&
+      JSON.stringify(prerequisites(previous)) === JSON.stringify(prerequisites(order)) &&
+      independent(previous, order);
     if (!parallel) step++;
     result.push({
       order,
@@ -92,29 +95,20 @@ export function workflow(room: Pick<Board, "orders" | "feed" | "members">) {
   }
   const pending = orders.filter((o) => !o.done);
   const rank = new Map<string, number>();
-  const parents = new Map(pending.map((o) => [o.id, o.after]));
-  const ancestors = new Map<string, Set<string>>();
-  for (const order of pending) {
-    const chain = new Set<string>();
-    let parent = order.after;
-    while (parent && parents.has(parent) && !chain.has(parent)) {
-      chain.add(parent);
-      rank.set(parent, (rank.get(parent) ?? 0) + 1);
-      parent = parents.get(parent) ?? "";
-    }
-    ancestors.set(order.id, chain);
-  }
+  const ancestors = new Map(pending.map((o) => [o.id, graph.ancestors(o)]));
+  for (const chain of ancestors.values()) for (const parent of chain) rank.set(parent, (rank.get(parent) ?? 0) + 1);
   const overlaps = new Map<string, { waitingOn: Order; file: string }[]>();
   for (const order of pending) {
     const blockers = [];
     for (const other of pending) {
       if (order === other || order.owner === other.owner) continue;
-      const file = shared(order, other);
-      if (!file) continue;
+      const reserved = graph.reservations.get(order.id)?.get(other.id);
+      const file = reserved ?? shared(order, other);
+      if (!file || order.override) continue;
       if (ancestors.get(other.id)?.has(order.id)) continue;
       const a = order.work?.firstEdits[file],
         b = other.work?.firstEdits[file];
-      if (ancestors.get(order.id)?.has(other.id) || (a !== undefined && b !== undefined && b < a))
+      if (reserved || ancestors.get(order.id)?.has(other.id) || (a !== undefined && b !== undefined && b < a))
         blockers.push({ waitingOn: other, file });
     }
     overlaps.set(order.id, blockers);
@@ -123,18 +117,27 @@ export function workflow(room: Pick<Board, "orders" | "feed" | "members">) {
   const blocked = new Set<string>();
   while (remaining.size) {
     const ids = new Set([...remaining].map((o) => o.id));
-    const ready = [...remaining].filter((o) => !ids.has(o.after));
+    const ready = [...remaining].filter((o) => !graph.pending(o).some((id) => ids.has(id)));
     const eligible = ready.filter((o) => !overlaps.get(o.id)?.some((b) => remaining.has(b.waitingOn)));
     const pool = eligible.length ? eligible : ready.length ? ready : [...remaining];
-    const held = (o: Order) => decisions.has(o.id) || blocked.has(o.after) || !!overlaps.get(o.id)?.length;
-    pool.sort((a, b) => Number(held(a)) - Number(held(b)) || (rank.get(b.id) ?? 0) - (rank.get(a.id) ?? 0));
+    const held = (o: Order) =>
+      decisions.has(o.id) || graph.pending(o).some((id) => blocked.has(id)) || !!overlaps.get(o.id)?.length;
+    pool.sort(
+      (a, b) =>
+        Number(held(a)) - Number(held(b)) ||
+        (graph.missing ? 0 : graph.duration(b) - graph.duration(a)) ||
+        (rank.get(b.id) ?? 0) - (rank.get(a.id) ?? 0),
+    );
     const first = pool[0];
     if (!first) break;
     const peer =
-      !held(first) && eligible.length ? pool.find((o) => o !== first && !held(o) && independent(first, o)) : undefined;
+      !held(first) && eligible.length
+        ? pool.find((o) => o !== first && !held(o) && independent(first, o, now))
+        : undefined;
     step++;
     for (const order of peer ? [first, peer] : [first]) {
-      const prerequisite = pending.find((p) => p.id === order.after);
+      const needs = graph.pending(order);
+      const prerequisite = pending.find((p) => needs.includes(p.id));
       const overlap = overlaps.get(order.id)?.reduce<{ waitingOn: Order; file: string } | undefined>((latest, b) => {
         if (!latest) return b;
         return result.findIndex((i) => i.order === latest.waitingOn) > result.findIndex((i) => i.order === b.waitingOn)
@@ -143,9 +146,10 @@ export function workflow(room: Pick<Board, "orders" | "feed" | "members">) {
       }, undefined);
       const decision = decisions.get(order.id);
       const count = rank.get(order.id) ?? 0;
-      const ambiguous = !eligible.length || !!(order.after && !orders.some((o) => o.id === order.after));
+      const ambiguous = !eligible.length || needs.some((id) => !orders.some((o) => o.id === id));
       const onHold = !!(decision || overlap || ambiguous);
-      if (onHold || blocked.has(order.after)) blocked.add(order.id);
+      if (onHold || needs.some((id) => blocked.has(id))) blocked.add(order.id);
+      const predictive = !!overlap && !!graph.reservations.get(order.id)?.has(overlap.waitingOn.id);
       const reason = decision
         ? "Resolve the conflicting decisions first. " + decision
         : ambiguous
@@ -157,8 +161,8 @@ export function workflow(room: Pick<Board, "orders" | "feed" | "members">) {
               overlap.file +
               "."
             : prerequisite
-              ? "Waiting for step " + String(result.find((r) => r.order === prerequisite)?.step ?? "?") + " to finish."
-              : !order.work?.files.length
+              ? "Waiting for " + needs.map((id) => orders.find((p) => p.id === id)?.title).join(", ") + "."
+              : !order.work?.files.length && !(order.intent && order.intent.until > now && order.intent.files.length)
                 ? "File overlap is unknown until the agent shares paths."
                 : count
                   ? "This unlocks " + String(count) + " more " + (count === 1 ? "order." : "orders.")
@@ -168,6 +172,7 @@ export function workflow(room: Pick<Board, "orders" | "feed" | "members">) {
       result.push({
         order,
         step,
+        predictive,
         reason,
         status: onHold ? "On hold" : prerequisite ? "Up next" : order.owner ? "Working now" : "Ready",
         decision,
@@ -180,6 +185,8 @@ export function workflow(room: Pick<Board, "orders" | "feed" | "members">) {
 }
 
 export function turnNotice(item: Item, members: Member[]) {
+  if (item.predictive) return "Hold before editing. " + item.reason;
+  if (item.status === "Up next") return item.reason;
   if (item.status === "On hold") return "Hold your commit. " + item.reason;
   if (item.status !== "Working now" || !item.order.releasedBy) return "";
   const who = members.find((m) => m.id === item.order.releasedBy)?.name ?? "Your teammate";

@@ -1,0 +1,26 @@
+import { workflow } from "./workflow.ts";
+import { recall } from "./memory.ts";
+import { schedule } from "./schedule.ts";
+import type { Board } from "./types.ts";
+
+export function preflight(room: Board, member: string, id: unknown, now = Date.now()) {
+  const steps = workflow(room, now),
+    item = steps.find((i) => i.order.id === id && i.order.owner === member);
+  if (!item) throw Error("Choose your own order.");
+  const o = item.order;
+  const graph = schedule(room.orders, now);
+  const warnings = graph.warnings.get(o.id) ?? [];
+  const available = steps
+    .filter((i) => i.order !== o && (i.status === "Ready" || (i.status === "Working now" && i.order.owner === member)))
+    .slice(0, 3);
+  return {
+    order: o.id,
+    mayStart: item.status === "Working now",
+    reason: item.reason,
+    waitsFor: graph.pending(o),
+    warnings,
+    alternatives: available.map((i) => ({ id: i.order.id, title: i.order.title })),
+    context: recall(room, [o.title, ...(o.intent?.topics ?? []), ...(o.intent?.needs ?? [])].join(" ").slice(0, 100)),
+    until: o.intent?.until,
+  };
+}
