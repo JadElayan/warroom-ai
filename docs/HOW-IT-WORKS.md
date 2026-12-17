@@ -4,6 +4,8 @@
 
 The install guide at `/about` shows commands for Claude Code, Codex and stdio MCP clients. A scroll-driven illustration follows a sample handoff from connection to preview. It uses no room data. The root page opens this guide when there is no hash and no saved project. Use `/#create` to start a room or `/#projects` to skip the guide.
 
+The shared header links to Guide (`/about#install`), Demo (`/demo`), Projects (`/#projects`) and Settings (`/#settings`). The demo runs on sample data. Choose **Create a room** to start a separate project. Room views keep Projects selected while you switch between room tools.
+
 ## Planning and reservations
 
 Order records retain the original `after` field. Optional `additional` IDs represent more mandatory prerequisites. The room creator or order owner can edit them. A matching provider and consumer of a named interface creates an inferred dependency while both orders remain open. The room rejects cycles. Feature topics are case-insensitive review hints. The connected coding agent is responsible for extracting these labels. There is no central model call.

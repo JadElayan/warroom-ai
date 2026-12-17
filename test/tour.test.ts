@@ -24,3 +24,15 @@ test("camera projection preserves center and magnifies the nearer station", () =
   assert.deepEqual(view([0, 0, 0]), [0, 0, 1]);
   assert.ok(view([0, 0, 200])[2] > view([0, 0, -200])[2]);
 });
+
+import { currentSection, destinations } from "../web/lib/navigation.ts";
+test("navigation targets select the correct section from any page", () => {
+  for (const [label, href] of destinations) {
+    const url = new URL(href, "https://example.test/r/ABC234/join");
+    assert.equal(currentSection(url.pathname, url.hash), label);
+  }
+  for (const hash of ["#create", "#join=code", "#room=123", "#settings-invalid"])
+    assert.equal(currentSection("/", hash), "Projects");
+  assert.equal(currentSection("/r/ABC234/join", "#settings"), "Projects");
+  assert.equal(currentSection("/about", "#how"), "Guide");
+});

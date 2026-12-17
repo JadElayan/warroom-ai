@@ -83,11 +83,7 @@ export function JoinRoom({ code }: { code: string }) {
   const room = lookup.state === "ready" ? lookup.room : undefined;
   return (
     <main className="mx-auto max-w-4xl px-6 pt-10 pb-20">
-      <Link href="/" className="inline-flex items-center gap-2.5 font-head text-[17px] font-bold tracking-tight">
-        <Mark className="size-6 text-fg" />
-        War Room
-      </Link>
-      <h1 className="mt-10 font-head text-[clamp(32px,5vw,48px)] leading-tight font-bold tracking-tight">
+      <h1 className="font-head text-[clamp(32px,5vw,48px)] leading-tight font-bold tracking-tight">
         Join {room ? <>&ldquo;{room.name}&rdquo;</> : "the room"}
       </h1>
       <p className="mt-2 text-muted">
