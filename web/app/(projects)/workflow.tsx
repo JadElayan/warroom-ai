@@ -85,6 +85,9 @@ export function Workflow({ room, save, me, now, details, open, team, warnings, m
           <p>{order.title}</p>
         </article>
       );
+    const alternative = steps.find(
+      (i) => i.order !== order && (i.status === "Ready" || (i.status === "Working now" && i.order.owner === me)),
+    );
     const previous = steps.find((i) => i.order === waitingOn);
     const next = steps.find((i) => graph.parents.get(i.order.id)?.has(order.id) && !i.order.done);
     const person = name(to);
@@ -111,6 +114,18 @@ export function Workflow({ room, save, me, now, details, open, team, warnings, m
         <p>
           Shared path <code>{file}</code>. Review {person}’s changes before committing yours.
         </p>
+        {alternative && (
+          <p>
+            Available now ·{" "}
+            <button
+              onClick={() => {
+                show(alternative.order.id);
+              }}
+            >
+              {alternative.order.title} ↗
+            </button>
+          </p>
+        )}
         <ol className="sequence">
           {previous && (
             <li>
@@ -121,7 +136,9 @@ export function Workflow({ room, save, me, now, details, open, team, warnings, m
             </li>
           )}
           <li>
-            <strong>{item.step}. You commit</strong>
+            <strong>
+              {item.step}. {item.predictive ? "You start" : "You commit"}
+            </strong>
             {order.title}
           </li>
           {next && (

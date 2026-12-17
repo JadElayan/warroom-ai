@@ -60,7 +60,7 @@ export function updatePlan(orders: Order[], o: Order, body: Fields, now: number)
         ]),
       ),
     };
-    if (!renew) next.override = false;
+    if (!renew) delete next.override;
   } else {
     next.additional = data.additional ?? o.additional ?? [];
     const ids = prerequisites(next);

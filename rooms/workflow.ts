@@ -13,7 +13,8 @@ export function presence(room: Board, member: Member, now: number) {
       e.type === "activity" &&
       ["edit", "status", "done", "leave", "join"].includes(e.kind),
   );
-  let status = room.orders.find((o) => o.owner === member.id && !o.done)?.title ?? "Ready for the next task";
+  const mine = room.orders.filter((o) => o.owner === member.id && !o.done);
+  let status = (mine.find((o) => o.focus) ?? mine[0])?.title ?? "Ready for the next task";
   if (recent?.type === "activity") {
     if (recent.kind === "edit" && !recent.commit && !room.orders.some((o) => o.id === recent.orderId && o.done))
       status = "Editing " + (recent.files?.[0]?.split("/").pop() ?? "a file");
@@ -104,7 +105,7 @@ export function workflow(room: Pick<Board, "orders" | "feed" | "members">, now =
       if (order === other || order.owner === other.owner) continue;
       const reserved = graph.reservations.get(order.id)?.get(other.id);
       const file = reserved ?? shared(order, other);
-      if (!file || order.override) continue;
+      if (!file || order.override?.some((x) => x.file === file && x.id === other.id && x.until > now)) continue;
       if (ancestors.get(other.id)?.has(order.id)) continue;
       const a = order.work?.firstEdits[file],
         b = other.work?.firstEdits[file];

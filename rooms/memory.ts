@@ -83,14 +83,13 @@ export function searchMemory(nodes: Memory[], query: string) {
     .map((r) => r.node);
 }
 
-export function recall(room: Board, query: string) {
-  if (!query.trim()) return [];
-  return searchMemory(roomMemory(room), query)
-    .slice(0, 5)
-    .map((n) => ({
-      kind: n.kind,
-      title: n.title.slice(0, 90),
-      text: n.text.slice(0, 240),
-      author: n.author?.slice(0, 60),
-    }));
+export function recall(room: Board, query: string | string[]) {
+  const nodes = roomMemory(room);
+  const queries = (typeof query === "string" ? [query] : query).filter((q) => q.trim());
+  return [...new Set(queries.flatMap((q) => searchMemory(nodes, q)))].slice(0, 5).map((n) => ({
+    kind: n.kind,
+    title: n.title.slice(0, 90),
+    text: n.text.slice(0, 240),
+    author: n.author?.slice(0, 60),
+  }));
 }

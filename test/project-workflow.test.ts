@@ -259,3 +259,28 @@ test("invalid or unauthorized reservations leave the order intact", () => {
   }, /existing/);
   assert.equal(room.orders[0]?.intent, undefined);
 });
+
+test("override is scoped to one blocker, and context matches an individual topic", () => {
+  const room = project(order("signup"), order("service", "m"), order("secondary", "m"));
+  room.members.push(marcus);
+  room.feed = [
+    {
+      author: "Jad",
+      id: "d-111111",
+      ts: activity.ts,
+      type: "decision",
+      area: "colors",
+      text: "Use red",
+      source: "decide",
+      supersedes: [],
+    },
+  ];
+  act(room, marcus, { action: "intent", id: "service", files: ["A"] }, now);
+  act(room, marcus, { action: "intent", id: "secondary", files: ["B"] }, now);
+  act(room, member, { action: "intent", id: "signup", files: ["A", "B"], topics: ["colors", "auth"] }, now);
+  assert.ok(preflight(room, "a", "signup", now).context.some((n) => n.text === "Use red"));
+  act(room, member, { action: "override", id: "signup" }, now);
+  assert.equal(preflight(room, "a", "signup", now).mayStart, false);
+  act(room, member, { action: "override", id: "signup" }, now);
+  assert.equal(preflight(room, "a", "signup", now).mayStart, true);
+});

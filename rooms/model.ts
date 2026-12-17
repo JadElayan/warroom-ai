@@ -264,8 +264,15 @@ export function act(room: Room, member: Person, body: Fields, now = Date.now()) 
           order.intent.until = 0;
           order.intent.files = [];
         }
-        order.override = false;
-      } else order.override = true;
+        delete order.override;
+      } else {
+        const hold = workflow(room, now).find((i) => i.order === order);
+        requireValue(hold?.file && hold.waitingOn, "There is no active file hold.");
+        order.override = [
+          ...(order.override ?? []).filter((x) => x.until > now),
+          { file: hold.file, id: hold.waitingOn.id, until: now + 30 * 60000 },
+        ];
+      }
       event(room, member, body.action + " · " + order.title);
     } else if (body.action === "reorder") {
       requireValue(!order.done && !order.preview, "Only pending orders can change prerequisites.");

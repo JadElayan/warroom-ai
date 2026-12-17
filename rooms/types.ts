@@ -37,7 +37,7 @@ export type Order = {
     until: number;
     priority: Record<string, number>;
   };
-  override?: boolean;
+  override?: { file: string; id: string; until: number }[];
   owner: string | null;
   assignee?: string;
   done: boolean;

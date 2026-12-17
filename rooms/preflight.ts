@@ -20,7 +20,12 @@ export function preflight(room: Board, member: string, id: unknown, now = Date.n
     waitsFor: graph.pending(o),
     warnings,
     alternatives: available.map((i) => ({ id: i.order.id, title: i.order.title })),
-    context: recall(room, [o.title, ...(o.intent?.topics ?? []), ...(o.intent?.needs ?? [])].join(" ").slice(0, 100)),
+    context: recall(room, [
+      ...(o.intent?.topics ?? []),
+      ...(o.intent?.needs ?? []),
+      ...(o.intent?.files ?? []),
+      o.title,
+    ]),
     until: o.intent?.until,
   };
 }

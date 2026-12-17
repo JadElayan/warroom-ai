@@ -53,9 +53,9 @@ export function schedule(orders: Order[], now: number) {
         : (live(o)?.priority[file] ?? Infinity);
     list.sort((a, b) => rank(a) - rank(b));
     for (const [index, o] of list.entries()) {
-      if (o.override) continue;
       for (const p of list.slice(0, index)) {
         if (
+          o.override?.some((x) => x.file === file && x.id === p.id && x.until > now) ||
           o.owner === p.owner ||
           (!live(o)?.files.includes(file) && !live(p)?.files.includes(file)) ||
           ancestors(p).has(o.id)
