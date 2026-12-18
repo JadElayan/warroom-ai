@@ -1,7 +1,7 @@
 import { schedule } from "../rooms/schedule.ts";
 import { snapshot } from "./room.ts";
 import { renderBrief } from "./brief.ts";
-import { check, hasApiKey, pendingDecisions, recordVerdict, reviewRequest, type ModelCall } from "./check.ts";
+import { check, hasApiKey, pendingDecisions, recordReview, reviewRequest, type ModelCall } from "./check.ts";
 import { append, loadState, who } from "./log.ts";
 
 // Each function is one MCP tool. They take the project root and return text for the agent to show.
@@ -20,13 +20,14 @@ export async function decide(
 }
 
 /** The teammate's own agent reports its verdict on a decision (the no-API-key path). */
-export function recordCheck(root: string, decisionId: string, verdict: unknown): string {
-  return recordVerdict(root, decisionId, verdict, "agent");
+export function recordCheck(root: string, decisionId: string, verdict: unknown, reviewToken?: string): string {
+  return recordReview(root, decisionId, verdict, reviewToken);
 }
 
 /** Check anything not yet compared (such as decisions pulled from teammates), then list open conflicts. */
 export async function conflicts(root: string, call?: ModelCall, maxChecks = 10): Promise<string> {
   const notes: string[] = [];
+  let stalled = "";
   const useApi = hasApiKey() || Boolean(call);
   for (let i = 0; i < maxChecks; i++) {
     const next = pendingDecisions(loadState(root))[0];
@@ -39,7 +40,18 @@ export async function conflicts(root: string, call?: ModelCall, maxChecks = 10):
         `After record_check, call the War Room \`conflicts\` tool again (${remaining} decision${remaining === 1 ? "" : "s"} waiting for a check, this one included).`,
       ].join("\n");
     }
-    notes.push(await check(root, next.id, call));
+    const before = loadState(root);
+    const note = await check(root, next.id, call);
+    notes.push(note);
+    const after = loadState(root);
+    if (
+      after.checkedPairs.size === before.checkedPairs.size &&
+      after.conflicts.size === before.conflicts.size &&
+      after.active.length === before.active.length
+    ) {
+      stalled = note;
+      break;
+    }
   }
 
   const state = loadState(root);
@@ -59,7 +71,7 @@ export async function conflicts(root: string, call?: ModelCall, maxChecks = 10):
   if (waiting)
     lines.push(`${waiting} decision${waiting === 1 ? "" : "s"} still waiting for a check; run conflicts again.`);
   const checked = notes.filter((n) => n.startsWith("CONFLICT"));
-  return [...checked, ...(checked.length ? [""] : []), ...lines].join("\n");
+  return [...checked, ...(checked.length ? [""] : []), ...(stalled ? [stalled] : []), ...lines].join("\n");
 }
 
 /** Settle a conflict: keep A, keep B, or replace both with new text. The outcome is saved as a decision. */

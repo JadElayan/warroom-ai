@@ -169,12 +169,17 @@ test("with no API key, the agent gets a review request and its verdict is record
   const out = await tools.decide(dir, "Make the signup button green", "ui");
   assert.match(out, /CONFLICT CHECK NEEDED/);
   const green = idOf(out);
-  const recorded = tools.recordCheck(dir, green, {
-    reason: "Same button.",
-    conflict: true,
-    confidence: 0.9,
-    conflicting_decision_id: blue,
-  });
+  const recorded = tools.recordCheck(
+    dir,
+    green,
+    {
+      reason: "Same button.",
+      conflict: true,
+      confidence: 0.9,
+      conflicting_decision_id: blue,
+    },
+    out.match(/review_token "([^"]+)"/)?.[1],
+  );
   assert.match(recorded, /CONFLICT/);
   const event = loadState(dir);
   assert.equal(event.openConflicts.length, 1);

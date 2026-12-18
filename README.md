@@ -70,7 +70,7 @@ Use the current checkout until the new plugin and server are released together. 
 
 Create or join directly from a checkout for agent-only use. For a single browser and agent identity, start in the browser and pair instead. Joining separately enrolls another member. Pairing replaces the previous agent credential for that seat.
 
-Agent calls use the developer’s own session. War Room does not require a personal model API key. Your provider’s subscription limits or billing still apply. Optional direct Anthropic conflict checks require both WARROOM_CHECK_MODE=api and explicitly configured credentials. With default settings the current coding agent performs the comparison and submits `record_check`.
+Agent calls use the developer’s own session. War Room does not require a personal model API key. Your provider’s subscription limits or billing still apply. Optional direct Anthropic conflict checks require both WARROOM_CHECK_MODE=api and explicitly configured credentials. With default settings the current coding agent performs the comparison and submits `record_check` with the review token from the request. Set `inconclusive` when uncertain. If the token is missing, request a fresh review with `conflicts`; update an older integration if it cannot send the token.
 
 ## Autonomous delivery
 

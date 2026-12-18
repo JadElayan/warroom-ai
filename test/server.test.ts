@@ -122,6 +122,7 @@ test(
         "record_check",
         {
           decision_id: greenId,
+          review_token: packet.match(/review_token "([^"]+)"/)?.[1],
           reason: "Same button, blue vs green.",
           conflict: true,
           confidence: 0.95,
@@ -143,6 +144,52 @@ test(
     assert.ok(existsSync(logPath(dir)));
   },
 );
+
+test("older and updated MCP clients recover an unrecorded review", async () => {
+  const dir = tmp("review-compat");
+  git(dir, "init", "-b", "main");
+  repo(dir, "Ana");
+  await session(dir, "2025-06-18", [["decide", { text: "Use blue" }]]);
+  git(dir, "config", "user.name", "Ben");
+  const created = await session(dir, "2025-06-18", [["decide", { text: "Use green" }]]);
+  const request = created.results[0]!.result.content[0]!.text;
+  const decision = request.match(/Logged decision (d-[0-9a-f]+)/)![1];
+  const older = await session(dir, "2025-06-18", [
+    [
+      "record_check",
+      {
+        decision_id: decision,
+        reason: "Unsure",
+        conflict: false,
+        confidence: 0.2,
+        conflicting_decision_id: null,
+      },
+    ],
+    ["conflicts", {}],
+  ]);
+  assert.match(older.results[0]!.result.content[0]!.text, /update|upgrade/i);
+  const fresh = older.results[1]!.result.content[0]!.text;
+  assert.match(fresh, /CONFLICT CHECK NEEDED/);
+  const reviewToken = fresh.match(/review_token "([^"]+)"/)?.[1];
+  assert.ok(reviewToken);
+  const updated = await session(dir, "2025-06-18", [
+    [
+      "record_check",
+      {
+        decision_id: decision,
+        review_token: reviewToken,
+        reason: "Unsure",
+        conflict: false,
+        inconclusive: true,
+        confidence: 0.2,
+        conflicting_decision_id: null,
+      },
+    ],
+    ["conflicts", {}],
+  ]);
+  assert.match(updated.results[0]!.result.content[0]!.text, /inconclusive/);
+  assert.match(updated.results[1]!.result.content[0]!.text, /CONFLICT CHECK NEEDED/);
+});
 
 test(
   "built server under Codex: finds the repo from the cwd and records the agent",

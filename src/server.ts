@@ -21,7 +21,7 @@ async function live(root: string, t: string) {
 serveStdio(() => {
   const channels = process.env.WARROOM_CHANNEL === "1" && addresses().size > 0;
   const server = new McpServer(
-    { name: "warroom", version: "2.7.0" },
+    { name: "warroom", version: "2.7.1" },
     { capabilities: { tools: {}, ...(channels ? { experimental: { "claude/channel": {} } } : {}) } },
   );
 
@@ -60,15 +60,20 @@ serveStdio(() => {
         "Report your verdict after War Room asked you to check a decision for conflicts (CONFLICT CHECK NEEDED). Follow the instructions it gave you.",
       inputSchema: z.object({
         decision_id: z.string(),
+        review_token: z.string().optional().describe("Copy the review_token from the conflict check request"),
         reason: z.string().describe("One sentence naming both claims"),
         conflict: z.boolean(),
+        inconclusive: z
+          .boolean()
+          .optional()
+          .describe("True when the review cannot determine whether decisions conflict"),
         confidence: z.number().min(0).max(1),
         conflicting_decision_id: z.string().nullable().describe("The exact id of the earlier decision, or null"),
       }),
     },
-    ({ decision_id, ...verdict }) => {
+    ({ decision_id, review_token, ...verdict }) => {
       const r = root();
-      return live(r, tools.recordCheck(r, decision_id, verdict));
+      return live(r, tools.recordCheck(r, decision_id, verdict, review_token));
     },
   );
 

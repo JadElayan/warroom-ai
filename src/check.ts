@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { append, loadState, pairKey, who, type DecisionEvent, type State } from "./log.ts";
+import { reviewCandidates, reviewToken } from "./review-token.ts";
 
 /** The four fields of a verdict, `reason` first so the model explains before it answers. */
 export const VERDICT_SCHEMA = {
@@ -10,16 +11,18 @@ export const VERDICT_SCHEMA = {
   properties: {
     reason: { type: "string" },
     conflict: { type: "boolean" },
+    inconclusive: { type: "boolean" },
     confidence: { type: "number" },
     conflicting_decision_id: { type: ["string", "null"] },
   },
-  required: ["reason", "conflict", "confidence", "conflicting_decision_id"],
+  required: ["reason", "conflict", "inconclusive", "confidence", "conflicting_decision_id"],
   additionalProperties: false,
 } as const;
 
 export type Verdict = {
   reason: string;
   conflict: boolean;
+  inconclusive?: boolean;
   confidence: number;
   conflicting_decision_id: string | null;
 };
@@ -100,11 +103,22 @@ export function normalize(raw: unknown): Verdict | null {
   }
   if (!v || typeof v !== "object") return null;
   const o = v as Record<string, unknown>;
-  if (typeof o.conflict !== "boolean") return null;
-  const confidence = Number(o.confidence);
+  if (
+    typeof o.conflict !== "boolean" ||
+    typeof o.reason !== "string" ||
+    typeof o.confidence !== "number" ||
+    !Number.isFinite(o.confidence) ||
+    (o.inconclusive !== undefined && typeof o.inconclusive !== "boolean") ||
+    (o.inconclusive === true && (o.conflict || o.conflicting_decision_id !== null)) ||
+    (o.conflicting_decision_id !== null && typeof o.conflicting_decision_id !== "string") ||
+    (!o.conflict && o.conflicting_decision_id !== null)
+  )
+    return null;
+  const confidence = o.confidence;
   return {
-    reason: typeof o.reason === "string" ? o.reason : "",
+    reason: o.reason,
     conflict: o.conflict,
+    inconclusive: o.inconclusive === true,
     confidence: Number.isFinite(confidence) ? Math.min(1, Math.max(0, confidence)) : 0,
     conflicting_decision_id: typeof o.conflicting_decision_id === "string" ? o.conflicting_decision_id : null,
   };
@@ -112,7 +126,7 @@ export function normalize(raw: unknown): Verdict | null {
 
 /** Does this verdict flag a conflict we act on? Pure, so the eval uses the same rule as the plugin. */
 export function flags(v: Verdict | null, earlierIds: string[], threshold: number): string | null {
-  if (!v || !v.conflict || v.confidence < threshold) return null;
+  if (!v || v.inconclusive || !v.conflict || v.confidence < threshold) return null;
   if (!v.conflicting_decision_id || !earlierIds.includes(v.conflicting_decision_id)) return null;
   return v.conflicting_decision_id;
 }
@@ -127,28 +141,33 @@ function sameWriter(a: DecisionEvent, b: DecisionEvent): boolean {
 }
 
 /** Save a verdict (from the API or from the teammate's own agent) and act on it. Returns text for the agent. */
-export function recordVerdict(root: string, decisionId: string, raw: unknown, model: string): string {
+function recordVerdict(root: string, decisionId: string, raw: unknown, model: string, reviewed: string[]): string {
   const state = loadState(root);
   const decision = state.decisions.get(decisionId);
   if (!decision) return `No decision ${decisionId}.`;
-  const earlier = earlierDecisions(state, decision);
-  const ids = earlier.map((d) => d.id);
+  if (!state.active.some((d) => d.id === decisionId))
+    return `Decision ${decisionId} is no longer active; review again.`;
+  const active = new Set(state.active.map((d) => d.id));
+  const ids = [...new Set(reviewed)].filter((id) => id !== decisionId && active.has(id));
+  const unchecked = ids.filter((id) => !state.checkedPairs.has(pairKey(id, decisionId)));
   const verdict = normalize(raw);
   const { version } = loadPrompt();
   const { threshold } = loadConfig(root);
 
-  // An unusable answer covers no pairs, so the next /warroom:conflicts retries them.
+  const hit = flags(verdict, ids, threshold);
+  const covered = !verdict || verdict.inconclusive ? [] : verdict.conflict ? (hit ? [hit] : []) : unchecked;
   append(root, {
     type: "check",
     decision_id: decisionId,
-    against: verdict ? ids : [],
+    against: covered,
     model,
     prompt_version: version,
     result: raw,
   });
 
   if (!verdict) return `The check for ${decisionId} returned something unusable, so it stays unchecked.`;
-  const hit = flags(verdict, ids, threshold);
+  if (verdict.inconclusive)
+    return `The check for ${decisionId} was inconclusive: ${verdict.reason}. It stays unchecked.`;
   if (!hit) {
     if (verdict.conflict)
       return `No conflict flagged for ${decisionId} (confidence ${verdict.confidence} is below ${threshold}, or the id didn't match): ${verdict.reason}`;
@@ -157,22 +176,26 @@ export function recordVerdict(root: string, decisionId: string, raw: unknown, mo
 
   const other = state.decisions.get(hit);
   if (!other) return `No conflict for ${decisionId}: ${hit} is not a known decision.`;
+  if (state.openConflicts.some((c) => pairKey(c.decision_a, c.decision_b) === pairKey(hit, decisionId)))
+    return `Conflict for ${decisionId} and ${hit} is already recorded.`;
   if (sameWriter(other, decision)) {
     append(root, { type: "supersede", decision_id: decisionId, replaces: hit });
     return `${who(decision)} changed their mind: ${decisionId} replaces ${hit} ("${other.text}").`;
   }
 
+  const [a, b] = [other, decision].sort((x, y) => x.ts.localeCompare(y.ts) || x.id.localeCompare(y.id));
+  if (!a || !b) throw Error("Conflict decisions unavailable.");
   const c = append(root, {
     type: "conflict",
-    decision_a: hit,
-    decision_b: decisionId,
+    decision_a: a.id,
+    decision_b: b.id,
     confidence: verdict.confidence,
     reason: verdict.reason,
   });
   return [
     `CONFLICT ${c.id}: this contradicts an earlier decision. Tell the user before acting on either one.`,
-    `A (${who(other)}, ${other.ts.slice(0, 10)}): ${other.text}`,
-    `B (${who(decision)}): ${decision.text}`,
+    `A (${who(a)}, ${a.ts.slice(0, 10)}): ${a.text}`,
+    `B (${who(b)}): ${b.text}`,
     `Why: ${verdict.reason}`,
     `Resolve with /warroom:resolve ${c.id} A|B|other`,
   ].join("\n");
@@ -211,13 +234,20 @@ async function checkWithApi(root: string, decisionId: string, call: ModelCall = 
       decisionId,
       { reason: "Nothing earlier", conflict: false, confidence: 0, conflicting_decision_id: null },
       "none",
+      [],
     );
   const { system } = loadPrompt();
   const { model } = loadConfig(root);
   try {
     const raw = await call(system, renderUserMessage(earlier, decision), model);
     if (raw === null) return `The model declined to check ${decisionId}; it stays unchecked.`;
-    return recordVerdict(root, decisionId, raw, model);
+    return recordVerdict(
+      root,
+      decisionId,
+      raw,
+      model,
+      earlier.map((d) => d.id),
+    );
   } catch (err) {
     return `Couldn't run the conflict check for ${decisionId} (${(err as Error).message}). It stays unchecked; /warroom:conflicts retries it.`;
   }
@@ -235,10 +265,16 @@ export function reviewRequest(root: string, decisionId: string): string {
       decisionId,
       { reason: "Nothing earlier", conflict: false, confidence: 0, conflicting_decision_id: null },
       "none",
+      [],
     );
   const { system } = loadPrompt();
+  const token = reviewToken(
+    root,
+    decisionId,
+    earlier.map((d) => d.id),
+  );
   return [
-    `CONFLICT CHECK NEEDED for ${decisionId}. Judge it yourself using the instructions below, then call the War Room \`record_check\` tool with decision_id "${decisionId}" and your verdict. Do this before continuing with other work.`,
+    `CONFLICT CHECK NEEDED for ${decisionId}. Judge it yourself using the instructions below, then call the War Room \`record_check\` tool with decision_id "${decisionId}", review_token "${token}", and your verdict. Do this before continuing with other work.`,
     "",
     "<instructions>",
     system,
@@ -246,6 +282,13 @@ export function reviewRequest(root: string, decisionId: string): string {
     "",
     renderUserMessage(earlier, decision),
   ].join("\n");
+}
+
+export function recordReview(root: string, decisionId: string, raw: unknown, token?: string): string {
+  const candidates = token ? reviewCandidates(root, decisionId, token) : undefined;
+  if (!candidates)
+    return "Review token missing or invalid. Run conflicts for a fresh review and copy its review_token into record_check. If your client cannot send review_token, update or upgrade the integration first.";
+  return recordVerdict(root, decisionId, raw, "agent", candidates);
 }
 
 /** Check a decision the best way available. */
