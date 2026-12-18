@@ -11,7 +11,7 @@ export type Memory = {
   links: string[];
 };
 
-export function roomMemory(room: Pick<Board, "orders" | "members" | "feed" | "goal">) {
+export function roomMemory(room: Pick<Board, "orders" | "members" | "feed" | "goal" | "files">) {
   const state = replay((room.feed ?? []).flatMap((e) => (e.type === "activity" ? [] : [e])));
   const nodes = new Map<string, Memory>();
   function add(node: Omit<Memory, "links">) {
@@ -25,6 +25,16 @@ export function roomMemory(room: Pick<Board, "orders" | "members" | "feed" | "go
     right.links.push(a);
   }
   if (room.goal) add({ id: "goal", kind: "Goal", title: "Project goal", text: room.goal });
+  for (const file of room.files ?? []) {
+    add({
+      id: file.id,
+      kind: "File",
+      title: file.name,
+      text: "Shared in Resources · " + String(file.size) + " bytes",
+      author: room.members.find((m) => m.id === file.member)?.name,
+    });
+    link(file.id, "goal");
+  }
   const areas = new Map<string, string>();
   for (const d of [...state.active].reverse()) {
     add({ id: d.id, kind: "Decision", title: d.area || "Decision", text: d.text, author: d.author });

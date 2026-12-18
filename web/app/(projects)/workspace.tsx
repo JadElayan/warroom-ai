@@ -1,3 +1,5 @@
+import { Chat, Files } from "./extras.tsx";
+import { joinCommands } from "../../lib/joinCommands.ts";
 import { prerequisites, schedule } from "../../../rooms/schedule.ts";
 import { workflow } from "../../../rooms/workflow.ts";
 import { activeSubagents } from "../../../rooms/subagents.ts";
@@ -319,7 +321,7 @@ export function Workspace({ session, update }: { session: Session; update: (titl
         </div>
       </div>
       <nav className="room-tabs" aria-label="Room">
-        {["Workflow", "Coordinator", "Team", "Decisions", "Activity", "Resources"].map((n) => (
+        {["Workflow", "Chat", "Coordinator", "Team", "Decisions", "Activity", "Resources"].map((n) => (
           <button
             aria-current={tab === n ? "page" : undefined}
             key={n}
@@ -391,6 +393,7 @@ export function Workspace({ session, update }: { session: Session; update: (titl
         />
       ) : (
         <div className="max-w-3xl mx-auto stack pt-8">
+          {tab === "Chat" && <Chat key={me} room={room} session={session} refresh={refresh} />}
           {tab === "Team" && (
             <>
               {room.members.map((m) => (
@@ -446,6 +449,7 @@ export function Workspace({ session, update }: { session: Session; update: (titl
           )}
           {tab === "Resources" && (
             <>
+              <Files room={room} session={session} refresh={refresh} />
               <Link url={room.repo} label="Repository" />
               {Object.entries(room.resources ?? {}).map(([kind, url]) => (
                 <Link key={kind} url={url} label={kind} />
@@ -590,7 +594,10 @@ export function Workspace({ session, update }: { session: Session; update: (titl
         <Modal title={finish ? "Hand off · " + finish.title : modal} close={close}>
           {modal === "Invite people" && (
             <div className="stack">
-              <p>Share the code or link with trusted teammates. Anyone who joins can read room activity.</p>
+              <p>
+                Ask teammates to open the link in their browser once, then choose Connect agent. Never paste this invite
+                into an already joined agent. Anyone who joins can read room activity.
+              </p>
               {room.invite?.length === 6 && (
                 <p>Anyone with this short code can also view the team feed without joining.</p>
               )}
@@ -600,9 +607,22 @@ export function Workspace({ session, update }: { session: Session; update: (titl
           )}
           {modal === "Connect agent" && (
             <div className="stack">
+              <strong>1. Install once in your project</strong>
+              {(["codex", "claude"] as const).map((a) => (
+                <details key={a}>
+                  <summary>{a === "codex" ? "Codex · terminal" : "Claude Code · chat"}</summary>
+                  {joinCommands(a, "", "").install.map((cmd) => (
+                    <Copy key={cmd} value={cmd} />
+                  ))}
+                  <p>
+                    Restart {a === "codex" ? "Codex and review War Room in /hooks" : "Claude Code"}. No editor required.
+                  </p>
+                </details>
+              ))}
+              <strong>2. Pair as {name(session.member)}</strong>
               <p>
-                Use the War Room skill in your checkout. A pairing link signs the agent into your seat once and expires
-                in five minutes.
+                Paste in your agent chat. This private link expires in five minutes and replaces your previous pairing.
+                Do not join again.
               </p>
               {pair ? (
                 <Copy value={"Pair my checkout using room_connect with this private link " + pair} />
@@ -615,8 +635,19 @@ export function Workspace({ session, update }: { session: Session; update: (titl
                   }}
                 />
               )}
-              <p>Prompt summaries are optional. Only run this in your agent if you want to share future requests.</p>
+              <p>
+                3. Optional · Automatically share up to 180 characters per prompt. Keep sensitive information out. Only
+                run this in your agent if you want to share future requests.
+              </p>
               <Copy value="Use the War Room live tool with share_prompts true in this checkout." />
+              <details>
+                <summary>Already joined twice?</summary>
+                <p>
+                  If you joined separately in this checkout, ask your agent to call room_connect with your new pairing
+                  link, switch_room and combine_checkout enabled. This transfers the standalone membership’s history,
+                  orders and any host rights to your browser seat. Only combine your own seats.
+                </p>
+              </details>
               <small>After pairing, ask the agent for a room brief. Check the Team tab for the receipt.</small>
             </div>
           )}
@@ -661,35 +692,46 @@ export function Workspace({ session, update }: { session: Session; update: (titl
             <Form
               label="Add order"
               submit={(data) =>
-                act({ title: data.title, acceptance: data.acceptance, ...dependencies(data), action: "add" })
+                act({
+                  title: data.title,
+                  acceptance: data.acceptance?.trim() || data.title,
+                  ...dependencies(data),
+                  action: "add",
+                })
               }
             >
               <label>
                 Order
                 <input name="title" required maxLength={240} />
               </label>
-              <label>
-                Done when
-                <textarea name="acceptance" required maxLength={240} />
-              </label>
-              <PlanFields orders={room.orders} />
+              <details>
+                <summary>Completion criteria and dependencies · optional</summary>
+                <label>
+                  Done when
+                  <textarea name="acceptance" maxLength={240} />
+                </label>
+                <PlanFields orders={room.orders} />
+              </details>
             </Form>
           )}
           {finish && (
             <Form label="Confirm and share" submit={(data) => act({ ...data, action: "finish", id: finish.id })}>
               <p>{finish.acceptance}</p>
               <label>
-                How did you verify this?
-                <textarea required name="message" />
+                What changed?
+                <textarea required name="message" defaultValue={finish.work?.changed || finish.summary} />
               </label>
-              <label>
-                Public GitHub PR · wait for preview
-                <input name="pr" type="url" />
-              </label>
-              <label>
-                Or share a result link
-                <input name="artifact" type="url" />
-              </label>
+              <details>
+                <summary>Add a preview or result link</summary>
+                <label>
+                  Public GitHub PR · wait for preview
+                  <input name="pr" type="url" />
+                </label>
+                <label>
+                  Or share a result link
+                  <input name="artifact" type="url" />
+                </label>
+              </details>
             </Form>
           )}
           {modal === "Send message" && (

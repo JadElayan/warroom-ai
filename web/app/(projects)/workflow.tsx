@@ -1,3 +1,4 @@
+import { recentTurns } from "../../../rooms/activity.ts";
 import { schedule } from "../../../rooms/schedule.ts";
 import { RoomMemory, Satellites } from "./memory.tsx";
 import { activeSubagents } from "../../../rooms/subagents.ts";
@@ -20,6 +21,7 @@ type Props = {
 };
 export function Workflow({ room, save, me, now, details, open, team, warnings, message, wait }: Props) {
   const [shown, show] = useState("");
+  const turns = recentTurns(room.feed ?? []);
   const steps = workflow(room, now);
   const graph = schedule(room.orders, now);
   const pending = steps.filter((s) => !s.order.done);
@@ -310,7 +312,25 @@ export function Workflow({ room, save, me, now, details, open, team, warnings, m
           </details>
         )}
         {warnings}
-        {!steps.length && (
+        {turns.map((t, i) => (
+          <div key={t.id} className="stage">
+            <article className={"bubble " + (i % 2 ? "right" : "left")}>
+              <b>{t.author.charAt(0).toUpperCase()}</b>
+              <span className="bubble-body">
+                <span className="who">
+                  <strong>{[t.author, t.agent].filter(Boolean).join(" · ")}</strong>
+                  <small>
+                    {t.ended ? "Turn ended" : "Activity"} · {new Date(t.ts).toLocaleTimeString()}
+                  </small>
+                </span>
+                {t.prompt && <strong className="request">{t.prompt}</strong>}
+                {t.update && <span>{t.update}</span>}
+                {!!t.files.length && <code>{t.files.join(", ")}</code>}
+              </span>
+            </article>
+          </div>
+        ))}
+        {!turns.length && !steps.length && (
           <div className="notice">
             <h3>What needs to happen first?</h3>
             <p>Add a task and a way to tell when it’s done.</p>
@@ -360,7 +380,7 @@ export function Workflow({ room, save, me, now, details, open, team, warnings, m
                           " · " + new Date(o.finishedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
                       </span>
                     </span>
-                    <strong className="request">“{o.work?.prompts[0] || o.title}”</strong>
+                    <strong className="request">“{o.work?.prompts.at(-1) || o.title}”</strong>
                     <span>
                       {o.summary ||
                         o.work?.changed ||

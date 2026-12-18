@@ -21,7 +21,7 @@ async function live(root: string, t: string) {
 serveStdio(() => {
   const channels = process.env.WARROOM_CHANNEL === "1" && addresses().size > 0;
   const server = new McpServer(
-    { name: "warroom", version: "2.6.0" },
+    { name: "warroom", version: "2.7.0" },
     { capabilities: { tools: {}, ...(channels ? { experimental: { "claude/channel": {} } } : {}) } },
   );
 
@@ -271,7 +271,9 @@ serveStdio(() => {
       if (b) stop = monitor(dir, b, (m) => server.server.notification(channelPacket(m)));
     }, 1500);
     timer.unref();
+    const close = server.server.onclose;
     server.server.onclose = () => {
+      close?.();
       clearInterval(timer);
       stop?.();
     };

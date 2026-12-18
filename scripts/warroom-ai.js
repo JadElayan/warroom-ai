@@ -65,6 +65,27 @@ function copy(from, to) {
   copyFileSync(join(pkgRoot, from), to);
 }
 
+function codexHooks(install) {
+  const file = join(codexHome, "hooks.json");
+  if (!install && !existsSync(file)) return;
+  const config = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : {};
+  const hooks = (config.hooks ??= {});
+  if (!hooks || typeof hooks !== "object" || Array.isArray(hooks)) throw Error("Invalid Codex hooks.json");
+  const path = join(installDir, "dist", "hook.js");
+  if (/["%\x24\x60\r\n]/.test(path)) throw Error("Use a plain directory path for War Room hooks.");
+  for (const event of ["SessionStart", "UserPromptSubmit", "PostToolUse", "Stop"]) {
+    const command = 'node "' + path + '" ' + event + " Codex";
+    const groups = (hooks[event] ?? []).flatMap((group) => {
+      const kept = group.hooks.filter((h) => h.command !== command);
+      return kept.length ? [{ ...group, hooks: kept }] : [];
+    });
+    if (install) groups.push({ hooks: [{ type: "command", command, timeout: 10 }] });
+    if (groups.length) hooks[event] = groups;
+    else delete hooks[event];
+  }
+  writeFileSync(file, JSON.stringify(config, null, 2) + "\n");
+}
+
 function installCodex() {
   // 1. A stable copy of the server, so it keeps working after npx clears its cache.
   copy("dist/server.js", join(installDir, "dist", "server.js"));
@@ -77,6 +98,8 @@ function installCodex() {
 
   // 2. Register it with Codex (CLI, IDE extension and app all read this file).
   mkdirSync(codexHome, { recursive: true });
+  copy("dist/hook.js", join(installDir, "dist", "hook.js"));
+  codexHooks(true);
   const current = existsSync(codexConfig) ? readFileSync(codexConfig, "utf8") : "";
   const kept = stripWarroom(current);
   writeFileSync(codexConfig, (kept ? kept + "\n\n" : "") + warroomBlock(serverPath) + "\n");
@@ -92,14 +115,15 @@ function installCodex() {
 
 Next:
   1. Restart Codex (close and reopen the CLI, IDE extension or app).
-  2. Open Codex in your project folder and type:  $war-room brief
+  2. In Codex, review War Room hooks with /hooks. Open your room in a browser and choose Connect agent.
      (or just tell it a decision, like "let's use Postgres": it logs it and checks for conflicts)
 
-Use $war-room join CODE to connect a checkout.
+Paste your own pairing instructions in Codex. Never use a teammate’s pairing link.
 Re-run this command to update. Remove with:  npx -y github:JadElayan/warroom-ai codex --uninstall`);
 }
 
 function uninstallCodex() {
+  codexHooks(false);
   if (existsSync(codexConfig)) {
     const kept = stripWarroom(readFileSync(codexConfig, "utf8"));
     writeFileSync(codexConfig, kept ? kept + "\n" : "");
@@ -133,7 +157,7 @@ if (cmd === "codex" && rest.includes("--uninstall")) uninstallCodex();
 else if (cmd === "codex") installCodex();
 else if (cmd === "agents-md") agentsMd();
 else if (cmd === "serve") await import("../dist/server.js");
-else if (cmd === "listen") await import("../dist/listen.js");
+else if (cmd === "listen" || cmd === "chat") await import("../dist/listen.js");
 else if (cmd === "dashboard") console.log(process.env.WARROOM_ORIGIN || "https://warroom-ai-flax.vercel.app");
 else {
   console.log(`War Room ${version}: a shared team brain for AI coding agents.
@@ -144,6 +168,7 @@ Usage:
   npx -y github:JadElayan/warroom-ai agents-md          Add War Room rules to this repo's AGENTS.md
   npx -y github:JadElayan/warroom-ai serve              Run the MCP server on stdio (for any MCP client)
   warroom-ai dashboard                                Show the shared dashboard URL
+  warroom-ai chat codex|claude                       Opt in to private dashboard questions
   warroom-ai listen codex|claude [checkout paths]     Opt-in replies for WARROOM_TRUST members
 
 Claude Code users install the plugin instead:

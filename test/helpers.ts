@@ -34,9 +34,9 @@ export function teammate(name: string) {
 }
 
 const hook = fileURLToPath(new URL("../dist/hook.js", import.meta.url));
-export function runHook(root: string, event: string, input: object): Promise<string> {
+export function runHook(root: string, event: string, input: object, agent = ""): Promise<string> {
   return new Promise((resolve, reject) => {
-    const child = spawn("node", [hook, event], { env: { ...process.env, WARROOM_DIR: root } });
+    const child = spawn("node", [hook, event, agent], { env: { ...process.env, WARROOM_DIR: root } });
     let out = "";
     let err = "";
     child.stdout.on("data", (c: Buffer) => {

@@ -1,14 +1,21 @@
+import { listenChat } from "./chat.ts";
 import { resolve } from "node:path";
 import { advise } from "../rooms/coordinator.ts";
 import { connected, change, board } from "./connection.ts";
 import { monitor, addresses } from "./native.ts";
 import { claudeReply, codexReply, responder } from "./adapters.ts";
+const chat = process.argv[2] === "chat";
 const [agent, ...paths] = process.argv.slice(3);
-if (!["codex", "claude"].includes(agent ?? "") || !addresses().size)
+if (!["codex", "claude"].includes(agent ?? "") || (!chat && !addresses().size))
   throw Error("Choose codex or claude and set WARROOM_TRUST to the member IDs allowed to trigger replies.");
 for (const path of paths.length ? paths : ["."]) {
   const dir = resolve(path),
     b = connected(dir);
+  if (chat) {
+    listenChat(dir, b, agent ?? "", agent === "codex" ? codexReply : claudeReply);
+    console.log("Private chat enabled. Local account usage applies. Ctrl+C to stop.");
+    continue;
+  }
   monitor(
     dir,
     b,

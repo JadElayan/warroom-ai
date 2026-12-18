@@ -28,7 +28,7 @@ type Input = {
   last_assistant_message?: string;
 };
 
-const AGENT = process.env.WARROOM_AGENT || "Claude";
+const AGENT = process.argv[3] === "Codex" ? "Codex" : process.env.WARROOM_AGENT || "Claude";
 
 function readInput(): Input {
   try {
@@ -182,9 +182,15 @@ export async function run(event: string, input: Input): Promise<void> {
 
   if (event === "UserPromptSubmit") {
     const prompt = (input.prompt || "").trim();
-    // Slash commands and very short replies ("yes", "go") carry no news for teammates.
-    if (c.share.prompts && prompt.length >= 12 && !prompt.startsWith("/"))
-      room.activity(root, "prompt", { text: safeSummary(prompt) }, AGENT);
+    const summary = safeSummary(prompt);
+    if (
+      c.share.prompts &&
+      summary &&
+      !/^[\s\d-]+$/.test(prompt) &&
+      !prompt.startsWith("/") &&
+      !/room_connect|[#&](pair|join|invite)=/i.test(prompt)
+    )
+      room.activity(root, "prompt", { text: summary }, AGENT);
     await within(2500, room.sync(root), { fresh: [] });
     emit(
       event,
@@ -220,6 +226,20 @@ export async function run(event: string, input: Input): Promise<void> {
         AGENT,
       );
       await within(2000, room.sync(root), { fresh: [] });
+      return;
+    }
+    if (input.tool_name === "apply_patch" && typeof input.tool_input?.command === "string") {
+      const files = [
+        ...new Set(
+          Array.from(
+            input.tool_input.command.matchAll(/^\*\*\* (?:Add File|Update File|Delete File|Move to): ([^\r\n]+)$/gm),
+            (m) => room.projectPath(root, m[1] ?? ""),
+          ).filter((f) => f && f.length <= 1024 && !f.split("/").includes("..")),
+        ),
+      ];
+      if (c.share.files && files.length) room.activity(root, "edit", { files }, AGENT);
+      await within(2000, room.sync(root), { fresh: [] });
+      emit(event, incoming(root, c.member));
       return;
     }
     const path = input.tool_input?.file_path || input.tool_input?.notebook_path;
@@ -264,7 +284,8 @@ export async function run(event: string, input: Input): Promise<void> {
 
   if (event === "Stop") {
     const reply = (input.last_assistant_message || "").trim();
-    if (c.share.replies && reply.length >= 20) room.activity(root, "done", { text: safeSummary(reply) }, AGENT);
+    const summary = c.share.replies && reply.length >= 20 ? safeSummary(reply) : "";
+    if (summary || c.share.prompts) room.activity(root, "done", summary ? { text: summary } : {}, AGENT);
     await within(
       3000,
       room.flush(root).catch(() => 0),

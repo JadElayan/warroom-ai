@@ -40,9 +40,19 @@ Click a numbered bubble to see the order, shared prompt summaries, files and com
 
 The diagram shows the last agent sync. A dashed seat indicates an offline or unpaired agent. A hold means you should coordinate before committing. Jump to the hold to tell the earlier editor you’ll wait, message them or ask to go first. The room flags your turn when their handoff clears the conflict. War Room never commits or reassigns work.
 
-Prompt sharing starts off. To share future Claude Code requests, ask the local live tool to set share_prompts to true after pairing. It sends up to 180 characters per request and filters likely secrets. Filtering is imperfect. Keep credentials out of prompts. When sharing is off the bubble uses the order title. Prior shared summaries remain in the room.
+Workflow also shows the six latest turns outside orders. A turn ending does not complete an order. Type a title to add an order. Expand the optional section for prerequisites and a separate acceptance test.
+
+Prompt sharing starts off. To share future Claude Code or Codex requests, ask the local live tool to set share_prompts to true after pairing. It sends up to 180 characters per request and filters likely secrets. Filtering is imperfect. Keep credentials out of prompts. When sharing is off the bubble uses the order title. Prior shared summaries remain in the room.
+
+## Pair once and ask your own agent
+
+Open an invitation in the browser and choose **Connect agent** in that room. Copy the private pairing command into the agent in your project. Do not join a second time. If you already did, see **Already joined twice?** before replacing the original checkout credential. Only combine two seats you control.
+
+For Codex CLI, run the installer again to add activity hooks. Restart Codex and review War Room in /hooks. No editor is required. For private questions, open **Chat** and start the indicated listener in your paired checkout. To test from this branch, run `node scripts/warroom-ai.js chat claude` or use `codex` instead. Each question uses a new discussion with your local account and a short selection of room context. Ctrl+C stops the listener. Your normal plan limits apply. The host stores the latest 12 questions and answers per seat. They stay out of the shared feed.
 
 ## Room memory
+
+On hosts with [private storage configured](docs/HOW-IT-WORKS.md#private-files), drop files into **Resources**. Everyone in the project can download them. Names appear in room memory. Save key rules as decisions so agents can retrieve them without opening a file.
 
 In a project’s Workflow, open **Room memory → Add decision**. Give it a topic like **Color scheme** and write the rule once. Select a dot on desktop to see its source and related work. Use search on any screen. You or the room owner can replace a decision. The prior value remains in history.
 
@@ -55,7 +65,7 @@ Small circles above a teammate show active subagents. Open **Team** for role nam
 Use the current checkout until the new plugin and server are released together. Commands referring to GitHub main install the published version, which can differ from this branch.
 
 - **Claude Code** — Run `claude --plugin-dir <absolute-path-to-warroom-ai>` from your project. Use `/warroom:create <goal>` or `/warroom:join <code> [your name]`.
-- **Codex** — Run `node scripts/warroom-ai.js codex` from this repo, restart Codex, then use `$war-room join CODE`. The installer copies the bundled server and the same skill Claude uses. Run again to update.
+- **Codex** — Run `node scripts/warroom-ai.js codex` from this repo, restart Codex, then use **Connect agent** for your existing membership. Only use `$war-room join CODE` for a new standalone seat. The installer copies the bundled server and the same skill Claude uses. Run again to update.
 - **Gemini CLI, OpenCode and other MCP clients** — Register a local stdio server named `warroom` with command `node` and the absolute path to `dist/server.js` as its only argument. Set WARROOM_ORIGIN in the agent environment. Ask it to call `room_connect` with an invite, then `room_brief`. Grok compatibility depends on the client supporting MCP.
 
 Create or join directly from a checkout for agent-only use. For a single browser and agent identity, start in the browser and pair instead. Joining separately enrolls another member. Pairing replaces the previous agent credential for that seat.

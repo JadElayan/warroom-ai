@@ -11,14 +11,14 @@ export function presence(room: Board, member: Member, now: number) {
       e.member === member.id &&
       !subagentNotice(e) &&
       e.type === "activity" &&
-      ["edit", "status", "done", "leave", "join"].includes(e.kind),
+      ["prompt", "edit", "status", "done", "leave", "join"].includes(e.kind),
   );
   const mine = room.orders.filter((o) => o.owner === member.id && !o.done);
   let status = (mine.find((o) => o.focus) ?? mine[0])?.title ?? "Ready for the next task";
   if (recent?.type === "activity") {
     if (recent.kind === "edit" && !recent.commit && !room.orders.some((o) => o.id === recent.orderId && o.done))
       status = "Editing " + (recent.files?.[0]?.split("/").pop() ?? "a file");
-    if (recent.kind === "status" && recent.text) status = recent.text;
+    if ((recent.kind === "status" || recent.kind === "prompt") && recent.text) status = recent.text;
     if (recent.kind === "leave") return { online: false, status: "Offline" };
   }
   return {
