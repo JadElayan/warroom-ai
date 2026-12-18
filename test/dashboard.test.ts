@@ -227,3 +227,11 @@ test("only the room host can receive coordinator questions and only opt-in respo
   assert.equal(room.messages?.at(-1)?.parent, m.id);
   assert.equal(room.orders[0]!.owner, null);
 });
+
+test("project groups are optional and remain scoped to the room", () => {
+  const { room } = create({ name: "Lab", goal: "Test", person: "Teacher", group: "CS 101" });
+  assert.equal(view(room).group, "CS 101");
+  assert.throws(() => {
+    create({ name: "Lab", goal: "Test", person: "Teacher", group: "x".repeat(81) });
+  });
+});

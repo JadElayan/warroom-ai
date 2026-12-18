@@ -96,6 +96,26 @@ test("hosted handler stores rooms through secret-gated RPCs", async () => {
       ["Design", "Video"],
     );
     assert.equal((await call("/join", { person: "Bad code", invite: "XXXXXX" })).status, 404);
+    const participants = [owner, ben.data.token];
+    for (const [i, token] of participants.entries()) {
+      assert.equal(
+        (await call(id + "/act", { action: "add", title: "Order " + String(i), acceptance: "Preview works" }, token))
+          .status,
+        200,
+      );
+      const order = (await call(id, undefined, token)).data.orders[i];
+      assert.ok(order);
+      assert.equal((await call(id + "/act", { action: "claim", id: order.id }, token)).status, 200);
+    }
+    const orders = (await call(id, undefined, owner)).data.orders;
+    const reservations = await Promise.all(
+      participants.map((token, i) =>
+        call(id + "/act", { action: "intent", id: orders[i]?.id, files: ["Signup.tsx"] }, token),
+      ),
+    );
+    assert.ok(reservations.every((r) => r.status === 200));
+    assert.deepEqual(reservations.map((r) => "mayStart" in r.data && r.data.mayStart === true).sort(), [false, true]);
+    assert.ok((await call(id, undefined, owner)).data.orders.every((o) => o.intent?.files.includes("Signup.tsx")));
     process.env.WARROOM_HOST_SECRET = "wrong".repeat(10);
     assert.equal((await call("/" + created.data.room, undefined, created.data.token)).status, 503);
   } finally {

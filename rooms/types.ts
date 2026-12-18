@@ -1,5 +1,5 @@
 import type { RoomEvent } from "../src/room.ts";
-export type Session = { room: string; member: string; token: string; name?: string };
+export type Session = { group?: string; room: string; member: string; token: string; name?: string };
 export type Member = { id: string; name: string; synced: string | null; agent?: string; checkout?: string };
 export type PrivateMember = Member & {
   credential: string;
@@ -27,6 +27,17 @@ export type Order = {
   title: string;
   acceptance: string;
   after: string;
+  additional?: string[];
+  minutes?: number;
+  intent?: {
+    files: string[];
+    topics: string[];
+    needs: string[];
+    provides: string[];
+    until: number;
+    priority: Record<string, number>;
+  };
+  override?: { file: string; id: string; until: number }[];
   owner: string | null;
   assignee?: string;
   done: boolean;
@@ -45,6 +56,7 @@ export type Message = {
   at: number;
 };
 export type Room = {
+  group?: string;
   id: string;
   name: string;
   goal: string;

@@ -114,8 +114,8 @@ export default function Page() {
         <Workspace
           key={id}
           session={current}
-          update={(title) => {
-            remember(title ? [{ ...current, name: title }] : [], title ? undefined : id);
+          update={(title, group) => {
+            remember(title ? [{ ...current, name: title, group }] : [], title ? undefined : id);
             if (!title) location.hash = "projects";
           }}
         />
@@ -158,14 +158,21 @@ export default function Page() {
             <h2>Projects</h2>
             <small>{Object.keys(sessions).length}</small>
           </div>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {Object.values(sessions).map((s) => (
-              <a href={"#room=" + s.room} key={s.room} className="panel hover:border-zinc-500">
-                <span className="kicker">War Room ↗</span>
-                <h3 className="mt-3">{s.name || s.room}</h3>
-              </a>
-            ))}
-          </div>
+          {[...new Set(Object.values(sessions).map((s) => s.group || ""))].sort().map((group) => (
+            <section key={group}>
+              {group && <h3 className="mt-5 mb-3">{group}</h3>}
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {Object.values(sessions)
+                  .filter((s) => (s.group || "") === group)
+                  .map((s) => (
+                    <a href={"#room=" + s.room} key={s.room} className="panel hover:border-zinc-500">
+                      <span className="kicker">War Room ↗</span>
+                      <h3 className="mt-3">{s.name || s.room}</h3>
+                    </a>
+                  ))}
+              </div>
+            </section>
+          ))}
           {!Object.keys(sessions).length && (
             <div className="panel row justify-between">
               <p>Start with one goal or enter a teammate’s invite code.</p>
@@ -195,7 +202,7 @@ export default function Page() {
               const session = await api<Session>(joining ? "/join" : "", { ...fields, recovery: recovery() });
               const result = await api<Board>("/" + session.room, undefined, session.token);
               if (prompts) sessionStorage.setItem("prompt-guide-" + session.member, "yes");
-              remember([{ ...session, name: result.name }]);
+              remember([{ ...session, name: result.name, group: result.group }]);
               open("");
               location.hash = "room=" + session.room;
             }}

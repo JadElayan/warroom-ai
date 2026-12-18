@@ -2,7 +2,15 @@
 
 One code connects a team’s coding agents to a shared project. War Room keeps track of who owns what, which choices conflict, and when the next person can start.
 
+[War Room in one minute](WAR-ROOM-OVERVIEW.md) · [Full overview and roadmap](WAR-ROOM-README.md)
+
 Use **Guide** to install War Room, **Demo** to try a sample workflow, **Projects** to create or join a room, and **Settings** to update your name or restore projects. Inside a room, the tools sit below its name.
+
+## Plan before editing
+
+Claim an order and open **Plan work before editing**. Enter approved relative files, feature topics and any named interfaces you need or provide. Use matching names such as `session-v1` across teammates. A shared topic suggests review. An interface dependency or a reserved file changes the timeline. Use **Why this order?** for evidence and release unused reservations. Add all required prerequisites and remaining minutes in order details. The timeline shows a lower bound once all open orders have estimates. A deadline with an explicit UTC offset enables risk checks.
+
+Paired agents can submit the same plan with `room_update` action `intent`. Respect `mayStart` and refresh the plan before the 30-minute file lease expires. Claude Code checks supported file edits automatically when file sharing is enabled. Other clients need to call the tool before editing. See [coordination limits](docs/HOW-IT-WORKS.md#planning-and-reservations).
 
 ## Try this checkout
 

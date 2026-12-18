@@ -1,6 +1,7 @@
+import { schedule } from "../../../rooms/schedule.ts";
 import { RoomMemory, Satellites } from "./memory.tsx";
 import { activeSubagents } from "../../../rooms/subagents.ts";
-import { Fragment, useState, type ReactNode } from "react";
+import { Fragment, useRef, useLayoutEffect, useState, type ReactNode } from "react";
 import type { Board, Order } from "../../../rooms/types.ts";
 import { presence, workflow, turnNotice } from "../../../rooms/workflow.ts";
 import { Modal, Form } from "./ui.tsx";
@@ -19,7 +20,29 @@ type Props = {
 };
 export function Workflow({ room, save, me, now, details, open, team, warnings, message, wait }: Props) {
   const [shown, show] = useState("");
-  const steps = workflow(room);
+  const steps = workflow(room, now);
+  const graph = schedule(room.orders, now);
+  const pending = steps.filter((s) => !s.order.done);
+  const deadline = Date.parse(room.deadline);
+  const critical = pending.find((i) => graph.duration(i.order) === graph.minutes);
+  const positions = useRef(new Map<string, number>());
+  const track = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const next = new Map<string, number>();
+    for (const button of track.current?.querySelectorAll<HTMLElement>("[data-order]") ?? []) {
+      const id = button.dataset.order;
+      if (!id) continue;
+      const top = button.offsetTop + (button.offsetParent instanceof HTMLElement ? button.offsetParent.offsetTop : 0),
+        old = positions.current.get(id);
+      next.set(id, top);
+      if (old !== undefined && old !== top && !matchMedia("(prefers-reduced-motion: reduce)").matches)
+        button.animate([{ transform: "translateY(" + String(old - top) + "px)" }, { transform: "translateY(0)" }], {
+          duration: 380,
+          easing: "ease-out",
+        });
+    }
+    positions.current = next;
+  }, [room]);
   const selected = steps.find((w) => w.order.id === shown);
   const name = (id?: string | null) => room.members.find((m) => m.id === id)?.name ?? "Teammate";
   const mine = steps.find((i) => i.order.owner === me && i.status === "On hold");
@@ -47,7 +70,7 @@ export function Workflow({ room, save, me, now, details, open, team, warnings, m
     const { order, waitingOn, file } = item;
     if (order.owner !== me) return null;
     const notice = turnNotice(item, room.members);
-    if (!notice) return null;
+    if (!notice || item.status === "Up next") return null;
     const to = waitingOn?.owner;
     if (!to || !file)
       return (
@@ -62,8 +85,11 @@ export function Workflow({ room, save, me, now, details, open, team, warnings, m
           <p>{order.title}</p>
         </article>
       );
+    const alternative = steps.find(
+      (i) => i.order !== order && (i.status === "Ready" || (i.status === "Working now" && i.order.owner === me)),
+    );
     const previous = steps.find((i) => i.order === waitingOn);
-    const next = steps.find((i) => i.order.after === order.id && !i.order.done);
+    const next = steps.find((i) => graph.parents.get(i.order.id)?.has(order.id) && !i.order.done);
     const person = name(to);
     const confirmation = (
       "I’ll wait for your handoff on " +
@@ -83,11 +109,23 @@ export function Workflow({ room, save, me, now, details, open, team, warnings, m
         aria-label="Commit conflict"
       >
         <h2 role="alert">
-          <span>Hold your commit.</span> {person} is editing the same file.
+          <span>{item.predictive ? "Hold before editing." : "Hold your commit."}</span> {person} has overlapping work.
         </h2>
         <p>
-          You both changed <code>{file}</code>. Review {person}’s changes before committing yours.
+          Shared path <code>{file}</code>. Review {person}’s changes before committing yours.
         </p>
+        {alternative && (
+          <p>
+            Available now ·{" "}
+            <button
+              onClick={() => {
+                show(alternative.order.id);
+              }}
+            >
+              {alternative.order.title} ↗
+            </button>
+          </p>
+        )}
         <ol className="sequence">
           {previous && (
             <li>
@@ -98,7 +136,9 @@ export function Workflow({ room, save, me, now, details, open, team, warnings, m
             </li>
           )}
           <li>
-            <strong>{item.step}. You commit</strong>
+            <strong>
+              {item.step}. {item.predictive ? "You start" : "You commit"}
+            </strong>
             {order.title}
           </li>
           {next && (
@@ -158,6 +198,31 @@ export function Workflow({ room, save, me, now, details, open, team, warnings, m
           <svg viewBox="-300 -300 600 600" aria-hidden="true">
             <circle r="218" fill="none" stroke="#343434" strokeWidth="1.65" />
             <circle r="118" fill="none" stroke="#262626" strokeWidth="1.4" />
+            {steps.flatMap((item) => {
+              if (item.order.done || !item.order.owner) return [];
+              const point = (owner: string | null) => {
+                const index = members.findIndex((m) => m.id === owner);
+                const a = ((index + (size % 2 ? 0 : 0.5)) * 2 * Math.PI) / size;
+                return [String(244 * Math.sin(a)), String(-244 * Math.cos(a))].join(" ");
+              };
+              return graph.pending(item.order).flatMap((id) => {
+                const parent = room.orders.find((p) => p.id === id);
+                if (!parent?.owner || parent.owner === item.order.owner) return [];
+                return [
+                  <path
+                    key={item.order.id + ":" + id}
+                    d={"M" + point(parent.owner) + " Q0 0 " + point(item.order.owner)}
+                    stroke={item.predictive ? "#ff4d4d" : "#aaa"}
+                    strokeDasharray={item.predictive ? undefined : "5 6"}
+                    fill="none"
+                  >
+                    <title>
+                      {item.order.title} waits for {parent.title}
+                    </title>
+                  </path>,
+                ];
+              });
+            })}
             <path d="M0 54V300" stroke="#ddd" strokeWidth="1.7" />
             {members.map((m, i) => {
               const a = ((i + (size % 2 ? 0 : 0.5)) * 2 * Math.PI) / size;
@@ -206,7 +271,44 @@ export function Workflow({ room, save, me, now, details, open, team, warnings, m
           })}
         </div>
       </div>
-      <div className="track">
+      <div className="track" ref={track}>
+        {!!steps.length && (
+          <details className="notice">
+            <summary>
+              {steps.length - pending.length} of {steps.length} complete ·{" "}
+              {pending.filter((i) => i.status === "On hold").length} held{" "}
+              {pending.length > 0 &&
+                (graph.missing
+                  ? " · " + String(graph.missing) + " missing estimates"
+                  : " · At least " +
+                    String(graph.minutes) +
+                    " min remaining" +
+                    (Number.isFinite(deadline) && deadline < now + graph.minutes * 60000 ? " · Deadline at risk" : ""))}
+            </summary>
+            {critical && !graph.missing && (
+              <p>Longest chain starts with {critical.order.title}. Assumes independent work runs in parallel.</p>
+            )}
+            {members.map((m) => (
+              <p key={m.id}>
+                {m.name} · {steps.filter((i) => i.order.owner === m.id && i.order.done).length} completed ·{" "}
+                {pending.filter((i) => i.order.owner === m.id).length} open
+              </p>
+            ))}
+            {pending.map((i) => (
+              <p key={i.order.id}>
+                {i.order.title} · {i.reason} {graph.warnings.get(i.order.id)?.join(" · ")}
+              </p>
+            ))}
+            {room.events
+              .slice(-5)
+              .reverse()
+              .map((e, i) => (
+                <small key={i} className="block">
+                  {name(e.member)} · {e.message}
+                </small>
+              ))}
+          </details>
+        )}
         {warnings}
         {!steps.length && (
           <div className="notice">
@@ -236,6 +338,7 @@ export function Workflow({ room, save, me, now, details, open, team, warnings, m
               {items.map(({ order: o, status, reason }, i) => (
                 <button
                   key={o.id}
+                  data-order={o.id}
                   onClick={() => {
                     show(o.id);
                   }}
@@ -271,7 +374,11 @@ export function Workflow({ room, save, me, now, details, open, team, warnings, m
                         {o.work.files.length > 3 ? " …" : ""}
                       </code>
                     ) : null}
-                    {!o.done && <small>{reason}</small>}
+                    {!o.done && (
+                      <small>
+                        {reason} {o.minutes ? String(o.minutes) + " min · " : ""}Why this order? ↗
+                      </small>
+                    )}
                     {o.artifact && <code>View handoff ↗</code>}
                   </span>
                 </button>
@@ -292,7 +399,28 @@ export function Workflow({ room, save, me, now, details, open, team, warnings, m
           }}
         >
           <div className="stack wrap-anywhere">
+            <h3>Why this order?</h3>
             <p>{selected.reason}</p>
+            {graph.warnings.get(selected.order.id)?.map((w) => (
+              <p key={w}>{w}</p>
+            ))}
+            {selected.order.intent && (
+              <p>
+                {selected.order.intent.topics.join(" · ")}{" "}
+                {selected.order.intent.files.length > 0 &&
+                  (selected.order.done || selected.order.intent.until <= now
+                    ? "Reservation ended"
+                    : "Reserved until " + new Date(selected.order.intent.until).toLocaleTimeString())}{" "}
+                {selected.order.intent.files.join(", ")}
+              </p>
+            )}
+            <p>
+              Unlocks{" "}
+              {graph.children
+                .get(selected.order.id)
+                ?.map((p) => p.title)
+                .join(", ") || "no further scheduled work"}
+            </p>
             {selected.order.work && (
               <>
                 <h3>Shared prompts</h3>

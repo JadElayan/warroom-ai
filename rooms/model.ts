@@ -1,5 +1,7 @@
 import { scrub } from "../src/privacy.ts";
-import { dependsOn, workflow } from "./workflow.ts";
+import { updatePlan } from "./intent.ts";
+import { schedule } from "./schedule.ts";
+import { workflow } from "./workflow.ts";
 import { randomBytes, createHash, createHmac } from "node:crypto";
 import type { Room, Store, PrivateMember as Person, Fields, Session } from "./types.ts";
 import { sendMessage } from "./updates.ts";
@@ -67,7 +69,14 @@ export function recover(db: Store, code: unknown) {
   for (const id of db.findRecovery(hash(code))) {
     const room = db.read(id),
       member = room.members.find((m) => m.recovery === hash(code));
-    if (member) projects.push({ room: id, member: member.id, name: room.name, token: recoveryToken(code, id) });
+    if (member)
+      projects.push({
+        room: id,
+        member: member.id,
+        name: room.name,
+        group: room.group,
+        token: recoveryToken(code, id),
+      });
   }
   requireValue(projects.length, "No memberships found for this key on this host.", 404);
   return projects;
@@ -89,6 +98,7 @@ export function create(body: Fields) {
     name: label(body.name, 80),
     goal: label(body.goal, 600),
     deadline: body.deadline ? label(body.deadline, 80) : "",
+    group: body.group ? label(body.group, 80) : undefined,
     repo: link(body.repo),
     invite,
     members: [],
@@ -123,6 +133,7 @@ export function create(body: Fields) {
 }
 export function editProject(room: Room, member: Person, body: Fields) {
   const fields = {
+    group: body.group === undefined ? room.group : body.group ? label(body.group, 80) : undefined,
     name: label(body.name, 80),
     goal: label(body.goal, 600),
     deadline: body.deadline ? label(body.deadline, 80) : "",
@@ -176,7 +187,7 @@ export function redeemPairing(room: Room, code: unknown) {
   );
   return { member: member.id, room: room.id, token: pair(member) };
 }
-export function act(room: Room, member: Person, body: Fields) {
+export function act(room: Room, member: Person, body: Fields, now = Date.now()) {
   if (body.action === "message") {
     sendMessage(room, member, body);
     return;
@@ -208,21 +219,62 @@ export function act(room: Room, member: Person, body: Fields) {
     requireValue(room.orders.length < 200, "Order limit reached.");
     requireValue(!body.after || room.orders.some((o) => o.id === body.after), "Choose an existing prerequisite.");
     const title = label(body.title);
-    room.orders.push({
-      id: key().slice(0, 12),
-      title,
-      acceptance: label(body.acceptance),
-      after: body.after ? label(body.after) : "",
-      owner: null,
-      done: false,
-      artifact: "",
-    });
+    room.orders.push(
+      updatePlan(
+        room.orders,
+        {
+          id: key().slice(0, 12),
+          title,
+          acceptance: label(body.acceptance),
+          after: body.after ? label(body.after) : "",
+          owner: null,
+          done: false,
+          artifact: "",
+        },
+        body,
+        now,
+      ),
+    );
     event(room, member, "Added order · " + title);
   } else if (body.action === "note") {
     event(room, member, label(body.message, 600));
   } else {
     requireValue(order, "Order no longer exists.", 404);
-    if (body.action === "reorder") {
+    if (body.action === "reserve") {
+      requireValue(typeof body.file === "string", "Provide a file.");
+      const existing = order.intent;
+      if (existing && existing.until > now + 15 * 60000 && existing.files.includes(body.file)) {
+        requireValue(!order.done && !order.preview && order.owner === member.id, "Choose your own open order.", 403);
+        return;
+      }
+      body = {
+        action: "intent",
+        ...existing,
+        files: [...new Set([...(existing && existing.until > now ? existing.files : []), body.file])],
+      };
+    }
+    if (body.action === "intent" || body.action === "release" || body.action === "override") {
+      requireValue(!order.done && !order.preview && order.owner === member.id, "Choose your own open order.", 403);
+      if (body.action === "intent") {
+        const planned = updatePlan(room.orders, order, body, now);
+        Object.assign(order, planned);
+        for (const other of room.orders) if (other.owner === member.id) other.focus = order === other;
+      } else if (body.action === "release") {
+        if (order.intent) {
+          order.intent.until = 0;
+          order.intent.files = [];
+        }
+        delete order.override;
+      } else {
+        const hold = workflow(room, now).find((i) => i.order === order);
+        requireValue(hold?.file && hold.waitingOn, "There is no active file hold.");
+        order.override = [
+          ...(order.override ?? []).filter((x) => x.until > now),
+          { file: hold.file, id: hold.waitingOn.id, until: now + 30 * 60000 },
+        ];
+      }
+      event(room, member, body.action + " · " + order.title);
+    } else if (body.action === "reorder") {
       requireValue(!order.done && !order.preview, "Only pending orders can change prerequisites.");
       requireValue(
         order.owner === member.id || room.members[0]?.id === member.id,
@@ -231,11 +283,7 @@ export function act(room: Room, member: Person, body: Fields) {
       );
       const after = body.after ? room.orders.find((o) => o.id === body.after) : undefined;
       requireValue(!body.after || after, "Choose a prerequisite.");
-      requireValue(
-        !after || (after !== order && !dependsOn(room.orders, after, order.id)),
-        "That would create a cycle.",
-      );
-      order.after = after?.id ?? "";
+      Object.assign(order, updatePlan(room.orders, { ...order, after: after?.id ?? "" }, body, now));
       event(room, member, "Changed prerequisite for " + order.title + " · " + (after?.title ?? "None"));
     } else if (body.action === "focus") {
       requireValue(!order.done && order.owner === member.id, "Select your own open order.", 403);
@@ -248,11 +296,7 @@ export function act(room: Room, member: Person, body: Fields) {
     } else if (body.action === "finish") {
       requireValue(order.owner === member.id, "Claim this order before completing it.", 403);
       if (order.done) return;
-      requireValue(
-        !order.after || room.orders.find((o) => o.id === order.after)?.done,
-        "The prerequisite is still open.",
-        409,
-      );
+      requireValue(!schedule(room.orders, now).pending(order).length, "The prerequisite is still open.", 409);
       const summary = scrub(label(body.message, 600));
       if (body.pr) {
         requireValue(!body.artifact, "Choose either a PR or a manual result link.");
@@ -270,8 +314,10 @@ export function act(room: Room, member: Person, body: Fields) {
         "Wait for the submitted PR preview.",
         409,
       );
+      const before = schedule(room.orders, now);
+      const downstream = new Set(before.children.get(order.id));
       const waiting = new Set(
-        workflow(room)
+        workflow(room, now)
           .filter((i) => i.waitingOn === order)
           .map((i) => i.order),
       );
@@ -280,12 +326,15 @@ export function act(room: Room, member: Person, body: Fields) {
       order.finishedAt = new Date().toISOString();
       order.summary = summary;
       event(room, member, order.title + " · " + summary, order.artifact);
-      for (const item of workflow(room)) {
+      for (const item of workflow(room, now)) {
         const next = item.order;
         if (next.done || item.status === "On hold" || item.status === "Up next") continue;
-        if (next.after !== order.id && !waiting.has(next)) continue;
-        if (waiting.has(next)) next.releasedBy = member.id;
-        event(room, member, "Ready to start · " + next.title, order.artifact);
+        if (!downstream.has(next) && !waiting.has(next)) continue;
+        next.releasedBy = member.id;
+        const sources = room.orders.filter((p) => p.done && p.artifact && before.parents.get(next.id)?.has(p.id));
+        const handoff =
+          sources.find((p) => p.preview?.state === "Ready") ?? sources.find((p) => p === order) ?? sources[0] ?? order;
+        event(room, member, "Ready to start · " + next.title, handoff.artifact);
         if (next.owner && next.owner !== member.id)
           sendMessage(
             room,
@@ -295,11 +344,11 @@ export function act(room: Room, member: Person, body: Fields) {
               kind: "dependency",
               message: (
                 (waiting.has(next) ? "Your turn. " : "") +
-                order.title +
+                handoff.title +
                 " is ready for " +
                 next.title +
                 " " +
-                order.artifact
+                handoff.artifact
               ).slice(0, 600),
             },
             true,

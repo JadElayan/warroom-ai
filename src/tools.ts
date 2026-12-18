@@ -1,3 +1,4 @@
+import { schedule } from "../rooms/schedule.ts";
 import { snapshot } from "./room.ts";
 import { renderBrief } from "./brief.ts";
 import { check, hasApiKey, pendingDecisions, recordVerdict, reviewRequest, type ModelCall } from "./check.ts";
@@ -127,13 +128,16 @@ export function brief(root: string): string {
     project = snapshot(root);
   if (project) {
     state.orders.clear();
+    const graph = schedule(project.orders, Date.now());
     for (const o of project.orders) {
-      const missing = o.after && project.orders.find((p) => p.id === o.after && !p.done);
+      const missing = graph
+        .pending(o)
+        .map((id) => project.orders.find((p) => p.id === id)?.title)
+        .join(", ");
       state.orders.set(o.id, {
         title: o.title,
         assignee: project.members.find((m) => m.id === o.owner)?.name ?? o.assignee ?? "Unassigned",
-        acceptance:
-          o.acceptance + (missing ? " · Wait for " + missing.title : "") + (o.artifact ? " · " + o.artifact : ""),
+        acceptance: o.acceptance + (missing ? " · Wait for " + missing : "") + (o.artifact ? " · " + o.artifact : ""),
         status: o.done ? "done" : o.owner ? "active" : "ready",
       });
     }

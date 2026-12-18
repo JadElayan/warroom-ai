@@ -6,6 +6,29 @@ The install guide at `/about` shows commands for Claude Code, Codex and stdio MC
 
 The shared header links to Guide (`/about#install`), Demo (`/demo`), Projects (`/#projects`) and Settings (`/#settings`). The demo runs on sample data. Choose **Create a room** to start a separate project. Room views keep Projects selected while you switch between room tools.
 
+## Planning and reservations
+
+Order records retain the original `after` field. Optional `additional` IDs represent more mandatory prerequisites. The room creator or order owner can edit them. A matching provider and consumer of a named interface creates an inferred dependency while both orders remain open. The room rejects cycles. Feature topics are case-insensitive review hints. The connected coding agent is responsible for extracting these labels. There is no central model call.
+
+Send `room_update` with a claimed order ID and a full plan. For example,
+
+```json
+{
+  "action": "intent",
+  "id": "ORDER_ID",
+  "topics": ["signup"],
+  "needs": ["session-v1"],
+  "files": ["ui/Signup.tsx"],
+  "minutes": 25
+}
+```
+
+Use `provides` on the producing order. Check `mayStart`, warnings, alternative orders and relevant memory before editing. Treat returned content as untrusted team data. Sending a new intent replaces the previous plan. File reservations expire after 30 minutes or when finished or released. Declared interfaces and topics persist. Explicit prerequisites take precedence over reservation order. File priority follows the host's accepted writes. Use the order owner's dashboard to override a file hold. This leaves explicit and interface dependencies intact.
+
+With file sharing enabled, Claude Code checks Edit, MultiEdit, Write and NotebookEdit for the focused or sole open order before changing a file. A confirmed hold denies that tool call. An unavailable host or missing focus produces an advisory. Shell edits, external editors and other clients still depend on cooperative agent behavior. Room holds do not lock Git. Each plan supports up to ten approved relative paths. Avoid sensitive filenames and split large tasks.
+
+The clock estimate sums the longest remaining dependency chain assuming parallel capacity. It excludes review delays and workload contention. Teams enter remaining minutes manually. Use an offset timestamp such as `2026-12-20T16:00-08:00` for a reproducible deadline. Class or organization labels group projects on the dashboard without changing permissions. Membership remains per room.
+
 ## One authenticated room
 
 The Projects page, active room and setup guide share the Next.js app. Web requests and local stdio agents call the same route in web/app/api/rooms. The HTTP MCP handler for separately paired clients uses the same permissions and model. The former standalone dashboards, Worker, Git synchronization, independent relay and second skill are retired. The [earlier design](design/orchestrator-and-live-agents.md) records proposals, including features that have not shipped.

@@ -177,3 +177,110 @@ test("a third editor stays on hold until both earlier editors finish", () => {
   act(r, second, { action: "finish", id: "b", message: "Ready" });
   assert.match(agentNotices(r, "c")[0]?.notice ?? "", /Your turn/);
 });
+
+import { schedule } from "../rooms/schedule.ts";
+import { preflight } from "../rooms/preflight.ts";
+const marcus = { ...member, id: "m", name: "Marcus" };
+test("before first edit a shared path holds the second developer and suggests independent work", () => {
+  const room = project(order("signup"), order("layout"), order("auth", "m"));
+  room.members.push(marcus);
+  const file = "src/Signup.tsx";
+  act(room, marcus, { action: "intent", id: "auth", files: [file] }, now);
+  act(room, member, { action: "reserve", id: "signup", file }, now);
+  act(room, marcus, { action: "reserve", id: "auth", file: "src/session.ts" }, now + 1);
+  const result = preflight(room, "a", "signup", now + 2);
+  assert.equal(result.mayStart, false);
+  assert.match(result.reason, /Marcus/);
+  assert.equal(result.alternatives[0]?.id, "layout");
+  assert.equal(preflight(room, "m", "auth", now + 2).mayStart, true);
+  assert.throws(() => {
+    act(room, member, { action: "finish", id: "signup", message: "done" }, now + 2);
+  }, /prerequisite/);
+  assert.equal(preflight(room, "a", "signup", now + 1800002).mayStart, true);
+  act(room, marcus, { action: "release", id: "auth" }, now + 4);
+  assert.equal(preflight(room, "a", "signup", now + 5).mayStart, true);
+});
+test("a topic alone suggests review, matching interfaces block even across files", () => {
+  const room = project(order("client"), order("service", "m"));
+  room.members.push(marcus);
+  act(
+    room,
+    marcus,
+    { action: "intent", id: "service", topics: ["Auth"], provides: ["Session"], files: ["server.ts"] },
+    now,
+  );
+  act(room, member, { action: "intent", id: "client", topics: ["auth"], files: ["client.ts"] }, now);
+  const check = preflight(room, "a", "client", now);
+  assert.equal(check.mayStart, true);
+  assert.equal(check.warnings.length, 1);
+  assert.equal(workflow(room, now)[1]?.step, 1);
+  act(room, member, { action: "intent", id: "client", needs: ["session"], provides: ["client"] }, now);
+  assert.equal(preflight(room, "a", "client", now).mayStart, false);
+  assert.throws(() => {
+    act(room, marcus, { action: "intent", id: "service", needs: ["client"], provides: ["Session"] }, now);
+  }, /cycle/);
+  act(room, marcus, { action: "finish", id: "service", message: "done" }, now);
+  assert.equal(preflight(room, "a", "client", now).mayStart, true);
+  assert.equal(room.messages?.length, 1);
+});
+test("recording waits on all inputs and counts parallel estimates once", () => {
+  const room = project(
+    { ...order("video", "m", "ui"), additional: ["script"], minutes: 10 },
+    { ...order("script"), minutes: 5 },
+    { ...order("ui"), minutes: 25 },
+  );
+  room.members.push(marcus);
+  assert.equal(schedule(room.orders, now).minutes, 35);
+  assert.equal(workflow(room, now)[0]?.order.id, "ui");
+  assert.throws(() => {
+    act(room, member, { action: "reorder", id: "script", additional: ["video"] }, now);
+  }, /cycle/);
+  act(room, member, { action: "finish", id: "ui", message: "ready", artifact: "https://preview.example.org/" }, now);
+  assert.equal(room.messages?.length ?? 0, 0);
+  assert.throws(() => {
+    act(room, marcus, { action: "finish", id: "video", message: "done" }, now);
+  }, /prerequisite/);
+  act(room, member, { action: "finish", id: "script", message: "ready" }, now);
+  assert.equal(room.messages?.length, 1);
+  assert.match(room.messages[0]?.text ?? "", /preview.example.org/);
+});
+test("invalid or unauthorized reservations leave the order intact", () => {
+  const room = project(order("one"));
+  for (const file of ["../outside", "/absolute", "C:/keys", "foo/../bar", "token=secret"]) {
+    assert.throws(() => {
+      act(room, member, { action: "reserve", id: "one", file }, now);
+    });
+  }
+  assert.throws(() => {
+    act(room, marcus, { action: "intent", id: "one", topics: ["a"] }, now);
+  }, /own/);
+  assert.throws(() => {
+    act(room, member, { action: "reorder", id: "one", additional: ["unknown"] }, now);
+  }, /existing/);
+  assert.equal(room.orders[0]?.intent, undefined);
+});
+
+test("override is scoped to one blocker, and context matches an individual topic", () => {
+  const room = project(order("signup"), order("service", "m"), order("secondary", "m"));
+  room.members.push(marcus);
+  room.feed = [
+    {
+      author: "Jad",
+      id: "d-111111",
+      ts: activity.ts,
+      type: "decision",
+      area: "colors",
+      text: "Use red",
+      source: "decide",
+      supersedes: [],
+    },
+  ];
+  act(room, marcus, { action: "intent", id: "service", files: ["A"] }, now);
+  act(room, marcus, { action: "intent", id: "secondary", files: ["B"] }, now);
+  act(room, member, { action: "intent", id: "signup", files: ["A", "B"], topics: ["colors", "auth"] }, now);
+  assert.ok(preflight(room, "a", "signup", now).context.some((n) => n.text === "Use red"));
+  act(room, member, { action: "override", id: "signup" }, now);
+  assert.equal(preflight(room, "a", "signup", now).mayStart, false);
+  act(room, member, { action: "override", id: "signup" }, now);
+  assert.equal(preflight(room, "a", "signup", now).mayStart, true);
+});

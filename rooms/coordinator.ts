@@ -1,27 +1,28 @@
+import { workflow } from "./workflow.ts";
+import { schedule } from "./schedule.ts";
 import { replay } from "./replay.ts";
 import type { Board } from "./types.ts";
 export function plan(room: Board) {
   const state = replay((room.feed ?? []).flatMap((e) => (e.type === "activity" ? [] : [e])));
   const pending = room.orders.filter((o) => !o.done);
-  const queue = pending.filter((o) => !o.after || room.orders.some((r) => r.id === o.after && r.done));
+  const graph = schedule(room.orders, Date.now());
+  const steps = workflow(room);
+  const queue = steps.filter((i) => i.status === "Ready" || i.status === "Working now").map((i) => i.order);
   const waiting = pending.filter((o) => !queue.includes(o));
   const assigned = new Map(room.members.map((m) => [m.id, pending.filter((o) => o.owner === m.id).length]));
-  const unlocks = (id: string): number =>
-    waiting.filter((o) => o.after === id).reduce((n, o) => n + 1 + unlocks(o.id), 0);
-  const split = queue
-    .sort((a, b) => unlocks(b.id) - unlocks(a.id))
-    .map((o) => {
-      const owner =
-        room.members.find((m) => m.id === o.owner) ??
-        [...room.members].sort((a, b) => (assigned.get(a.id) ?? 0) - (assigned.get(b.id) ?? 0))[0];
-      if (!owner) throw Error("Room has no members");
-      if (!o.owner) assigned.set(owner.id, (assigned.get(owner.id) ?? 0) + 1);
-      return { owner, order: o, count: unlocks(o.id) };
-    });
-  return { state, split, waiting };
+  const unlocks = (id: string) => waiting.filter((o) => graph.ancestors(o).has(id)).length;
+  const split = queue.map((o) => {
+    const owner =
+      room.members.find((m) => m.id === o.owner) ??
+      [...room.members].sort((a, b) => (assigned.get(a.id) ?? 0) - (assigned.get(b.id) ?? 0))[0];
+    if (!owner) throw Error("Room has no members");
+    if (!o.owner) assigned.set(owner.id, (assigned.get(owner.id) ?? 0) + 1);
+    return { owner, order: o, count: unlocks(o.id) };
+  });
+  return { state, split, waiting, steps, graph };
 }
 export function advise(room: Board, question: string) {
-  const { state, split, waiting } = plan(room);
+  const { state, split, waiting, steps, graph } = plan(room);
   const q = question.toLowerCase();
   const notes: string[] = [];
   for (const c of state.openConflicts) {
@@ -44,16 +45,16 @@ export function advise(room: Board, question: string) {
     );
   }
   for (const b of state.openBlockers) notes.push("Unblock " + b.author + " first. " + b.text);
-  if (/conflict|block|fix/.test(q) && !notes.length)
+  if (/conflict|block|fix/.test(q) && !notes.length && !waiting.length)
     notes.push("No unresolved conflicts or explicit blockers are recorded.");
-  for (const o of waiting)
-    notes.push(
-      "Finish “" +
-        (room.orders.find((r) => r.id === o.after)?.title ?? "prerequisite") +
-        "” before starting “" +
-        o.title +
-        "”.",
-    );
+  for (const o of waiting) {
+    const waits = graph
+      .pending(o)
+      .map((id) => room.orders.find((p) => p.id === id)?.title)
+      .filter(Boolean);
+    if (waits.length) notes.push("Finish “" + waits.join("” and “") + "” before starting “" + o.title + "”.");
+    else notes.push(o.title + " · " + (steps.find((i) => i.order === o)?.reason ?? "Review prerequisites."));
+  }
   if (/deploy|preview|demo|slide|pitch|prd/.test(q)) {
     for (const o of room.orders)
       if (o.preview || o.artifact) notes.push(o.title + " · " + (o.artifact || o.preview?.state || "Waiting"));
