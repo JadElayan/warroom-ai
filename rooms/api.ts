@@ -1,3 +1,6 @@
+import { consolidate } from "./membership.ts";
+import { fileRequest, type storage } from "./files.ts";
+import { chat } from "./chat.ts";
 import { preflight } from "./preflight.ts";
 import { handleAgent } from "./agent.ts";
 import type { Store } from "./types.ts";
@@ -19,7 +22,12 @@ import {
   redeemPairing,
 } from "./model.ts";
 import { checkPreview } from "./previews.ts";
-export async function roomApi(req: Request, db: Store, realtime?: { url: string; key: string }) {
+export async function roomApi(
+  req: Request,
+  db: Store,
+  realtime?: { url: string; key: string },
+  files?: ReturnType<typeof storage>,
+) {
   const json = (data: unknown, status = 200) =>
     Response.json(data, { status, headers: { "Cache-Control": "no-store" } });
   try {
@@ -27,7 +35,7 @@ export async function roomApi(req: Request, db: Store, realtime?: { url: string;
     const origin = req.headers.get("origin");
     if (origin) requireValue(new URL(origin).host === (req.headers.get("host") || url.host), "Different origin.", 403);
     const match = url.pathname.match(
-      /^\/api\/rooms(?:\/([0-9a-f]{16}|recover|join)(?:\/(join|pair|act|mcp|summary|edit|delete|protect|verify|link|redeem|sync))?)?$/,
+      /^\/api\/rooms(?:\/([0-9a-f]{16}|recover|join)(?:\/(join|pair|act|mcp|summary|edit|delete|protect|verify|link|redeem|sync|chat|file))?)?$/,
     );
     requireValue(match, "Unknown endpoint.", 404);
     const [, id = "", action = ""] = match,
@@ -67,17 +75,25 @@ export async function roomApi(req: Request, db: Store, realtime?: { url: string;
     }
     if (action === "redeem" && post) {
       const session = redeemPairing(room, body.code);
+      if (body.combine !== undefined) consolidate(room, session.member, body.combine);
       db.save(room);
       return json(session);
     }
     const agent = req.headers.get("x-warroom-client") === "paired";
     if (agent)
       requireValue(
-        (!action && req.method === "GET") || ["act", "verify", "sync"].includes(action),
+        (!action && req.method === "GET") || ["act", "verify", "sync", "chat"].includes(action),
         "Member access required.",
         403,
       );
     let member = identify(room, token, agent);
+    if (action === "file") return await fileRequest(room, member.id, body, post, url, db, files);
+    if (action === "chat") {
+      if (!post) return json(member.chat ?? []);
+      chat(member, body, agent);
+      db.save(room);
+      return json({ ok: true });
+    }
     if (action === "link" && post) {
       const code = issuePairing(member);
       db.save(room);

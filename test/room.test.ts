@@ -5,7 +5,8 @@ import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { git, runHook, teammate } from "./helpers.ts";
 import { startRelay } from "./host.ts";
-import { change, localDir, board, connected } from "../src/connection.ts";
+import type { Session, Question } from "../rooms/types.ts";
+import { request, change, localDir, board, connected } from "../src/connection.ts";
 import * as tools from "../src/tools.ts";
 import * as roomTools from "../src/roomtools.ts";
 import * as room from "../src/room.ts";
@@ -218,4 +219,61 @@ test("Claude lifecycle hooks report a role and opaque ID only", async () => {
   assert.match(JSON.stringify(feed), /Subagent started · Explore/);
   assert.match(JSON.stringify(feed), /Subagent finished · Explore/);
   assert.doesNotMatch(JSON.stringify(feed), /private/);
+});
+
+test("Codex submits short prompts and patch paths without relaying source or invitations", async () => {
+  const dir = teammate("Kai");
+  const c = await room.connect(dir, { goal: "Ship" }, "Codex", relay.url);
+  await assert.rejects(room.connect(dir, { invite: relay.url + "/#join=" + c.code }, "Codex", relay.url), /browser/);
+  await roomTools.show(dir, { share: { prompts: true } });
+  await runHook(dir, "UserPromptSubmit", { prompt: "123 456" }, "Codex");
+  await runHook(dir, "UserPromptSubmit", { prompt: "Fix UI" }, "Codex");
+  await runHook(
+    dir,
+    "PostToolUse",
+    {
+      tool_name: "apply_patch",
+      tool_input: {
+        command: "*** Begin Patch\n*** Update File: app.ts\n+private content\n*** Add File: styles.css\n*** End Patch",
+      },
+    },
+    "Codex",
+  );
+  await runHook(dir, "Stop", { last_assistant_message: "private answer" }, "Codex");
+  const feed = (await board(c)).feed ?? [];
+  assert.ok(feed.some((e) => e.type === "activity" && e.agent === "Codex" && e.text === "Fix UI"));
+  assert.ok(feed.some((e) => e.type === "activity" && e.files?.join(",") === "app.ts,styles.css"));
+  assert.doesNotMatch(JSON.stringify(feed), /private answer|private content|123 456/);
+});
+
+test("combining an existing checkout preserves two distinct teammates and isolates private chat", async () => {
+  const dir = teammate("Jade");
+  const original = await room.connect(dir, { goal: "Demo" }, "Claude", relay.url);
+  const second = await room.connect(teammate("Casey"), { invite: original.code }, "Codex", relay.url);
+  const seat = await request<Session>(relay.url, "/join", {
+    invite: original.code,
+    person: "Jade",
+    recovery: "a".repeat(64),
+  });
+  const browser = { ...original, ...seat };
+  const { code } = await request<{ code: string }>(relay.url, "/" + seat.room + "/link", {}, browser);
+  const invite = relay.url + "/#room=" + seat.room + "&pair=" + code;
+  const paired = await room.connect(dir, { invite, switch_room: true, combine_checkout: true }, "Claude", relay.url);
+  assert.equal(paired.member, seat.member);
+  assert.deepEqual(
+    (await board(second)).members.map((m) => m.id),
+    [seat.member, second.member],
+  );
+  await assert.rejects(board(original), /Connect/);
+  await change(browser, "chat", { action: "ask", text: "personal question", agent: "claude" });
+  const read = (b: room.RoomConfig) => request<Question[]>(relay.url, "/" + b.room + "/chat", undefined, b);
+  assert.deepEqual(await read(second), []);
+  assert.doesNotMatch(JSON.stringify(await board(second)), /personal question/);
+  const question = (await read(paired))[0];
+  assert.equal(question?.text, "personal question");
+  const target = { id: question.id, agent: "claude" };
+  await change(paired, "chat", { ...target, action: "claim" });
+  await assert.rejects(change(paired, "chat", { ...target, action: "claim" }), /claimed/);
+  await change(paired, "chat", { ...target, action: "reply", text: "private reply" });
+  assert.equal((await read(browser))[0]?.reply, "private reply");
 });

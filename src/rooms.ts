@@ -9,7 +9,7 @@ import { execFileSync } from "node:child_process";
 import { McpServer } from "@modelcontextprotocol/server";
 import * as z from "zod/v4";
 import { peerName } from "./git.ts";
-import { connected, board, change } from "./connection.ts";
+import { readRoom, connected, board, change } from "./connection.ts";
 import { connect, sync } from "./room.ts";
 import { messageSchema } from "../rooms/updates.ts";
 const response = (value: unknown) => ({
@@ -48,6 +48,17 @@ export function registerRooms(server: McpServer, root: () => string) {
     } catch {}
     return { agent: peerName(server.server) || "MCP client", checkout: basename(dir) + (branch ? " @ " + branch : "") };
   }
+  const pulse = setInterval(() => {
+    const dir = root(),
+      binding = readRoom(dir);
+    if (binding?.paired) void change(binding, "verify", identity(dir)).catch(() => {});
+  }, 120000);
+  pulse.unref();
+  const close = server.server.onclose;
+  server.server.onclose = () => {
+    clearInterval(pulse);
+    close?.();
+  };
   server.registerTool(
     "room_verify",
     {
@@ -65,7 +76,7 @@ export function registerRooms(server: McpServer, root: () => string) {
     "room_connect",
     {
       description:
-        "Connect this checkout. Pass a one-time pairing link or a room invitation as invite, or a goal to create a shared project.",
+        "Connect this checkout. Pass a one-time pairing link as invite for an existing browser member. Only use a raw invitation code to enroll a NEW person, or a goal to create a shared project.",
       inputSchema: z.object({
         invite: label.optional(),
         goal: label.max(600).optional(),
@@ -75,6 +86,12 @@ export function registerRooms(server: McpServer, root: () => string) {
         repo: z.url().optional(),
         template: z.enum(["demo", "goal", "empty"]).optional(),
         switch_room: z.boolean().optional(),
+        combine_checkout: z
+          .boolean()
+          .optional()
+          .describe(
+            "Only after explicit user confirmation, combine a duplicate standalone seat with the browser seat in this room, transferring history and ownership.",
+          ),
       }),
     },
     async (args) => {

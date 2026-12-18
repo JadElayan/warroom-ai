@@ -1,7 +1,16 @@
 import type { RoomEvent } from "../src/room.ts";
 export type Session = { group?: string; room: string; member: string; token: string; name?: string };
 export type Member = { id: string; name: string; synced: string | null; agent?: string; checkout?: string };
+export type Question = {
+  id: string;
+  at: number;
+  text: string;
+  agent: "codex" | "claude";
+  started?: number;
+  reply?: string;
+};
 export type PrivateMember = Member & {
+  chat?: Question[];
   credential: string;
   agentKey: string | null;
   recovery?: string;
@@ -67,6 +76,7 @@ export type Room = {
   orders: Order[];
   events: { member: string; message: string; artifact: string; at: string }[];
   probes?: { id: string; from: string; to: string; sent: string; received?: string }[];
+  files?: { id: string; member: string; name: string; size: number }[];
   resources?: Record<string, string>;
   messages?: Message[];
   feed?: RoomEvent[];

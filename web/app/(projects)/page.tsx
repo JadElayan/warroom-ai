@@ -198,10 +198,10 @@ export default function Page() {
                 data.invite = q.get("join") || q.get("invite") || publicLink?.[1] || raw;
                 if (data.invite.length !== 48) data.invite = data.invite.toUpperCase().replace(/[^A-Z0-9]/g, "");
               }
-              const { prompts, ...fields } = data;
+              const fields = data;
               const session = await api<Session>(joining ? "/join" : "", { ...fields, recovery: recovery() });
               const result = await api<Board>("/" + session.room, undefined, session.token);
-              if (prompts) sessionStorage.setItem("prompt-guide-" + session.member, "yes");
+              sessionStorage.setItem("prompt-guide-" + session.member, "yes");
               remember([{ ...session, name: result.name, group: result.group }]);
               open("");
               location.hash = "room=" + session.room;
@@ -229,16 +229,7 @@ export default function Page() {
                 </label>
               </>
             )}
-            <label>
-              <span>
-                <input type="checkbox" name="prompts" style={{ width: "auto" }} /> Include setup for sharing prompt
-                summaries
-              </span>
-              <small>
-                Off by default. Opt in locally after pairing to share up to 180 characters from future prompts with the
-                room. Code blocks and detected credentials are filtered. Keep sensitive text out.
-              </small>
-            </label>
+            <small>Next, connect your agent to this membership. Prompt sharing is optional.</small>
           </Form>
         </Modal>
       )}

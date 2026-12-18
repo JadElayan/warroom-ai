@@ -89,3 +89,19 @@ Workflow and both MCP transports derive memory from the authenticated project sn
 The room_context tool uses case-insensitive keyword search and returns at most five results with up to 240 characters of detail each. The local plugin fetches the authenticated snapshot and filters it before responding to the model. This limits the model response size. The network still carries the snapshot.
 
 Claude Code SubagentStart and SubagentStop hooks and the local room_subagent tool use ordinary status events with a fixed role vocabulary and a hashed identifier. The graph groups reports by room member, collapses excess badges and removes them on finish, leave, feed eviction or after 30 minutes without a new start. The events stay in the rolling activity feed. The badges describe reported activity and grant no permissions.
+
+## Private files
+
+Apply [files.sql](../supabase/files.sql) in the same Supabase project. Use a dedicated confirmed Auth user with a random password. Set the trusted app metadata flag on that user only, replacing the placeholder below with its exact UUID. Verify no broader Storage policy grants access to this bucket.
+
+```sql
+update auth.users set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb) || '{"warroom_storage":true}'::jsonb where id = 'REPLACE_WITH_DEDICATED_UUID'::uuid;
+```
+
+Set WARROOM_STORAGE_EMAIL and WARROOM_STORAGE_PASSWORD only in the trusted web server environment. Never give these to a client. The API verifies a browser membership before accessing an object under that room ID. Up to 25 attachments per room, 2 MiB each. Rooms store only metadata. Downloads are binary attachments. Project deletion attempts object cleanup after the revision check. Review host logs for cleanup failures. Local fixtures without Storage and deployments missing these credentials reject uploads.
+
+## Private questions and live activity
+
+The paired plugin refreshes its checkout receipt every two minutes while running. Opted-in Codex and Claude hooks send filtered summaries through the existing sync operation. Codex reports paths from apply_patch. Neither shell edits outside the agent nor unsubmitted drafts appear automatically. Membership consolidation needs both a fresh pairing and the original standalone credential, on the same host and room. A recovered or already paired source seat cannot be transferred.
+
+The chat listener watches the authenticated room and uses the existing local CLI adapters. The separate chat endpoint returns only the caller’s turns. Browser credentials ask questions. A paired listener must claim one before triggering a model, with a five-minute pickup window and at most three submissions per minute and twelve per hour per seat. Context includes the goal and selected memory items, including file names. Private questions do not resume the editor conversation. Local account quotas apply.

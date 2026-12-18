@@ -36,7 +36,7 @@ export function view(room: Room) {
   const { members, invite, ...publicRoom } = room;
   return {
     ...publicRoom,
-    members: members.map(({ credential, agentKey, recovery, recoveredCredential, pairing, ...person }) => person),
+    members: members.map(({ chat, credential, agentKey, recovery, recoveredCredential, pairing, ...person }) => person),
   };
 }
 function enroll(room: Room, name: unknown): Session {

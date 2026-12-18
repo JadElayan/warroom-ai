@@ -265,6 +265,7 @@ export async function connect(
     deadline?: string;
     template?: string;
     switch_room?: boolean;
+    combine_checkout?: boolean;
   },
   agent?: string,
   origin = process.env.WARROOM_ORIGIN || "https://warroom-ai-flax.vercel.app",
@@ -285,8 +286,15 @@ export async function connect(
     /^\/r\/([A-Z0-9]{6})(?:\/join)?\/?$/i.exec(link.pathname)?.[1] ||
     opts.invite ||
     "";
+  if (!pairing && (params.has("invite") || params.has("join")))
+    throw Error("Open this invitation in the browser, then use Connect agent to pair your existing seat.");
   const code = raw.length === 48 ? raw : normalizeCode(raw);
   const previous = readRoom(root);
+  if (
+    opts.combine_checkout &&
+    (!previous || previous.paired || !pairing || previous.origin !== link.origin || previous.room !== id)
+  )
+    throw Error("Combine only a standalone checkout with your browser membership in the same room.");
   if (previous && !opts.switch_room) {
     if ((code === previous.code || (!opts.invite && !opts.goal)) && previous.origin === link.origin) return previous;
     throw Error("This checkout is already connected. Confirm a switch before setting switch_room.");
@@ -294,7 +302,10 @@ export async function connect(
   const person = opts.person || author(root);
   let session: Session;
   if (pairing && id && /^[a-f0-9]{16}$/.test(id))
-    session = await request(link.origin, "/" + id + "/redeem", { code: pairing });
+    session = await request(link.origin, "/" + id + "/redeem", {
+      code: pairing,
+      combine: opts.combine_checkout ? previous?.token : undefined,
+    });
   else if (code) session = await request(link.origin, "/join", { person, invite: code });
   else if (opts.goal)
     session = await request(link.origin, "", {
@@ -318,7 +329,10 @@ export async function connect(
     joined: new Date().toISOString(),
     cursor: 0,
     seen: 0,
-    share: DEFAULT_SHARE,
+    share:
+      previous?.room === session.room && previous.origin === link.origin && previous.member === session.member
+        ? previous.share
+        : DEFAULT_SHARE,
   };
   const state = await board(c);
   c.code = state.invite || c.code;

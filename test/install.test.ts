@@ -34,6 +34,8 @@ test("codex install: copies the server, registers it in config.toml, installs th
     ].join("\r\n"),
   );
 
+  const hooks = join(home, ".codex", "hooks.json");
+  writeFileSync(hooks, JSON.stringify({ hooks: { Stop: [{ hooks: [{ command: "existing" }] }] } }));
   const out = run(home, "codex");
   assert.match(out, /installed for Codex/);
   const server = join(home, ".warroom", "dist", "server.js");
@@ -54,7 +56,11 @@ test("codex install: copies the server, registers it in config.toml, installs th
   run(home, "codex");
   assert.equal(readFileSync(config, "utf8"), toml, "running it again changes nothing");
 
+  assert.equal(readFileSync(hooks, "utf8").match(/UserPromptSubmit Codex/g)?.length, 1);
+  assert.ok(existsSync(join(home, ".warroom", "dist", "hook.js")));
   run(home, "codex", "--uninstall");
+  assert.match(readFileSync(hooks, "utf8"), /existing/);
+  assert.doesNotMatch(readFileSync(hooks, "utf8"), /hook\.js/);
   const after = readFileSync(config, "utf8");
   assert.doesNotMatch(after, /warroom/i);
   assert.match(after, /\[mcp_servers\.other\]/);

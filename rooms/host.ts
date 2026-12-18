@@ -1,6 +1,11 @@
 import type { Room, Store } from "./types.ts";
 type Snapshot = { id: string; state: Room; revision: number };
-type Env = { SUPABASE_URL?: string; SUPABASE_KEY?: string; WARROOM_HOST_SECRET?: string };
+import { storage } from "./files.ts";
+type Env = Parameters<typeof storage>[0] & {
+  SUPABASE_URL?: string;
+  SUPABASE_KEY?: string;
+  WARROOM_HOST_SECRET?: string;
+};
 import { roomApi } from "./api.ts";
 import { hash, requireValue } from "./model.ts";
 // The shared room model mutates a request-local snapshot. Compare-and-swap
@@ -23,7 +28,7 @@ export async function hostedApi(request: Request, env: Env, transport = fetch) {
       const { done, value } = await controller.read();
       if (done) break;
       size += value.length;
-      if (size > 32768) {
+      if (size > (path.endsWith("/file") ? 2800000 : 32768)) {
         await controller.cancel();
         return fail("Request too large.", 413);
       }
@@ -54,6 +59,8 @@ export async function hostedApi(request: Request, env: Env, transport = fetch) {
     }
     return res.json() as Promise<T>;
   }
+  const files = storage(env, env.SUPABASE_URL.replace(/\/$/, ""), apikey, transport);
+  let committed = false;
   try {
     for (let attempt = 0; attempt < 3; attempt++) {
       let records: Snapshot[] = [];
@@ -87,12 +94,23 @@ export async function hostedApi(request: Request, env: Env, transport = fetch) {
         clone(),
         db,
         env.SUPABASE_KEY.startsWith("sb_publishable_") ? { url: env.SUPABASE_URL, key: env.SUPABASE_KEY } : undefined,
+        files,
       );
       const { dirty, removed } = pending;
       if (!result.ok || (!dirty && !removed)) return result;
       const rev = records.find((r) => r.id === (removed || dirty?.id))?.revision || 0;
       if (removed) {
-        if (await rpc<boolean>("warroom_project_delete", { p_id: removed, p_revision: rev })) return result;
+        if (await rpc<boolean>("warroom_project_delete", { p_id: removed, p_revision: rev })) {
+          await files
+            ?.remove(
+              removed,
+              records[0]?.state.files?.map((f) => f.id),
+            )
+            .catch(() => {
+              console.error("Attachment cleanup failed");
+            });
+          return result;
+        }
       } else if (
         dirty &&
         (await rpc<boolean>("warroom_project_save", {
@@ -101,12 +119,19 @@ export async function hostedApi(request: Request, env: Env, transport = fetch) {
           p_revision: rev,
           p_digests: [hash("invite:" + dirty.invite), ...dirty.members.map((m) => m.recovery).filter(Boolean)],
         }))
-      )
+      ) {
+        committed = true;
         return result;
+      }
     }
     return fail("Room changed during this request. Retry.", 409);
   } catch (e) {
     const err = e as Error & { status?: number };
     return fail(err.status ? err.message : "Hosted room storage unavailable.", err.status || 503);
+  } finally {
+    if (id && !committed && path.endsWith("/file"))
+      await files?.remove(id).catch(() => {
+        console.error("Attachment cleanup failed");
+      });
   }
 }
