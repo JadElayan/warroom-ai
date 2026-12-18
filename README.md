@@ -87,4 +87,8 @@ Run `npm run check` before a PR. It checks Prettier, ESLint, TypeScript, Knip, p
 
 Use a branch and a PR for main. CI also checks for stale committed bundles. The repository owner can import [.github/main-ruleset.json](.github/main-ruleset.json) under GitHub repository rulesets to enforce PRs and the check job. The file alone does not enforce merge policy.
 
+## Claude Duo for Windows
+
+Double-click [Claude-Duo.cmd](Claude-Duo.cmd) with Windows Terminal and Claude Code installed. Main uses your usual profile. Choose **Sign in** next to Second and check the account in the browser before approving. Choose **Open both** for two tabs in the selected folder. Use `/status` and `/usage` in each tab to check the account and limits. See [profile details](docs/HOW-IT-WORKS.md#claude-duo).
+
 [MIT license](LICENSE)
