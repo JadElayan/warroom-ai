@@ -1,4 +1,5 @@
 import type { RoomEvent } from "../src/room.ts";
+import type { ContractReference } from "./contracts.ts";
 export type Session = { group?: string; room: string; member: string; token: string; name?: string };
 export type Member = { id: string; name: string; synced: string | null; agent?: string; checkout?: string };
 export type Question = {
@@ -43,6 +44,7 @@ export type Order = {
     topics: string[];
     needs: string[];
     provides: string[];
+    contracts?: ContractReference[];
     until: number;
     priority: Record<string, number>;
   };
