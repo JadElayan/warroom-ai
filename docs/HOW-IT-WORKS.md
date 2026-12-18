@@ -1,5 +1,11 @@
 # How War Room works
 
+## Claude Duo
+
+The optional Windows launcher runs Claude Code directly. Main inherits the normal configuration directory. Second uses `%LOCALAPPDATA%\ClaudeDuo\Second` through `CLAUDE_CONFIG_DIR`. Claude handles browser login and credential storage. Both profiles run as the same Windows user and share access to project files. Avoid concurrent edits to the same files. Use `/logout` in the relevant tab to disconnect. Close existing tabs before changing accounts.
+
+Run `test\claude-duo.tests.ps1` in a fresh PowerShell process to check profile selection and launch arguments. Run `scripts\claude-duo.ps1 -SmokeTest` to construct the controls without opening sessions.
+
 ## Getting started
 
 The install guide at `/about` shows commands for Claude Code, Codex and stdio MCP clients. A scroll-driven illustration follows a sample handoff from connection to preview. It uses no room data. The root page opens this guide when there is no hash and no saved project. Use `/#create` to start a room or `/#projects` to skip the guide.
