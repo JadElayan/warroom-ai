@@ -273,6 +273,7 @@ export async function connect(
     share_prompts?: boolean;
     share_steps?: boolean;
     share_attachments?: boolean;
+    share_codex_images?: boolean;
   },
   agent?: string,
   origin = process.env.WARROOM_ORIGIN || "https://warroom-ai-flax.vercel.app",
@@ -345,6 +346,8 @@ export async function connect(
   if (opts.share_prompts !== undefined) c.share.prompts = opts.share_prompts;
   if (opts.share_steps !== undefined) c.share.steps = opts.share_steps;
   if (opts.share_attachments !== undefined) c.share.attachments = opts.share_attachments;
+  if (opts.share_codex_images !== undefined) c.share.codexImages = opts.share_codex_images;
+  if (!c.share.attachments) c.share.codexImages = false;
   const state = await board(c);
   c.code = state.invite || c.code;
   writeRoom(root, c);
@@ -506,6 +509,7 @@ export function sharingSummary(share: Share): string {
     share.replies ? "a one-line gist of what your agent finished" : null,
     share.steps ? "short work plan titles as workflow steps" : null,
     share.attachments ? "supported images attached to future prompts, including image contents" : null,
+    share.attachments && share.codexImages ? "Codex images from the current local turn" : null,
     "every War Room decision, owner, blocker, goal and conflict",
   ].filter(Boolean);
   const off = [
@@ -514,6 +518,7 @@ export function sharingSummary(share: Share): string {
     !share.replies ? "reply gists" : null,
     !share.steps ? "plan titles" : null,
     !share.attachments ? "attached images" : null,
+    !share.attachments || !share.codexImages ? "Codex session image access" : null,
   ].filter(Boolean);
   return [
     `Shared with the room: ${on.join("; ")}.`,

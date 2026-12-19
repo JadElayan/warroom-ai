@@ -21,7 +21,7 @@ async function live(root: string, t: string) {
 serveStdio(() => {
   const channels = process.env.WARROOM_CHANNEL === "1" && addresses().size > 0;
   const server = new McpServer(
-    { name: "warroom", version: "2.8.0" },
+    { name: "warroom", version: "2.8.1" },
     { capabilities: { tools: {}, ...(channels ? { experimental: { "claude/channel": {} } } : {}) } },
   );
 
@@ -194,12 +194,27 @@ serveStdio(() => {
         share_prompts: z.boolean().optional(),
         share_steps: z.boolean().optional(),
         share_attachments: z.boolean().optional(),
+        share_codex_images: z
+          .boolean()
+          .optional()
+          .describe(
+            "Requires separate explicit permission for local Codex session image access and image sharing enabled.",
+          ),
         share_replies: z.boolean().optional(),
         share_files: z.boolean().optional(),
         limit: z.number().int().min(1).max(100).optional(),
       }),
     },
-    async ({ expected_room, share_prompts, share_replies, share_files, share_steps, share_attachments, limit }) => {
+    async ({
+      expected_room,
+      share_prompts,
+      share_replies,
+      share_files,
+      share_steps,
+      share_attachments,
+      share_codex_images,
+      limit,
+    }) => {
       const share = Object.fromEntries(
         Object.entries({
           prompts: share_prompts,
@@ -207,6 +222,7 @@ serveStdio(() => {
           files: share_files,
           steps: share_steps,
           attachments: share_attachments,
+          codexImages: share_codex_images,
         }).filter(([, v]) => v !== undefined),
       );
       return text(await roomTools.show(root(), { share, limit, expectedRoom: expected_room }));
