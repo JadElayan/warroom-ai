@@ -92,7 +92,9 @@ test(
       "room_brief",
       "room_connect",
       "room_context",
+      "room_image",
       "room_message",
+      "room_resources",
       "room_subagent",
       "room_update",
       "room_verify",
@@ -144,6 +146,80 @@ test(
     assert.ok(existsSync(logPath(dir)));
   },
 );
+
+test("a paired MCP client finds and opens a teammate's attachment and saves a readable room note", async (t) => {
+  const { roomServer } = await import("./host.ts");
+  const { connect } = await import("../src/room.ts");
+  const { request } = await import("../src/connection.ts");
+  const { teammate, runHook } = await import("./helpers.ts");
+  const { writeFileSync } = await import("node:fs");
+  const image = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIW2MwMjL6DwACzgGW+tw0/wAAAABJRU5ErkJggg==";
+  const objects = new Map<string, Buffer>();
+  const imageId = "bbf8e1c1-6852-4e76-97ad-62aa4489acee",
+    noteId = "bbf8e1c1-6852-4e76-97ad-62aa4489acef";
+  const host = roomServer(tmp("asset-room"), {
+    put: (_room, bytes) => {
+      const id = objects.size ? noteId : imageId;
+      objects.set(id, Buffer.from(bytes));
+      return Promise.resolve(id);
+    },
+    get: (_room, id) => Promise.resolve(new Response(Uint8Array.from(objects.get(id) ?? []))),
+    remove: () => Promise.resolve(),
+  });
+  await new Promise<void>((resolve) => host.listen(0, "127.0.0.1", resolve));
+  t.after(() => host.close());
+  const origin = "http://127.0.0.1:" + String((host.address() as import("node:net").AddressInfo).port);
+  const a = teammate("Marcus"),
+    b = teammate("Jad");
+  const first = await connect(a, { goal: "Test", share_attachments: true, share_prompts: true }, "Claude", origin);
+  const path = join(a, "local.png");
+  writeFileSync(path, Buffer.from(image, "base64"));
+  const note = await runHook(a, "UserPromptSubmit", {
+    prompt: "Team photo for About",
+    attachments: [{ type: "image", file_path: path }],
+  });
+  assert.match(note, /Shared reference/);
+  const seat = await request<import("../rooms/types.ts").Session>(origin, "/join", {
+    person: "Jad",
+    invite: first.code,
+  });
+  const { code } = await request<{ code: string }>(origin, "/" + seat.room + "/link", {}, { ...first, ...seat });
+  const result = await session(
+    b,
+    "2025-06-18",
+    [
+      [
+        "room_connect",
+        {
+          invite: origin + "/#room=" + seat.room + "&pair=" + code,
+          share_prompts: true,
+          share_steps: true,
+          share_attachments: false,
+        },
+      ],
+      ["room_resources", { action: "find", query: "About" }],
+      ["room_image", { id: imageId }],
+      ["room_resources", { action: "save", name: "Style.md", text: "Use coral" }],
+      ["room_resources", { action: "read", id: noteId }],
+      [
+        "live",
+        {
+          expected_room: seat.room === "0000000000000000" ? "1111111111111111" : "0000000000000000",
+          share_attachments: true,
+        },
+      ],
+      ["live", { expected_room: seat.room, share_steps: false }],
+    ],
+    { client: "Codex" },
+  );
+  const prefs = JSON.parse(result.results[0]?.result.content[0]?.text ?? "{}") as { sharing?: { steps?: boolean } };
+  assert.equal(prefs.sharing?.steps, true);
+  assert.match(result.results[1]?.result.content[0]?.text ?? "", /Team photo/);
+  assert.ok(JSON.stringify(result.results[2]?.result).includes(image));
+  assert.match(result.results[4]?.result.content[0]?.text ?? "", /Use coral/);
+  assert.match(result.results[5]?.result.content[0]?.text ?? "", /different room/);
+  assert.match(result.results[6]?.result.content[0]?.text ?? "", /Turned off: [^\n]*plan titles, attached images/);
+});
 
 test("older and updated MCP clients recover an unrecorded review", async () => {
   const dir = tmp("review-compat");

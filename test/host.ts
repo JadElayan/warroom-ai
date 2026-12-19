@@ -3,7 +3,7 @@ import { roomApi } from "../rooms/api.ts";
 import { store } from "../rooms/local.ts";
 import { tmp } from "./helpers.ts";
 import type { AddressInfo } from "node:net";
-export function roomServer(path: string) {
+export function roomServer(path: string, files?: Parameters<typeof roomApi>[3]) {
   const db = store(path);
   return createServer((req, res) => {
     void (async () => {
@@ -16,6 +16,8 @@ export function roomServer(path: string) {
           body: chunks.length ? Buffer.concat(chunks) : undefined,
         }),
         db,
+        undefined,
+        files,
       );
       res.writeHead(result.status, Object.fromEntries(result.headers));
       res.end(Buffer.from(await result.arrayBuffer()));
