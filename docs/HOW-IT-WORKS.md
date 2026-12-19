@@ -78,6 +78,8 @@ The prompt hook compares words locally with recent activity and open orders. It 
 
 With summary and step sharing enabled, clear action requests, numbered actions and “then” sequences in the filtered summary become up to eight steps. The hook also captures explicit style or decision statements. A single follow-up event attaches to existing work. Supported TodoWrite and update_plan events contribute short titles when step sharing is on. A new plan can refine a single untouched prompt step into its first concrete task while keeping the original prompt. Only an exact completed title on the sender’s own automatic step can close it. Holds, unmet prerequisites and preview verification take priority. Ending a chat turn alone never completes work.
 
+The local request parser also handles polite requests, conversational lead-ins and short bullet lists. It ignores uncertain choices, questions without a direct action and incomplete final steps. It only sees the filtered summary and can miss work. Check the timeline before relying on a handoff.
+
 The clock estimate sums the longest remaining dependency chain assuming parallel capacity. It excludes review delays and workload contention. Teams enter remaining minutes manually. Use an offset timestamp such as `2026-12-20T16:00-08:00` for a reproducible deadline. Class or organization labels group projects on the dashboard without changing permissions. Membership remains per room.
 
 ## One authenticated room
@@ -146,6 +148,12 @@ update auth.users set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::json
 ```
 
 Set WARROOM_STORAGE_EMAIL and WARROOM_STORAGE_PASSWORD only in the trusted web server environment. The existing authenticated file endpoint scopes objects by room. The room stores metadata for up to 25 files of 2 MiB each. Paired agents can access supported shared images and explicitly readable plain text or Markdown up to 32 KiB. The browser can download other files. The prompt hook handles up to five saved images per submission using structured attachment entries, checks signatures, and omits local paths. The API deduplicates images by content in this room. Project deletion attempts object cleanup after the revision check. Review host logs for cleanup failures. Local fixtures without Storage and deployments missing these credentials reject uploads.
+
+### Local Codex attachments
+
+Codex needs both `share_attachments` and a separate `share_codex_images` choice per checkout. The prompt hook bookmarks the end of the matching local Codex session file. The next PostToolUse or Stop checks up to 16 MiB appended after that position. The file must belong to the hook session under the local Codex sessions directory. The hook checks the checkout, pairing, session and turn, matches user-authored image bytes to a submitted user message, and uses the existing authenticated file endpoint. The temporary local bookmark contains no message or image content. Only enabled prompt sharing adds a filtered description.
+
+Tested with Codex CLI 0.175.0. The [hook transcript format](https://developers.openai.com/codex/hooks/) can change. The reader skips unrecognized data and never uses image paths or external URLs from a transcript. If a local session file is unavailable, a turn is interrupted, or sharing cannot be confirmed, check Resources and upload any missing references there.
 
 ## Private questions and live activity
 

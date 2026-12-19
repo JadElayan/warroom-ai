@@ -153,7 +153,7 @@ test("a paired MCP client finds and opens a teammate's attachment and saves a re
   const { request } = await import("../src/connection.ts");
   const { teammate, runHook } = await import("./helpers.ts");
   const { writeFileSync } = await import("node:fs");
-  const image = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIW2MwMjL6DwACzgGW+tw0/wAAAABJRU5ErkJggg==";
+  const image = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=";
   const objects = new Map<string, Buffer>();
   const imageId = "bbf8e1c1-6852-4e76-97ad-62aa4489acee",
     noteId = "bbf8e1c1-6852-4e76-97ad-62aa4489acef";
@@ -209,6 +209,9 @@ test("a paired MCP client finds and opens a teammate's attachment and saves a re
         },
       ],
       ["live", { expected_room: seat.room, share_steps: false }],
+      ["live", { expected_room: seat.room, share_attachments: true, share_codex_images: true }],
+      ["live", { expected_room: seat.room, share_attachments: false }],
+      ["live", { expected_room: seat.room, share_attachments: true }],
     ],
     { client: "Codex" },
   );
@@ -219,6 +222,12 @@ test("a paired MCP client finds and opens a teammate's attachment and saves a re
   assert.match(result.results[4]?.result.content[0]?.text ?? "", /Use coral/);
   assert.match(result.results[5]?.result.content[0]?.text ?? "", /different room/);
   assert.match(result.results[6]?.result.content[0]?.text ?? "", /Turned off: [^\n]*plan titles, attached images/);
+  assert.match(result.results[7]?.result.content[0]?.text ?? "", /Codex images from the current local turn/);
+  assert.match(
+    result.results[8]?.result.content[0]?.text ?? "",
+    /Turned off: [^\n]*attached images, Codex session image access/,
+  );
+  assert.match(result.results[9]?.result.content[0]?.text ?? "", /Turned off: [^\n]*Codex session image access/);
 });
 
 test("older and updated MCP clients recover an unrecorded review", async () => {

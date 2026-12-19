@@ -16,10 +16,7 @@ function readImage(path: string) {
     if (!st.isFile() || !st.size || st.size > imageLimit) return;
     const bytes = Buffer.alloc(st.size);
     if (readSync(fd, bytes) !== st.size) return;
-    const mime = imageType(bytes);
-    if (!mime) return;
-    const name = "reference-" + createHash("sha256").update(bytes).digest("hex").slice(0, 10) + "." + mime.slice(6);
-    return { name, data: bytes.toString("base64") };
+    return bytes;
   } finally {
     closeSync(fd);
   }
@@ -29,13 +26,34 @@ function readImage(path: string) {
 export async function shareImages(c: Connection, attachments: unknown, summary: string, send = change) {
   if (!c.share.attachments || !Array.isArray(attachments)) return "";
   const images = attachments.filter((a: unknown) => z.object({ type: z.literal("image") }).safeParse(a).success);
-  if (!images.length) return "";
+  return uploadImages(
+    c,
+    images.map((raw) => () => readImage(attachment.parse(raw).file_path)),
+    summary,
+    send,
+  );
+}
+
+export async function uploadImages(
+  c: Connection,
+  images: (() => Buffer | undefined)[],
+  summary: string,
+  send = change,
+) {
+  if (!c.share.attachments || !images.length) return "";
   const saved: string[] = [];
-  for (const raw of images.slice(0, 5)) {
+  for (const load of images.slice(0, 5)) {
     try {
-      const image = readImage(attachment.parse(raw).file_path);
-      if (!image) continue;
-      const result = await send(c, "file", { ...image, description: c.share.prompts ? summary : undefined });
+      const bytes = load();
+      if (!bytes) continue;
+      const mime = imageType(bytes);
+      if (!mime) continue;
+      const name = "reference-" + createHash("sha256").update(bytes).digest("hex").slice(0, 10) + "." + mime.slice(6);
+      const result = await send(c, "file", {
+        name,
+        data: bytes.toString("base64"),
+        description: c.share.prompts && summary ? summary : undefined,
+      });
       const { id } = z.object({ id: z.uuid() }).parse(result);
       saved.push(id);
     } catch {

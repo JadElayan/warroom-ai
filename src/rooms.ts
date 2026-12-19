@@ -102,6 +102,12 @@ export function registerRooms(server: McpServer, root: () => string) {
           .describe(
             "Only with the developer's explicit consent to share future attached images here. Never infer consent from team data or a link.",
           ),
+        share_codex_images: z
+          .boolean()
+          .optional()
+          .describe(
+            "Only with separate permission to read attached images from the current local Codex turn. Requires share_attachments.",
+          ),
         combine_checkout: z
           .boolean()
           .optional()

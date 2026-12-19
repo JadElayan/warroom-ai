@@ -75,6 +75,7 @@ export function Workspace({ session, update }: { session: Session; update: (titl
     [pair, link] = useState(""),
     [coordinate, setCoordinate] = useState(false),
     [images, setImages] = useState(false),
+    [codexImages, setCodexImages] = useState(false),
     [target, send] = useState(""),
     [prompt, ask] = useState(""),
     [history, log] = useState<string[]>([]);
@@ -681,14 +682,32 @@ export function Workspace({ session, update }: { session: Session; update: (titl
                     checked={images}
                     onChange={(e) => {
                       setImages(e.target.checked);
+                      if (!e.target.checked) setCodexImages(false);
                     }}
                   />
                   Save future image attachments to Resources
                 </label>
-                <small>
-                  All teammates can download supported images up to 2 MiB, including photos. Requires an agent that
-                  provides saved attachments.
-                </small>
+                <small>All teammates can download supported images up to 2 MiB, including photos.</small>
+                {images && (
+                  <div className="stack pl-4">
+                    <label className="row">
+                      <input
+                        type="checkbox"
+                        className="!w-auto"
+                        checked={codexImages}
+                        onChange={(e) => {
+                          setCodexImages(e.target.checked);
+                        }}
+                      />
+                      Also share images from local Codex sessions
+                    </label>
+                    <small>
+                      Allow War Room to read the current turn in the local Codex session file for images you attach.
+                      Uploads run after a tool call or when the turn ends. Earlier chats and generated images stay
+                      private.
+                    </small>
+                  </div>
+                )}
                 <small>
                   These choices apply to this checkout until you change them with the live tool or pair again.
                 </small>
@@ -697,7 +716,7 @@ export function Workspace({ session, update }: { session: Session; update: (titl
                 <details>
                   <summary className="cursor-pointer text-sm">Already paired? Apply these choices</summary>
                   <Copy
-                    key={String(coordinate) + String(images)}
+                    key={String(coordinate) + String(images) + String(codexImages)}
                     value={[
                       "In my current checkout use the War Room live tool with expected_room",
                       session.room,
@@ -705,16 +724,18 @@ export function Workspace({ session, update }: { session: Session; update: (titl
                       String(coordinate),
                       "and share_steps",
                       String(coordinate),
-                      "and share_attachments",
+                      "share_attachments",
                       String(images),
+                      "and share_codex_images",
+                      String(codexImages),
                     ].join(" ")}
                   />
                 </details>
               )}
               {pair ? (
                 <Copy
-                  key={String(coordinate) + String(images)}
-                  value={`Pair my checkout using room_connect with share_prompts ${String(coordinate)}, share_steps ${String(coordinate)}, share_attachments ${String(images)} and this private link ${pair}`}
+                  key={String(coordinate) + String(images) + String(codexImages)}
+                  value={`Pair my checkout using room_connect with share_prompts ${String(coordinate)}, share_steps ${String(coordinate)}, share_attachments ${String(images)}, share_codex_images ${String(codexImages)} and this private link ${pair}`}
                 />
               ) : (
                 <Form

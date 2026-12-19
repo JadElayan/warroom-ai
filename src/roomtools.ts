@@ -31,6 +31,7 @@ export async function show(
     if (opts.expectedRoom && opts.expectedRoom !== c.room)
       throw Error("This checkout belongs to a different room. Sharing settings were left unchanged.");
     c = { ...c, share: { ...c.share, ...opts.share } };
+    if (!c.share.attachments) c.share.codexImages = false;
     room.writeRoom(root, c);
   }
   const { error } = await room.sync(root);

@@ -18,7 +18,7 @@ import { workflow } from "../rooms/workflow.ts";
 import type { Room, Store } from "../rooms/types.ts";
 import type { storage } from "../rooms/files.ts";
 
-const png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIW2MwMjL6DwACzgGW+tw0/wAAAABJRU5ErkJggg==";
+const png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=";
 test("Claude and Codex coordinate without the dashboard from the first request to release", async (t) => {
   const relay = await startRelay();
   t.after(relay.close);
@@ -83,10 +83,33 @@ test("Claude and Codex coordinate without the dashboard from the first request t
   );
   assert.doesNotMatch(JSON.stringify(await board(owner)), /private (plan|screen)/);
   const newRoom = await connect(a, { goal: "Other project", switch_room: true }, "Claude", relay.url);
-  assert.ok(!newRoom.share.steps && !newRoom.share.prompts && !newRoom.share.attachments);
+  assert.ok(!newRoom.share.steps && !newRoom.share.prompts && !newRoom.share.attachments && !newRoom.share.codexImages);
 });
 
 test("clear tasks and decisions are separated from questions, code and sensitive data", () => {
+  assert.deepEqual(promptSteps("Okay, could you please design signup and then record the demo?"), [
+    "design signup",
+    "record the demo",
+  ]);
+  assert.deepEqual(promptSteps("I'd like you to fix the navbar. Next, test the mobile layout"), [
+    "fix the navbar",
+    "test the mobile layout",
+  ]);
+  assert.deepEqual(promptSteps("Steps: - Connect the API - test checkout - deploy the site"), [
+    "Connect the API",
+    "test checkout",
+    "deploy the site",
+  ]);
+  assert.deepEqual(promptSteps("Build signup then record a really…"), ["Build signup"]);
+  for (const text of [
+    "Could you explain how to deploy?",
+    "Would you build X or use Y?",
+    "Can you fix signup? Why is it slow?",
+    "Please don't deploy yet",
+    "Maybe build a new homepage",
+    "Can you build this if approved?",
+  ])
+    assert.deepEqual(promptSteps(text), []);
   assert.deepEqual(promptSteps("I want a campus website"), ["Build a campus website"]);
   assert.deepEqual(promptSteps("We're building a signup form"), ["Build a signup form"]);
   assert.deepEqual(promptSteps("1. Build signup 2. Test signup"), ["Build signup", "Test signup"]);

@@ -52,6 +52,16 @@ export function projectPath(root: string, file: string): string {
   return clean.startsWith("../") || isAbsolute(clean) ? clean.split("/").pop() || clean : clean;
 }
 
+export function shareablePrompt(prompt: string) {
+  const text = prompt.trim();
+  return text &&
+    !/^[\s\d-]+$/.test(text) &&
+    !text.startsWith("/") &&
+    !/room_connect|share_(prompts|attachments|steps|codex_images)|[#&](pair|join|invite)=/i.test(text)
+    ? safeSummary(text)
+    : "";
+}
+
 /** Keep only complete clauses before a credential, including multi-word values. */
 export function safeSummary(input: string) {
   const filtered = scrub(input);

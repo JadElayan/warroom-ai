@@ -4,7 +4,7 @@ import { act } from "./model.ts";
 import { workflow } from "./workflow.ts";
 
 const action =
-  /^(?:please\s+)?(?:add|build|change|create|design|develop|edit|fix|implement|make|move|record|redesign|refactor|remove|replace|ship|style|test|update|write)\s+\S.{2,}/i;
+  /^(?:add|build|change|connect|create|deploy|design|develop|edit|fix|implement|improve|integrate|launch|make|move|publish|record|redesign|refactor|remove|rename|replace|ship|style|test|update|upload|write)\s+\S.{2,}/i;
 const normalized = (s: string) =>
   s
     .toLowerCase()
@@ -12,18 +12,44 @@ const normalized = (s: string) =>
     .replace(/[.!]+$/, "")
     .trim();
 
-export function promptSteps(summary: string) {
-  if (!summary || /[?…]|\[code\]|\[redacted\]|^(?:do not|don't|skip)\b/i.test(summary)) return [];
-  const parts = summary
-    .replace(/^(?:plan|steps|tasks)\s*:\s*/i, "")
-    .replace(/^(?:I (?:want|need) (?:you )?to |let['’]s )/i, "")
+function requestTitle(text: string) {
+  return text
+    .trim()
+    .replace(/^(?:please |first[, ]+|next[, ]+|finally[, ]+|then )+/i, "")
+    .replace(/^(?:(?:I|we) (?:want|need) (?:you )?to |(?:I|we)(?:['’]d| would) like (?:you )?to |let['’]s )/i, "")
     .replace(/^(?:I want|we need) ((?:a|an) .*\b(?:website|app|site|dashboard|page|form)\b.*)$/i, "Build $1")
     .replace(/^(?:we['’]re|I['’]m) building /i, "Build ")
-    .replace(/^1[.)]\s+/, "")
-    .split(/\s+\d+[.)]\s+|[,.]?\s+(?:and\s+)?then\s+/i);
-  if (parts.length > 8 || parts.some((p) => !action.test(p) || /^(?:make sure|make sense|change nothing)\b/i.test(p)))
+    .replace(/,? please[.!]?$/i, "")
+    .trim();
+}
+
+export function promptSteps(summary: string) {
+  if (
+    !summary ||
+    /\[code\]|\[redacted\]|\b(?:maybe|instead of|don't|do not|not yet|if|unless|whether|or)\b/i.test(summary)
+  )
     return [];
-  return parts.map((p) => p.trim());
+  const request = summary
+    .replace(/^(?:(?:okay|ok|hey|alright|so|um|uh)[,.! ]+)+/i, "")
+    .replace(/^(?:plan|steps|tasks|to-do)\s*:\s*/i, "")
+    .replace(/^(?:1[.)]|[-*•])\s+/, "");
+  const polite = /^(?:please )?(?:can|could|would|will) you (?:please )?/i;
+  const direct = polite.test(request) ? request.replace(polite, "").replace(/\?$/, "") : request;
+  if (direct.includes("?")) return [];
+  const parts = direct.split(/\s+(?:\d+[.)]|[-*•])\s+|[,.;]?\s+(?:and\s+)?then\s+|[.;]\s+(?=(?:next|finally)[, ])/i);
+  if (parts.at(-1)?.includes("…")) parts.pop();
+  const titles = parts.map(requestTitle);
+  if (
+    titles.length > 8 ||
+    titles.some(
+      (p) =>
+        !action.test(p) ||
+        p.length > 180 ||
+        /…|^(?:make sure|make sense|change nothing|tell me|make it possible to)\b/i.test(p),
+    )
+  )
+    return [];
+  return titles;
 }
 
 // The room accepts only short plan titles. Do not infer completion or rewrite a teammate's work.

@@ -10,7 +10,14 @@ export type Connection = Session & {
   joined: string;
   cursor: number;
   seen: number;
-  share: { prompts: boolean; replies: boolean; files: boolean; attachments?: boolean; steps?: boolean };
+  share: {
+    prompts: boolean;
+    replies: boolean;
+    files: boolean;
+    attachments?: boolean;
+    codexImages?: boolean;
+    steps?: boolean;
+  };
 };
 const base = (root: string) =>
   join(
