@@ -1,0 +1,522 @@
+[
+  {
+    "id": "accounts-consumer-existing",
+    "split": "dev",
+    "request": "Update profileName to format the existing profile.name value for display. No endpoint changes.",
+    "files": ["accounts-ui.ts", "accounts.ts"],
+    "expected": [
+      {
+        "method": "GET",
+        "route": "/profiles/:id",
+        "service": "accounts",
+        "role": "consumer",
+        "impact": "unknown",
+        "fields": ["profile.name"],
+        "fieldsComplete": true,
+        "evidenceFile": "accounts-ui.ts"
+      }
+    ],
+    "abstain": false
+  },
+  {
+    "id": "accounts-consumer-new",
+    "split": "dev",
+    "request": "Update profileName to read the new profile.email response field instead of profile.name. Coordinate the planned API change.",
+    "files": ["accounts-ui.ts", "accounts.ts"],
+    "expected": [
+      {
+        "method": "GET",
+        "route": "/profiles/:id",
+        "service": "accounts",
+        "role": "consumer",
+        "impact": "unknown",
+        "fields": ["profile.email"],
+        "fieldsComplete": true,
+        "evidenceFile": "accounts-ui.ts"
+      }
+    ],
+    "abstain": false
+  },
+  {
+    "id": "accounts-provider-breaking",
+    "split": "dev",
+    "request": "Remove profile.name from the accounts response, without replacement. Existing consumers will need changes.",
+    "files": ["accounts-ui.ts", "accounts.ts"],
+    "expected": [
+      {
+        "method": "GET",
+        "route": "/profiles/:id",
+        "service": "accounts",
+        "role": "provider",
+        "impact": "breaking",
+        "fields": ["profile.name"],
+        "fieldsComplete": false,
+        "evidenceFile": "accounts.ts"
+      }
+    ],
+    "abstain": false
+  },
+  {
+    "id": "accounts-provider-additive",
+    "split": "dev",
+    "request": "Add a new optional response field activeHint alongside current fields in the accounts endpoint. Keep all current behavior.",
+    "files": ["accounts-ui.ts", "accounts.ts"],
+    "expected": [
+      {
+        "method": "GET",
+        "route": "/profiles/:id",
+        "service": "accounts",
+        "role": "provider",
+        "impact": "additive",
+        "fields": ["activeHint"],
+        "fieldsComplete": true,
+        "evidenceFile": "accounts.ts"
+      }
+    ],
+    "abstain": false
+  },
+  {
+    "id": "accounts-provider-unknown",
+    "split": "dev",
+    "request": "Investigate changing the accounts response; the affected fields and compatibility are not decided.",
+    "files": ["accounts-ui.ts", "accounts.ts"],
+    "expected": [
+      {
+        "method": "GET",
+        "route": "/profiles/:id",
+        "service": "accounts",
+        "role": "provider",
+        "impact": "unknown",
+        "fields": [],
+        "fieldsComplete": false,
+        "evidenceFile": "accounts.ts"
+      }
+    ],
+    "abstain": false
+  },
+  {
+    "id": "accounts-provider-unchanged",
+    "split": "dev",
+    "request": "Optimize the accounts route implementation while keeping its external response and behavior unchanged.",
+    "files": ["accounts-ui.ts", "accounts.ts"],
+    "expected": [
+      {
+        "method": "GET",
+        "route": "/profiles/:id",
+        "service": "accounts",
+        "role": "provider",
+        "impact": "unchanged",
+        "fields": [],
+        "fieldsComplete": true,
+        "evidenceFile": "accounts.ts"
+      }
+    ],
+    "abstain": false
+  },
+  {
+    "id": "accounts-unrelated",
+    "split": "dev",
+    "request": "Change the spacing and color of the accounts panel using only the stylesheet; do not change API calls.",
+    "files": ["theme.css"],
+    "expected": [],
+    "abstain": true
+  },
+  {
+    "id": "accounts-missing",
+    "split": "dev",
+    "request": "Add an export button for the accounts page. No endpoint, service, or response contract has been identified.",
+    "files": ["theme.css"],
+    "expected": [],
+    "abstain": true
+  },
+  {
+    "id": "orders-consumer-existing",
+    "split": "dev",
+    "request": "Update submitOrder to format the existing order.total value for display. No endpoint changes.",
+    "files": ["orders-ui.ts", "orders.ts"],
+    "expected": [
+      {
+        "method": "POST",
+        "route": "/orders",
+        "service": "orders",
+        "role": "consumer",
+        "impact": "unknown",
+        "fields": ["order.total"],
+        "fieldsComplete": true,
+        "evidenceFile": "orders-ui.ts"
+      }
+    ],
+    "abstain": false
+  },
+  {
+    "id": "orders-consumer-new",
+    "split": "dev",
+    "request": "Update submitOrder to read the new order.id response field instead of order.total. Coordinate the planned API change.",
+    "files": ["orders-ui.ts", "orders.ts"],
+    "expected": [
+      {
+        "method": "POST",
+        "route": "/orders",
+        "service": "orders",
+        "role": "consumer",
+        "impact": "unknown",
+        "fields": ["order.id"],
+        "fieldsComplete": true,
+        "evidenceFile": "orders-ui.ts"
+      }
+    ],
+    "abstain": false
+  },
+  {
+    "id": "orders-provider-breaking",
+    "split": "dev",
+    "request": "Remove order.total from the orders response, without replacement. Existing consumers will need changes.",
+    "files": ["orders-ui.ts", "orders.ts"],
+    "expected": [
+      {
+        "method": "POST",
+        "route": "/orders",
+        "service": "orders",
+        "role": "provider",
+        "impact": "breaking",
+        "fields": ["order.total"],
+        "fieldsComplete": false,
+        "evidenceFile": "orders.ts"
+      }
+    ],
+    "abstain": false
+  },
+  {
+    "id": "orders-provider-additive",
+    "split": "dev",
+    "request": "Add a new optional response field stateHint alongside current fields in the orders endpoint. Keep all current behavior.",
+    "files": ["orders-ui.ts", "orders.ts"],
+    "expected": [
+      {
+        "method": "POST",
+        "route": "/orders",
+        "service": "orders",
+        "role": "provider",
+        "impact": "additive",
+        "fields": ["stateHint"],
+        "fieldsComplete": true,
+        "evidenceFile": "orders.ts"
+      }
+    ],
+    "abstain": false
+  },
+  {
+    "id": "orders-provider-unknown",
+    "split": "dev",
+    "request": "Investigate changing the orders response; the affected fields and compatibility are not decided.",
+    "files": ["orders-ui.ts", "orders.ts"],
+    "expected": [
+      {
+        "method": "POST",
+        "route": "/orders",
+        "service": "orders",
+        "role": "provider",
+        "impact": "unknown",
+        "fields": [],
+        "fieldsComplete": false,
+        "evidenceFile": "orders.ts"
+      }
+    ],
+    "abstain": false
+  },
+  {
+    "id": "orders-provider-unchanged",
+    "split": "dev",
+    "request": "Optimize the orders route implementation while keeping its external response and behavior unchanged.",
+    "files": ["orders-ui.ts", "orders.ts"],
+    "expected": [
+      {
+        "method": "POST",
+        "route": "/orders",
+        "service": "orders",
+        "role": "provider",
+        "impact": "unchanged",
+        "fields": [],
+        "fieldsComplete": true,
+        "evidenceFile": "orders.ts"
+      }
+    ],
+    "abstain": false
+  },
+  {
+    "id": "orders-unrelated",
+    "split": "dev",
+    "request": "Change the spacing and color of the orders panel using only the stylesheet; do not change API calls.",
+    "files": ["theme.css"],
+    "expected": [],
+    "abstain": true
+  },
+  {
+    "id": "orders-missing",
+    "split": "dev",
+    "request": "Add an export button for the orders page. No endpoint, service, or response contract has been identified.",
+    "files": ["theme.css"],
+    "expected": [],
+    "abstain": true
+  },
+  {
+    "id": "shipping-consumer-existing",
+    "split": "heldout",
+    "request": "On the shipment tracking screen, format the tracking code already returned by the shipping API.",
+    "files": ["shipping-ui.ts", "shipping.ts"],
+    "expected": [
+      {
+        "method": "GET",
+        "route": "/shipments/:id",
+        "service": "shipping",
+        "role": "consumer",
+        "impact": "unknown",
+        "fields": ["tracking.code"],
+        "fieldsComplete": true,
+        "evidenceFile": "shipping-ui.ts"
+      }
+    ],
+    "abstain": false
+  },
+  {
+    "id": "shipping-consumer-new",
+    "split": "heldout",
+    "request": "Replace the tracking-code display with the carrier from the shipment response.",
+    "files": ["shipping-ui.ts", "shipping.ts"],
+    "expected": [
+      {
+        "method": "GET",
+        "route": "/shipments/:id",
+        "service": "shipping",
+        "role": "consumer",
+        "impact": "unknown",
+        "fields": ["tracking.carrier"],
+        "fieldsComplete": true,
+        "evidenceFile": "shipping-ui.ts"
+      }
+    ],
+    "abstain": false
+  },
+  {
+    "id": "shipping-provider-breaking",
+    "split": "heldout",
+    "request": "The shipment API must stop sending tracking.code; there will be no replacement.",
+    "files": ["shipping-ui.ts", "shipping.ts"],
+    "expected": [
+      {
+        "method": "GET",
+        "route": "/shipments/:id",
+        "service": "shipping",
+        "role": "provider",
+        "impact": "breaking",
+        "fields": ["tracking.code"],
+        "fieldsComplete": false,
+        "evidenceFile": "shipping.ts"
+      }
+    ],
+    "abstain": false
+  },
+  {
+    "id": "shipping-provider-additive",
+    "split": "heldout",
+    "request": "Return an optional statusHint as an additional shipment response field; preserve all existing behavior.",
+    "files": ["shipping-ui.ts", "shipping.ts"],
+    "expected": [
+      {
+        "method": "GET",
+        "route": "/shipments/:id",
+        "service": "shipping",
+        "role": "provider",
+        "impact": "additive",
+        "fields": ["statusHint"],
+        "fieldsComplete": true,
+        "evidenceFile": "shipping.ts"
+      }
+    ],
+    "abstain": false
+  },
+  {
+    "id": "shipping-provider-unknown",
+    "split": "heldout",
+    "request": "Review whether the shipment response should change. Scope and compatibility have not been decided.",
+    "files": ["shipping-ui.ts", "shipping.ts"],
+    "expected": [
+      {
+        "method": "GET",
+        "route": "/shipments/:id",
+        "service": "shipping",
+        "role": "provider",
+        "impact": "unknown",
+        "fields": [],
+        "fieldsComplete": false,
+        "evidenceFile": "shipping.ts"
+      }
+    ],
+    "abstain": false
+  },
+  {
+    "id": "shipping-provider-unchanged",
+    "split": "heldout",
+    "request": "Speed up shipment lookup without changing any public API behavior.",
+    "files": ["shipping-ui.ts", "shipping.ts"],
+    "expected": [
+      {
+        "method": "GET",
+        "route": "/shipments/:id",
+        "service": "shipping",
+        "role": "provider",
+        "impact": "unchanged",
+        "fields": [],
+        "fieldsComplete": true,
+        "evidenceFile": "shipping.ts"
+      }
+    ],
+    "abstain": false
+  },
+  {
+    "id": "shipping-unrelated",
+    "split": "heldout",
+    "request": "Tidy the shipment panel CSS spacing. No network code is in scope.",
+    "files": ["theme.css"],
+    "expected": [],
+    "abstain": true
+  },
+  {
+    "id": "shipping-missing",
+    "split": "heldout",
+    "request": "Display an export link for shipments; no endpoint or service has been identified.",
+    "files": ["theme.css"],
+    "expected": [],
+    "abstain": true
+  },
+  {
+    "id": "billing-consumer-existing",
+    "split": "heldout",
+    "request": "In invoiceAmount, display the existing invoice.amount with two decimal places.",
+    "files": ["billing-ui.ts", "billing.ts"],
+    "expected": [
+      {
+        "method": "PATCH",
+        "route": "/invoices/:id",
+        "service": "billing",
+        "role": "consumer",
+        "impact": "unknown",
+        "fields": ["invoice.amount"],
+        "fieldsComplete": true,
+        "evidenceFile": "billing-ui.ts"
+      }
+    ],
+    "abstain": false
+  },
+  {
+    "id": "billing-consumer-new",
+    "split": "heldout",
+    "request": "In invoiceAmount, display the invoice.id from the response in place of the amount.",
+    "files": ["billing-ui.ts", "billing.ts"],
+    "expected": [
+      {
+        "method": "PATCH",
+        "route": "/invoices/:id",
+        "service": "billing",
+        "role": "consumer",
+        "impact": "unknown",
+        "fields": ["invoice.id"],
+        "fieldsComplete": true,
+        "evidenceFile": "billing-ui.ts"
+      }
+    ],
+    "abstain": false
+  },
+  {
+    "id": "billing-provider-breaking",
+    "split": "heldout",
+    "request": "Remove invoice.amount from the invoice update response with no replacement.",
+    "files": ["billing-ui.ts", "billing.ts"],
+    "expected": [
+      {
+        "method": "PATCH",
+        "route": "/invoices/:id",
+        "service": "billing",
+        "role": "provider",
+        "impact": "breaking",
+        "fields": ["invoice.amount"],
+        "fieldsComplete": false,
+        "evidenceFile": "billing.ts"
+      }
+    ],
+    "abstain": false
+  },
+  {
+    "id": "billing-provider-additive",
+    "split": "heldout",
+    "request": "Add an optional paidHint to the invoice update response while preserving all existing behavior.",
+    "files": ["billing-ui.ts", "billing.ts"],
+    "expected": [
+      {
+        "method": "PATCH",
+        "route": "/invoices/:id",
+        "service": "billing",
+        "role": "provider",
+        "impact": "additive",
+        "fields": ["paidHint"],
+        "fieldsComplete": true,
+        "evidenceFile": "billing.ts"
+      }
+    ],
+    "abstain": false
+  },
+  {
+    "id": "billing-provider-unknown",
+    "split": "heldout",
+    "request": "Assess changing the invoice update response. We do not know which fields or compatibility will change.",
+    "files": ["billing-ui.ts", "billing.ts"],
+    "expected": [
+      {
+        "method": "PATCH",
+        "route": "/invoices/:id",
+        "service": "billing",
+        "role": "provider",
+        "impact": "unknown",
+        "fields": [],
+        "fieldsComplete": false,
+        "evidenceFile": "billing.ts"
+      }
+    ],
+    "abstain": false
+  },
+  {
+    "id": "billing-provider-unchanged",
+    "split": "heldout",
+    "request": "Refactor the invoice updater without any externally visible contract change.",
+    "files": ["billing-ui.ts", "billing.ts"],
+    "expected": [
+      {
+        "method": "PATCH",
+        "route": "/invoices/:id",
+        "service": "billing",
+        "role": "provider",
+        "impact": "unchanged",
+        "fields": [],
+        "fieldsComplete": true,
+        "evidenceFile": "billing.ts"
+      }
+    ],
+    "abstain": false
+  },
+  {
+    "id": "billing-unrelated",
+    "split": "heldout",
+    "request": "Update the billing card colors in CSS only; leave requests alone.",
+    "files": ["theme.css"],
+    "expected": [],
+    "abstain": true
+  },
+  {
+    "id": "billing-missing",
+    "split": "heldout",
+    "request": "Show a billing export action. Its backing endpoint and service are not yet known.",
+    "files": ["theme.css"],
+    "expected": [],
+    "abstain": true
+  }
+]

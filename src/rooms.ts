@@ -153,7 +153,7 @@ export function registerRooms(server: McpServer, root: () => string) {
     "room_update",
     {
       description:
-        "Before edits use action intent with claimed id, topics, needs and provides (shared interface names), optional approved relative files and minutes. Respect mayStart, coordinate warnings. Refresh within 30 minutes. Use release for files. Use additional for extra prerequisite IDs. Update the connected shared room. Add an order with title, acceptance and optional prerequisite ID (after), claim or focus by id, report work by id with relative files and optional commit hash and safe change summary (message), note a message, or finish by id with a handoff message and optional artifact URL.",
+        "Before edits use action intent with claimed id, topics, needs and provides (shared interface names), optional approved relative files and minutes. For APIs include only contracts directly affected by the order, with evidence-backed method, route, service when known, role, nested fields and an approved evidenceFile separate from reserved files. Consumers list fields they will use; providers list changed fields, including old and new paths for renames. Use unknown impact or abstain when evidence is insufficient. Set fieldsComplete only when the entire relevant use or impact is established; a field removal alone does not establish other behavior is unchanged, while an explicit guarantee of unchanged external behavior can establish completeness. Never send source or secrets. Review contractAdvisories, including inconclusive results. Respect mayStart, coordinate warnings. Refresh within 30 minutes. Use release for files. Use additional for extra prerequisite IDs. Update the connected shared room. Add an order with title, acceptance and optional prerequisite ID (after), claim or focus by id, report work by id with relative files and optional commit hash and safe change summary (message), note a message, or finish by id with a handoff message and optional artifact URL.",
       inputSchema: z.object({
         ...planningFields,
         action: z.enum(["intent", "release", "add", "claim", "focus", "work", "note", "finish"]),
@@ -173,7 +173,7 @@ export function registerRooms(server: McpServer, root: () => string) {
     },
     async (args) => {
       const b = connected(root());
-      if (args.action === "intent" && args.files?.length && !b.share.files)
+      if (args.action === "intent" && (args.files?.length || args.contracts?.length) && !b.share.files)
         throw Error("Enable file sharing or omit files.");
       if (args.action === "work") {
         if (!args.id || !b.share.files || !args.files?.length)

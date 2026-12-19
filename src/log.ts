@@ -1,4 +1,4 @@
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { appendFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { localDir } from "./connection.ts";
@@ -94,11 +94,15 @@ const PREFIX: Record<WarEvent["type"], string> = {
 
 export const logPath = (root: string) => join(localDir(root), "decisions.cache");
 
-/** Append one event. Short random ids, so teammates on different branches never collide. */
+/** Append one event. Conflicts for the same pair share an id across concurrent reviewers. */
 export function append<E extends Body<WarEvent>>(root: string, body: E, now = new Date()): E & Base {
   mkdirSync(localDir(root), { recursive: true, mode: 0o700 });
+  const suffix =
+    body.type === "conflict"
+      ? createHash("sha256").update(pairKey(body.decision_a, body.decision_b)).digest("hex").slice(0, 32)
+      : randomBytes(3).toString("hex");
   const event = {
-    id: `${PREFIX[body.type]}-${randomBytes(3).toString("hex")}`,
+    id: `${PREFIX[body.type]}-${suffix}`,
     author: author(root),
     ...(currentAgent ? { agent: currentAgent } : {}),
     ts: now.toISOString(),
@@ -132,6 +136,6 @@ export function readEvents(root: string): WarEvent[] {
   return [...seen.values()].sort((a, b) => a.ts.localeCompare(b.ts) || a.id.localeCompare(b.id));
 }
 
-import { replay } from "../rooms/replay.ts";
+import { pairKey, replay } from "../rooms/replay.ts";
 export { replay, pairKey, type State } from "../rooms/replay.ts";
 export const loadState = (root: string) => replay(readEvents(root));

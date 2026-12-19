@@ -1,3 +1,4 @@
+import { contractAdvisories } from "./contracts.ts";
 import { workflow } from "./workflow.ts";
 import { recall } from "./memory.ts";
 import { schedule } from "./schedule.ts";
@@ -13,12 +14,15 @@ export function preflight(room: Board, member: string, id: unknown, now = Date.n
   const available = steps
     .filter((i) => i.order !== o && (i.status === "Ready" || (i.status === "Working now" && i.order.owner === member)))
     .slice(0, 3);
+  const contracts = contractAdvisories(room.orders, o);
   return {
     order: o.id,
     mayStart: item.status === "Working now",
     reason: item.reason,
     waitsFor: graph.pending(o),
     warnings,
+    contractAdvisories: contracts.findings,
+    contractAdvisoriesTruncated: contracts.truncated,
     alternatives: available.map((i) => ({ id: i.order.id, title: i.order.title })),
     context: recall(room, [
       ...(o.intent?.topics ?? []),

@@ -18,6 +18,7 @@ import {
   type ModelCall,
 } from "../src/check.ts";
 import { replay, type DecisionEvent } from "../src/log.ts";
+import { score } from "./score.ts";
 
 type CaseDecision = { author: string; area?: string; text: string; supersedes?: number[] };
 type Case = {
@@ -123,7 +124,8 @@ let tp = 0,
   fp = 0,
   fn = 0,
   tn = 0,
-  errors = 0;
+  errors = 0,
+  inconclusive = 0;
 const rows: string[] = [];
 for (const c of cases) {
   const { decision, earlier, ids } = build(c);
@@ -133,7 +135,6 @@ for (const c of cases) {
     raw = earlier.length ? await call(system, renderUserMessage(earlier, decision), model) : null;
   } catch (e) {
     error = (e as Error).message;
-    errors++;
   }
   const v = normalize(raw);
   const hit = flags(
@@ -142,13 +143,16 @@ for (const c of cases) {
     threshold,
   );
   const want = c.expect.conflict ? ids[c.expect.with ?? 0] : null;
-  const pass = error === "" && hit === want;
-  if (want && hit === want) tp++;
-  else if (want) fn++;
-  else if (hit) fp++;
-  else tn++;
+  const outcome = score(want ?? null, hit, v?.inconclusive === true, Boolean(error || (earlier.length && !v)));
+  const pass = outcome === "tp" || outcome === "tn";
+  if (outcome === "tp") tp++;
+  else if (outcome === "fp") fp++;
+  else if (outcome === "fn") fn++;
+  else if (outcome === "tn") tn++;
+  else if (outcome === "inconclusive") inconclusive++;
+  else errors++;
   rows.push(
-    `${pass ? "PASS" : "FAIL"}  ${c.id.padEnd(20)} want ${want ? "conflict" : "none    "}  got ${hit ? "conflict" : "none    "}  conf ${v ? v.confidence.toFixed(2) : "-   "}  ${error || v?.reason || "(no verdict)"}`,
+    `${pass ? "PASS" : "FAIL"}  ${c.id.padEnd(20)} want ${want ? "conflict" : "none    "}  got ${outcome === "inconclusive" ? "inconclusive" : outcome === "error" ? "error" : hit ? "conflict" : "none"}  conf ${v ? v.confidence.toFixed(2) : "-   "}  ${error || v?.reason || "(no verdict)"}`,
   );
   console.log(rows.at(-1));
 }
@@ -158,15 +162,18 @@ const recall = tp + fn ? tp / (tp + fn) : 1;
 const failures = cases.filter((c) => c.id.startsWith("fm")).length;
 const failurePasses = rows.filter((r, i) => cases[i]?.id.startsWith("fm") && r.startsWith("PASS")).length;
 const controlFalseAlarms = rows.filter(
-  (r, i) => !cases[i]?.id.startsWith("fm") && !cases[i]?.expect.conflict && r.startsWith("FAIL"),
+  (r, i) => !cases[i]?.id.startsWith("fm") && !cases[i]?.expect.conflict && r.includes("got conflict"),
 ).length;
 console.log(
   `\nPrecision ${(precision * 100).toFixed(0)}%  Recall ${(recall * 100).toFixed(0)}%  (TP ${tp}, FP ${fp}, FN ${fn}, TN ${tn})`,
 );
 console.log(`Failure-mode cases right: ${failurePasses}/${failures}. False alarms on controls: ${controlFalseAlarms}.`);
 if (errors) console.log(`${errors} case${errors === 1 ? "" : "s"} could not run (see the errors above).`);
-const ok = errors === 0 && controlFalseAlarms === 0 && failurePasses >= Math.min(4, failures);
+if (inconclusive) console.log(`${inconclusive} case${inconclusive === 1 ? " was" : "s were"} inconclusive.`);
+const ok = errors === 0 && inconclusive === 0 && controlFalseAlarms === 0 && failurePasses >= Math.min(4, failures);
 console.log(
-  ok ? "Pass bar met." : "Pass bar not met: zero false alarms on controls and at least 4 of 5 failure-mode cases.",
+  ok
+    ? "Pass bar met."
+    : "Pass bar not met: no errors or inconclusive cases, zero false alarms on controls and at least 4 of 5 failure-mode cases.",
 );
 process.exitCode = ok ? 0 : 1;

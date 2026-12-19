@@ -1,6 +1,6 @@
 {
   "name": "warroom-ai",
-  "version": "2.7.0",
+  "version": "2.7.2",
   "description": "One shared room for coding agents, decisions and verified handoffs.",
   "type": "module",
   "license": "MIT",
@@ -28,6 +28,7 @@
     "test": "node --test test/*.test.ts",
     "validate": "claude plugin validate .",
     "eval": "node evals/run.ts",
+    "eval:extraction": "node evals/extraction.ts",
     "dev": "npm run dev -w web -- -H 127.0.0.1 -p 7421",
     "start": "npm run start -w web -- -p 7421",
     "bundle": "node scripts/build.js",

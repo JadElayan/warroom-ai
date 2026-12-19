@@ -247,10 +247,11 @@ export function act(room: Room, member: Person, body: Fields, now = Date.now()) 
         requireValue(!order.done && !order.preview && order.owner === member.id, "Choose your own open order.", 403);
         return;
       }
+      const files = [...new Set([...(existing && existing.until > now ? existing.files : []), body.file])];
       body = {
         action: "intent",
         ...existing,
-        files: [...new Set([...(existing && existing.until > now ? existing.files : []), body.file])],
+        files,
       };
     }
     if (body.action === "intent" || body.action === "release" || body.action === "override") {

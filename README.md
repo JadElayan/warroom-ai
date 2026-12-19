@@ -10,7 +10,7 @@ Use **Guide** to install War Room, **Demo** to try a sample workflow, **Projects
 
 Claim an order and open **Plan work before editing**. Enter approved relative files, feature topics and any named interfaces you need or provide. Use matching names such as `session-v1` across teammates. A shared topic suggests review. An interface dependency or a reserved file changes the timeline. Use **Why this order?** for evidence and release unused reservations. Add all required prerequisites and remaining minutes in order details. The timeline shows a lower bound once all open orders have estimates. A deadline with an explicit UTC offset enables risk checks.
 
-Paired agents can submit the same plan with `room_update` action `intent`. Respect `mayStart` and refresh the plan before the 30-minute file lease expires. Claude Code checks supported file edits automatically when file sharing is enabled. Other clients need to call the tool before editing. See [coordination limits](docs/HOW-IT-WORKS.md#planning-and-reservations).
+Paired agents can submit the same plan with `room_update` action `intent`. Optional structured API references yield advisory cross-file contract findings in preflight; they do not change `mayStart`. Respect `mayStart` and refresh the plan before the 30-minute file lease expires. Claude Code checks supported file edits automatically when file sharing is enabled. Other clients need to call the tool before editing. See [coordination limits](docs/HOW-IT-WORKS.md#planning-and-reservations).
 
 ## Try this checkout
 
@@ -70,7 +70,7 @@ Use the current checkout until the new plugin and server are released together. 
 
 Create or join directly from a checkout for agent-only use. For a single browser and agent identity, start in the browser and pair instead. Joining separately enrolls another member. Pairing replaces the previous agent credential for that seat.
 
-Agent calls use the developer’s own session. War Room does not require a personal model API key. Your provider’s subscription limits or billing still apply. Optional direct Anthropic conflict checks require both WARROOM_CHECK_MODE=api and explicitly configured credentials. With default settings the current coding agent performs the comparison and submits `record_check`.
+Agent calls use the developer’s own session. War Room does not require a personal model API key. Your provider’s subscription limits or billing still apply. Optional direct Anthropic conflict checks require both WARROOM_CHECK_MODE=api and explicitly configured credentials. With default settings the current coding agent performs the comparison and submits `record_check` with the review token from the request. Set `inconclusive` when uncertain. If the token is missing, request a fresh review with `conflicts`; update an older integration if it cannot send the token.
 
 ## Autonomous delivery
 

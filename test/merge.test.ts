@@ -22,7 +22,7 @@ async function team(t: import("node:test").TestContext) {
   return { ana, ben };
 }
 import { test } from "node:test";
-import type { ModelCall } from "../src/check.ts";
+import { reviewRequest, type ModelCall } from "../src/check.ts";
 import { loadState, readEvents } from "../src/log.ts";
 import * as tools from "../src/tools.ts";
 import { git, repo, tmp } from "./helpers.ts";
@@ -91,4 +91,54 @@ test("decisions made on separate branches are checked against each other after s
   assert.match(out, /Ben/);
   assert.equal(loadState(ben).openConflicts.length, 1);
   assert.doesNotMatch(tools.brief(ben), /not checked for conflicts/);
+});
+
+test("opposite reviewers agree on A and B after syncing in either order", async (t) => {
+  for (const reverse of [false, true]) {
+    for (const choice of ["A", "B"] as const) {
+      const { ana, ben } = await team(t);
+      await tools.decide(ana, "Make the signup button blue", "ui");
+      await tools.decide(ben, "Make the signup button green", "ui");
+      await sync(ana);
+      await sync(ben);
+      await sync(ana);
+      const decisions = loadState(ana).active;
+      const blue = decisions.find((d) => d.author === "Ana");
+      const green = decisions.find((d) => d.author === "Ben");
+      assert.ok(blue && green);
+      const token = (dir: string, id: string) => {
+        const value = reviewRequest(dir, id).match(/review_token "([^"]+)"/)?.[1];
+        assert.ok(value);
+        return value;
+      };
+      const verdict = (id: string) => ({
+        reason: "The button cannot be both colors.",
+        conflict: true,
+        confidence: 0.95,
+        conflicting_decision_id: id,
+      });
+      tools.recordCheck(ana, green.id, verdict(blue.id), token(ana, green.id));
+      tools.recordCheck(ben, blue.id, verdict(green.id), token(ben, blue.id));
+      const [first, second] = reverse ? [ben, ana] : [ana, ben];
+      await sync(first);
+      await sync(second);
+      await sync(first);
+      const a = loadState(ana).openConflicts[0];
+      const b = loadState(ben).openConflicts[0];
+      assert.ok(a && b);
+      assert.deepEqual([a.id, a.decision_a, a.decision_b], [b.id, b.decision_a, b.decision_b]);
+      const wanted = loadState(ana).decisions.get(choice === "A" ? a.decision_a : a.decision_b)?.text;
+      assert.match(tools.resolve(ana, a.id, choice), /Resolved/);
+      await sync(ana);
+      await sync(ben);
+      assert.deepEqual(
+        loadState(ana).active.map((d) => d.text),
+        [wanted],
+      );
+      assert.deepEqual(
+        loadState(ben).active.map((d) => d.text),
+        [wanted],
+      );
+    }
+  }
 });
