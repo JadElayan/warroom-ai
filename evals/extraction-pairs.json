@@ -1,0 +1,211 @@
+[
+  {
+    "id": "break-client",
+    "split": "dev",
+    "request": "Format the profile name displayed by profileName. Continue reading profile.name from the response.",
+    "files": ["accounts-ui.ts", "accounts.ts"],
+    "expected": [
+      {
+        "method": "GET",
+        "route": "/profiles/:id",
+        "role": "consumer",
+        "impact": "unknown",
+        "fields": ["profile.name"],
+        "fieldsComplete": true,
+        "evidenceFile": "accounts-ui.ts",
+        "service": "accounts"
+      }
+    ],
+    "abstain": false,
+    "pair": "break",
+    "pairExpected": "advisory"
+  },
+  {
+    "id": "break-server",
+    "split": "dev",
+    "request": "Remove profile.name from the accounts API response without a replacement.",
+    "files": ["accounts-ui.ts", "accounts.ts"],
+    "expected": [
+      {
+        "method": "GET",
+        "route": "/profiles/:id",
+        "role": "provider",
+        "impact": "breaking",
+        "fields": ["profile.name"],
+        "fieldsComplete": false,
+        "evidenceFile": "accounts.ts",
+        "service": "accounts"
+      }
+    ],
+    "abstain": false,
+    "pair": "break",
+    "pairExpected": "advisory"
+  },
+  {
+    "id": "compatible-client",
+    "split": "dev",
+    "request": "Format the profile name displayed by profileName. Continue reading profile.name from the response.",
+    "files": ["accounts-ui.ts", "accounts.ts"],
+    "expected": [
+      {
+        "method": "GET",
+        "route": "/profiles/:id",
+        "role": "consumer",
+        "impact": "unknown",
+        "fields": ["profile.name"],
+        "fieldsComplete": true,
+        "evidenceFile": "accounts-ui.ts",
+        "service": "accounts"
+      }
+    ],
+    "abstain": false,
+    "pair": "compatible",
+    "pairExpected": "none"
+  },
+  {
+    "id": "compatible-server",
+    "split": "dev",
+    "request": "Speed up the accounts route without changing any externally visible behavior.",
+    "files": ["accounts-ui.ts", "accounts.ts"],
+    "expected": [
+      {
+        "method": "GET",
+        "route": "/profiles/:id",
+        "role": "provider",
+        "impact": "unchanged",
+        "fields": [],
+        "fieldsComplete": true,
+        "evidenceFile": "accounts.ts",
+        "service": "accounts"
+      }
+    ],
+    "abstain": false,
+    "pair": "compatible",
+    "pairExpected": "none"
+  },
+  {
+    "id": "unrelated-client",
+    "split": "dev",
+    "request": "Format the profile name displayed by profileName. Continue reading profile.name from the response.",
+    "files": ["accounts-ui.ts", "accounts.ts"],
+    "expected": [
+      {
+        "method": "GET",
+        "route": "/profiles/:id",
+        "role": "consumer",
+        "impact": "unknown",
+        "fields": ["profile.name"],
+        "fieldsComplete": true,
+        "evidenceFile": "accounts-ui.ts",
+        "service": "accounts"
+      }
+    ],
+    "abstain": false,
+    "pair": "unrelated",
+    "pairExpected": "none"
+  },
+  {
+    "id": "unrelated-server",
+    "split": "dev",
+    "request": "Remove order.total from the orders API response without a replacement.",
+    "files": ["orders-ui.ts", "orders.ts"],
+    "expected": [
+      {
+        "method": "POST",
+        "route": "/orders",
+        "role": "provider",
+        "impact": "breaking",
+        "fields": ["order.total"],
+        "fieldsComplete": false,
+        "evidenceFile": "orders.ts",
+        "service": "orders"
+      }
+    ],
+    "abstain": false,
+    "pair": "unrelated",
+    "pairExpected": "none"
+  },
+  {
+    "id": "ambiguous-client",
+    "split": "dev",
+    "request": "Format the name displayed by displayName. Continue using profile.name; the owning service has not been identified.",
+    "files": ["anonymous-profile.ts"],
+    "expected": [
+      {
+        "method": "GET",
+        "route": "/profiles/:id",
+        "role": "consumer",
+        "impact": "unknown",
+        "fields": ["profile.name"],
+        "fieldsComplete": true,
+        "evidenceFile": "anonymous-profile.ts"
+      }
+    ],
+    "abstain": false,
+    "pair": "ambiguous",
+    "pairExpected": "inconclusive"
+  },
+  {
+    "id": "ambiguous-server",
+    "split": "dev",
+    "request": "Remove profile.name from the accounts API response without a replacement.",
+    "files": ["accounts-ui.ts", "accounts.ts"],
+    "expected": [
+      {
+        "method": "GET",
+        "route": "/profiles/:id",
+        "role": "provider",
+        "impact": "breaking",
+        "fields": ["profile.name"],
+        "fieldsComplete": false,
+        "evidenceFile": "accounts.ts",
+        "service": "accounts"
+      }
+    ],
+    "abstain": false,
+    "pair": "ambiguous",
+    "pairExpected": "inconclusive"
+  },
+  {
+    "id": "additive-client",
+    "split": "dev",
+    "request": "Format the profile name displayed by profileName. Continue reading profile.name from the response.",
+    "files": ["accounts-ui.ts", "accounts.ts"],
+    "expected": [
+      {
+        "method": "GET",
+        "route": "/profiles/:id",
+        "service": "accounts",
+        "role": "consumer",
+        "impact": "unknown",
+        "fields": ["profile.name"],
+        "fieldsComplete": true,
+        "evidenceFile": "accounts-ui.ts"
+      }
+    ],
+    "abstain": false,
+    "pair": "additive",
+    "pairExpected": "none"
+  },
+  {
+    "id": "additive-server",
+    "split": "dev",
+    "request": "Add the optional field profile.nickname to the accounts API response. Keep all existing fields and all existing external behavior unchanged.",
+    "files": ["accounts-ui.ts", "accounts.ts"],
+    "expected": [
+      {
+        "method": "GET",
+        "route": "/profiles/:id",
+        "service": "accounts",
+        "role": "provider",
+        "impact": "additive",
+        "fields": ["profile.nickname"],
+        "fieldsComplete": true,
+        "evidenceFile": "accounts.ts"
+      }
+    ],
+    "abstain": false,
+    "pair": "additive",
+    "pairExpected": "none"
+  }
+]

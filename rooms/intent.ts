@@ -1,4 +1,5 @@
 import * as z from "zod/v4";
+import { contractReferences } from "./contracts.ts";
 import { scrub } from "../src/privacy.ts";
 import { prerequisites, schedule } from "./schedule.ts";
 import type { Fields, Order } from "./types.ts";
@@ -14,6 +15,7 @@ export const planningFields = {
   topics: terms,
   needs: terms,
   provides: terms,
+  contracts: contractReferences,
   minutes: z.number().int().min(1).max(43200).optional(),
   additional: z.array(z.string().min(1).max(64)).max(32).optional(),
 };
@@ -39,8 +41,21 @@ export function updatePlan(orders: Order[], o: Order, body: Fields, now: number)
     next = { ...o };
   if (data.minutes) next.minutes = data.minutes;
   if (body.action === "intent") {
+    if (
+      o.intent &&
+      data.contracts?.length === 0 &&
+      data.files === undefined &&
+      data.topics === undefined &&
+      data.needs === undefined &&
+      data.provides === undefined &&
+      data.minutes === undefined &&
+      data.additional === undefined
+    ) {
+      next.intent = { ...o.intent, contracts: [] };
+      return next;
+    }
     const tags = (a?: string[]) => [...new Set(a?.map((t) => t.toLowerCase()))];
-    if (![data.topics, data.needs, data.provides, data.files].some((list) => list?.length))
+    if (![data.topics, data.needs, data.provides, data.files, data.contracts].some((list) => list?.length))
       throw Error("Declare planned files, topics or interfaces.");
     const renew =
       o.intent && o.intent.until > now && JSON.stringify(o.intent.files) === JSON.stringify(data.files ?? []);
@@ -50,6 +65,7 @@ export function updatePlan(orders: Order[], o: Order, body: Fields, now: number)
       topics: tags(data.topics),
       needs: tags(data.needs),
       provides: tags(data.provides),
+      ...((data.contracts ?? o.intent?.contracts) ? { contracts: data.contracts ?? o.intent?.contracts } : {}),
       until: now + 30 * 60000,
       priority: Object.fromEntries(
         (data.files ?? []).map((f) => [
