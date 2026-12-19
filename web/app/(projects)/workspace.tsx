@@ -298,7 +298,8 @@ export function Workspace({ session, update }: { session: Session; update: (titl
         <div>
           <h1>{room.name}</h1>
           <p>
-            {room.goal} {room.deadline && " · " + room.deadline} ·{" "}
+            {room.goal && room.goal + " · "}
+            {room.deadline && room.deadline + " · "}
             {room.members.filter((m) => presence(room, m, now).online).length} of {room.members.length} agents connected
           </p>
         </div>
@@ -657,7 +658,7 @@ export function Workspace({ session, update }: { session: Session; update: (titl
                 label="Save changes"
                 submit={async (data) => {
                   await api(path + "/edit", data, token);
-                  update(data.name, data.group?.trim());
+                  update(data.name?.trim() || room.name, data.group?.trim());
                   await refresh();
                   close();
                 }}

@@ -94,29 +94,35 @@ export function Copy({ value }: { value: string }) {
 }
 
 import type { Board } from "../../../rooms/types.ts";
-export function Details({ room }: { room?: Board }) {
+export function Details({ room, children }: { room?: Board; children?: React.ReactNode }) {
   return (
     <>
       <label>
-        Project name
-        <input name="name" required maxLength={80} defaultValue={room?.name} />
+        Project name (optional)
+        <input name="name" maxLength={80} defaultValue={room?.name} placeholder={room?.name || "Untitled project"} />
       </label>
       <label>
-        What are you shipping?
-        <textarea name="goal" required maxLength={600} defaultValue={room?.goal} />
+        What are you shipping? (optional)
+        <textarea name="goal" maxLength={600} defaultValue={room?.goal} placeholder="You can add a goal later" />
       </label>
-      <label>
-        Class or organization (optional)
-        <input name="group" maxLength={80} defaultValue={room?.group} />
-      </label>
-      <label>
-        Deadline (optional)
-        <input name="deadline" placeholder="2026-12-20T16:00-08:00" defaultValue={room?.deadline} />
-      </label>
-      <label>
-        Repository (optional)
-        <input name="repo" type="url" placeholder="https://github.com/…" defaultValue={room?.repo} />
-      </label>
+      <details open={!!room}>
+        <summary className="cursor-pointer text-sm text-muted">More options</summary>
+        <div className="stack mt-4">
+          <label>
+            Class or organization (optional)
+            <input name="group" maxLength={80} defaultValue={room?.group} />
+          </label>
+          <label>
+            Deadline (optional)
+            <input name="deadline" placeholder="2026-12-20T16:00-08:00" defaultValue={room?.deadline} />
+          </label>
+          <label>
+            Repository (optional)
+            <input name="repo" type="url" placeholder="https://github.com/…" defaultValue={room?.repo} />
+          </label>
+          {children}
+        </div>
+      </details>
     </>
   );
 }

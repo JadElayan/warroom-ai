@@ -28,7 +28,7 @@ npm run dev
 
 Open [Projects](http://127.0.0.1:7421/#projects). This development fixture stays on your machine and polls. To reopen boards from the old local Node host, set WARROOM_DATA to the previous data directory (by default `$HOME/.warroom-projects`) before starting development. Back it up first. A teammate on another network needs a shared HTTPS deployment.
 
-1. Choose **New War Room**, enter your name, project and goal. Pick the hackathon template to start the walkthrough.
+1. Choose **New War Room** → **Create room**. All fields are optional. Skip the names to get a numbered guest name and an untitled project. You can set a project name and goal later in **Project settings**. For the walkthrough, open **More options** and pick the hackathon template.
 2. Share **Invite** with trusted teammates. Use **Join room** for the same code or link. Save your private recovery key in **Settings**. It restores browser memberships on an empty profile.
 3. Set up the agent once, then choose **Connect agent**. Give the five-minute pairing link privately to your agent in the intended checkout. Run `room_brief`. **Team** shows the reported client, checkout and sync time. Send a test handoff to a teammate and have their plugin read its brief to acknowledge it.
 4. Claim an order. When handing it off, describe how you verified the criterion. Supply a manual result URL or a public GitHub PR. The PR path waits for a successful preview deployment of that head revision. The waiting owner sees the link when the order unlocks.

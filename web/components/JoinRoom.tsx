@@ -47,7 +47,7 @@ export function JoinRoom({ code }: { code: string }) {
   const who = cleanName(name);
   const lines = joinCommands(agent, code, who);
   const watch = async () => {
-    if (!who) return;
+    if (lookup.state !== "ready") return;
     // Someone who already watches from this browser goes straight in, as the same member.
     if (savedViewer(code)) {
       router.push(`/r/${code}`);
@@ -55,7 +55,7 @@ export function JoinRoom({ code }: { code: string }) {
     }
     setWatching("busy");
     try {
-      await joinAsViewer(backend, code, who);
+      await joinAsViewer(backend, code, who, lookup.room.members);
       router.push(`/r/${code}`);
     } catch {
       setWatching("failed");
@@ -94,13 +94,13 @@ export function JoinRoom({ code }: { code: string }) {
       {room && (
         <>
           <label className="mt-10 flex max-w-sm flex-col gap-2 text-sm text-muted">
-            Your name, as your team knows you
+            Your name (optional)
             <input
               value={name}
               onChange={(e) => {
                 setName(e.target.value.slice(0, 60));
               }}
-              placeholder="Sam"
+              placeholder="Watch as a guest"
               autoComplete="name"
               className="h-11 rounded-lg border border-line bg-panel px-4 text-base text-fg placeholder:text-dim focus:border-line-2 focus:outline-none"
             />
@@ -153,7 +153,6 @@ export function JoinRoom({ code }: { code: string }) {
                 ]}
               />
               <p className="mt-3 text-[13px] text-muted">{AGENTS[agent].note}</p>
-              {!who && <p className="mt-2 text-[13px] text-warn">Type your name above to put it in the command.</p>}
               <Link
                 href={`/r/${code}`}
                 className="mt-5 inline-flex text-sm font-medium underline underline-offset-4 hover:text-muted"
@@ -171,7 +170,7 @@ export function JoinRoom({ code }: { code: string }) {
               </p>
               <button
                 type="button"
-                disabled={!who || watching === "busy"}
+                disabled={watching === "busy"}
                 onClick={() => void watch()}
                 className={`${primary} mt-auto self-start max-md:mt-5`}
               >

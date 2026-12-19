@@ -409,7 +409,7 @@ export function Workflow({ room, save, me, now, details, open, team, warnings, m
       </div>
       <div className="destination">
         <strong>{room.deadline ? "Demo" : "Goal"}</strong>
-        {room.deadline || room.goal}
+        {room.deadline || room.goal || "Not set yet"}
       </div>
       {selected && (
         <Modal

@@ -1,6 +1,7 @@
 // Joining a room from the website to watch it, without a coding agent. The membership (its token) is kept
 // in this browser only, so the same person stays one member across visits.
 import type { ActivityEvent } from "../../src/events.ts";
+import { guestName } from "../../rooms/guest.ts";
 import { joinRoom, pushEvents, type Backend } from "../../src/supabase.ts";
 import { VIEWER_AGENT } from "./seats";
 
@@ -42,11 +43,18 @@ function activity(kind: "join" | "leave", text: string, now: Date): ActivityEven
 }
 
 /** Join `code` as `name` to watch. The room sees a viewer arrive. */
-export async function joinAsViewer(backend: Backend, code: string, name: string, now = new Date()): Promise<Viewer> {
+export async function joinAsViewer(
+  backend: Backend,
+  code: string,
+  displayName: string,
+  members: readonly { name: string }[],
+  now = new Date(),
+): Promise<Viewer> {
+  const name = displayName.trim() || guestName(members);
   const m = await joinRoom(backend, code, name);
   const viewer = { code: m.code, name, member: m.member, token: m.token };
   await pushEvents(backend, m.code, m.token, [activity("join", "is watching the room", now)]);
-  rememberName(name);
+  rememberName(displayName.trim());
   localStorage.setItem(storageKey(m.code), JSON.stringify(viewer));
   return viewer;
 }
