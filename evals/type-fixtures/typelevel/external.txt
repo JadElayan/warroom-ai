@@ -1,0 +1,2 @@
+import type { Account } from "external-package";
+export type AccountKeys = keyof Account;

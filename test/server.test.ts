@@ -336,3 +336,39 @@ test("browser pairing uses one seat, expires on use, and acknowledges a teammate
   assert.equal(state.members[1]!.pairing, undefined);
   await request(path + "/redeem", undefined, { code }, 403);
 });
+
+test("local room tool blocks type evidence when file sharing is disabled", async () => {
+  const { writeRoom } = await import("../src/connection.ts");
+  const dir = tmp("type-privacy");
+  writeRoom(dir, {
+    origin: "http://127.0.0.1:1",
+    room: "room",
+    member: "member",
+    token: "token",
+    code: "",
+    joined: "",
+    cursor: 0,
+    seen: 0,
+    share: { files: false, prompts: false, replies: false },
+  });
+  const result = await session(dir, "2025-06-18", [
+    [
+      "room_update",
+      {
+        action: "intent",
+        id: "one",
+        typeContracts: [
+          {
+            role: "uses",
+            identity: { resolution: "resolved", declaration: "src/user.ts", symbol: "User" },
+            mode: "read",
+            properties: ["name"],
+            complete: true,
+            evidenceFile: "src/client.ts",
+          },
+        ],
+      },
+    ],
+  ]);
+  assert.match(result.results[0]?.result.content[0]?.text ?? "", /Enable file sharing/);
+});

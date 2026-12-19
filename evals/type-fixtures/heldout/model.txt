@@ -1,0 +1,1 @@
+export type Shipment = { tracking: { code: string; carrier?: string }; delivered: boolean };

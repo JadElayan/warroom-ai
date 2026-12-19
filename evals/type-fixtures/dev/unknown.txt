@@ -1,0 +1,2 @@
+import type { Customer } from "external-package";
+export function display(customer: Customer) { return customer.name; }

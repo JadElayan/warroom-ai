@@ -1,0 +1,2 @@
+import type { Shipment } from "../domain/shipment";
+export type ShipmentKey = keyof Shipment;

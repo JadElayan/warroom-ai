@@ -1,0 +1,4 @@
+import type { Item } from "../domain/item";
+import type { Config } from "../domain/config";
+export type ConfigFlags = { [K in keyof Config]: boolean };
+export function label(i: Item) { return i.label; }

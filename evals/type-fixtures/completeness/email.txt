@@ -1,0 +1,2 @@
+import type { Account } from "../modules/accounts/entity";
+export function display(a: Account) { return a.contact.email; }

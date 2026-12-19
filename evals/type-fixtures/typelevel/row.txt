@@ -1,0 +1,1 @@
+export interface Row { code: string; active: boolean }

@@ -1,0 +1,2 @@
+import type { Product } from "../../packages/catalog/types/product";
+export const create = (): Product => ({ sku: "x", meta: { title: "x" } });

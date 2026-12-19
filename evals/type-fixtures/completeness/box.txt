@@ -1,0 +1,1 @@
+export interface Box { id: string; dimensions: { width: number } }

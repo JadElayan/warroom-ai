@@ -51,6 +51,27 @@ Preflight returns `contractAdvisories` and `contractAdvisoriesTruncated`. It com
 
 References persist independently of file reservation expiry, release and renewal until explicitly replaced or cleared, or until the order completes. This can leave stale references if an agent abandons a plan without updating it; refresh or clear them when the plan changes. A plan edit from an older client that omits contracts preserves them.
 
+Agents may also submit up to ten `typeContracts` per intent. A `uses` reference includes `identity`, `mode` (`read`, `construct`, `type-level`, or `unknown`), up to ten dot-separated `properties`, `complete`, and `evidenceFile`. A `changes` reference includes the same identity and evidence, `complete`, and one to ten `changes` with `kind` and `property`. Kinds are `remove`, `rename`, `type-change`, `optional-to-required`, `add-required`, `add-optional`, and `unknown`; `rename` also requires `renamedTo`; `unknown` may omit `property` when the affected property is not known.
+
+```json
+{
+  "role": "uses",
+  "identity": { "resolution": "resolved", "declaration": "src/models/user.ts", "symbol": "User" },
+  "mode": "read",
+  "properties": ["profile.name"],
+  "complete": true,
+  "evidenceFile": "src/ui/profile.ts"
+}
+```
+
+For nested reads and construction, report the most specific accessed or constructed leaf paths and include a parent when independently used. For whole-type `keyof` or mapped types, use type-level mode without enumerating current keys unless the expression selects specific properties. Set use completeness only when all relevant dependencies, including whole-object and dynamic use, are established. A closed function with only statically named reads or a fully visible object literal can establish exhaustive uses when the request preserves them; returning a constructed object alone does not imply extra uses. Keep completeness false when unresolved computed keys, spreads, opaque whole-object escapes, missing files, or unspecified future accesses can add dependencies. Set change completeness only when the full set of planned type changes is established; one stated change does not establish exclusive scope.
+
+A resolved identity is the agent-reported canonical declaration path and symbol; it may include a lowercase hexadecimal `revision`. An unresolved identity uses `resolution: "unresolved"` and may include a symbol. War Room does not resolve imports, verify declarations, or inspect source. Agents must resolve aliases and re-exports before asserting a canonical identity; omit or mark uncertain identities rather than guessing. Evidence paths are shared metadata and do not reserve files. The local file-sharing setting applies, and filtering cannot guarantee that metadata is non-sensitive.
+
+Preflight returns `typeAdvisories` and `typeAdvisoriesTruncated` separately from API advisories. Matching uses declaration path and symbol, not symbol name alone; mismatched or one-sided reported revisions and unresolved identities yield inconclusive findings. Known overlapping removals, renames and type changes are advisory; requiredness changes are advisory for construction and inconclusive for reads. A complete ordinary reader with disjoint known properties has no finding; type-level or unknown uses and incomplete evidence without a known overlapping change remain inconclusive. A newly added optional property being used is advisory. Findings are capped at 20 after at most 20,000 comparisons. Missing references produce no finding, not proof of safety. Type findings never affect scheduling, prerequisites, `mayStart`, or reservations.
+
+Omitting `typeContracts` preserves prior references, a supplied list replaces them, and a type-only intent (including `typeContracts: []`) updates or clears them without changing the rest of an existing plan or its reservation. References persist across file lease expiry and release until replaced, cleared, or the order completes. Keep plans current. No source code or type expressions are sent by these fields.
+
 With file sharing enabled, Claude Code checks Edit, MultiEdit, Write and NotebookEdit for the focused or sole open order before changing a file. A confirmed hold denies that tool call. An unavailable host or missing focus produces an advisory. Shell edits, external editors and other clients still depend on cooperative agent behavior. Room holds do not lock Git. Each plan supports up to ten approved relative paths. Avoid sensitive filenames and split large tasks.
 
 The clock estimate sums the longest remaining dependency chain assuming parallel capacity. It excludes review delays and workload contention. Teams enter remaining minutes manually. Use an offset timestamp such as `2026-12-20T16:00-08:00` for a reproducible deadline. Class or organization labels group projects on the dashboard without changing permissions. Membership remains per room.

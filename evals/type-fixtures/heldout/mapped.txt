@@ -1,0 +1,2 @@
+import type { Invoice } from "../../lib/domain/invoice";
+export type InvoiceFlags = { [K in keyof Invoice]: boolean };

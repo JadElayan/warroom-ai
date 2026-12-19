@@ -1,5 +1,6 @@
 import * as z from "zod/v4";
 import { contractReferences } from "./contracts.ts";
+import { typeReferences } from "./type-contracts.ts";
 import { scrub } from "../src/privacy.ts";
 import { prerequisites, schedule } from "./schedule.ts";
 import type { Fields, Order } from "./types.ts";
@@ -16,6 +17,7 @@ export const planningFields = {
   needs: terms,
   provides: terms,
   contracts: contractReferences,
+  typeContracts: typeReferences,
   minutes: z.number().int().min(1).max(43200).optional(),
   additional: z.array(z.string().min(1).max(64)).max(32).optional(),
 };
@@ -43,7 +45,7 @@ export function updatePlan(orders: Order[], o: Order, body: Fields, now: number)
   if (body.action === "intent") {
     if (
       o.intent &&
-      data.contracts?.length === 0 &&
+      (data.contracts?.length === 0 || data.typeContracts !== undefined) &&
       data.files === undefined &&
       data.topics === undefined &&
       data.needs === undefined &&
@@ -51,11 +53,19 @@ export function updatePlan(orders: Order[], o: Order, body: Fields, now: number)
       data.minutes === undefined &&
       data.additional === undefined
     ) {
-      next.intent = { ...o.intent, contracts: [] };
+      next.intent = {
+        ...o.intent,
+        ...(data.contracts ? { contracts: data.contracts } : {}),
+        ...(data.typeContracts ? { typeContracts: data.typeContracts } : {}),
+      };
       return next;
     }
     const tags = (a?: string[]) => [...new Set(a?.map((t) => t.toLowerCase()))];
-    if (![data.topics, data.needs, data.provides, data.files, data.contracts].some((list) => list?.length))
+    if (
+      ![data.topics, data.needs, data.provides, data.files, data.contracts, data.typeContracts].some(
+        (list) => list?.length,
+      )
+    )
       throw Error("Declare planned files, topics or interfaces.");
     const renew =
       o.intent && o.intent.until > now && JSON.stringify(o.intent.files) === JSON.stringify(data.files ?? []);
@@ -66,6 +76,9 @@ export function updatePlan(orders: Order[], o: Order, body: Fields, now: number)
       needs: tags(data.needs),
       provides: tags(data.provides),
       ...((data.contracts ?? o.intent?.contracts) ? { contracts: data.contracts ?? o.intent?.contracts } : {}),
+      ...((data.typeContracts ?? o.intent?.typeContracts)
+        ? { typeContracts: data.typeContracts ?? o.intent?.typeContracts }
+        : {}),
       until: now + 30 * 60000,
       priority: Object.fromEntries(
         (data.files ?? []).map((f) => [

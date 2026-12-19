@@ -1,0 +1,2 @@
+import type { Ledger } from "remote-ledger";
+export const name = (l: Ledger) => l.name;

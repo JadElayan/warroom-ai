@@ -1,3 +1,4 @@
+import { typeAdvisories } from "./type-contracts.ts";
 import { contractAdvisories } from "./contracts.ts";
 import { workflow } from "./workflow.ts";
 import { recall } from "./memory.ts";
@@ -15,6 +16,7 @@ export function preflight(room: Board, member: string, id: unknown, now = Date.n
     .filter((i) => i.order !== o && (i.status === "Ready" || (i.status === "Working now" && i.order.owner === member)))
     .slice(0, 3);
   const contracts = contractAdvisories(room.orders, o);
+  const types = typeAdvisories(room.orders, o);
   return {
     order: o.id,
     mayStart: item.status === "Working now",
@@ -23,6 +25,8 @@ export function preflight(room: Board, member: string, id: unknown, now = Date.n
     warnings,
     contractAdvisories: contracts.findings,
     contractAdvisoriesTruncated: contracts.truncated,
+    typeAdvisories: types.findings,
+    typeAdvisoriesTruncated: types.truncated,
     alternatives: available.map((i) => ({ id: i.order.id, title: i.order.title })),
     context: recall(room, [
       ...(o.intent?.topics ?? []),

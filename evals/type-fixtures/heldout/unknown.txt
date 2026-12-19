@@ -1,0 +1,2 @@
+// The data model is maintained by a different team and is not present here.
+export function display(value: unknown) { return String(value); }

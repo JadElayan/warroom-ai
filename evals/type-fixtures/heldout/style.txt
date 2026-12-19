@@ -1,0 +1,1 @@
+.shipment { padding: 1rem; }

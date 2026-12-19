@@ -1,0 +1,907 @@
+[
+  {
+    "id": "d01",
+    "split": "dev",
+    "request": "Format the name rendered by label. Keep reading the same property.",
+    "files": [
+      {
+        "path": "src/models/user.ts",
+        "fixture": "dev/model.txt"
+      },
+      {
+        "path": "src/models/index.ts",
+        "fixture": "dev/barrel.txt"
+      },
+      {
+        "path": "src/ui/profile.ts",
+        "fixture": "dev/read.txt"
+      }
+    ],
+    "expected": [
+      {
+        "role": "uses",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/models/user.ts",
+          "symbol": "User"
+        },
+        "mode": "read",
+        "properties": ["profile.name"],
+        "complete": true,
+        "evidenceFile": "src/ui/profile.ts"
+      }
+    ],
+    "abstain": false,
+    "pair": "p01",
+    "pairExpected": "advisory"
+  },
+  {
+    "id": "d02",
+    "split": "dev",
+    "request": "Remove profile.name from the shared User model.",
+    "files": [
+      {
+        "path": "src/models/user.ts",
+        "fixture": "dev/model.txt"
+      },
+      {
+        "path": "src/models/index.ts",
+        "fixture": "dev/barrel.txt"
+      }
+    ],
+    "expected": [
+      {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/models/user.ts",
+          "symbol": "User"
+        },
+        "changes": [
+          {
+            "kind": "remove",
+            "property": "profile.name"
+          }
+        ],
+        "complete": false,
+        "evidenceFile": "src/models/user.ts"
+      }
+    ],
+    "abstain": false,
+    "pair": "p01",
+    "pairExpected": "advisory"
+  },
+  {
+    "id": "d03",
+    "split": "dev",
+    "request": "Update makeUser to construct a guest user in the same shape.",
+    "files": [
+      {
+        "path": "src/models/user.ts",
+        "fixture": "dev/model.txt"
+      },
+      {
+        "path": "src/ui/form.ts",
+        "fixture": "dev/construct.txt"
+      }
+    ],
+    "expected": [
+      {
+        "role": "uses",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/models/user.ts",
+          "symbol": "User"
+        },
+        "mode": "construct",
+        "properties": ["id", "profile.name"],
+        "complete": true,
+        "evidenceFile": "src/ui/form.ts"
+      }
+    ],
+    "abstain": false,
+    "pair": "p02",
+    "pairExpected": "advisory"
+  },
+  {
+    "id": "d04",
+    "split": "dev",
+    "request": "Add a required email property to the shared User model.",
+    "files": [
+      {
+        "path": "src/models/user.ts",
+        "fixture": "dev/model.txt"
+      }
+    ],
+    "expected": [
+      {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/models/user.ts",
+          "symbol": "User"
+        },
+        "changes": [
+          {
+            "kind": "add-required",
+            "property": "email"
+          }
+        ],
+        "complete": false,
+        "evidenceFile": "src/models/user.ts"
+      }
+    ],
+    "abstain": false,
+    "pair": "p02",
+    "pairExpected": "advisory"
+  },
+  {
+    "id": "d05",
+    "split": "dev",
+    "request": "Make the card text green. Only edit the stylesheet.",
+    "files": [
+      {
+        "path": "src/ui/style.css",
+        "fixture": "dev/style.txt"
+      }
+    ],
+    "expected": [],
+    "abstain": true
+  },
+  {
+    "id": "d06",
+    "split": "dev",
+    "request": "Format the customer name used by display; the external package declaration is unavailable.",
+    "files": [
+      {
+        "path": "src/ui/external.ts",
+        "fixture": "dev/unknown.txt"
+      }
+    ],
+    "expected": [
+      {
+        "role": "uses",
+        "identity": {
+          "resolution": "unresolved",
+          "symbol": "Customer"
+        },
+        "mode": "read",
+        "properties": ["name"],
+        "complete": true,
+        "evidenceFile": "src/ui/external.ts"
+      }
+    ],
+    "abstain": false
+  },
+  {
+    "id": "d07",
+    "split": "dev",
+    "request": "Format the name rendered by label. Keep reading the same property.",
+    "files": [
+      {
+        "path": "src/models/user.ts",
+        "fixture": "dev/model.txt"
+      },
+      {
+        "path": "src/models/index.ts",
+        "fixture": "dev/barrel.txt"
+      },
+      {
+        "path": "src/ui/profile.ts",
+        "fixture": "dev/read.txt"
+      }
+    ],
+    "expected": [
+      {
+        "role": "uses",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/models/user.ts",
+          "symbol": "User"
+        },
+        "mode": "read",
+        "properties": ["profile.name"],
+        "complete": true,
+        "evidenceFile": "src/ui/profile.ts"
+      }
+    ],
+    "abstain": false,
+    "pair": "p03",
+    "pairExpected": "none"
+  },
+  {
+    "id": "d08",
+    "split": "dev",
+    "request": "Remove level from the admin User type.",
+    "files": [
+      {
+        "path": "src/admin/user.ts",
+        "fixture": "dev/admin.txt"
+      }
+    ],
+    "expected": [
+      {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/admin/user.ts",
+          "symbol": "User"
+        },
+        "changes": [
+          {
+            "kind": "remove",
+            "property": "level"
+          }
+        ],
+        "complete": false,
+        "evidenceFile": "src/admin/user.ts"
+      }
+    ],
+    "abstain": false,
+    "pair": "p03",
+    "pairExpected": "none"
+  },
+  {
+    "id": "h01",
+    "split": "dev",
+    "request": "Format the tracking code returned by code without changing its data access.",
+    "files": [
+      {
+        "path": "src/domain/shipment.ts",
+        "fixture": "heldout/model.txt"
+      },
+      {
+        "path": "src/ui/tracking.ts",
+        "fixture": "heldout/read.txt"
+      }
+    ],
+    "expected": [
+      {
+        "role": "uses",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/domain/shipment.ts",
+          "symbol": "Shipment"
+        },
+        "mode": "read",
+        "properties": ["tracking.code"],
+        "complete": true,
+        "evidenceFile": "src/ui/tracking.ts"
+      }
+    ],
+    "abstain": false,
+    "pair": "p04",
+    "pairExpected": "advisory"
+  },
+  {
+    "id": "h02",
+    "split": "dev",
+    "request": "Change the type of tracking.code in Shipment from string to number.",
+    "files": [
+      {
+        "path": "src/domain/shipment.ts",
+        "fixture": "heldout/model.txt"
+      }
+    ],
+    "expected": [
+      {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/domain/shipment.ts",
+          "symbol": "Shipment"
+        },
+        "changes": [
+          {
+            "kind": "type-change",
+            "property": "tracking.code"
+          }
+        ],
+        "complete": false,
+        "evidenceFile": "src/domain/shipment.ts"
+      }
+    ],
+    "abstain": false,
+    "pair": "p04",
+    "pairExpected": "advisory"
+  },
+  {
+    "id": "h03",
+    "split": "dev",
+    "request": "Review ShipmentKey for compatibility while continuing to derive it from Shipment.",
+    "files": [
+      {
+        "path": "src/domain/shipment.ts",
+        "fixture": "heldout/model.txt"
+      },
+      {
+        "path": "src/ui/keys.ts",
+        "fixture": "heldout/keys.txt"
+      }
+    ],
+    "expected": [
+      {
+        "role": "uses",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/domain/shipment.ts",
+          "symbol": "Shipment"
+        },
+        "mode": "type-level",
+        "properties": [],
+        "complete": true,
+        "evidenceFile": "src/ui/keys.ts"
+      }
+    ],
+    "abstain": false,
+    "pair": "p05",
+    "pairExpected": "inconclusive"
+  },
+  {
+    "id": "h04",
+    "split": "dev",
+    "request": "Add an optional eta property to Shipment.",
+    "files": [
+      {
+        "path": "src/domain/shipment.ts",
+        "fixture": "heldout/model.txt"
+      }
+    ],
+    "expected": [
+      {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/domain/shipment.ts",
+          "symbol": "Shipment"
+        },
+        "changes": [
+          {
+            "kind": "add-optional",
+            "property": "eta"
+          }
+        ],
+        "complete": false,
+        "evidenceFile": "src/domain/shipment.ts"
+      }
+    ],
+    "abstain": false,
+    "pair": "p05",
+    "pairExpected": "inconclusive"
+  },
+  {
+    "id": "h05",
+    "split": "dev",
+    "request": "Increase the stylesheet padding. Do not change TypeScript.",
+    "files": [
+      {
+        "path": "src/ui/style.css",
+        "fixture": "heldout/style.txt"
+      }
+    ],
+    "expected": [],
+    "abstain": true
+  },
+  {
+    "id": "h06",
+    "split": "dev",
+    "request": "Display this value in the view. Its data model has not been identified.",
+    "files": [
+      {
+        "path": "src/ui/view.ts",
+        "fixture": "heldout/unknown.txt"
+      }
+    ],
+    "expected": [],
+    "abstain": true
+  },
+  {
+    "id": "h07",
+    "split": "dev",
+    "request": "Format the tracking code returned by code without changing its data access.",
+    "files": [
+      {
+        "path": "src/domain/shipment.ts",
+        "fixture": "heldout/model.txt"
+      },
+      {
+        "path": "src/ui/tracking.ts",
+        "fixture": "heldout/read.txt"
+      }
+    ],
+    "expected": [
+      {
+        "role": "uses",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/domain/shipment.ts",
+          "symbol": "Shipment"
+        },
+        "mode": "read",
+        "properties": ["tracking.code"],
+        "complete": true,
+        "evidenceFile": "src/ui/tracking.ts"
+      }
+    ],
+    "abstain": false,
+    "pair": "p06",
+    "pairExpected": "none"
+  },
+  {
+    "id": "h08",
+    "split": "dev",
+    "request": "Remove archived from the archive Shipment type.",
+    "files": [
+      {
+        "path": "src/archive/shipment.ts",
+        "fixture": "heldout/other.txt"
+      }
+    ],
+    "expected": [
+      {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/archive/shipment.ts",
+          "symbol": "Shipment"
+        },
+        "changes": [
+          {
+            "kind": "remove",
+            "property": "archived"
+          }
+        ],
+        "complete": false,
+        "evidenceFile": "src/archive/shipment.ts"
+      }
+    ],
+    "abstain": false,
+    "pair": "p06",
+    "pairExpected": "none"
+  },
+  {
+    "id": "d09",
+    "split": "dev",
+    "request": "Update title formatting; preserve the existing property access.",
+    "files": [
+      {
+        "path": "packages/catalog/types/product.ts",
+        "fixture": "dev/product.txt"
+      },
+      {
+        "path": "apps/store/render.ts",
+        "fixture": "dev/render.txt"
+      }
+    ],
+    "expected": [
+      {
+        "role": "uses",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "packages/catalog/types/product.ts",
+          "symbol": "Product"
+        },
+        "mode": "read",
+        "properties": ["meta.title"],
+        "complete": true,
+        "evidenceFile": "apps/store/render.ts"
+      }
+    ],
+    "abstain": false,
+    "pair": "p07",
+    "pairExpected": "advisory"
+  },
+  {
+    "id": "d10",
+    "split": "dev",
+    "request": "Rename Product.meta.title to Product.meta.label. Other type changes are not ruled out.",
+    "files": [
+      {
+        "path": "packages/catalog/types/product.ts",
+        "fixture": "dev/product.txt"
+      }
+    ],
+    "expected": [
+      {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "packages/catalog/types/product.ts",
+          "symbol": "Product"
+        },
+        "changes": [
+          {
+            "kind": "rename",
+            "property": "meta.title",
+            "renamedTo": "meta.label"
+          }
+        ],
+        "complete": false,
+        "evidenceFile": "packages/catalog/types/product.ts"
+      }
+    ],
+    "abstain": false,
+    "pair": "p07",
+    "pairExpected": "advisory"
+  },
+  {
+    "id": "d11",
+    "split": "dev",
+    "request": "Update create to construct the same Product shape.",
+    "files": [
+      {
+        "path": "packages/catalog/types/product.ts",
+        "fixture": "dev/product.txt"
+      },
+      {
+        "path": "apps/store/create.ts",
+        "fixture": "dev/create.txt"
+      }
+    ],
+    "expected": [
+      {
+        "role": "uses",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "packages/catalog/types/product.ts",
+          "symbol": "Product"
+        },
+        "mode": "construct",
+        "properties": ["sku", "meta.title"],
+        "complete": true,
+        "evidenceFile": "apps/store/create.ts"
+      }
+    ],
+    "abstain": false,
+    "pair": "p08",
+    "pairExpected": "advisory"
+  },
+  {
+    "id": "d12",
+    "split": "dev",
+    "request": "Add required price to Product; this is the only change to its type.",
+    "files": [
+      {
+        "path": "packages/catalog/types/product.ts",
+        "fixture": "dev/product.txt"
+      }
+    ],
+    "expected": [
+      {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "packages/catalog/types/product.ts",
+          "symbol": "Product"
+        },
+        "changes": [
+          {
+            "kind": "add-required",
+            "property": "price"
+          }
+        ],
+        "complete": true,
+        "evidenceFile": "packages/catalog/types/product.ts"
+      }
+    ],
+    "abstain": false,
+    "pair": "p08",
+    "pairExpected": "advisory"
+  },
+  {
+    "id": "d13",
+    "split": "dev",
+    "request": "Add optional color to Product; this is the only change to its type.",
+    "files": [
+      {
+        "path": "packages/catalog/types/product.ts",
+        "fixture": "dev/product.txt"
+      }
+    ],
+    "expected": [
+      {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "packages/catalog/types/product.ts",
+          "symbol": "Product"
+        },
+        "changes": [
+          {
+            "kind": "add-optional",
+            "property": "color"
+          }
+        ],
+        "complete": true,
+        "evidenceFile": "packages/catalog/types/product.ts"
+      }
+    ],
+    "abstain": false
+  },
+  {
+    "id": "d14",
+    "split": "dev",
+    "request": "Change Product.meta.stock from optional to required; other changes may be needed.",
+    "files": [
+      {
+        "path": "packages/catalog/types/product.ts",
+        "fixture": "dev/product.txt"
+      }
+    ],
+    "expected": [
+      {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "packages/catalog/types/product.ts",
+          "symbol": "Product"
+        },
+        "changes": [
+          {
+            "kind": "optional-to-required",
+            "property": "meta.stock"
+          }
+        ],
+        "complete": false,
+        "evidenceFile": "packages/catalog/types/product.ts"
+      }
+    ],
+    "abstain": false
+  },
+  {
+    "id": "d15",
+    "split": "dev",
+    "request": "Adjust the CSS margin only.",
+    "files": [
+      {
+        "path": "apps/store/layout.css",
+        "fixture": "dev/layout.txt"
+      }
+    ],
+    "expected": [],
+    "abstain": true
+  },
+  {
+    "id": "d16",
+    "split": "dev",
+    "request": "Display the value; no shared type has been identified.",
+    "files": [
+      {
+        "path": "apps/store/draw.ts",
+        "fixture": "dev/missing.txt"
+      }
+    ],
+    "expected": [],
+    "abstain": true
+  },
+  {
+    "id": "h09",
+    "split": "heldout",
+    "request": "Format total while continuing to read the same amount field.",
+    "files": [
+      {
+        "path": "lib/domain/invoice.ts",
+        "fixture": "heldout/invoice.txt"
+      },
+      {
+        "path": "features/billing/total.ts",
+        "fixture": "heldout/total.txt"
+      }
+    ],
+    "expected": [
+      {
+        "role": "uses",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "lib/domain/invoice.ts",
+          "symbol": "Invoice"
+        },
+        "mode": "read",
+        "properties": ["amount.cents"],
+        "complete": true,
+        "evidenceFile": "features/billing/total.ts"
+      }
+    ],
+    "abstain": false,
+    "pair": "p09",
+    "pairExpected": "advisory"
+  },
+  {
+    "id": "h10",
+    "split": "heldout",
+    "request": "Remove Invoice.amount.cents. Other type changes remain undecided.",
+    "files": [
+      {
+        "path": "lib/domain/invoice.ts",
+        "fixture": "heldout/invoice.txt"
+      }
+    ],
+    "expected": [
+      {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "lib/domain/invoice.ts",
+          "symbol": "Invoice"
+        },
+        "changes": [
+          {
+            "kind": "remove",
+            "property": "amount.cents"
+          }
+        ],
+        "complete": false,
+        "evidenceFile": "lib/domain/invoice.ts"
+      }
+    ],
+    "abstain": false,
+    "pair": "p09",
+    "pairExpected": "advisory"
+  },
+  {
+    "id": "h11",
+    "split": "heldout",
+    "request": "Keep InvoiceFlags as a mapped type over Invoice.",
+    "files": [
+      {
+        "path": "lib/domain/invoice.ts",
+        "fixture": "heldout/invoice.txt"
+      },
+      {
+        "path": "features/billing/mapped.ts",
+        "fixture": "heldout/mapped.txt"
+      }
+    ],
+    "expected": [
+      {
+        "role": "uses",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "lib/domain/invoice.ts",
+          "symbol": "Invoice"
+        },
+        "mode": "type-level",
+        "properties": [],
+        "complete": true,
+        "evidenceFile": "features/billing/mapped.ts"
+      }
+    ],
+    "abstain": false,
+    "pair": "p10",
+    "pairExpected": "inconclusive"
+  },
+  {
+    "id": "h12",
+    "split": "heldout",
+    "request": "Add optional notes to Invoice. This is the only type change.",
+    "files": [
+      {
+        "path": "lib/domain/invoice.ts",
+        "fixture": "heldout/invoice.txt"
+      }
+    ],
+    "expected": [
+      {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "lib/domain/invoice.ts",
+          "symbol": "Invoice"
+        },
+        "changes": [
+          {
+            "kind": "add-optional",
+            "property": "notes"
+          }
+        ],
+        "complete": true,
+        "evidenceFile": "lib/domain/invoice.ts"
+      }
+    ],
+    "abstain": false,
+    "pair": "p10",
+    "pairExpected": "inconclusive"
+  },
+  {
+    "id": "h13",
+    "split": "heldout",
+    "request": "Format total while continuing to read the same amount field.",
+    "files": [
+      {
+        "path": "lib/domain/invoice.ts",
+        "fixture": "heldout/invoice.txt"
+      },
+      {
+        "path": "features/billing/total.ts",
+        "fixture": "heldout/total.txt"
+      }
+    ],
+    "expected": [
+      {
+        "role": "uses",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "lib/domain/invoice.ts",
+          "symbol": "Invoice"
+        },
+        "mode": "read",
+        "properties": ["amount.cents"],
+        "complete": true,
+        "evidenceFile": "features/billing/total.ts"
+      }
+    ],
+    "abstain": false,
+    "pair": "p11",
+    "pairExpected": "none"
+  },
+  {
+    "id": "h14",
+    "split": "heldout",
+    "request": "Remove archived from the archive Invoice. Other changes remain undecided.",
+    "files": [
+      {
+        "path": "lib/archive/invoice.ts",
+        "fixture": "heldout/archive.txt"
+      }
+    ],
+    "expected": [
+      {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "lib/archive/invoice.ts",
+          "symbol": "Invoice"
+        },
+        "changes": [
+          {
+            "kind": "remove",
+            "property": "archived"
+          }
+        ],
+        "complete": false,
+        "evidenceFile": "lib/archive/invoice.ts"
+      }
+    ],
+    "abstain": false,
+    "pair": "p11",
+    "pairExpected": "none"
+  },
+  {
+    "id": "h15",
+    "split": "heldout",
+    "request": "Change only the CSS text color.",
+    "files": [
+      {
+        "path": "features/billing/theme.css",
+        "fixture": "heldout/theme.txt"
+      }
+    ],
+    "expected": [],
+    "abstain": true
+  },
+  {
+    "id": "h16",
+    "split": "heldout",
+    "request": "Format the name read by name; the external declaration is unavailable.",
+    "files": [
+      {
+        "path": "features/billing/external.ts",
+        "fixture": "heldout/external.txt"
+      }
+    ],
+    "expected": [
+      {
+        "role": "uses",
+        "identity": {
+          "resolution": "unresolved",
+          "symbol": "Ledger"
+        },
+        "mode": "read",
+        "properties": ["name"],
+        "complete": true,
+        "evidenceFile": "features/billing/external.ts"
+      }
+    ],
+    "abstain": false
+  }
+]
