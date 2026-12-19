@@ -1,0 +1,1 @@
+export type Invoice = { amount: { cents: number; currency: string }; paid?: boolean };

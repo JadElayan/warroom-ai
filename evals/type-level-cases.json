@@ -1,0 +1,176 @@
+[
+  {
+    "id": "h31",
+    "split": "heldout",
+    "request": "Review RowKeys while continuing to derive its key union from Row.",
+    "files": [
+      {
+        "path": "core/data/row.ts",
+        "fixture": "typelevel/row.txt"
+      },
+      {
+        "path": "ui/rowkeys.ts",
+        "fixture": "typelevel/rowkeys.txt"
+      }
+    ],
+    "expected": [
+      {
+        "role": "uses",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "core/data/row.ts",
+          "symbol": "Row"
+        },
+        "mode": "type-level",
+        "properties": [],
+        "complete": true,
+        "evidenceFile": "ui/rowkeys.ts"
+      }
+    ],
+    "abstain": false
+  },
+  {
+    "id": "h32",
+    "split": "heldout",
+    "request": "Review OptionFlags while preserving its mapped type over Options.",
+    "files": [
+      {
+        "path": "shared/options.ts",
+        "fixture": "typelevel/options.txt"
+      },
+      {
+        "path": "feature/flags.ts",
+        "fixture": "typelevel/flags.txt"
+      }
+    ],
+    "expected": [
+      {
+        "role": "uses",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "shared/options.ts",
+          "symbol": "Options"
+        },
+        "mode": "type-level",
+        "properties": [],
+        "complete": true,
+        "evidenceFile": "feature/flags.ts"
+      }
+    ],
+    "abstain": false
+  },
+  {
+    "id": "h33",
+    "split": "heldout",
+    "request": "Format the number returned by price, keeping its existing property access. Do not change ProductKeys.",
+    "files": [
+      {
+        "path": "shared/product.ts",
+        "fixture": "typelevel/product.txt"
+      },
+      {
+        "path": "ui/price.ts",
+        "fixture": "typelevel/price.txt"
+      }
+    ],
+    "expected": [
+      {
+        "role": "uses",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "shared/product.ts",
+          "symbol": "Product"
+        },
+        "mode": "read",
+        "properties": ["price"],
+        "complete": true,
+        "evidenceFile": "ui/price.ts"
+      }
+    ],
+    "abstain": false
+  },
+  {
+    "id": "h34",
+    "split": "heldout",
+    "request": "Format the value returned by label while retaining the same data access. Do not alter ConfigFlags.",
+    "files": [
+      {
+        "path": "domain/item.ts",
+        "fixture": "typelevel/item.txt"
+      },
+      {
+        "path": "domain/config.ts",
+        "fixture": "typelevel/config.txt"
+      },
+      {
+        "path": "views/item.ts",
+        "fixture": "typelevel/view.txt"
+      }
+    ],
+    "expected": [
+      {
+        "role": "uses",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "domain/item.ts",
+          "symbol": "Item"
+        },
+        "mode": "read",
+        "properties": ["label"],
+        "complete": true,
+        "evidenceFile": "views/item.ts"
+      }
+    ],
+    "abstain": false
+  },
+  {
+    "id": "h35",
+    "split": "heldout",
+    "request": "Change the CSS text color only; do not edit TypeScript.",
+    "files": [
+      {
+        "path": "domain/item.ts",
+        "fixture": "typelevel/item.txt"
+      },
+      {
+        "path": "domain/config.ts",
+        "fixture": "typelevel/config.txt"
+      },
+      {
+        "path": "views/item.ts",
+        "fixture": "typelevel/view.txt"
+      },
+      {
+        "path": "views/item.css",
+        "fixture": "typelevel/style.txt"
+      }
+    ],
+    "expected": [],
+    "abstain": true
+  },
+  {
+    "id": "h36",
+    "split": "heldout",
+    "request": "Review AccountKeys and retain its keyof relationship; the external declaration is unavailable.",
+    "files": [
+      {
+        "path": "adapter/keys.ts",
+        "fixture": "typelevel/external.txt"
+      }
+    ],
+    "expected": [
+      {
+        "role": "uses",
+        "identity": {
+          "resolution": "unresolved",
+          "symbol": "Account"
+        },
+        "mode": "type-level",
+        "properties": [],
+        "complete": false,
+        "evidenceFile": "adapter/keys.ts"
+      }
+    ],
+    "abstain": false
+  }
+]

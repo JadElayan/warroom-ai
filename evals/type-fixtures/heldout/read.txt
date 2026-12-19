@@ -1,0 +1,2 @@
+import type { Shipment } from "../domain/shipment";
+export function code(value: Shipment) { return value.tracking.code; }

@@ -1,0 +1,1 @@
+export interface RecordData { title: string; count: number }

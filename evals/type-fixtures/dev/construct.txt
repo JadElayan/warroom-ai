@@ -1,0 +1,2 @@
+import type { User } from "../models/user";
+export function makeUser(id: string): User { return { id, profile: { name: "Guest" } }; }

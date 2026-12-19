@@ -1,0 +1,3 @@
+import type { Task } from "../contracts/task";
+import { externalRender } from "external-renderer";
+export function render(t: Task) { return externalRender(t); }

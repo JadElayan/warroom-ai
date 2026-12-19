@@ -1,0 +1,1 @@
+export interface Product { sku: string; meta: { title: string; stock?: number } }

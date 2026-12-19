@@ -1,0 +1,2 @@
+import type { Box } from "../packages/warehouse/box";
+export function build(): Box { return { id: "x", dimensions: { width: 5 } }; }

@@ -1,0 +1,2 @@
+import type { Row } from "../core/data/row";
+export type RowKeys = keyof Row;

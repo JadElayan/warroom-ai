@@ -6,7 +6,7 @@ const safe = (s: string) =>
   scrub(s) === s && !Array.from(s).some((c) => c.charCodeAt(0) < 32 || c.charCodeAt(0) === 127);
 const identifier = /^[A-Za-z_][A-Za-z0-9_-]*$/;
 const segment = /^(?:[A-Za-z0-9_.~-]+|:[A-Za-z_][A-Za-z0-9_]*|\{[A-Za-z_][A-Za-z0-9_]*\}|\[[A-Za-z_][A-Za-z0-9_]*\])$/;
-const path = z
+export const evidencePath = z
   .string()
   .min(1)
   .max(100)
@@ -36,7 +36,7 @@ const route = z
           .split("/")
           .every((part) => segment.test(part) && part !== "." && part !== "..")),
   );
-const field = z
+export const propertyPath = z
   .string()
   .min(1)
   .max(100)
@@ -53,9 +53,9 @@ const contractReference = z
       .optional(),
     role: z.enum(["consumer", "provider"]),
     impact: z.enum(["breaking", "additive", "unchanged", "unknown"]),
-    fields: z.array(field).max(10),
+    fields: z.array(propertyPath).max(10),
     fieldsComplete: z.boolean().optional(),
-    evidenceFile: path,
+    evidenceFile: evidencePath,
   })
   .refine((ref) => ref.role !== "consumer" || ref.impact === "unknown");
 export const contractReferences = z.array(contractReference).max(10).optional();
@@ -67,7 +67,7 @@ function routeKey(route: string) {
     .map((part) => (/^(:|\{|\[)/.test(part) ? "{}" : part))
     .join("/");
 }
-function overlaps(a: string, b: string) {
+export function pathsOverlap(a: string, b: string) {
   return a === b || a.startsWith(b + ".") || b.startsWith(a + ".");
 }
 export type ContractAdvisory = {
@@ -127,7 +127,7 @@ export function contractAdvisories(
           consumer.fields.length &&
           provider.fields.length
         ) {
-          const overlap = consumer.fields.some((left) => provider.fields.some((right) => overlaps(left, right)));
+          const overlap = consumer.fields.some((left) => provider.fields.some((right) => pathsOverlap(left, right)));
           if (overlap) result = "advisory";
           else if (provider.fieldsComplete === true && consumer.fieldsComplete === true) continue;
         }

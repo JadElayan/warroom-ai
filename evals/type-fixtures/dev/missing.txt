@@ -1,0 +1,1 @@
+export function draw(x: unknown) { return String(x); }

@@ -1,0 +1,2 @@
+import type { Invoice } from "../../lib/domain/invoice";
+export const total = (i: Invoice) => i.amount.cents;

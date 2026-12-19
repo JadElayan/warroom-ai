@@ -1,0 +1,3 @@
+import type { Product } from "../shared/product";
+export type ProductKeys = keyof Product;
+export function price(p: Product) { return p.price; }

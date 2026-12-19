@@ -1,0 +1,2 @@
+import type { RecordData } from "../domain/record";
+export function read(r: RecordData, key: keyof RecordData) { return r[key]; }
