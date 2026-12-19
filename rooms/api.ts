@@ -82,12 +82,12 @@ export async function roomApi(
     const agent = req.headers.get("x-warroom-client") === "paired";
     if (agent)
       requireValue(
-        (!action && req.method === "GET") || ["act", "verify", "sync", "chat"].includes(action),
+        (!action && req.method === "GET") || ["act", "verify", "sync", "chat", "file"].includes(action),
         "Member access required.",
         403,
       );
     let member = identify(room, token, agent);
-    if (action === "file") return await fileRequest(room, member.id, body, post, url, db, files);
+    if (action === "file") return await fileRequest(room, member.id, body, post, url, db, files, agent);
     if (action === "chat") {
       if (!post) return json(member.chat ?? []);
       chat(member, body, agent);

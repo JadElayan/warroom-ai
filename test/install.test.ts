@@ -57,6 +57,7 @@ test("codex install: copies the server, registers it in config.toml, installs th
   assert.equal(readFileSync(config, "utf8"), toml, "running it again changes nothing");
 
   assert.equal(readFileSync(hooks, "utf8").match(/UserPromptSubmit Codex/g)?.length, 1);
+  assert.equal(readFileSync(hooks, "utf8").match(/PreToolUse Codex/g)?.length, 1);
   assert.ok(existsSync(join(home, ".warroom", "dist", "hook.js")));
   run(home, "codex", "--uninstall");
   assert.match(readFileSync(hooks, "utf8"), /existing/);

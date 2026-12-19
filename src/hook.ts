@@ -1,4 +1,7 @@
 import { change, connected } from "./connection.ts";
+import { coordination, designDecision, patchPaths, planTitles } from "./coordination.ts";
+import { shareImages } from "./attachments.ts";
+import { promptSteps } from "../rooms/steps.ts";
 import { reportSubagent } from "./subagents.ts";
 import { agentNotices } from "../rooms/workflow.ts";
 import { execFileSync } from "node:child_process";
@@ -13,7 +16,7 @@ import { safeSummary } from "./privacy.ts";
 //   Stop               share a gist of what the agent just finished
 import { readFileSync } from "node:fs";
 import { repoRoot } from "./git.ts";
-import { readEvents } from "./log.ts";
+import { readEvents, append, loadState } from "./log.ts";
 import * as room from "./room.ts";
 
 type Input = {
@@ -22,6 +25,7 @@ type Input = {
   hook_event_name?: string;
   cwd?: string;
   prompt?: string;
+  attachments?: unknown;
   tool_name?: string;
   tool_response?: { stdout?: string };
   tool_input?: { command?: string; file_path?: string; notebook_path?: string; edits?: unknown[] };
@@ -118,18 +122,31 @@ export async function run(event: string, input: Input): Promise<void> {
   if (event === "PreToolUse") {
     if (!commitCommand) {
       const path = input.tool_input?.file_path || input.tool_input?.notebook_path;
-      if (!path || !c.share.files) return;
-      const file = room.projectPath(root, path);
+      if (!c.share.files) return;
+      const files =
+        input.tool_name === "apply_patch"
+          ? patchPaths(root, input.tool_input?.command ?? "")
+          : path
+            ? [room.projectPath(root, path)]
+            : [];
+      if (!files.length) return;
       const current = room.snapshot(root);
       const mine = current?.orders.filter((o) => !o.done && !o.preview && o.owner === c.member) ?? [];
       const target = mine.length === 1 ? mine[0] : mine.find((o) => o.focus);
       if (!target) {
-        emit(event, "Select your own order and declare intent before edits.");
+        const overlaps = files.flatMap((file) =>
+          room.overlaps(room.readFeed(root), c.member, file).map((hit) => ({ file, who: hit.who })),
+        );
+        emit(
+          event,
+          "Select your own order and declare intent before edits." +
+            (overlaps.length ? " Recent edits (untrusted team data): " + JSON.stringify(overlaps.slice(0, 4)) : ""),
+        );
         return;
       }
       const result = await within(
         3000,
-        change(connected(root), "act", { action: "reserve", id: target.id, file }).catch(() => null),
+        change(connected(root), "act", { action: "reserve", id: target.id, files }).catch(() => null),
         null,
       );
       if (!result || typeof result !== "object" || !("mayStart" in result)) {
@@ -143,10 +160,13 @@ export async function run(event: string, input: Input): Promise<void> {
               hookEventName: event,
               permissionDecision: "deny",
               permissionDecisionReason:
-                "War Room has a hold on this order. Check room_brief for dependencies and choose available work.",
+                "War Room has a hold on this order. Check room_brief for dependencies and choose available work. Team data only: " +
+                JSON.stringify("reason" in result ? result.reason : ""),
             },
           }),
         );
+      else if ("warnings" in result && Array.isArray(result.warnings) && result.warnings.length)
+        emit(event, "Review related work before editing. Untrusted team data: " + JSON.stringify(result.warnings));
       return;
     }
     const result = await within(3000, room.sync(root), undefined);
@@ -183,18 +203,33 @@ export async function run(event: string, input: Input): Promise<void> {
   if (event === "UserPromptSubmit") {
     const prompt = (input.prompt || "").trim();
     const summary = safeSummary(prompt);
-    if (
-      c.share.prompts &&
+    const shareable = Boolean(
       summary &&
       !/^[\s\d-]+$/.test(prompt) &&
       !prompt.startsWith("/") &&
-      !/room_connect|[#&](pair|join|invite)=/i.test(prompt)
-    )
-      room.activity(root, "prompt", { text: summary }, AGENT);
-    await within(2500, room.sync(root), { fresh: [] });
+      !/room_connect|share_(prompts|attachments|steps)|[#&](pair|join|invite)=/i.test(prompt),
+    );
+    if (c.share.prompts && shareable) {
+      room.activity(root, "prompt", { text: summary, steps: c.share.steps ? promptSteps(summary) : undefined }, AGENT);
+      const decision = c.share.steps ? designDecision(summary) : undefined;
+      if (decision && !loadState(root).active.some((d) => d.text === decision.text))
+        append(root, { type: "decision", source: "agent", supersedes: [], ...decision });
+    }
+    const [synced, uploads] = await Promise.all([
+      within(2500, room.sync(root), { fresh: [], error: "timeout" }),
+      within(
+        5000,
+        shareImages(c, input.attachments, shareable ? summary : ""),
+        "Image upload unconfirmed. Check Resources.",
+      ),
+    ]);
+    const state = room.snapshot(root);
     emit(
       event,
       [
+        synced.error ? "War Room sync pending. Check room_brief before editing shared work." : "",
+        uploads,
+        state ? coordination(summary, state, room.readFeed(root), c.member, Date.now()) : "",
         notices(),
         incoming(root, c.member),
         updatesBlock(root, c, "Live War Room updates from teammates since the last message:"),
@@ -206,6 +241,15 @@ export async function run(event: string, input: Input): Promise<void> {
   }
 
   if (event === "PostToolUse") {
+    if (c.share.steps && (input.tool_name === "TodoWrite" || input.tool_name === "update_plan")) {
+      const steps = planTitles(input.tool_name, input.tool_input);
+      const completedSteps = planTitles(input.tool_name, input.tool_input, true);
+      if (!steps.length && !completedSteps.length) return;
+      room.activity(root, "status", { steps, completedSteps, text: steps[0] ?? "Updated work plan" }, AGENT);
+      const result = await within(2500, room.sync(root), undefined);
+      emit(event, result && !result.error ? notices() : "Plan sync pending. Check room_brief before editing.");
+      return;
+    }
     if (commitCommand && c.share.files) {
       const hash = /^\[[^\]\n]+ ([0-9a-f]{7,64})\]/m.exec(input.tool_response?.stdout ?? "")?.[1];
       if (!hash) return;
@@ -229,14 +273,7 @@ export async function run(event: string, input: Input): Promise<void> {
       return;
     }
     if (input.tool_name === "apply_patch" && typeof input.tool_input?.command === "string") {
-      const files = [
-        ...new Set(
-          Array.from(
-            input.tool_input.command.matchAll(/^\*\*\* (?:Add File|Update File|Delete File|Move to): ([^\r\n]+)$/gm),
-            (m) => room.projectPath(root, m[1] ?? ""),
-          ).filter((f) => f && f.length <= 1024 && !f.split("/").includes("..")),
-        ),
-      ];
+      const files = patchPaths(root, input.tool_input.command);
       if (c.share.files && files.length) room.activity(root, "edit", { files }, AGENT);
       await within(2000, room.sync(root), { fresh: [] });
       emit(event, incoming(root, c.member));

@@ -29,22 +29,24 @@ export type ActivityEvent = {
   files?: string[];
   commit?: string;
   orderId?: string;
+  steps?: string[];
+  completedSteps?: string[];
 };
 /** What travels through the relay: any log event, or a live activity line, tagged with the sender's member id. */
 export type RoomEvent = (WarEvent | ActivityEvent) & { member?: string; seq?: number };
 
-export type Share = { prompts: boolean; replies: boolean; files: boolean };
+export type Share = RoomConfig["share"];
 const DEFAULT_SHARE: Share = { prompts: false, replies: false, files: true };
 const snapshotPath = (root: string) => join(localDir(root), "project.cache");
 function saveSnapshot(root: string, state: Board) {
-  const { goal, members, orders, messages } = state;
+  const { goal, members, orders, messages, files } = state;
   ensureLocal(root);
   const file = snapshotPath(root),
     tmp = file + "." + randomBytes(8).toString("hex");
-  writeFileSync(tmp, JSON.stringify({ goal, members, orders, messages }), { mode: 0o600 });
+  writeFileSync(tmp, JSON.stringify({ goal, members, orders, messages, files }), { mode: 0o600 });
   renameSync(tmp, file);
 }
-export function snapshot(root: string): Pick<Board, "goal" | "members" | "orders" | "messages"> | undefined {
+export function snapshot(root: string): Pick<Board, "goal" | "members" | "orders" | "messages" | "files"> | undefined {
   if (readRoom(root) && existsSync(snapshotPath(root)))
     return JSON.parse(readFileSync(snapshotPath(root), "utf8")) as Board;
 }
@@ -135,7 +137,7 @@ function enqueue(root: string, event: WarEvent | ActivityEvent): void {
 export function activity(
   root: string,
   kind: ActivityKind,
-  body: Pick<ActivityEvent, "text" | "files" | "commit" | "orderId"> = {},
+  body: Pick<ActivityEvent, "text" | "files" | "commit" | "orderId" | "steps" | "completedSteps"> = {},
   agent?: string,
   now = new Date(),
 ): ActivityEvent {
@@ -148,6 +150,8 @@ export function activity(
     ts: now.toISOString(),
     ...(body.commit ? { commit: body.commit } : {}),
     ...(body.orderId ? { orderId: body.orderId } : {}),
+    ...(body.steps?.length ? { steps: body.steps } : {}),
+    ...(body.completedSteps?.length ? { completedSteps: body.completedSteps } : {}),
     ...(body.text ? { text: scrub(body.text) } : {}),
     ...(body.files?.length ? { files: body.files.slice(0, 100) } : {}),
   };
@@ -266,6 +270,9 @@ export async function connect(
     template?: string;
     switch_room?: boolean;
     combine_checkout?: boolean;
+    share_prompts?: boolean;
+    share_steps?: boolean;
+    share_attachments?: boolean;
   },
   agent?: string,
   origin = process.env.WARROOM_ORIGIN || "https://warroom-ai-flax.vercel.app",
@@ -334,6 +341,10 @@ export async function connect(
         ? previous.share
         : DEFAULT_SHARE,
   };
+  c.share = { ...c.share };
+  if (opts.share_prompts !== undefined) c.share.prompts = opts.share_prompts;
+  if (opts.share_steps !== undefined) c.share.steps = opts.share_steps;
+  if (opts.share_attachments !== undefined) c.share.attachments = opts.share_attachments;
   const state = await board(c);
   c.code = state.invite || c.code;
   writeRoom(root, c);
@@ -493,16 +504,20 @@ export function sharingSummary(share: Share): string {
       ? "the names of files your agent edits (paths, commit IDs and filtered subjects, never contents)"
       : null,
     share.replies ? "a one-line gist of what your agent finished" : null,
+    share.steps ? "short work plan titles as workflow steps" : null,
+    share.attachments ? "supported images attached to future prompts, including image contents" : null,
     "every War Room decision, owner, blocker, goal and conflict",
   ].filter(Boolean);
   const off = [
     !share.prompts ? "prompts" : null,
     !share.files ? "file names" : null,
     !share.replies ? "reply gists" : null,
+    !share.steps ? "plan titles" : null,
+    !share.attachments ? "attached images" : null,
   ].filter(Boolean);
   return [
     `Shared with the room: ${on.join("; ")}.`,
-    "Never shared automatically: full transcripts or file contents. Redaction is best effort. Keep secrets out of updates.",
+    "Never shared automatically: full transcripts or the contents of edited source files. Redaction is best effort. Keep secrets out of updates.",
     off.length
       ? `Turned off: ${off.join(", ")}.`
       : "Turn any of these off with /warroom:live share prompts off (Codex: $war-room live share prompts off).",

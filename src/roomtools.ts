@@ -21,10 +21,15 @@ export async function status(root: string, text: string, agent?: string): Promis
     : `Shared with room ${c.code}: ${e.text}`;
 }
 
-export async function show(root: string, opts: { share?: Partial<room.Share>; limit?: number } = {}): Promise<string> {
+export async function show(
+  root: string,
+  opts: { share?: Partial<room.Share>; limit?: number; expectedRoom?: string } = {},
+): Promise<string> {
   let c = room.readRoom(root);
   if (!c) return "Not in a live room. Create one with /warroom:create, or join a teammate's with /warroom:join CODE.";
   if (opts.share && Object.keys(opts.share).length) {
+    if (opts.expectedRoom && opts.expectedRoom !== c.room)
+      throw Error("This checkout belongs to a different room. Sharing settings were left unchanged.");
     c = { ...c, share: { ...c.share, ...opts.share } };
     room.writeRoom(root, c);
   }
