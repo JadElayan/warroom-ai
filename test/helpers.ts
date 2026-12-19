@@ -35,6 +35,10 @@ export function teammate(name: string) {
 
 const hook = fileURLToPath(new URL("../dist/hook.js", import.meta.url));
 export function runHook(root: string, event: string, input: object, agent = ""): Promise<string> {
+  return hookOutput(root, event, input, agent).then((r) => r.additionalContext ?? "");
+}
+type HookOutput = { additionalContext?: string; permissionDecision?: string; permissionDecisionReason?: string };
+export function hookOutput(root: string, event: string, input: object, agent = ""): Promise<HookOutput> {
   return new Promise((resolve, reject) => {
     const child = spawn("node", [hook, event, agent], { env: { ...process.env, WARROOM_DIR: root } });
     let out = "";
@@ -51,12 +55,7 @@ export function runHook(root: string, event: string, input: object, agent = ""):
         reject(new Error(`hook exited ${code}: ${err}`));
         return;
       }
-      resolve(
-        out.trim()
-          ? (JSON.parse(out) as { hookSpecificOutput: { additionalContext: string } }).hookSpecificOutput
-              .additionalContext
-          : "",
-      );
+      resolve(out.trim() ? (JSON.parse(out) as { hookSpecificOutput: HookOutput }).hookSpecificOutput : {});
     });
     child.stdin.end(JSON.stringify({ hook_event_name: event, cwd: root, ...input }));
   });

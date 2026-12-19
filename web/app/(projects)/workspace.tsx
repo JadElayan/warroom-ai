@@ -73,6 +73,8 @@ export function Workspace({ session, update }: { session: Session; update: (titl
     [modal, open] = useState(""),
     [tab, select] = useState("Workflow"),
     [pair, link] = useState(""),
+    [coordinate, setCoordinate] = useState(false),
+    [images, setImages] = useState(false),
     [target, send] = useState(""),
     [prompt, ask] = useState(""),
     [history, log] = useState<string[]>([]);
@@ -322,7 +324,7 @@ export function Workspace({ session, update }: { session: Session; update: (titl
         </div>
       </div>
       <nav className="room-tabs" aria-label="Room">
-        {["Workflow", "Chat", "Coordinator", "Team", "Decisions", "Activity", "Resources"].map((n) => (
+        {["Workflow", "Chat", "Memory", "Coordinator", "Team", "Activity", "Resources"].map((n) => (
           <button
             aria-current={tab === n ? "page" : undefined}
             key={n}
@@ -477,24 +479,54 @@ export function Workspace({ session, update }: { session: Session; update: (titl
               </div>
             </>
           )}
-          {tab === "Decisions" && (
+          {tab === "Memory" && (
             <>
-              <h2>Ownership</h2>
+              <div className="panel stack">
+                <small>Project goal</small>
+                <h2>{room.goal || room.name}</h2>
+                {room.deadline && <p>{room.deadline}</p>}
+                <Link url={room.repo} label="Repository" />
+                <details>
+                  <summary className="cursor-pointer">＋ Add to memory</summary>
+                  <Form label="Save to room" submit={(data) => act({ action: "remember", ...data })}>
+                    <label>
+                      Topic
+                      <input name="area" placeholder="Style, About page, notes…" maxLength={64} required />
+                    </label>
+                    <label>
+                      What should the team remember?
+                      <textarea name="text" maxLength={180} required />
+                    </label>
+                  </Form>
+                </details>
+              </div>
+              {state.owners.size > 0 && <h2>Ownership</h2>}
               {[...state.owners.values()].map((o) => (
                 <p key={o.id}>
                   {o.area} · {o.person}
                 </p>
               ))}
-              <h2>Current decisions</h2>
+              <h2>Decisions & notes</h2>
               {!state.active.length && <p>Decisions your agents record will appear here.</p>}
               {state.active.map((d) => (
                 <article key={d.id} className="panel">
-                  <small>
-                    {d.author} · {d.agent} · {d.area} · {d.id}
-                  </small>
+                  <small>{[d.area || "Decision", d.author, d.agent].filter(Boolean).join(" · ")}</small>
                   <p>{d.text}</p>
                 </article>
               ))}
+              <Files room={room} session={session} refresh={refresh} />
+              {room.orders.length > 0 && (
+                <div className="panel stack">
+                  <h2>Pages & work</h2>
+                  {room.orders.map((o) => (
+                    <div key={o.id}>
+                      <strong>{o.title}</strong>
+                      <p>{o.done ? "Complete" : name(o.owner) || "Planned"}</p>
+                      <Link url={o.artifact} label="Open result" />
+                    </div>
+                  ))}
+                </div>
+              )}
             </>
           )}
           {tab === "Activity" && (
@@ -625,8 +657,65 @@ export function Workspace({ session, update }: { session: Session; update: (titl
                 Paste in your agent chat. This private link expires in five minutes and replaces your previous pairing.
                 Do not join again.
               </p>
+              <div className="stack rounded-lg border border-edge p-4">
+                <strong>Share with this room</strong>
+                <label className="row">
+                  <input
+                    type="checkbox"
+                    className="!w-auto"
+                    checked={coordinate}
+                    onChange={(e) => {
+                      setCoordinate(e.target.checked);
+                    }}
+                  />
+                  Share prompts, plan steps and explicit decisions
+                </label>
+                <small>
+                  Up to 180 characters per prompt plus short plan titles. Clear requests become orders. Keep sensitive
+                  information out.
+                </small>
+                <label className="row">
+                  <input
+                    type="checkbox"
+                    className="!w-auto"
+                    checked={images}
+                    onChange={(e) => {
+                      setImages(e.target.checked);
+                    }}
+                  />
+                  Save future image attachments to Resources
+                </label>
+                <small>
+                  All teammates can download supported images up to 2 MiB, including photos. Requires an agent that
+                  provides saved attachments.
+                </small>
+                <small>
+                  These choices apply to this checkout until you change them with the live tool or pair again.
+                </small>
+              </div>
+              {room.members.find((m) => m.id === me)?.agent && (
+                <details>
+                  <summary className="cursor-pointer text-sm">Already paired? Apply these choices</summary>
+                  <Copy
+                    key={String(coordinate) + String(images)}
+                    value={[
+                      "In my current checkout use the War Room live tool with expected_room",
+                      session.room,
+                      "and share_prompts",
+                      String(coordinate),
+                      "and share_steps",
+                      String(coordinate),
+                      "and share_attachments",
+                      String(images),
+                    ].join(" ")}
+                  />
+                </details>
+              )}
               {pair ? (
-                <Copy value={"Pair my checkout using room_connect with this private link " + pair} />
+                <Copy
+                  key={String(coordinate) + String(images)}
+                  value={`Pair my checkout using room_connect with share_prompts ${String(coordinate)}, share_steps ${String(coordinate)}, share_attachments ${String(images)} and this private link ${pair}`}
+                />
               ) : (
                 <Form
                   label="Generate pairing link"
@@ -636,11 +725,6 @@ export function Workspace({ session, update }: { session: Session; update: (titl
                   }}
                 />
               )}
-              <p>
-                3. Optional · Automatically share up to 180 characters per prompt. Keep sensitive information out. Only
-                run this in your agent if you want to share future requests.
-              </p>
-              <Copy value="Use the War Room live tool with share_prompts true in this checkout." />
               <details>
                 <summary>Already joined twice?</summary>
                 <p>

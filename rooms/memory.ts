@@ -30,7 +30,13 @@ export function roomMemory(room: Pick<Board, "orders" | "members" | "feed" | "go
       id: file.id,
       kind: "File",
       title: file.name,
-      text: "Shared in Resources · " + String(file.size) + " bytes",
+      text:
+        (file.image
+          ? "Reference image · room_image " + file.id
+          : file.readableText
+            ? "Text · room_resources " + file.id
+            : "Shared in Resources · " + String(file.size) + " bytes") +
+        (file.description ? " · " + file.description : ""),
       author: room.members.find((m) => m.id === file.member)?.name,
     });
     link(file.id, "goal");
@@ -39,6 +45,9 @@ export function roomMemory(room: Pick<Board, "orders" | "members" | "feed" | "go
   for (const d of [...state.active].reverse()) {
     add({ id: d.id, kind: "Decision", title: d.area || "Decision", text: d.text, author: d.author });
     const topic = d.area?.toLowerCase();
+    if (topic)
+      for (const f of room.files ?? [])
+        if ((f.name + " " + (f.description ?? "")).toLowerCase().includes(topic)) link(f.id, d.id);
     const related = topic && areas.get(topic);
     link(d.id, related || "goal");
     if (topic && !related) areas.set(topic, d.id);

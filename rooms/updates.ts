@@ -2,6 +2,7 @@ import { replay } from "./replay.ts";
 import { subagentNotice } from "./subagents.ts";
 import { safeSummary, scrub } from "../src/privacy.ts";
 import { recordWork } from "./work.ts";
+import { postSteps, finishSteps } from "./steps.ts";
 import * as z from "zod/v4";
 import { randomUUID } from "node:crypto";
 import { requireValue, act } from "./model.ts";
@@ -33,6 +34,8 @@ const schema = z.discriminatedUnion("type", [
       .regex(/^[a-f0-9]{7,64}$/)
       .optional(),
     orderId: short.optional(),
+    steps: z.array(short.max(180)).max(8).optional(),
+    completedSteps: z.array(short.max(180)).max(8).optional(),
   }),
   base.extend({
     type: z.literal("decision"),
@@ -155,6 +158,12 @@ export function ingest(room: Room, member: PrivateMember, body: Fields, syncAgen
     if (e.type === "activity") {
       if (e.text) e.text = safeSummary(e.text) || undefined;
       if (e.kind === "prompt" && !e.text) continue;
+      if (!imported && !e.orderId && e.steps && (e.kind === "prompt" || e.kind === "status")) {
+        postSteps(room, member, e.steps, e.kind, e.completedSteps);
+      }
+      delete e.steps;
+      if (!imported && e.kind === "status" && e.completedSteps) finishSteps(room, member, e.completedSteps, Date.now());
+      delete e.completedSteps;
       if (!imported && !subagentNotice({ ...e, author: member.name }))
         recordWork(room, member.id, e, (feed.at(-1)?.seq ?? 0) + 1);
     }

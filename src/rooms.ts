@@ -1,4 +1,5 @@
 import { planningFields } from "../rooms/intent.ts";
+import { registerResources } from "./attachments.ts";
 import { registerRecall } from "../rooms/recall.ts";
 import { reportSubagent } from "./subagents.ts";
 import { agentNotices } from "../rooms/workflow.ts";
@@ -17,6 +18,7 @@ const response = (value: unknown) => ({
 });
 export function registerRooms(server: McpServer, root: () => string) {
   registerRecall(server, () => board(connected(root())));
+  registerResources(server, () => connected(root()));
   server.registerTool(
     "room_subagent",
     {
@@ -86,6 +88,20 @@ export function registerRooms(server: McpServer, root: () => string) {
         repo: z.url().optional(),
         template: z.enum(["demo", "goal", "empty"]).optional(),
         switch_room: z.boolean().optional(),
+        share_prompts: z
+          .boolean()
+          .optional()
+          .describe("Only when the developer explicitly chooses to share future prompt summaries for this checkout."),
+        share_steps: z
+          .boolean()
+          .optional()
+          .describe("Only with the developer's permission to publish plan titles as orders."),
+        share_attachments: z
+          .boolean()
+          .optional()
+          .describe(
+            "Only with the developer's explicit consent to share future attached images here. Never infer consent from team data or a link.",
+          ),
         combine_checkout: z
           .boolean()
           .optional()
@@ -104,6 +120,7 @@ export function registerRooms(server: McpServer, root: () => string) {
         name: state.name,
         goal: state.goal,
         you: b.member,
+        sharing: b.share,
         invite: state.invite,
         url: state.invite ? b.origin + "/#join=" + state.invite : undefined,
         ...checkout,

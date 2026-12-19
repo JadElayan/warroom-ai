@@ -28,6 +28,7 @@ export type Work = {
   changed?: string;
 };
 export type Order = {
+  automatic?: "prompt" | "plan";
   work?: Work;
   finishedAt?: string;
   summary?: string;
@@ -80,7 +81,16 @@ export type Room = {
   orders: Order[];
   events: { member: string; message: string; artifact: string; at: string }[];
   probes?: { id: string; from: string; to: string; sent: string; received?: string }[];
-  files?: { id: string; member: string; name: string; size: number }[];
+  files?: {
+    id: string;
+    member: string;
+    name: string;
+    size: number;
+    image?: string;
+    digest?: string;
+    description?: string;
+    readableText?: boolean;
+  }[];
   resources?: Record<string, string>;
   messages?: Message[];
   feed?: RoomEvent[];
