@@ -1,12 +1,68 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { create, act, view, joinRoom } from "../rooms/model.ts";
+import { create, act, view, joinRoom, editProject } from "../rooms/model.ts";
 import { plan, advise } from "../rooms/coordinator.ts";
 import { ingest } from "../rooms/updates.ts";
 import { router, watch } from "../src/delivery.ts";
 import { channelPacket } from "../src/native.ts";
 import { responder } from "../src/adapters.ts";
 import type { Message } from "../rooms/types.ts";
+
+test("empty setup gets usable labels and no invented goal or order", () => {
+  for (const fields of [
+    {},
+    { person: " ", name: " ", goal: "  ", group: " ", repo: " ", deadline: " ", template: "goal" },
+  ]) {
+    const { room } = create(fields);
+    assert.equal(room.name, "Untitled project " + room.id.slice(0, 4).toUpperCase());
+    assert.equal(room.members[0]?.name, "Guest 1");
+    assert.equal(room.goal, "");
+    assert.equal(room.orders.length, 0);
+    assert.equal(advise(view(room), "goal"), "No goal set yet.");
+    assert.match(advise(view(room), "next"), /^Start with one testable order\./);
+  }
+  assert.equal(create({ template: "demo" }).room.orders.length, 3);
+});
+
+test("unnamed teammates need a valid invite and get distinct names, including on rejoin", () => {
+  const { room } = create({ person: " guest 2 " });
+  assert.throws(() => joinRoom(room, {}), /invitation/);
+  const invite = room.invite,
+    recovery = "a".repeat(64);
+  const first = joinRoom(room, { invite, recovery });
+  joinRoom(room, { invite, person: " " });
+  assert.equal(joinRoom(room, { invite, recovery }).member, first.member);
+  assert.deepEqual(
+    room.members.map((m) => m.name),
+    ["guest 2", "Guest 1", "Guest 3"],
+  );
+});
+
+test("project settings keep the title when blank and let the owner add or clear a goal", () => {
+  const { room } = create({});
+  const owner = room.members[0];
+  assert.ok(owner);
+  editProject(room, owner, { name: " Launch ", goal: " Finish signup ", deadline: "Friday" });
+  assert.equal(room.goal, "Finish signup");
+  editProject(room, owner, { name: " ", goal: " " });
+  assert.equal(room.name, "Launch");
+  assert.equal(room.goal, "");
+  assert.equal(room.deadline, "Friday");
+});
+
+test("optional setup still rejects malformed or oversized values", () => {
+  for (const fields of [
+    { name: 123 },
+    { person: [] },
+    { goal: false },
+    { person: "X".repeat(61) },
+    { name: "X".repeat(81) },
+    { goal: "X".repeat(601) },
+  ])
+    assert.throws(() => create(fields), /shorter/);
+  assert.throws(() => create({ repo: "invalid" }), /web URL/);
+});
+
 const seed = () => {
   const { room } = create({ name: "Launch", goal: "Finish signup", person: "Ana", template: "demo" });
   const a = room.members[0]!;

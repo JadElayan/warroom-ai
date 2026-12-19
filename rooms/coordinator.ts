@@ -61,7 +61,8 @@ export function advise(room: Board, question: string) {
     for (const [kind, url] of Object.entries(room.resources ?? {})) notes.push(kind + " · " + url);
   }
   if (/decision|agreed/.test(q)) notes.push(...state.active.slice(-5).map((d) => d.author + " · " + d.text));
-  if (/goal|deadline/.test(q)) notes.unshift(room.goal + " " + room.deadline);
+  if (/goal|deadline/.test(q))
+    notes.unshift([room.goal || "No goal set yet.", room.deadline].filter(Boolean).join(" "));
   for (const { owner, order, count } of split)
     notes.push(
       (order.owner ? "Keep " : "Suggest ") +
@@ -76,8 +77,8 @@ export function advise(room: Board, question: string) {
     notes.join("\n\n") ||
     (room.orders.length
       ? "All orders complete. Check the final handoff."
-      : "Start with one testable order for “" +
-        room.goal +
-        "”. Assign a reviewer and define what they can open or run.")
+      : "Start with one testable order" +
+        (room.goal ? " for “" + room.goal + "”" : "") +
+        ". Assign a reviewer and define what they can open or run.")
   );
 }
