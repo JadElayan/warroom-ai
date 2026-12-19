@@ -5,6 +5,7 @@ import { workflow } from "./workflow.ts";
 import { randomBytes, createHash, createHmac } from "node:crypto";
 import type { Room, Store, PrivateMember as Person, Fields, Session } from "./types.ts";
 import { sendMessage } from "./updates.ts";
+import { guestName } from "./guest.ts";
 
 const key = () => randomBytes(24).toString("hex");
 export const hash = (value: unknown) => createHash("sha256").update(String(value)).digest("hex");
@@ -18,8 +19,12 @@ function label(value: unknown, max = 240) {
   );
   return value.trim();
 }
+function optionalLabel(value: unknown, max: number, fallback = "") {
+  if (value === undefined || (typeof value === "string" && !value.trim())) return fallback;
+  return label(value, max);
+}
 function link(value: unknown) {
-  if (!value) return "";
+  if (!value || (typeof value === "string" && !value.trim())) return "";
   let url;
   try {
     url = new URL(label(value, 2048));
@@ -44,7 +49,7 @@ function enroll(room: Room, name: unknown): Session {
   const token = key();
   const member = {
     id: key().slice(0, 12),
-    name: label(name, 60),
+    name: optionalLabel(name, 60, guestName(room.members)),
     credential: hash(token),
     agentKey: null,
     synced: null,
@@ -93,12 +98,13 @@ export function agentSync(room: Room, member: Person, agent: unknown, checkout: 
 }
 export function create(body: Fields) {
   const invite = randomBytes(7).toString("hex").toUpperCase();
+  const id = key().slice(0, 16);
   const room: Room = {
-    id: key().slice(0, 16),
-    name: label(body.name, 80),
-    goal: label(body.goal, 600),
-    deadline: body.deadline ? label(body.deadline, 80) : "",
-    group: body.group ? label(body.group, 80) : undefined,
+    id,
+    name: optionalLabel(body.name, 80, "Untitled project " + id.slice(0, 4).toUpperCase()),
+    goal: optionalLabel(body.goal, 600),
+    deadline: optionalLabel(body.deadline, 80),
+    group: optionalLabel(body.group, 80) || undefined,
     repo: link(body.repo),
     invite,
     members: [],
@@ -126,18 +132,18 @@ export function create(body: Fields) {
       acceptance: "The team can play the finished recording.",
       after: room.orders[0]?.id,
     });
-  } else if (body.template === "goal") {
+  } else if (body.template === "goal" && room.goal) {
     act(room, host, { action: "add", title: room.name, acceptance: room.goal.slice(0, 240) });
   }
   return { room, session };
 }
 export function editProject(room: Room, member: Person, body: Fields) {
   const fields = {
-    group: body.group === undefined ? room.group : body.group ? label(body.group, 80) : undefined,
-    name: label(body.name, 80),
-    goal: label(body.goal, 600),
-    deadline: body.deadline ? label(body.deadline, 80) : "",
-    repo: link(body.repo),
+    group: body.group === undefined ? room.group : optionalLabel(body.group, 80) || undefined,
+    name: optionalLabel(body.name, 80, room.name),
+    goal: body.goal === undefined ? room.goal : optionalLabel(body.goal, 600),
+    deadline: body.deadline === undefined ? room.deadline : optionalLabel(body.deadline, 80),
+    repo: body.repo === undefined ? room.repo : link(body.repo),
   };
   Object.assign(room, fields);
   event(room, member, "Updated project details");

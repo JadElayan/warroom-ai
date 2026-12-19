@@ -75,8 +75,8 @@ export default function Page() {
               }}
             >
               <label>
-                Display name for new rooms
-                <input name="person" defaultValue={person} required maxLength={60} />
+                Display name for new rooms (optional)
+                <input name="person" defaultValue={person} maxLength={60} />
               </label>
             </Form>
           </div>
@@ -175,7 +175,7 @@ export default function Page() {
           ))}
           {!Object.keys(sessions).length && (
             <div className="panel row justify-between">
-              <p>Start with one goal or enter a teammate’s invite code.</p>
+              <p>Create an empty room or enter a teammate’s invite code.</p>
               <a href="/about#install">Install War Room ↗</a>
             </div>
           )}
@@ -198,8 +198,7 @@ export default function Page() {
                 data.invite = q.get("join") || q.get("invite") || publicLink?.[1] || raw;
                 if (data.invite.length !== 48) data.invite = data.invite.toUpperCase().replace(/[^A-Z0-9]/g, "");
               }
-              const fields = data;
-              const session = await api<Session>(joining ? "/join" : "", { ...fields, recovery: recovery() });
+              const session = await api<Session>(joining ? "/join" : "", { ...data, recovery: recovery() });
               const result = await api<Board>("/" + session.room, undefined, session.token);
               sessionStorage.setItem("prompt-guide-" + session.member, "yes");
               remember([{ ...session, name: result.name, group: result.group }]);
@@ -208,8 +207,8 @@ export default function Page() {
             }}
           >
             <label>
-              Your name
-              <input name="person" defaultValue={person} maxLength={60} required />
+              Your name (optional)
+              <input name="person" defaultValue={person} maxLength={60} placeholder="Join as a guest" />
             </label>
             {dialog === "Join room" ? (
               <label>
@@ -217,17 +216,16 @@ export default function Page() {
                 <input name="invite" required defaultValue={params?.get("join") || params?.get("invite") || ""} />
               </label>
             ) : (
-              <>
-                <Details />
+              <Details>
                 <label>
                   Starting plan
                   <select name="template">
                     <option value="empty">Empty room</option>
                     <option value="demo">Hackathon · build, plan and record</option>
-                    <option value="goal">One goal, one order</option>
+                    <option value="goal">Create an order if a goal is set</option>
                   </select>
                 </label>
-              </>
+              </Details>
             )}
             <small>Next, connect your agent to this membership. Prompt sharing is optional.</small>
           </Form>
