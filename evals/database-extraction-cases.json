@@ -1,0 +1,287 @@
+[
+  {
+    "id": "d01",
+    "split": "dev",
+    "request": "In the app database, format the email returned by loadUsers without changing its query.",
+    "files": [
+      {
+        "path": "src/users.ts",
+        "content": "export const loadUsers = (client) => client.schema(\"public\").from(\"users\").select(\"email\");"
+      }
+    ],
+    "expected": [
+      {
+        "role": "uses",
+        "identity": {
+          "resolution": "resolved",
+          "database": "app",
+          "schema": "public",
+          "table": "users"
+        },
+        "operation": "select",
+        "columns": ["email"],
+        "coverage": "complete",
+        "evidenceFile": "src/users.ts"
+      }
+    ],
+    "abstain": false,
+    "pair": "p01",
+    "pairExpected": "advisory"
+  },
+  {
+    "id": "d02",
+    "split": "dev",
+    "request": "For the app database remove email from public.users; this is the only schema change.",
+    "files": [
+      {
+        "path": "supabase/migrations/001.sql",
+        "content": "ALTER TABLE public.users DROP COLUMN email;"
+      }
+    ],
+    "expected": [
+      {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "database": "app",
+          "schema": "public",
+          "table": "users"
+        },
+        "changes": [
+          {
+            "kind": "drop-column",
+            "column": "email"
+          }
+        ],
+        "complete": true,
+        "evidenceFile": "supabase/migrations/001.sql"
+      }
+    ],
+    "abstain": false,
+    "pair": "p01",
+    "pairExpected": "advisory"
+  },
+  {
+    "id": "d03",
+    "split": "dev",
+    "request": "Update createOrder in the app database without changing the insert payload.",
+    "files": [
+      {
+        "path": "src/orders.ts",
+        "content": "export const createOrder = (client, id) => client.schema(\"public\").from(\"orders\").insert({ id });"
+      }
+    ],
+    "expected": [
+      {
+        "role": "uses",
+        "identity": {
+          "resolution": "resolved",
+          "database": "app",
+          "schema": "public",
+          "table": "orders"
+        },
+        "operation": "insert",
+        "columns": ["id"],
+        "coverage": "complete",
+        "evidenceFile": "src/orders.ts",
+        "writes": [
+          {
+            "column": "id",
+            "behavior": "unknown"
+          }
+        ]
+      }
+    ],
+    "abstain": false,
+    "pair": "p02",
+    "pairExpected": "inconclusive"
+  },
+  {
+    "id": "d04",
+    "split": "dev",
+    "request": "In the app database add a required customer_id to public.orders with no default or generated value; this is the only schema change.",
+    "files": [
+      {
+        "path": "supabase/migrations/002.sql",
+        "content": "ALTER TABLE public.orders ADD COLUMN customer_id bigint NOT NULL;"
+      }
+    ],
+    "expected": [
+      {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "database": "app",
+          "schema": "public",
+          "table": "orders"
+        },
+        "changes": [
+          {
+            "kind": "add-column",
+            "column": "customer_id",
+            "nullability": "not-null",
+            "supplied": "absent"
+          }
+        ],
+        "complete": true,
+        "evidenceFile": "supabase/migrations/002.sql"
+      }
+    ],
+    "abstain": false,
+    "pair": "p02",
+    "pairExpected": "inconclusive"
+  },
+  {
+    "id": "d05",
+    "split": "dev",
+    "request": "Change only CSS padding.",
+    "files": [
+      {
+        "path": "src/style.css",
+        "content": ".card { padding: 1rem; }"
+      }
+    ],
+    "expected": [],
+    "abstain": true
+  },
+  {
+    "id": "h01",
+    "split": "heldout",
+    "request": "In the app database keep listTitles selecting the same field.",
+    "files": [
+      {
+        "path": "app/posts.ts",
+        "content": "export const listTitles = (db) => db.post.findMany({ select: { title: true } });"
+      },
+      {
+        "path": "db/schema.prisma",
+        "content": "model Post {\n  id Int @id\n  title String\n  @@map(\"posts\")\n  @@schema(\"public\")\n}"
+      }
+    ],
+    "expected": [
+      {
+        "role": "uses",
+        "identity": {
+          "resolution": "resolved",
+          "database": "app",
+          "schema": "public",
+          "table": "posts"
+        },
+        "operation": "select",
+        "columns": ["title"],
+        "coverage": "complete",
+        "evidenceFile": "app/posts.ts"
+      }
+    ],
+    "abstain": false,
+    "pair": "p03",
+    "pairExpected": "none"
+  },
+  {
+    "id": "h02",
+    "split": "heldout",
+    "request": "Add a nullable summary column to public.posts in the app database; this is the only schema change.",
+    "files": [
+      {
+        "path": "db/migrations/003.sql",
+        "content": "ALTER TABLE public.posts ADD COLUMN summary text;"
+      }
+    ],
+    "expected": [
+      {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "database": "app",
+          "schema": "public",
+          "table": "posts"
+        },
+        "changes": [
+          {
+            "kind": "add-column",
+            "column": "summary",
+            "nullability": "nullable",
+            "supplied": "absent"
+          }
+        ],
+        "complete": true,
+        "evidenceFile": "db/migrations/003.sql"
+      }
+    ],
+    "abstain": false,
+    "pair": "p03",
+    "pairExpected": "none"
+  },
+  {
+    "id": "h03",
+    "split": "heldout",
+    "request": "Update run in the app database while keeping its dynamic query behavior; the target table is not known.",
+    "files": [
+      {
+        "path": "src/query.ts",
+        "content": "export async function run(db, sql) { return db.query(sql); }"
+      }
+    ],
+    "expected": [
+      {
+        "role": "uses",
+        "identity": {
+          "resolution": "unresolved",
+          "database": "app"
+        },
+        "operation": "unknown",
+        "columns": [],
+        "coverage": "partial",
+        "evidenceFile": "src/query.ts"
+      }
+    ],
+    "abstain": false,
+    "pair": "p04",
+    "pairExpected": "inconclusive"
+  },
+  {
+    "id": "h04",
+    "split": "heldout",
+    "request": "For the app database remove public.audit_events; this is the only schema change.",
+    "files": [
+      {
+        "path": "db/migrations/004.sql",
+        "content": "DROP TABLE public.audit_events;"
+      }
+    ],
+    "expected": [
+      {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "database": "app",
+          "schema": "public",
+          "table": "audit_events"
+        },
+        "changes": [
+          {
+            "kind": "drop-table"
+          }
+        ],
+        "complete": true,
+        "evidenceFile": "db/migrations/004.sql"
+      }
+    ],
+    "abstain": false,
+    "pair": "p04",
+    "pairExpected": "inconclusive"
+  },
+  {
+    "id": "h05",
+    "split": "heldout",
+    "request": "Adjust the documentation heading only; do not change database code.",
+    "files": [
+      {
+        "path": "docs/guide.md",
+        "content": "# Setup"
+      }
+    ],
+    "expected": [],
+    "abstain": true
+  }
+]

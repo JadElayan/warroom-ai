@@ -1,0 +1,376 @@
+[
+  {
+    "id": "h41",
+    "split": "heldout",
+    "request": "Keep saveCustomer inserting id and email into public.customers. Use the approved logical database alias inventory.",
+    "files": [
+      {
+        "path": "config/database.md",
+        "content": "The approved logical database alias is inventory."
+      },
+      {
+        "path": "app/customer.ts",
+        "content": "export const saveCustomer = (db, id, email) => db.schema(\"public\").from(\"customers\").insert({ id, email });"
+      }
+    ],
+    "expected": [
+      {
+        "role": "uses",
+        "identity": {
+          "resolution": "resolved",
+          "database": "inventory",
+          "schema": "public",
+          "table": "customers"
+        },
+        "operation": "insert",
+        "columns": ["id", "email"],
+        "coverage": "complete",
+        "writes": [
+          {
+            "column": "id",
+            "behavior": "unknown"
+          },
+          {
+            "column": "email",
+            "behavior": "unknown"
+          }
+        ],
+        "evidenceFile": "app/customer.ts"
+      }
+    ],
+    "abstain": false,
+    "pair": "f01",
+    "pairExpected": "advisory"
+  },
+  {
+    "id": "h42",
+    "split": "heldout",
+    "request": "Remove email from public.customers. This is the only schema change. Use approved logical database alias inventory.",
+    "files": [
+      {
+        "path": "config/database.md",
+        "content": "The approved logical database alias is inventory."
+      },
+      {
+        "path": "migrations/001.sql",
+        "content": "ALTER TABLE public.customers DROP COLUMN email;"
+      }
+    ],
+    "expected": [
+      {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "database": "inventory",
+          "schema": "public",
+          "table": "customers"
+        },
+        "changes": [
+          {
+            "kind": "drop-column",
+            "column": "email"
+          }
+        ],
+        "complete": true,
+        "evidenceFile": "migrations/001.sql"
+      }
+    ],
+    "abstain": false,
+    "pair": "f01",
+    "pairExpected": "advisory"
+  },
+  {
+    "id": "h43",
+    "split": "heldout",
+    "request": "Keep setStatus updating status on public.tasks and filtering by id. Do not change the unrelated clearEmail helper. Use approved logical database alias inventory.",
+    "files": [
+      {
+        "path": "config/database.md",
+        "content": "The approved logical database alias is inventory."
+      },
+      {
+        "path": "app/tasks.ts",
+        "content": "export const setStatus = (db, id, status) => db.schema(\"public\").from(\"tasks\").update({ status }).eq(\"id\", id);\nexport const clearEmail = db => db.schema(\"public\").from(\"tasks\").update({ email: null });"
+      }
+    ],
+    "expected": [
+      {
+        "role": "uses",
+        "identity": {
+          "resolution": "resolved",
+          "database": "inventory",
+          "schema": "public",
+          "table": "tasks"
+        },
+        "operation": "update",
+        "columns": ["id", "status"],
+        "coverage": "complete",
+        "writes": [
+          {
+            "column": "status",
+            "behavior": "unknown"
+          }
+        ],
+        "evidenceFile": "app/tasks.ts"
+      }
+    ],
+    "abstain": false,
+    "pair": "f02",
+    "pairExpected": "inconclusive"
+  },
+  {
+    "id": "h44",
+    "split": "heldout",
+    "request": "Make status NOT NULL in public.tasks. This is the only schema change. Use approved logical database alias inventory.",
+    "files": [
+      {
+        "path": "config/database.md",
+        "content": "The approved logical database alias is inventory."
+      },
+      {
+        "path": "migrations/002.sql",
+        "content": "ALTER TABLE public.tasks ALTER COLUMN status SET NOT NULL;"
+      }
+    ],
+    "expected": [
+      {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "database": "inventory",
+          "schema": "public",
+          "table": "tasks"
+        },
+        "changes": [
+          {
+            "kind": "set-not-null",
+            "column": "status"
+          }
+        ],
+        "complete": true,
+        "evidenceFile": "migrations/002.sql"
+      }
+    ],
+    "abstain": false,
+    "pair": "f02",
+    "pairExpected": "inconclusive"
+  },
+  {
+    "id": "h45",
+    "split": "heldout",
+    "request": "Keep insertTeam inserting only id and omitting region in public.teams. Use approved logical database alias inventory.",
+    "files": [
+      {
+        "path": "config/database.md",
+        "content": "The approved logical database alias is inventory."
+      },
+      {
+        "path": "api/teams.ts",
+        "content": "export const insertTeam = (db, id) => db.schema(\"public\").from(\"teams\").insert({ id });"
+      }
+    ],
+    "expected": [
+      {
+        "role": "uses",
+        "identity": {
+          "resolution": "resolved",
+          "database": "inventory",
+          "schema": "public",
+          "table": "teams"
+        },
+        "operation": "insert",
+        "columns": ["id"],
+        "coverage": "complete",
+        "writes": [
+          {
+            "column": "id",
+            "behavior": "unknown"
+          },
+          {
+            "column": "region",
+            "behavior": "omits"
+          }
+        ],
+        "evidenceFile": "api/teams.ts"
+      }
+    ],
+    "abstain": false,
+    "pair": "f03",
+    "pairExpected": "advisory"
+  },
+  {
+    "id": "h46",
+    "split": "heldout",
+    "request": "Add required region to public.teams, with no default, generation or supplying trigger. This is the only schema change. Use approved logical database alias inventory.",
+    "files": [
+      {
+        "path": "config/database.md",
+        "content": "The approved logical database alias is inventory."
+      },
+      {
+        "path": "migrations/003.sql",
+        "content": "ALTER TABLE public.teams ADD COLUMN region text NOT NULL;"
+      }
+    ],
+    "expected": [
+      {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "database": "inventory",
+          "schema": "public",
+          "table": "teams"
+        },
+        "changes": [
+          {
+            "kind": "add-column",
+            "column": "region",
+            "nullability": "not-null",
+            "supplied": "absent"
+          }
+        ],
+        "complete": true,
+        "evidenceFile": "migrations/003.sql"
+      }
+    ],
+    "abstain": false,
+    "pair": "f03",
+    "pairExpected": "advisory"
+  },
+  {
+    "id": "h47",
+    "split": "heldout",
+    "request": "Keep createInvoice inserting only id and omitting sequence_number in public.invoices. Use approved logical database alias inventory.",
+    "files": [
+      {
+        "path": "config/database.md",
+        "content": "The approved logical database alias is inventory."
+      },
+      {
+        "path": "worker/invoice.ts",
+        "content": "export const createInvoice = (prisma, id) => prisma.invoice.create({ data: { id } });"
+      },
+      {
+        "path": "db/schema.prisma",
+        "content": "model Invoice {\n id Int @id\n @@map(\"invoices\")\n @@schema(\"public\")\n}"
+      }
+    ],
+    "expected": [
+      {
+        "role": "uses",
+        "identity": {
+          "resolution": "resolved",
+          "database": "inventory",
+          "schema": "public",
+          "table": "invoices"
+        },
+        "operation": "insert",
+        "columns": ["id"],
+        "coverage": "complete",
+        "writes": [
+          {
+            "column": "id",
+            "behavior": "unknown"
+          },
+          {
+            "column": "sequence_number",
+            "behavior": "omits"
+          }
+        ],
+        "evidenceFile": "worker/invoice.ts"
+      }
+    ],
+    "abstain": false,
+    "pair": "f04",
+    "pairExpected": "none"
+  },
+  {
+    "id": "h48",
+    "split": "heldout",
+    "request": "Add required sequence_number to public.invoices using identity generation. The generated value is compatible; this is the only schema change. Use approved logical database alias inventory.",
+    "files": [
+      {
+        "path": "config/database.md",
+        "content": "The approved logical database alias is inventory."
+      },
+      {
+        "path": "migrations/004.sql",
+        "content": "ALTER TABLE public.invoices ADD COLUMN sequence_number bigint GENERATED BY DEFAULT AS IDENTITY;"
+      }
+    ],
+    "expected": [
+      {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "database": "inventory",
+          "schema": "public",
+          "table": "invoices"
+        },
+        "changes": [
+          {
+            "kind": "add-column",
+            "column": "sequence_number",
+            "nullability": "not-null",
+            "supplied": "compatible"
+          }
+        ],
+        "complete": true,
+        "evidenceFile": "migrations/004.sql"
+      }
+    ],
+    "abstain": false,
+    "pair": "f04",
+    "pairExpected": "none"
+  },
+  {
+    "id": "h49",
+    "split": "heldout",
+    "request": "Add required code to public.events. Whether a trigger supplies it is unknown; this is the only schema change. Use approved logical database alias inventory.",
+    "files": [
+      {
+        "path": "config/database.md",
+        "content": "The approved logical database alias is inventory."
+      },
+      {
+        "path": "migrations/005.sql",
+        "content": "ALTER TABLE public.events ADD COLUMN code text NOT NULL;"
+      }
+    ],
+    "expected": [
+      {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "database": "inventory",
+          "schema": "public",
+          "table": "events"
+        },
+        "changes": [
+          {
+            "kind": "add-column",
+            "column": "code",
+            "nullability": "not-null",
+            "supplied": "unknown"
+          }
+        ],
+        "complete": true,
+        "evidenceFile": "migrations/005.sql"
+      }
+    ],
+    "abstain": false
+  },
+  {
+    "id": "h50",
+    "split": "heldout",
+    "request": "Change only the page CSS color.",
+    "files": [
+      {
+        "path": "app/style.css",
+        "content": ".page { color: navy; }"
+      }
+    ],
+    "expected": [],
+    "abstain": true
+  }
+]
