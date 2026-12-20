@@ -1,5 +1,6 @@
 import * as z from "zod/v4";
 import { contractReferences } from "./contracts.ts";
+import { databaseReferences } from "./database-contracts.ts";
 import { typeReferences } from "./type-contracts.ts";
 import { scrub } from "../src/privacy.ts";
 import { prerequisites, schedule } from "./schedule.ts";
@@ -18,6 +19,7 @@ export const planningFields = {
   provides: terms,
   contracts: contractReferences,
   typeContracts: typeReferences,
+  databaseContracts: databaseReferences,
   minutes: z.number().int().min(1).max(43200).optional(),
   additional: z.array(z.string().min(1).max(64)).max(32).optional(),
 };
@@ -45,7 +47,7 @@ export function updatePlan(orders: Order[], o: Order, body: Fields, now: number)
   if (body.action === "intent") {
     if (
       o.intent &&
-      (data.contracts?.length === 0 || data.typeContracts !== undefined) &&
+      (data.contracts?.length === 0 || data.typeContracts !== undefined || data.databaseContracts !== undefined) &&
       data.files === undefined &&
       data.topics === undefined &&
       data.needs === undefined &&
@@ -57,14 +59,21 @@ export function updatePlan(orders: Order[], o: Order, body: Fields, now: number)
         ...o.intent,
         ...(data.contracts ? { contracts: data.contracts } : {}),
         ...(data.typeContracts ? { typeContracts: data.typeContracts } : {}),
+        ...(data.databaseContracts ? { databaseContracts: data.databaseContracts } : {}),
       };
       return next;
     }
     const tags = (a?: string[]) => [...new Set(a?.map((t) => t.toLowerCase()))];
     if (
-      ![data.topics, data.needs, data.provides, data.files, data.contracts, data.typeContracts].some(
-        (list) => list?.length,
-      )
+      ![
+        data.topics,
+        data.needs,
+        data.provides,
+        data.files,
+        data.contracts,
+        data.typeContracts,
+        data.databaseContracts,
+      ].some((list) => list?.length)
     )
       throw Error("Declare planned files, topics or interfaces.");
     const renew =
@@ -78,6 +87,9 @@ export function updatePlan(orders: Order[], o: Order, body: Fields, now: number)
       ...((data.contracts ?? o.intent?.contracts) ? { contracts: data.contracts ?? o.intent?.contracts } : {}),
       ...((data.typeContracts ?? o.intent?.typeContracts)
         ? { typeContracts: data.typeContracts ?? o.intent?.typeContracts }
+        : {}),
+      ...((data.databaseContracts ?? o.intent?.databaseContracts)
+        ? { databaseContracts: data.databaseContracts ?? o.intent?.databaseContracts }
         : {}),
       until: now + 30 * 60000,
       priority: Object.fromEntries(
