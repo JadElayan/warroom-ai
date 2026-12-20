@@ -1,4 +1,5 @@
 import type { RoomEvent } from "../src/room.ts";
+import type { DatabaseReference } from "./database-contracts.ts";
 import type { ContractReference } from "./contracts.ts";
 import type { TypeReference } from "./type-contracts.ts";
 export type Session = { group?: string; room: string; member: string; token: string; name?: string };
@@ -48,6 +49,7 @@ export type Order = {
     provides: string[];
     contracts?: ContractReference[];
     typeContracts?: TypeReference[];
+    databaseContracts?: DatabaseReference[];
     until: number;
     priority: Record<string, number>;
   };

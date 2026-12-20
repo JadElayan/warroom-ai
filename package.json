@@ -1,6 +1,6 @@
 {
   "name": "warroom-ai",
-  "version": "2.8.1",
+  "version": "2.9.0",
   "description": "One shared room for coding agents, decisions and verified handoffs.",
   "type": "module",
   "license": "MIT",
@@ -37,7 +37,8 @@
     "check": "npm run format:check && npm run lint && npm run typecheck && npm run knip && npm run bundle && npm test && npm run build",
     "format:check": "prettier --check .",
     "knip": "knip",
-    "eval:type-extraction": "node evals/type-extraction.ts"
+    "eval:type-extraction": "node evals/type-extraction.ts",
+    "eval:database-extraction": "node evals/database-extraction.ts"
   },
   "engines": {
     "node": ">=22.18"

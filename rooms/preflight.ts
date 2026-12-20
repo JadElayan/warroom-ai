@@ -1,3 +1,4 @@
+import { databaseAdvisories } from "./database-contracts.ts";
 import { typeAdvisories } from "./type-contracts.ts";
 import { contractAdvisories } from "./contracts.ts";
 import { workflow } from "./workflow.ts";
@@ -17,6 +18,7 @@ export function preflight(room: Board, member: string, id: unknown, now = Date.n
     .slice(0, 3);
   const contracts = contractAdvisories(room.orders, o);
   const types = typeAdvisories(room.orders, o);
+  const databases = databaseAdvisories(room.orders, o);
   return {
     order: o.id,
     mayStart: item.status === "Working now",
@@ -27,6 +29,8 @@ export function preflight(room: Board, member: string, id: unknown, now = Date.n
     contractAdvisoriesTruncated: contracts.truncated,
     typeAdvisories: types.findings,
     typeAdvisoriesTruncated: types.truncated,
+    databaseAdvisories: databases.findings,
+    databaseAdvisoriesTruncated: databases.truncated,
     alternatives: available.map((i) => ({ id: i.order.id, title: i.order.title })),
     context: recall(room, [
       ...(o.intent?.topics ?? []),
