@@ -56,7 +56,7 @@ export function Orbit({ seats, now }: { seats: OrbitSeat[]; now: number }) {
     return { seat, side: Math.abs(deg) < 35, ...at(deg) };
   });
   return (
-    <section aria-label="Who is connected">
+    <section className="orbit-field" aria-label="Who is connected">
       <div className="relative mx-auto aspect-[6/5] w-full max-w-[640px]">
         <svg viewBox={`0 0 ${W} ${H}`} aria-hidden className="absolute inset-0 size-full">
           <circle cx={CX} cy={CY} r={R} fill="none" className="stroke-line-2" />
@@ -90,7 +90,7 @@ export function Orbit({ seats, now }: { seats: OrbitSeat[]; now: number }) {
           ))}
         </svg>
         <div
-          className="absolute flex -translate-1/2 items-center justify-center rounded-full bg-bg p-2"
+          className="orbit-core absolute flex -translate-1/2 items-center justify-center rounded-full p-2"
           style={{ left: `${(CX / W) * 100}%`, top: `${(CY / H) * 100}%` }}
         >
           <Mark className="size-12 text-fg sm:size-16" />

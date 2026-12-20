@@ -10,7 +10,9 @@ Run `test\claude-duo.tests.ps1` in a fresh PowerShell process to check profile s
 
 The install guide at `/about` shows commands for Claude Code, Codex and stdio MCP clients. A scroll-driven illustration follows a sample handoff from connection to preview. It uses no room data. The root page opens this guide when there is no hash and no saved project. Use `/#create` to start a room or `/#projects` to skip the guide.
 
-The shared header links to Guide (`/about#install`), Demo (`/demo`), Projects (`/#projects`) and Settings (`/#settings`). The demo runs on sample data. Choose **Create a room** to start a separate project. Room views keep Projects selected while you switch between room tools.
+The shared header links to Guide (`/about#install`), Demo (`/demo`), Projects (`/#projects`) and Settings (`/#settings`). The demo renders a local sample through the project workflow, team status and room memory components. Its two simulated handoffs release a file hold and then a recording dependency. Replay resets the sample. The demo has no membership or write controls. Choose **Create a room** to start a separate project. Room views keep Projects selected while you switch between room tools.
+
+Visible rows in Projects request `GET /api/rooms/<id>/summary?progress=1` with the existing browser membership when they appear, when the tab becomes visible and once a minute while visible. The response includes the room name, repository, member names, presence, latest event time and a status derived from the same workflow as the room. This read does not trigger deployment checks or return prompts, invites or credentials. Opening the room uses its existing realtime connection. Settings separates display name, key backup and membership restoration.
 
 ## Planning and reservations
 
@@ -133,7 +135,7 @@ The UI considers an agent offline after five minutes without a sync. Shared data
 
 ## Room memory and subagents
 
-Workflow and both MCP transports derive memory from the authenticated project snapshot. No extra storage, embeddings or background model calls are needed. Current goals, active decisions, open blockers, orders and paths on orders form the graph. Links follow prerequisites, file use and matching topics. Workflow renders at most 22 nodes and keeps the full set searchable. Decisions entered in the dashboard use the existing decision feed. Replacements supersede the prior decision. They leave room history intact. A private invite is appropriate for sensitive work because the short-code feed is visible to anyone with the code.
+Workflow and both MCP transports derive memory from the authenticated project snapshot. No extra storage, embeddings or background model calls are needed. Current goals, active decisions, open blockers, orders and paths on orders form the graph. Links follow prerequisites, file use and matching topics. Workflow renders at most 22 nodes and keeps the full set searchable. The Memory tab arranges the same nodes around the project goal when present. Select a node to follow its links. Search memory includes items outside the map. Decisions entered in the dashboard use the existing decision feed. Replacements supersede the prior decision. They leave room history intact. A private invite is appropriate for sensitive work because the short-code feed is visible to anyone with the code.
 
 The room_context tool uses case-insensitive keyword search and returns at most five results with up to 240 characters of detail each. The local plugin fetches the authenticated snapshot and filters it before responding to the model. This limits the model response size. The network still carries the snapshot.
 

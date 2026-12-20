@@ -32,7 +32,7 @@ export function RoomFeed({ events, colors }: { events: Stored[]; colors: Map<str
     .reverse();
   return (
     <section aria-label="Feed" className="flex min-h-0 flex-col">
-      <div className="flex items-center gap-1.5 border-b border-line px-3.5 py-3">
+      <div className="flex flex-wrap items-center gap-1.5 border-b border-line px-3.5 py-3">
         <h2 className="mr-auto ml-1 font-mono text-[11px] tracking-[0.14em] text-muted uppercase">Feed</h2>
         {(Object.keys(FILTERS) as Filter[]).map((f) => (
           <button
@@ -42,7 +42,7 @@ export function RoomFeed({ events, colors }: { events: Stored[]; colors: Map<str
             onClick={() => {
               setFilter(f);
             }}
-            className={`cursor-pointer rounded-full border px-2.5 py-1.5 font-mono text-[11px] capitalize ${
+            className={`cursor-pointer rounded-control border px-2.5 py-1.5 font-mono text-[11px] capitalize ${
               filter === f ? "border-fg bg-fg text-bg" : "border-line text-muted hover:border-line-2 hover:text-fg"
             }`}
           >

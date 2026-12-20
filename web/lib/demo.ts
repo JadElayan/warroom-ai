@@ -1,111 +1,177 @@
-// A made-up room for /demo, so anyone can see the Workflow without a room of their own. Times are relative
-// to `now`, so the people on it always look live.
+import type { Board, Order } from "../../rooms/types.ts";
 import type { Stored } from "../../src/events.ts";
-import type { RoomInfo } from "../../src/supabase.ts";
-import { VIEWER_AGENT } from "./seats";
 
-type Person = { id: string; name: string; agent: string };
-const ANA: Person = { id: "demo-ana", name: "Ana", agent: "Claude" };
-const BEN: Person = { id: "demo-ben", name: "Ben", agent: "Codex" };
-const CARA: Person = { id: "demo-cara", name: "Cara", agent: "Claude" };
-const DEV: Person = { id: "demo-dev", name: "Dev", agent: VIEWER_AGENT };
-
-export function demoRoom(now: number): { room: RoomInfo; events: Stored[] } {
-  const at = (minAgo: number) => new Date(now - minAgo * 60_000).toISOString();
-  let n = 0;
-  const by = (p: Person, minAgo: number) => ({
-    id: `demo-${++n}`,
-    author: p.name,
-    agent: p.agent,
-    member: p.id,
-    ts: at(minAgo),
-  });
-  const events: Stored[] = [
-    { ...by(ANA, 95), type: "goal", text: "Ship sign-up with email login by Friday" },
-    {
-      ...by(ANA, 94),
-      id: "t-schema",
-      type: "task",
-      title: "Add the users table",
-      assignee: "Ana",
-      acceptance: "Migration runs on a fresh database",
-    },
-    {
-      ...by(ANA, 93),
-      id: "t-api",
-      type: "task",
-      title: "Sign-up API with email codes",
-      assignee: "Ben",
-      after: "t-schema",
-      acceptance: "POST /signup sends a code",
-    },
-    {
-      ...by(ANA, 93),
-      id: "t-form",
-      type: "task",
-      title: "Sign-up form",
-      assignee: "Cara",
-      acceptance: "Form validates email on blur",
-    },
-    {
-      ...by(ANA, 92),
-      id: "t-wire",
-      type: "task",
-      title: "Wire the form to the API",
-      assignee: "Cara",
-      after: "t-api",
-      acceptance: "A new account can sign in end to end",
-    },
-    {
-      ...by(ANA, 92),
-      id: "t-mail",
-      type: "task",
-      title: "Welcome email",
-      assignee: "Ben",
-      after: "t-api",
-      acceptance: "Sent once per new account",
-    },
-    { ...by(ANA, 70), type: "task_status", task_id: "t-schema", status: "active" },
-    {
-      ...by(ANA, 48),
-      type: "task_status",
-      task_id: "t-schema",
-      status: "done",
-      proof: "users table with unique email, migration tested",
-    },
-    { ...by(BEN, 40), type: "task_status", task_id: "t-api", status: "active" },
-    { ...by(CARA, 30), type: "task_status", task_id: "t-form", status: "active" },
-    { ...by(BEN, 6), type: "activity", kind: "status", text: "Sending one-time codes through Resend" },
-    { ...by(BEN, 4), type: "activity", kind: "edit", files: ["api/signup.ts", "lib/codes.ts"] },
-    {
-      ...by(CARA, 5),
-      type: "activity",
-      kind: "prompt",
-      text: "Make the sign-up form check the email as soon as you leave the field",
-    },
-    { ...by(CARA, 3), type: "activity", kind: "edit", files: ["app/signup/Form.tsx"] },
-    { ...by(ANA, 8), type: "activity", kind: "status", text: "Reviewing Ben's API" },
-    { ...by(DEV, 12), type: "activity", kind: "join", text: "is watching the room" },
+// Each phase is an isolated example. No room token, listener, network call or browser storage.
+export function demoRoom(now: number, phase: 0 | 1 | 2 = 0) {
+  const at = (minutes: number) => new Date(now - minutes * 60000).toISOString();
+  const members = [
+    { id: "maya", name: "Maya", agent: "Claude Code", synced: at(2) },
+    { id: "sam", name: "Sam", agent: "Codex", synced: at(1) },
+    { id: "leo", name: "Leo", agent: "Codex", synced: at(1) },
+    { id: "you", name: "You", agent: "Claude Code", synced: at(0) },
   ];
-  const member = (p: Person, role: "host" | "member", minAgo: number) => ({
-    id: p.id,
-    name: p.name,
-    role,
-    joined_at: at(minAgo),
-  });
-  return {
-    room: {
-      code: "DEMO22",
-      name: "Sign-up sprint (demo)",
-      created_at: at(100),
-      last_active: at(3),
-      members: [
-        member(ANA, "host", 100),
-        member(BEN, "member", 99),
-        member(CARA, "member", 98),
-        member(DEV, "member", 20),
-      ],
+  const goal = "Ship signup and record the demo";
+  const file = "app/signup/Signup.tsx";
+  const orders: Order[] = [
+    {
+      id: "schema",
+      title: "Create the accounts table",
+      acceptance: "Each email belongs to one account.",
+      done: true,
+      summary: "Added the accounts table and tested the migration.",
+      owner: "maya",
+      finishedAt: at(18),
+      artifact: "",
+      after: "",
+      work: {
+        prompts: [],
+        files: ["db/schema.sql"],
+        commits: ["Add accounts table"],
+        updatedAt: at(18),
+        firstEdits: { "db/schema.sql": now - 1800000 },
+      },
     },
-    events,
+    {
+      id: "validation",
+      title: "Validate the signup form",
+      acceptance: "Flag an invalid email before submission.",
+      done: phase >= 1,
+      owner: "sam",
+      artifact: "",
+      after: "schema",
+      minutes: 8,
+      finishedAt: phase >= 1 ? at(1) : undefined,
+      work: {
+        prompts: ["Validate the signup form"],
+        files: [file],
+        commits: phase >= 1 ? ["Validate email on blur"] : [],
+        updatedAt: at(1),
+        firstEdits: { [file]: now - 480000 },
+      },
+    },
+    {
+      id: "layout",
+      title: "Update the signup layout",
+      acceptance: "Keep the validation message visible on mobile.",
+      done: phase === 2,
+      owner: "you",
+      artifact: "",
+      after: "schema",
+      minutes: 5,
+      releasedBy: phase >= 1 ? "sam" : undefined,
+      finishedAt: phase === 2 ? at(0) : undefined,
+      work: {
+        prompts: ["Update the signup layout"],
+        files: [file],
+        commits: phase === 2 ? ["Adjust signup spacing"] : [],
+        updatedAt: at(0),
+        firstEdits: { [file]: now - 240000 },
+      },
+    },
+    {
+      id: "record",
+      title: "Record the demo",
+      acceptance: "Show a successful signup from start to finish.",
+      done: false,
+      owner: "leo",
+      artifact: "",
+      after: "layout",
+      minutes: 12,
+    },
+  ];
+  const board: Board = {
+    id: "demo",
+    name: "Campus Events",
+    goal,
+    deadline: "Friday, 5 PM",
+    repo: "",
+    members,
+    orders,
+    events: [],
+    feed: [
+      { type: "goal", id: "goal", author: "Maya", member: "maya", ts: at(45), text: goal },
+      {
+        type: "decision",
+        id: "style",
+        author: "Maya",
+        member: "maya",
+        agent: "Claude Code",
+        ts: at(32),
+        area: "Signup",
+        text: "Use white text on black. Reserve red for validation errors.",
+        supersedes: [],
+        source: "decide",
+      },
+      {
+        type: "activity",
+        id: "review",
+        kind: "status",
+        member: "maya",
+        author: "Maya",
+        ts: at(2),
+        text: "Reviewing changes",
+        orderId: "schema",
+      },
+      {
+        type: "activity",
+        id: "editing",
+        kind: "edit",
+        member: "sam",
+        author: "Sam",
+        agent: "Codex",
+        ts: at(1),
+        files: [file],
+        orderId: "validation",
+      },
+      {
+        type: "activity",
+        id: "next",
+        kind: "status",
+        member: "leo",
+        author: "Leo",
+        agent: "Codex",
+        ts: at(1),
+        text: phase === 2 ? "Recording the demo" : "Waiting for signup",
+        orderId: "record",
+      },
+      {
+        type: "activity",
+        id: "layout-edit",
+        kind: "edit",
+        member: "you",
+        author: "You",
+        agent: "Claude Code",
+        ts: at(0),
+        files: [file],
+        orderId: "layout",
+      },
+    ],
   };
+  const events: Stored[] = [...(board.feed ?? [])];
+  for (const o of board.orders) {
+    const member = members.find((m) => m.id === o.owner);
+    const by = { author: member?.name ?? "Team", member: o.owner ?? undefined, agent: member?.agent };
+    events.push({
+      ...by,
+      type: "task",
+      id: o.id,
+      title: o.title,
+      ts: at(35),
+      acceptance: o.acceptance,
+      after: o.after,
+      assignee: member?.name,
+    });
+    if (o.done || o.work || phase === 2)
+      events.push({
+        ...by,
+        id: o.id + "-status",
+        type: "task_status",
+        task_id: o.id,
+        ts: o.finishedAt ?? o.work?.updatedAt ?? at(0),
+        status: o.done ? "done" : "active",
+        proof: o.summary ?? o.work?.commits.at(-1),
+      });
+  }
+  events.sort((a, b) => a.ts.localeCompare(b.ts));
+  return { board, events };
 }

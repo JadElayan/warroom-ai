@@ -5,7 +5,8 @@ import { workflow } from "../../../rooms/workflow.ts";
 import { activeSubagents } from "../../../rooms/subagents.ts";
 import { useEffect, useState, useCallback, useRef } from "react";
 import { Workflow } from "./workflow.tsx";
-import { presence } from "../../../rooms/workflow.ts";
+import { RoomHeader } from "./room-header.tsx";
+import { RoomMemory } from "./memory.tsx";
 import { Copy, Form, Modal, api, Details } from "./ui.tsx";
 import { subscribe } from "../../../rooms/realtime.ts";
 import { advise, plan } from "../../../rooms/coordinator.ts";
@@ -297,77 +298,70 @@ export function Workspace({ session, update }: { session: Session; update: (titl
   };
   return (
     <>
-      <div className="room-head">
-        <div>
-          <h1>{room.name}</h1>
-          <p>
-            {room.goal && room.goal + " · "}
-            {room.deadline && room.deadline + " · "}
-            {room.members.filter((m) => presence(room, m, now).online).length} of {room.members.length} agents connected
-          </p>
-        </div>
-        <div className="row">
-          <button
-            onClick={() => {
-              open("Connect agent");
-            }}
-          >
-            Connect agent
-          </button>
-          <button
-            className="primary"
-            onClick={() => {
-              open("Invite people");
-            }}
-          >
-            Invite
-          </button>
-        </div>
-      </div>
-      <nav className="room-tabs" aria-label="Room">
-        {["Workflow", "Chat", "Memory", "Coordinator", "Team", "Activity", "Resources"].map((n) => (
-          <button
-            aria-current={tab === n ? "page" : undefined}
-            key={n}
-            onClick={() => {
-              select(n);
-            }}
-          >
-            {n}
-            {n === "Team" ? " · " + String(room.members.length) : ""}
-          </button>
-        ))}
-        <button
-          className="room-add"
-          onClick={() => {
-            open("New order");
-          }}
-        >
-          ＋ Order
-        </button>
-        {owner && (
-          <button
-            onClick={() => {
-              open("Project settings");
-            }}
-          >
-            Edit project
-          </button>
-        )}
-      </nav>
+      <RoomHeader
+        room={room}
+        now={now}
+        tab={tab}
+        select={select}
+        tabs={["Workflow", "Chat", "Memory", "Coordinator", "Team", "Activity", "Resources"]}
+        actions={
+          <>
+            {" "}
+            <button
+              onClick={() => {
+                open("Connect agent");
+              }}
+            >
+              Connect agent
+            </button>
+            <button
+              className="primary"
+              onClick={() => {
+                open("Invite people");
+              }}
+            >
+              Invite
+            </button>
+          </>
+        }
+        tools={
+          <>
+            {" "}
+            <button
+              className="room-add"
+              onClick={() => {
+                open("New order");
+              }}
+            >
+              ＋ Order
+            </button>
+            {owner && (
+              <button
+                onClick={() => {
+                  open("Project settings");
+                }}
+              >
+                Edit project
+              </button>
+            )}
+          </>
+        }
+      />
       {error && <p role="alert">Sync paused · {error}</p>}
       {tab === "Workflow" ? (
         <Workflow
-          save={act}
           room={room}
           me={me}
           now={now}
           details={card}
-          message={message}
-          wait={async (to, text) => {
-            await act({ action: "message", kind: "dependency", to, message: text });
+          actions={{
+            save: act,
+            message,
+            wait: async (to, text) => {
+              await act({ action: "message", kind: "dependency", to, message: text });
+            },
+            open,
           }}
-          open={open}
           team={() => {
             select("Team");
           }}
@@ -396,7 +390,7 @@ export function Workspace({ session, update }: { session: Session; update: (titl
           }
         />
       ) : (
-        <div className="max-w-3xl mx-auto stack pt-8">
+        <div className={"tool-view stack " + (tab === "Memory" ? "memory-view" : "")}>
           {tab === "Chat" && <Chat key={me} room={room} session={session} refresh={refresh} />}
           {tab === "Team" && (
             <>
@@ -454,12 +448,14 @@ export function Workspace({ session, update }: { session: Session; update: (titl
           {tab === "Resources" && (
             <>
               <Files room={room} session={session} refresh={refresh} />
-              <Link url={room.repo} label="Repository" />
-              {Object.entries(room.resources ?? {}).map(([kind, url]) => (
-                <Link key={kind} url={url} label={kind} />
-              ))}
               <div className="panel stack">
                 <h2>Shared links</h2>
+                <div className="row">
+                  <Link url={room.repo} label="Repository" />
+                  {Object.entries(room.resources ?? {}).map(([kind, url]) => (
+                    <Link key={kind} url={url} label={kind} />
+                  ))}
+                </div>
                 <p>
                   For environment secrets, link to the access-controlled vault page. Never paste values or access links.
                 </p>
@@ -482,6 +478,9 @@ export function Workspace({ session, update }: { session: Session; update: (titl
           )}
           {tab === "Memory" && (
             <>
+              <div className="sky orbit-field atlas">
+                <RoomMemory room={room} me={me} save={act} expanded />
+              </div>
               <div className="panel stack">
                 <small>Project goal</small>
                 <h2>{room.goal || room.name}</h2>
@@ -538,15 +537,18 @@ export function Workspace({ session, update }: { session: Session; update: (titl
                   <input required name="message" maxLength={600} />
                 </label>
               </Form>
-              {logItems.reverse().map((e, i) => (
-                <article className="panel" key={i}>
-                  <small>
-                    {e.by} · {e.kind} · {new Date(e.at).toLocaleString()}
-                  </small>
-                  <p>{e.message}</p>
-                  <Link url={e.artifact} label="Open result" />
-                </article>
-              ))}
+              <div className="rows activity-list">
+                {logItems.reverse().map((e, i) => (
+                  <article key={i}>
+                    <small>
+                      {e.by} · {e.kind} · {new Date(e.at).toLocaleString()}
+                    </small>
+                    <p>{e.message}</p>
+                    <Link url={e.artifact} label="Open result" />
+                  </article>
+                ))}
+                {!logItems.length && <p>No shared activity yet.</p>}
+              </div>
             </>
           )}
           {tab === "Coordinator" && (

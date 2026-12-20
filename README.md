@@ -6,6 +6,10 @@ One code connects a team’s coding agents to a shared project. War Room keeps t
 
 Use **Guide** to install War Room, **Demo** to try a sample workflow, **Projects** to create or join a room, and **Settings** to update your name or restore projects. Inside a room, the tools sit below its name.
 
+Open [Demo](https://warroom-ai-flax.vercel.app/demo) to try a handoff. Select **Simulate Sam’s handoff**, then **Hand off the layout** to see when recording can start. **Replay** resets the sample. Demo uses the same workflow and memory map as a real project. It leaves your rooms untouched.
+
+**Projects** shows each saved room’s team, last activity and progress. Open a room to see why a step is on hold. Choose **Memory** to explore connected files, decisions and orders, or **Search memory** to find a specific item.
+
 ## Plan before editing
 
 Claim an order and open **Plan work before editing**. Enter approved relative files, feature topics and any named interfaces you need or provide. Use matching names such as `session-v1` across teammates. A shared topic suggests review. An interface dependency or a reserved file changes the timeline. Use **Why this order?** for evidence and release unused reservations. Add all required prerequisites and remaining minutes in order details. The timeline shows a lower bound once all open orders have estimates. A deadline with an explicit UTC offset enables risk checks.

@@ -2,13 +2,13 @@
 import { useEffect, useRef } from "react";
 import { tourProgress } from "../lib/tour";
 
-export function TableScene() {
+export function TableScene({ compact = false }: { compact?: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const canvas = ref.current;
     const ctx = canvas?.getContext("2d");
     if (!canvas || !ctx) return;
-    const sections = Array.from(document.querySelectorAll("[data-chapter]"));
+    const sections = compact ? [] : Array.from(document.querySelectorAll("[data-chapter]"));
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     const events = new AbortController();
     const options = { signal: events.signal };
@@ -32,7 +32,7 @@ export function TableScene() {
         }
         const draw = (now: number) => {
           frame = 0;
-          const small = w < 800,
+          const small = compact ? w <= 750 : w < 800,
             still = motion.matches;
           if (!still) request();
           if (!still && now - last < (small ? 60 : 32)) return;
@@ -40,10 +40,15 @@ export function TableScene() {
           last = now;
           angle += (x - angle) * 0.08;
           tilt += (y - tilt) * 0.08;
-          const scale = small ? Math.min(w / 520, h / 1250) : Math.min(w / 970, h / 500);
+          const scale = compact
+            ? Math.min(w / (small ? 530 : 1090), h / 391)
+            : small
+              ? Math.min(w / 520, h / 1250)
+              : Math.min(w / 970, h / 500);
           ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
           ctx.clearRect(0, 0, w, h);
-          ctx.translate(w * (small ? 0.5 : 0.742), h * (small ? 0.815 : 0.56));
+          if (compact) ctx.translate(w * (small ? 0.5 : 0.715), h * 0.55);
+          else ctx.translate(w * (small ? 0.5 : 0.742), h * (small ? 0.815 : 0.56));
           ctx.scale(scale, scale);
           paint(
             ctx,
@@ -87,14 +92,14 @@ export function TableScene() {
         window.addEventListener(
           "pointermove",
           (e) => {
-            if (w >= 800 && e.pointerType === "mouse") {
+            if (!motion.matches && w >= 800 && e.pointerType === "mouse") {
               x = (e.clientX / w - 0.5) * 0.54;
-              y = (e.clientY / h - 0.5) * 0.22;
+              y = compact ? 0.025 : (e.clientY / h - 0.5) * 0.22;
             }
           },
           options,
         );
-        window.addEventListener("scroll", scroll, options);
+        if (!compact) window.addEventListener("scroll", scroll, options);
         document.addEventListener("visibilitychange", request, options);
         motion.addEventListener("change", request, options);
         resize();
@@ -106,9 +111,9 @@ export function TableScene() {
       events.abort();
       cancelAnimationFrame(frame);
     };
-  }, []);
+  }, [compact]);
   return (
-    <div className="stagecraft" aria-hidden="true">
+    <div className={compact ? "project-scene" : "stagecraft"} aria-hidden="true">
       <img src="/mark.svg" alt="" />
       <canvas ref={ref} />
     </div>

@@ -1,7 +1,7 @@
 "use client";
 import { entry } from "../../lib/tour";
 import { useEffect, useState } from "react";
-import { Orbit } from "./orbit.tsx";
+import { Projects } from "./projects.tsx";
 import { api, Form, Modal, Copy, Details } from "./ui.tsx";
 import { Workspace } from "./workspace.tsx";
 import type { Session, Board } from "../../../rooms/types.ts";
@@ -61,54 +61,78 @@ export default function Page() {
   const params = typeof window === "undefined" ? null : new URLSearchParams(location.hash.slice(1));
   const current = sessions[id];
   return (
-    <main className="max-w-[1230px] mx-auto px-5 py-5">
+    <main className="workspace">
       {settings ? (
-        <section className="max-w-xl stack mx-auto">
-          <h1>Settings</h1>
-          <div className="panel">
-            <Form
-              label="Save preferences"
-              submit={(data) => {
-                name(data.person ?? "");
-                localStorage.setItem("warroom.preferences", JSON.stringify(data));
-                location.hash = "projects";
-              }}
-            >
-              <label>
-                Display name for new rooms (optional)
-                <input name="person" defaultValue={person} maxLength={60} />
-              </label>
-            </Form>
-          </div>
-          <div className="panel stack">
-            <h2>Membership recovery</h2>
-            <p>Store this private key in your password manager. Anyone with it can access your rooms.</p>
-            <Form
-              label="Show recovery key"
-              submit={async () => {
-                const code = recovery();
-                for (const s of Object.values(sessions)) await api("/" + s.room + "/protect", { code }, s.token);
-                reveal(code);
-              }}
-            />
-            {key && <Copy value={key} />}
-            <Form
-              label="Restore memberships"
-              submit={async ({ code = "" }) => {
-                if (Object.keys(sessions).length && recovery() !== code)
-                  throw Error("Restore in an empty browser profile to protect your current memberships.");
-                const list = await api<Session[]>("/recover", { code });
-                localStorage.setItem("warroom.recovery", code);
-                remember(list);
-                location.hash = "projects";
-              }}
-            >
-              <label>
-                Private key
-                <input type="password" name="code" required minLength={64} maxLength={64} />
-              </label>
-            </Form>
-          </div>
+        <section className="settings">
+          <header className="room-head">
+            <div>
+              <h1>Settings</h1>
+              <p>Manage your profile and access to your rooms.</p>
+            </div>
+          </header>
+          <section className="setting">
+            <div>
+              <h2>Profile</h2>
+              <p>Set how your teammates see you in new rooms.</p>
+            </div>
+            <div className="panel">
+              <Form
+                label="Save preferences"
+                submit={(data) => {
+                  name(data.person ?? "");
+                  localStorage.setItem("warroom.preferences", JSON.stringify(data));
+                  location.hash = "projects";
+                }}
+              >
+                <label>
+                  Display name (optional)
+                  <input name="person" defaultValue={person} maxLength={60} />
+                </label>
+              </Form>
+            </div>
+          </section>
+          <section className="setting">
+            <div>
+              <h2>Membership recovery</h2>
+              <p>Use a private key to restore your rooms on another device.</p>
+            </div>
+            <div className="panel stack">
+              <p>Store this private key in your password manager. Anyone with it can access your rooms.</p>
+              <Form
+                label="Show recovery key"
+                submit={async () => {
+                  const code = recovery();
+                  for (const s of Object.values(sessions)) await api("/" + s.room + "/protect", { code }, s.token);
+                  reveal(code);
+                }}
+              />
+              {key && <Copy value={key} />}
+            </div>
+          </section>
+          <section className="setting">
+            <div>
+              <h2>Restore projects</h2>
+              <p>Enter the key you saved on your other device.</p>
+            </div>
+            <div className="panel">
+              <Form
+                label="Restore memberships"
+                submit={async ({ code = "" }) => {
+                  if (Object.keys(sessions).length && recovery() !== code)
+                    throw Error("Restore in an empty browser profile to protect your current memberships.");
+                  const list = await api<Session[]>("/recover", { code });
+                  localStorage.setItem("warroom.recovery", code);
+                  remember(list);
+                  location.hash = "projects";
+                }}
+              >
+                <label>
+                  Private key
+                  <input type="password" name="code" required minLength={64} maxLength={64} />
+                </label>
+              </Form>
+            </div>
+          </section>
         </section>
       ) : current ? (
         <Workspace
@@ -120,70 +144,7 @@ export default function Page() {
           }}
         />
       ) : (
-        <>
-          <section className="rounded-2xl border border-edge bg-[#101010] grid items-center lg:grid-cols-[1.1fr_1fr] p-6 md:px-14 md:py-3">
-            <div className="stack lg:py-12 pt-6">
-              <div className="kicker flex gap-2 items-center">
-                <span className="bg-ember rounded-full size-2" />
-                Agent collaboration
-              </div>
-              <h1 className="text-[clamp(42px,5.4vw,74px)] tracking-[-.065em] font-bold leading-[1.03] mb-1">
-                Your war rooms.
-              </h1>
-              <p className="max-w-[420px] text-base">
-                Bring your team and their coding agents to one table. Set a goal, divide the work, and follow each
-                handoff.
-              </p>
-              <div className="row mt-3">
-                <button
-                  className="primary"
-                  onClick={() => {
-                    open("New War Room");
-                  }}
-                >
-                  ＋ New War Room
-                </button>
-                <button
-                  onClick={() => {
-                    open("Join room");
-                  }}
-                >
-                  Join room
-                </button>
-              </div>
-            </div>
-            <Orbit />
-          </section>
-          <div className="row my-7">
-            <h2>Projects</h2>
-            <small>{Object.keys(sessions).length}</small>
-          </div>
-          {[...new Set(Object.values(sessions).map((s) => s.group || ""))].sort().map((group) => (
-            <section key={group}>
-              {group && <h3 className="mt-5 mb-3">{group}</h3>}
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {Object.values(sessions)
-                  .filter((s) => (s.group || "") === group)
-                  .map((s) => (
-                    <a href={"#room=" + s.room} key={s.room} className="panel hover:border-zinc-500">
-                      <span className="kicker">War Room ↗</span>
-                      <h3 className="mt-3">{s.name || s.room}</h3>
-                    </a>
-                  ))}
-              </div>
-            </section>
-          ))}
-          {!Object.keys(sessions).length && (
-            <div className="panel row justify-between">
-              <p>Create an empty room or enter a teammate’s invite code.</p>
-              <a href="/about#install">Install War Room ↗</a>
-            </div>
-          )}
-          <footer className="row mt-10 text-sm text-muted">
-            <a href="#settings">Restore projects</a>
-            <a href="/about#watch">Watch a public room</a>
-          </footer>
-        </>
+        <Projects sessions={Object.values(sessions)} open={open} />
       )}
       {dialog && (
         <Modal title={dialog} close={close}>

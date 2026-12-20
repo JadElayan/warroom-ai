@@ -1,3 +1,4 @@
+import { projectProgress } from "./project-summary.ts";
 import { consolidate } from "./membership.ts";
 import { fileRequest, type storage } from "./files.ts";
 import { chat } from "./chat.ts";
@@ -102,6 +103,8 @@ export async function roomApi(
     const canManage = room.members[0]?.id === member.id;
     if (action === "summary" && req.method === "GET") {
       const { name, goal, repo, deadline } = room;
+      if (url.searchParams.get("progress") === "1")
+        return json({ name, repo, progress: projectProgress(room, Date.now()) });
       return json({ name, goal, repo, deadline, canManage });
     }
     if (!action && req.method === "GET") {

@@ -51,7 +51,7 @@ function useViewer(code: string, events: readonly Stored[] | undefined) {
 }
 
 const pill =
-  "inline-flex h-8 items-center rounded-lg border px-3 text-[13px] font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg";
+  "inline-flex h-11 items-center rounded-control border px-4 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg";
 
 /** The live dashboard for one room. Agents write through the War Room tools; people can join to watch. */
 export function RoomView({ code }: { code: string }) {
@@ -94,24 +94,18 @@ export function RoomView({ code }: { code: string }) {
   );
 }
 
-/** One room on screen: header, tabs, the Workflow and the plan and feed. Used live and by the demo. */
-export function RoomScreen({
+function RoomScreen({
   room,
   events,
   online,
   now,
   actions,
-  sample = false,
-  replayKey = 0,
 }: {
   room: RoomInfo;
   events: Stored[];
   online: boolean;
   now: number;
-  actions?: ReactNode;
-  /** Change it to play the Workflow's opening animation again. */
-  sample?: boolean;
-  replayKey?: number;
+  actions: ReactNode;
 }) {
   const members = room.members;
   const state = useMemo(() => replay(events), [events]);
@@ -130,38 +124,22 @@ export function RoomScreen({
   ] as const;
 
   return (
-    <div className="flex min-h-screen flex-col">
-      <header className="flex min-h-14 flex-wrap items-center gap-4 border-b border-line px-5 py-2">
-        <h1 className="truncate font-semibold">{room.name}</h1>
-        {!sample && (
-          <span className="rounded-full border border-info/35 px-2.5 py-1 font-mono text-[11px] font-semibold tracking-[0.14em] text-info">
-            {room.code}
-          </span>
-        )}
-        <span className="inline-flex items-center gap-1.5 font-mono text-[11px] tracking-[0.08em] text-muted uppercase">
-          {!sample && <i className={`size-1.5 rounded-full ${online ? "bg-ok" : "bg-alert"}`} />}
-          {sample ? "Sample" : online ? "Live" : "Reconnecting"}
-        </span>
-        <dl className="ml-auto flex gap-1.5 max-sm:ml-0">
-          {stats.map(([label, value]) => (
-            <div
-              key={label}
-              className={`flex items-baseline gap-1.5 rounded-md border px-2.5 py-1.5 font-mono text-xs max-sm:[&:nth-child(n+3)]:hidden ${
-                label === "Conflicts" && value > 0 ? "border-alert/50 bg-alert/8 text-alert" : "border-line text-muted"
-              }`}
-            >
-              <dt>{label}</dt>
-              <dd className="text-[13px] text-fg">{value}</dd>
-            </div>
-          ))}
-        </dl>
+    <main className="mx-auto w-[min(89%,1200px)] max-sm:w-[calc(100%-36px)]">
+      <header className="room-head">
+        <div>
+          <h1>{room.name}</h1>
+          <p>
+            <code>{room.code}</code> · {online ? "Live" : "Reconnecting"} ·{" "}
+            {stats.map(([label, value]) => (
+              <span className="mr-3" key={label}>
+                {label} {value}
+              </span>
+            ))}
+          </p>
+        </div>
         {actions}
       </header>
-      <nav
-        role="tablist"
-        aria-label="Room views"
-        className="flex flex-wrap gap-1 whitespace-nowrap border-b border-line px-4"
-      >
+      <nav role="tablist" aria-label="Room views" className="room-tabs">
         {(Object.keys(TABS) as Tab[]).map((t) => (
           <button
             key={t}
@@ -173,9 +151,6 @@ export function RoomScreen({
             onClick={() => {
               setTab(t);
             }}
-            className={`-mb-px cursor-pointer border-b-2 px-3 py-2.5 text-[13px] font-medium focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-fg ${
-              tab === t ? "border-alert text-fg" : "border-transparent text-muted hover:text-fg"
-            }`}
           >
             {TABS[t]}
           </button>
@@ -188,14 +163,7 @@ export function RoomScreen({
       )}
       {tab === "workflow" ? (
         <div role="tabpanel" id="panel-workflow" aria-labelledby="tab-workflow">
-          <Workflow
-            key={replayKey}
-            state={state}
-            members={members}
-            events={events}
-            code={sample ? undefined : room.code}
-            now={now}
-          />
+          <Workflow state={state} members={members} events={events} code={room.code} now={now} />
         </div>
       ) : (
         <div
@@ -209,14 +177,13 @@ export function RoomScreen({
           </div>
           <div className="flex max-h-[calc(100svh-64px)] min-h-[60vh] flex-col lg:sticky lg:top-16">
             <RoomFeed events={events} colors={colors} />
-            {!sample && (
-              <p className="border-t border-line px-4 py-2.5 font-mono text-[11px] text-dim">
-                Join from your agent: /warroom:join {room.code} · Codex: $war-room join {room.code}
-              </p>
-            )}
+
+            <p className="border-t border-line px-4 py-2.5 font-mono text-[11px] text-dim">
+              Join from your agent: /warroom:join {room.code} · Codex: $war-room join {room.code}
+            </p>
           </div>
         </div>
       )}
-    </div>
+    </main>
   );
 }
