@@ -1,0 +1,1474 @@
+{
+  "cases": [
+    {
+      "id": "d01",
+      "split": "dev",
+      "request": "Keep the call to render unchanged. The checkout revision is abcdef1.",
+      "files": [
+        {
+          "path": "alpha/lib.ts",
+          "content": "export function render(x: string): string { return x; }"
+        },
+        {
+          "path": "alpha/caller.ts",
+          "content": "import { render } from \"./lib\";\nrender(\"x\");"
+        }
+      ],
+      "expected": [
+        {
+          "role": "calls",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "alpha/lib.ts",
+            "symbol": "render",
+            "revision": "abcdef1"
+          },
+          "site": {
+            "line": 2,
+            "column": 1
+          },
+          "language": "typescript",
+          "argumentCount": 1,
+          "spread": "none",
+          "arguments": [
+            {
+              "position": 0,
+              "state": "present",
+              "typeClass": "string"
+            }
+          ],
+          "returnUse": "ignored",
+          "overload": {
+            "resolution": "single"
+          },
+          "complete": true,
+          "evidenceFile": "alpha/caller.ts"
+        }
+      ],
+      "abstain": false
+    },
+    {
+      "id": "d02",
+      "split": "dev",
+      "request": "Keep this other call to render unchanged. The checkout revision is abcdef1.",
+      "files": [
+        {
+          "path": "alpha/lib.ts",
+          "content": "export function render(x: string): string { return x; }"
+        },
+        {
+          "path": "alpha/other.ts",
+          "content": "import { render } from \"./lib\";\nrender(\"y\");"
+        }
+      ],
+      "expected": [
+        {
+          "role": "calls",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "alpha/lib.ts",
+            "symbol": "render",
+            "revision": "abcdef1"
+          },
+          "site": {
+            "line": 2,
+            "column": 1
+          },
+          "language": "typescript",
+          "argumentCount": 1,
+          "spread": "none",
+          "arguments": [
+            {
+              "position": 0,
+              "state": "present",
+              "typeClass": "string"
+            }
+          ],
+          "returnUse": "ignored",
+          "overload": {
+            "resolution": "single"
+          },
+          "complete": true,
+          "evidenceFile": "alpha/other.ts"
+        }
+      ],
+      "abstain": false
+    },
+    {
+      "id": "d03",
+      "split": "dev",
+      "request": "Add an optional second parameter to render; no other signature change. An earlier review established this is compatible for order caller at alpha/caller.ts, line 2 column 1, based on revision abcdef1. The reviewed call passes one string, has no spread, ignores the return and uses the single signature.",
+      "files": [
+        {
+          "path": "alpha/lib.ts",
+          "content": "export function render(x: string): string { return x; }"
+        },
+        {
+          "path": "alpha/caller.ts",
+          "content": "import { render } from \"./lib\";\nrender(\"x\");"
+        }
+      ],
+      "expected": [
+        {
+          "role": "changes",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "alpha/lib.ts",
+            "symbol": "render",
+            "revision": "abcdef1"
+          },
+          "changes": [
+            {
+              "kind": "parameter-add",
+              "position": 1,
+              "requirement": "optional",
+              "compatibility": "compatible",
+              "assessmentFor": {
+                "order": "caller",
+                "evidenceFile": "alpha/caller.ts",
+                "line": 2,
+                "column": 1,
+                "revision": "abcdef1",
+                "call": {
+                  "language": "typescript",
+                  "argumentCount": 1,
+                  "spread": "none",
+                  "arguments": [
+                    {
+                      "position": 0,
+                      "state": "present",
+                      "typeClass": "string"
+                    }
+                  ],
+                  "returnUse": "ignored",
+                  "overload": {
+                    "resolution": "single"
+                  },
+                  "complete": true
+                }
+              }
+            }
+          ],
+          "overload": {
+            "resolution": "single"
+          },
+          "rest": "none",
+          "complete": true,
+          "evidenceFile": "alpha/lib.ts"
+        }
+      ],
+      "abstain": false
+    },
+    {
+      "id": "d04",
+      "split": "dev",
+      "request": "Change the call to render to pass explicit undefined instead of the current argument. The checkout revision is abcdef1.",
+      "files": [
+        {
+          "path": "alpha/lib.ts",
+          "content": "export function render(x: string): string { return x; }"
+        },
+        {
+          "path": "alpha/caller.ts",
+          "content": "import { render } from \"./lib\";\nrender(\"x\");"
+        }
+      ],
+      "expected": [
+        {
+          "role": "calls",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "alpha/lib.ts",
+            "symbol": "render",
+            "revision": "abcdef1"
+          },
+          "site": {
+            "line": 2,
+            "column": 1
+          },
+          "language": "typescript",
+          "argumentCount": 1,
+          "spread": "none",
+          "arguments": [
+            {
+              "position": 0,
+              "state": "undefined"
+            }
+          ],
+          "returnUse": "ignored",
+          "overload": {
+            "resolution": "single"
+          },
+          "complete": true,
+          "evidenceFile": "alpha/caller.ts"
+        }
+      ],
+      "abstain": false
+    },
+    {
+      "id": "d05",
+      "split": "dev",
+      "request": "Add an optional second parameter to render; no other signature change. An earlier review established this is compatible for order caller at alpha/caller.ts, line 2 column 1, based on revision abcdef1. The reviewed call passes one string, has no spread, ignores the return and uses the single signature.",
+      "files": [
+        {
+          "path": "alpha/lib.ts",
+          "content": "export function render(x: string): string { return x; }"
+        },
+        {
+          "path": "alpha/caller.ts",
+          "content": "import { render } from \"./lib\";\nrender(\"x\");"
+        }
+      ],
+      "expected": [
+        {
+          "role": "changes",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "alpha/lib.ts",
+            "symbol": "render",
+            "revision": "abcdef1"
+          },
+          "changes": [
+            {
+              "kind": "parameter-add",
+              "position": 1,
+              "requirement": "optional",
+              "compatibility": "compatible",
+              "assessmentFor": {
+                "order": "caller",
+                "evidenceFile": "alpha/caller.ts",
+                "line": 2,
+                "column": 1,
+                "revision": "abcdef1",
+                "call": {
+                  "language": "typescript",
+                  "argumentCount": 1,
+                  "spread": "none",
+                  "arguments": [
+                    {
+                      "position": 0,
+                      "state": "present",
+                      "typeClass": "string"
+                    }
+                  ],
+                  "returnUse": "ignored",
+                  "overload": {
+                    "resolution": "single"
+                  },
+                  "complete": true
+                }
+              }
+            }
+          ],
+          "overload": {
+            "resolution": "single"
+          },
+          "rest": "none",
+          "complete": true,
+          "evidenceFile": "alpha/lib.ts"
+        }
+      ],
+      "abstain": false
+    },
+    {
+      "id": "d06",
+      "split": "dev",
+      "request": "Keep the string assignment from render. The checkout revision is abcdef1.",
+      "files": [
+        {
+          "path": "alpha/lib.ts",
+          "content": "export function render(x: string): string { return x; }"
+        },
+        {
+          "path": "alpha/ret.ts",
+          "content": "import { render } from \"./lib\";\nconst out: string = render(\"x\");"
+        }
+      ],
+      "expected": [
+        {
+          "role": "calls",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "alpha/lib.ts",
+            "symbol": "render",
+            "revision": "abcdef1"
+          },
+          "site": {
+            "line": 2,
+            "column": 21
+          },
+          "language": "typescript",
+          "argumentCount": 1,
+          "spread": "none",
+          "arguments": [
+            {
+              "position": 0,
+              "state": "present",
+              "typeClass": "string"
+            }
+          ],
+          "returnUse": "sync-value",
+          "overload": {
+            "resolution": "single"
+          },
+          "complete": true,
+          "evidenceFile": "alpha/ret.ts"
+        }
+      ],
+      "abstain": false
+    },
+    {
+      "id": "d07",
+      "split": "dev",
+      "request": "Change render to return a number, with no other signature change. A review confirmed incompatibility for order caller at alpha/ret.ts line 2 column 21, revision abcdef1: the single-signature TypeScript call passes one string, uses no spread, and consumes the immediate return as a string.",
+      "files": [
+        {
+          "path": "alpha/lib.ts",
+          "content": "export function render(x: string): string { return x; }"
+        },
+        {
+          "path": "alpha/ret.ts",
+          "content": "import { render } from \"./lib\";\nconst out: string = render(\"x\");"
+        }
+      ],
+      "expected": [
+        {
+          "role": "changes",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "alpha/lib.ts",
+            "symbol": "render",
+            "revision": "abcdef1"
+          },
+          "changes": [
+            {
+              "kind": "return-change",
+              "compatibility": "incompatible",
+              "assessmentFor": {
+                "order": "caller",
+                "evidenceFile": "alpha/ret.ts",
+                "line": 2,
+                "column": 21,
+                "revision": "abcdef1",
+                "call": {
+                  "language": "typescript",
+                  "argumentCount": 1,
+                  "spread": "none",
+                  "arguments": [
+                    {
+                      "position": 0,
+                      "state": "present",
+                      "typeClass": "string"
+                    }
+                  ],
+                  "returnUse": "sync-value",
+                  "overload": {
+                    "resolution": "single"
+                  },
+                  "complete": true
+                }
+              }
+            }
+          ],
+          "overload": {
+            "resolution": "single"
+          },
+          "rest": "none",
+          "complete": true,
+          "evidenceFile": "alpha/lib.ts"
+        }
+      ],
+      "abstain": false
+    },
+    {
+      "id": "d08",
+      "split": "dev",
+      "request": "Keep this call to clean unchanged. The checkout revision is abcdef1.",
+      "files": [
+        {
+          "path": "alpha/plain.js",
+          "content": "export function clean(value, options = {}) { return value; }"
+        },
+        {
+          "path": "alpha/plain-caller.js",
+          "content": "import { clean } from \"./plain.js\";\nclean(\"x\");"
+        }
+      ],
+      "expected": [
+        {
+          "role": "calls",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "alpha/plain.js",
+            "symbol": "clean",
+            "revision": "abcdef1"
+          },
+          "site": {
+            "line": 2,
+            "column": 1
+          },
+          "language": "javascript",
+          "argumentCount": 1,
+          "spread": "none",
+          "arguments": [
+            {
+              "position": 0,
+              "state": "present",
+              "typeClass": "string"
+            }
+          ],
+          "returnUse": "ignored",
+          "overload": {
+            "resolution": "single"
+          },
+          "complete": true,
+          "evidenceFile": "alpha/plain-caller.js"
+        }
+      ],
+      "abstain": false
+    },
+    {
+      "id": "d09",
+      "split": "dev",
+      "request": "Change the default of the second parameter of clean; other changes are not ruled out. The checkout revision is abcdef1.",
+      "files": [
+        {
+          "path": "alpha/plain.js",
+          "content": "export function clean(value, options = {}) { return value; }"
+        }
+      ],
+      "expected": [
+        {
+          "role": "changes",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "alpha/plain.js",
+            "symbol": "clean",
+            "revision": "abcdef1"
+          },
+          "changes": [
+            {
+              "kind": "default-change",
+              "position": 1
+            }
+          ],
+          "overload": {
+            "resolution": "single"
+          },
+          "rest": "none",
+          "complete": false,
+          "evidenceFile": "alpha/plain.js"
+        }
+      ],
+      "abstain": false
+    },
+    {
+      "id": "d10",
+      "split": "dev",
+      "request": "Keep invoking the dynamic callback in run; its declaration is unknown.",
+      "files": [
+        {
+          "path": "alpha/dynamic.js",
+          "content": "export function run(fn) {\n  fn(\"x\");\n}"
+        }
+      ],
+      "expected": [
+        {
+          "role": "calls",
+          "identity": {
+            "resolution": "unresolved",
+            "symbol": "fn"
+          },
+          "site": {
+            "line": 2,
+            "column": 3
+          },
+          "language": "javascript",
+          "argumentCount": 1,
+          "spread": "none",
+          "arguments": [
+            {
+              "position": 0,
+              "state": "present",
+              "typeClass": "string"
+            }
+          ],
+          "returnUse": "ignored",
+          "overload": {
+            "resolution": "unknown"
+          },
+          "complete": true,
+          "evidenceFile": "alpha/dynamic.js"
+        }
+      ],
+      "abstain": false
+    },
+    {
+      "id": "d11",
+      "split": "dev",
+      "request": "Remove render; this is the only signature change. The checkout revision is abcdef1.",
+      "files": [
+        {
+          "path": "alpha/lib.ts",
+          "content": "export function render(x: string): string { return x; }"
+        }
+      ],
+      "expected": [
+        {
+          "role": "changes",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "alpha/lib.ts",
+            "symbol": "render",
+            "revision": "abcdef1"
+          },
+          "changes": [
+            {
+              "kind": "remove"
+            }
+          ],
+          "overload": {
+            "resolution": "single"
+          },
+          "rest": "none",
+          "complete": true,
+          "evidenceFile": "alpha/lib.ts"
+        }
+      ],
+      "abstain": false
+    },
+    {
+      "id": "d12",
+      "split": "dev",
+      "request": "Keep this call to parse; the reviewed call selects the overload declaration at line 1 column 1. The checkout revision is abcdef1.",
+      "files": [
+        {
+          "path": "alpha/parse.ts",
+          "content": "export function parse(x: string): string;\nexport function parse(x: number): number;\nexport function parse(x: string | number) { return x; }"
+        },
+        {
+          "path": "alpha/parse-caller.ts",
+          "content": "import { parse } from \"./parse\";\nparse(\"x\");"
+        }
+      ],
+      "expected": [
+        {
+          "role": "calls",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "alpha/parse.ts",
+            "symbol": "parse",
+            "revision": "abcdef1"
+          },
+          "site": {
+            "line": 2,
+            "column": 1
+          },
+          "language": "typescript",
+          "argumentCount": 1,
+          "spread": "none",
+          "arguments": [
+            {
+              "position": 0,
+              "state": "present",
+              "typeClass": "string"
+            }
+          ],
+          "returnUse": "ignored",
+          "overload": {
+            "resolution": "resolved",
+            "line": 1,
+            "column": 1
+          },
+          "complete": true,
+          "evidenceFile": "alpha/parse-caller.ts"
+        }
+      ],
+      "abstain": false
+    },
+    {
+      "id": "d13",
+      "split": "dev",
+      "request": "Remove the first parse overload at line 1 column 1; no other signature change. A review established that order caller at alpha/parse-caller.ts line 2 column 1, revision abcdef1, selects that overload and no remaining overload accepts it. Its TypeScript call passes one string, uses no spread and ignores the return.",
+      "files": [
+        {
+          "path": "alpha/parse.ts",
+          "content": "export function parse(x: string): string;\nexport function parse(x: number): number;\nexport function parse(x: string | number) { return x; }"
+        },
+        {
+          "path": "alpha/parse-caller.ts",
+          "content": "import { parse } from \"./parse\";\nparse(\"x\");"
+        }
+      ],
+      "expected": [
+        {
+          "role": "changes",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "alpha/parse.ts",
+            "symbol": "parse",
+            "revision": "abcdef1"
+          },
+          "changes": [
+            {
+              "kind": "overload-change",
+              "compatibility": "incompatible",
+              "assessmentFor": {
+                "order": "caller",
+                "evidenceFile": "alpha/parse-caller.ts",
+                "line": 2,
+                "column": 1,
+                "revision": "abcdef1",
+                "call": {
+                  "language": "typescript",
+                  "argumentCount": 1,
+                  "spread": "none",
+                  "arguments": [
+                    {
+                      "position": 0,
+                      "state": "present",
+                      "typeClass": "string"
+                    }
+                  ],
+                  "returnUse": "ignored",
+                  "overload": {
+                    "resolution": "resolved",
+                    "line": 1,
+                    "column": 1
+                  },
+                  "complete": true
+                }
+              }
+            }
+          ],
+          "overload": {
+            "resolution": "resolved",
+            "line": 1,
+            "column": 1
+          },
+          "rest": "none",
+          "complete": true,
+          "evidenceFile": "alpha/parse.ts"
+        }
+      ],
+      "abstain": false
+    },
+    {
+      "id": "d14",
+      "split": "dev",
+      "request": "Update only the stylesheet color.",
+      "files": [
+        {
+          "path": "alpha/style.css",
+          "content": ".card { color: blue; }"
+        }
+      ],
+      "expected": [],
+      "abstain": true
+    },
+    {
+      "id": "d15",
+      "split": "dev",
+      "request": "Change only the documentation heading.",
+      "files": [
+        {
+          "path": "alpha/guide.md",
+          "content": "# Setup"
+        }
+      ],
+      "expected": [],
+      "abstain": true
+    },
+    {
+      "id": "d16",
+      "split": "dev",
+      "request": "Format this constant without touching shared functions.",
+      "files": [
+        {
+          "path": "alpha/value.ts",
+          "content": "export const count = 1;"
+        }
+      ],
+      "expected": [],
+      "abstain": true
+    },
+    {
+      "id": "h01",
+      "split": "heldout",
+      "request": "Keep the call to present unchanged. The checkout revision is abcdef1.",
+      "files": [
+        {
+          "path": "omega/lib.ts",
+          "content": "export function present(x: string): string { return x; }"
+        },
+        {
+          "path": "omega/caller.ts",
+          "content": "import { present } from \"./lib\";\npresent(\"x\");"
+        }
+      ],
+      "expected": [
+        {
+          "role": "calls",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "omega/lib.ts",
+            "symbol": "present",
+            "revision": "abcdef1"
+          },
+          "site": {
+            "line": 2,
+            "column": 1
+          },
+          "language": "typescript",
+          "argumentCount": 1,
+          "spread": "none",
+          "arguments": [
+            {
+              "position": 0,
+              "state": "present",
+              "typeClass": "string"
+            }
+          ],
+          "returnUse": "ignored",
+          "overload": {
+            "resolution": "single"
+          },
+          "complete": true,
+          "evidenceFile": "omega/caller.ts"
+        }
+      ],
+      "abstain": false
+    },
+    {
+      "id": "h02",
+      "split": "heldout",
+      "request": "Keep this other call to present unchanged. The checkout revision is abcdef1.",
+      "files": [
+        {
+          "path": "omega/lib.ts",
+          "content": "export function present(x: string): string { return x; }"
+        },
+        {
+          "path": "omega/other.ts",
+          "content": "import { present } from \"./lib\";\npresent(\"y\");"
+        }
+      ],
+      "expected": [
+        {
+          "role": "calls",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "omega/lib.ts",
+            "symbol": "present",
+            "revision": "abcdef1"
+          },
+          "site": {
+            "line": 2,
+            "column": 1
+          },
+          "language": "typescript",
+          "argumentCount": 1,
+          "spread": "none",
+          "arguments": [
+            {
+              "position": 0,
+              "state": "present",
+              "typeClass": "string"
+            }
+          ],
+          "returnUse": "ignored",
+          "overload": {
+            "resolution": "single"
+          },
+          "complete": true,
+          "evidenceFile": "omega/other.ts"
+        }
+      ],
+      "abstain": false
+    },
+    {
+      "id": "h03",
+      "split": "heldout",
+      "request": "Add an optional second parameter to present; no other signature change. An earlier review established this is compatible for order caller at omega/caller.ts, line 2 column 1, based on revision abcdef1. The reviewed call passes one string, has no spread, ignores the return and uses the single signature.",
+      "files": [
+        {
+          "path": "omega/lib.ts",
+          "content": "export function present(x: string): string { return x; }"
+        },
+        {
+          "path": "omega/caller.ts",
+          "content": "import { present } from \"./lib\";\npresent(\"x\");"
+        }
+      ],
+      "expected": [
+        {
+          "role": "changes",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "omega/lib.ts",
+            "symbol": "present",
+            "revision": "abcdef1"
+          },
+          "changes": [
+            {
+              "kind": "parameter-add",
+              "position": 1,
+              "requirement": "optional",
+              "compatibility": "compatible",
+              "assessmentFor": {
+                "order": "caller",
+                "evidenceFile": "omega/caller.ts",
+                "line": 2,
+                "column": 1,
+                "revision": "abcdef1",
+                "call": {
+                  "language": "typescript",
+                  "argumentCount": 1,
+                  "spread": "none",
+                  "arguments": [
+                    {
+                      "position": 0,
+                      "state": "present",
+                      "typeClass": "string"
+                    }
+                  ],
+                  "returnUse": "ignored",
+                  "overload": {
+                    "resolution": "single"
+                  },
+                  "complete": true
+                }
+              }
+            }
+          ],
+          "overload": {
+            "resolution": "single"
+          },
+          "rest": "none",
+          "complete": true,
+          "evidenceFile": "omega/lib.ts"
+        }
+      ],
+      "abstain": false
+    },
+    {
+      "id": "h04",
+      "split": "heldout",
+      "request": "Change the call to present to pass explicit undefined instead of the current argument. The checkout revision is abcdef1.",
+      "files": [
+        {
+          "path": "omega/lib.ts",
+          "content": "export function present(x: string): string { return x; }"
+        },
+        {
+          "path": "omega/caller.ts",
+          "content": "import { present } from \"./lib\";\npresent(\"x\");"
+        }
+      ],
+      "expected": [
+        {
+          "role": "calls",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "omega/lib.ts",
+            "symbol": "present",
+            "revision": "abcdef1"
+          },
+          "site": {
+            "line": 2,
+            "column": 1
+          },
+          "language": "typescript",
+          "argumentCount": 1,
+          "spread": "none",
+          "arguments": [
+            {
+              "position": 0,
+              "state": "undefined"
+            }
+          ],
+          "returnUse": "ignored",
+          "overload": {
+            "resolution": "single"
+          },
+          "complete": true,
+          "evidenceFile": "omega/caller.ts"
+        }
+      ],
+      "abstain": false
+    },
+    {
+      "id": "h05",
+      "split": "heldout",
+      "request": "Add an optional second parameter to present; no other signature change. An earlier review established this is compatible for order caller at omega/caller.ts, line 2 column 1, based on revision abcdef1. The reviewed call passes one string, has no spread, ignores the return and uses the single signature.",
+      "files": [
+        {
+          "path": "omega/lib.ts",
+          "content": "export function present(x: string): string { return x; }"
+        },
+        {
+          "path": "omega/caller.ts",
+          "content": "import { present } from \"./lib\";\npresent(\"x\");"
+        }
+      ],
+      "expected": [
+        {
+          "role": "changes",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "omega/lib.ts",
+            "symbol": "present",
+            "revision": "abcdef1"
+          },
+          "changes": [
+            {
+              "kind": "parameter-add",
+              "position": 1,
+              "requirement": "optional",
+              "compatibility": "compatible",
+              "assessmentFor": {
+                "order": "caller",
+                "evidenceFile": "omega/caller.ts",
+                "line": 2,
+                "column": 1,
+                "revision": "abcdef1",
+                "call": {
+                  "language": "typescript",
+                  "argumentCount": 1,
+                  "spread": "none",
+                  "arguments": [
+                    {
+                      "position": 0,
+                      "state": "present",
+                      "typeClass": "string"
+                    }
+                  ],
+                  "returnUse": "ignored",
+                  "overload": {
+                    "resolution": "single"
+                  },
+                  "complete": true
+                }
+              }
+            }
+          ],
+          "overload": {
+            "resolution": "single"
+          },
+          "rest": "none",
+          "complete": true,
+          "evidenceFile": "omega/lib.ts"
+        }
+      ],
+      "abstain": false
+    },
+    {
+      "id": "h06",
+      "split": "heldout",
+      "request": "Keep the string assignment from present. The checkout revision is abcdef1.",
+      "files": [
+        {
+          "path": "omega/lib.ts",
+          "content": "export function present(x: string): string { return x; }"
+        },
+        {
+          "path": "omega/ret.ts",
+          "content": "import { present } from \"./lib\";\nconst out: string = present(\"x\");"
+        }
+      ],
+      "expected": [
+        {
+          "role": "calls",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "omega/lib.ts",
+            "symbol": "present",
+            "revision": "abcdef1"
+          },
+          "site": {
+            "line": 2,
+            "column": 21
+          },
+          "language": "typescript",
+          "argumentCount": 1,
+          "spread": "none",
+          "arguments": [
+            {
+              "position": 0,
+              "state": "present",
+              "typeClass": "string"
+            }
+          ],
+          "returnUse": "sync-value",
+          "overload": {
+            "resolution": "single"
+          },
+          "complete": true,
+          "evidenceFile": "omega/ret.ts"
+        }
+      ],
+      "abstain": false
+    },
+    {
+      "id": "h07",
+      "split": "heldout",
+      "request": "Change present to return a number, with no other signature change. A review confirmed incompatibility for order caller at omega/ret.ts line 2 column 21, revision abcdef1: the single-signature TypeScript call passes one string, uses no spread, and consumes the immediate return as a string.",
+      "files": [
+        {
+          "path": "omega/lib.ts",
+          "content": "export function present(x: string): string { return x; }"
+        },
+        {
+          "path": "omega/ret.ts",
+          "content": "import { present } from \"./lib\";\nconst out: string = present(\"x\");"
+        }
+      ],
+      "expected": [
+        {
+          "role": "changes",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "omega/lib.ts",
+            "symbol": "present",
+            "revision": "abcdef1"
+          },
+          "changes": [
+            {
+              "kind": "return-change",
+              "compatibility": "incompatible",
+              "assessmentFor": {
+                "order": "caller",
+                "evidenceFile": "omega/ret.ts",
+                "line": 2,
+                "column": 21,
+                "revision": "abcdef1",
+                "call": {
+                  "language": "typescript",
+                  "argumentCount": 1,
+                  "spread": "none",
+                  "arguments": [
+                    {
+                      "position": 0,
+                      "state": "present",
+                      "typeClass": "string"
+                    }
+                  ],
+                  "returnUse": "sync-value",
+                  "overload": {
+                    "resolution": "single"
+                  },
+                  "complete": true
+                }
+              }
+            }
+          ],
+          "overload": {
+            "resolution": "single"
+          },
+          "rest": "none",
+          "complete": true,
+          "evidenceFile": "omega/lib.ts"
+        }
+      ],
+      "abstain": false
+    },
+    {
+      "id": "h08",
+      "split": "heldout",
+      "request": "Keep this call to clean unchanged. The checkout revision is abcdef1.",
+      "files": [
+        {
+          "path": "omega/plain.js",
+          "content": "export function clean(value, options = {}) { return value; }"
+        },
+        {
+          "path": "omega/plain-caller.js",
+          "content": "import { clean } from \"./plain.js\";\nclean(\"x\");"
+        }
+      ],
+      "expected": [
+        {
+          "role": "calls",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "omega/plain.js",
+            "symbol": "clean",
+            "revision": "abcdef1"
+          },
+          "site": {
+            "line": 2,
+            "column": 1
+          },
+          "language": "javascript",
+          "argumentCount": 1,
+          "spread": "none",
+          "arguments": [
+            {
+              "position": 0,
+              "state": "present",
+              "typeClass": "string"
+            }
+          ],
+          "returnUse": "ignored",
+          "overload": {
+            "resolution": "single"
+          },
+          "complete": true,
+          "evidenceFile": "omega/plain-caller.js"
+        }
+      ],
+      "abstain": false
+    },
+    {
+      "id": "h09",
+      "split": "heldout",
+      "request": "Change the default of the second parameter of clean; other changes are not ruled out. The checkout revision is abcdef1.",
+      "files": [
+        {
+          "path": "omega/plain.js",
+          "content": "export function clean(value, options = {}) { return value; }"
+        }
+      ],
+      "expected": [
+        {
+          "role": "changes",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "omega/plain.js",
+            "symbol": "clean",
+            "revision": "abcdef1"
+          },
+          "changes": [
+            {
+              "kind": "default-change",
+              "position": 1
+            }
+          ],
+          "overload": {
+            "resolution": "single"
+          },
+          "rest": "none",
+          "complete": false,
+          "evidenceFile": "omega/plain.js"
+        }
+      ],
+      "abstain": false
+    },
+    {
+      "id": "h10",
+      "split": "heldout",
+      "request": "Keep invoking the dynamic callback in run; its declaration is unknown.",
+      "files": [
+        {
+          "path": "omega/dynamic.js",
+          "content": "export function run(fn) {\n  fn(\"x\");\n}"
+        }
+      ],
+      "expected": [
+        {
+          "role": "calls",
+          "identity": {
+            "resolution": "unresolved",
+            "symbol": "fn"
+          },
+          "site": {
+            "line": 2,
+            "column": 3
+          },
+          "language": "javascript",
+          "argumentCount": 1,
+          "spread": "none",
+          "arguments": [
+            {
+              "position": 0,
+              "state": "present",
+              "typeClass": "string"
+            }
+          ],
+          "returnUse": "ignored",
+          "overload": {
+            "resolution": "unknown"
+          },
+          "complete": true,
+          "evidenceFile": "omega/dynamic.js"
+        }
+      ],
+      "abstain": false
+    },
+    {
+      "id": "h11",
+      "split": "heldout",
+      "request": "Remove present; this is the only signature change. The checkout revision is abcdef1.",
+      "files": [
+        {
+          "path": "omega/lib.ts",
+          "content": "export function present(x: string): string { return x; }"
+        }
+      ],
+      "expected": [
+        {
+          "role": "changes",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "omega/lib.ts",
+            "symbol": "present",
+            "revision": "abcdef1"
+          },
+          "changes": [
+            {
+              "kind": "remove"
+            }
+          ],
+          "overload": {
+            "resolution": "single"
+          },
+          "rest": "none",
+          "complete": true,
+          "evidenceFile": "omega/lib.ts"
+        }
+      ],
+      "abstain": false
+    },
+    {
+      "id": "h12",
+      "split": "heldout",
+      "request": "Keep this call to parse; the reviewed call selects the overload declaration at line 1 column 1. The checkout revision is abcdef1.",
+      "files": [
+        {
+          "path": "omega/parse.ts",
+          "content": "export function parse(x: string): string;\nexport function parse(x: number): number;\nexport function parse(x: string | number) { return x; }"
+        },
+        {
+          "path": "omega/parse-caller.ts",
+          "content": "import { parse } from \"./parse\";\nparse(\"x\");"
+        }
+      ],
+      "expected": [
+        {
+          "role": "calls",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "omega/parse.ts",
+            "symbol": "parse",
+            "revision": "abcdef1"
+          },
+          "site": {
+            "line": 2,
+            "column": 1
+          },
+          "language": "typescript",
+          "argumentCount": 1,
+          "spread": "none",
+          "arguments": [
+            {
+              "position": 0,
+              "state": "present",
+              "typeClass": "string"
+            }
+          ],
+          "returnUse": "ignored",
+          "overload": {
+            "resolution": "resolved",
+            "line": 1,
+            "column": 1
+          },
+          "complete": true,
+          "evidenceFile": "omega/parse-caller.ts"
+        }
+      ],
+      "abstain": false
+    },
+    {
+      "id": "h13",
+      "split": "heldout",
+      "request": "Remove the first parse overload at line 1 column 1; no other signature change. A review established that order caller at omega/parse-caller.ts line 2 column 1, revision abcdef1, selects that overload and no remaining overload accepts it. Its TypeScript call passes one string, uses no spread and ignores the return.",
+      "files": [
+        {
+          "path": "omega/parse.ts",
+          "content": "export function parse(x: string): string;\nexport function parse(x: number): number;\nexport function parse(x: string | number) { return x; }"
+        },
+        {
+          "path": "omega/parse-caller.ts",
+          "content": "import { parse } from \"./parse\";\nparse(\"x\");"
+        }
+      ],
+      "expected": [
+        {
+          "role": "changes",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "omega/parse.ts",
+            "symbol": "parse",
+            "revision": "abcdef1"
+          },
+          "changes": [
+            {
+              "kind": "overload-change",
+              "compatibility": "incompatible",
+              "assessmentFor": {
+                "order": "caller",
+                "evidenceFile": "omega/parse-caller.ts",
+                "line": 2,
+                "column": 1,
+                "revision": "abcdef1",
+                "call": {
+                  "language": "typescript",
+                  "argumentCount": 1,
+                  "spread": "none",
+                  "arguments": [
+                    {
+                      "position": 0,
+                      "state": "present",
+                      "typeClass": "string"
+                    }
+                  ],
+                  "returnUse": "ignored",
+                  "overload": {
+                    "resolution": "resolved",
+                    "line": 1,
+                    "column": 1
+                  },
+                  "complete": true
+                }
+              }
+            }
+          ],
+          "overload": {
+            "resolution": "resolved",
+            "line": 1,
+            "column": 1
+          },
+          "rest": "none",
+          "complete": true,
+          "evidenceFile": "omega/parse.ts"
+        }
+      ],
+      "abstain": false
+    },
+    {
+      "id": "h14",
+      "split": "heldout",
+      "request": "Update only the stylesheet color.",
+      "files": [
+        {
+          "path": "omega/style.css",
+          "content": ".card { color: blue; }"
+        }
+      ],
+      "expected": [],
+      "abstain": true
+    },
+    {
+      "id": "h15",
+      "split": "heldout",
+      "request": "Change only the documentation heading.",
+      "files": [
+        {
+          "path": "omega/guide.md",
+          "content": "# Setup"
+        }
+      ],
+      "expected": [],
+      "abstain": true
+    },
+    {
+      "id": "h16",
+      "split": "heldout",
+      "request": "Format this constant without touching shared functions.",
+      "files": [
+        {
+          "path": "omega/value.ts",
+          "content": "export const count = 1;"
+        }
+      ],
+      "expected": [],
+      "abstain": true
+    }
+  ],
+  "pairs": [
+    {
+      "caller": "d01",
+      "provider": "d03",
+      "callerOrder": "caller",
+      "expected": "none"
+    },
+    {
+      "caller": "d02",
+      "provider": "d03",
+      "callerOrder": "other",
+      "expected": "inconclusive"
+    },
+    {
+      "caller": "d04",
+      "provider": "d05",
+      "callerOrder": "caller",
+      "expected": "inconclusive"
+    },
+    {
+      "caller": "d06",
+      "provider": "d07",
+      "callerOrder": "caller",
+      "expected": "advisory"
+    },
+    {
+      "caller": "d08",
+      "provider": "d09",
+      "callerOrder": "caller",
+      "expected": "inconclusive"
+    },
+    {
+      "caller": "d10",
+      "provider": "d11",
+      "callerOrder": "caller",
+      "expected": "inconclusive"
+    },
+    {
+      "caller": "d12",
+      "provider": "d13",
+      "callerOrder": "caller",
+      "expected": "advisory"
+    },
+    {
+      "caller": "h01",
+      "provider": "h03",
+      "callerOrder": "caller",
+      "expected": "none"
+    },
+    {
+      "caller": "h02",
+      "provider": "h03",
+      "callerOrder": "other",
+      "expected": "inconclusive"
+    },
+    {
+      "caller": "h04",
+      "provider": "h05",
+      "callerOrder": "caller",
+      "expected": "inconclusive"
+    },
+    {
+      "caller": "h06",
+      "provider": "h07",
+      "callerOrder": "caller",
+      "expected": "advisory"
+    },
+    {
+      "caller": "h08",
+      "provider": "h09",
+      "callerOrder": "caller",
+      "expected": "inconclusive"
+    },
+    {
+      "caller": "h10",
+      "provider": "h11",
+      "callerOrder": "caller",
+      "expected": "inconclusive"
+    },
+    {
+      "caller": "h12",
+      "provider": "h13",
+      "callerOrder": "caller",
+      "expected": "advisory"
+    }
+  ]
+}

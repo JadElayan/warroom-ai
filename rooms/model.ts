@@ -6,6 +6,7 @@ import { randomBytes, createHash, createHmac } from "node:crypto";
 import type { Room, Store, PrivateMember as Person, Fields, Session } from "./types.ts";
 import { sendMessage } from "./updates.ts";
 import { guestName } from "./guest.ts";
+import { recordFunctionAssessment } from "./function-review.ts";
 
 const key = () => randomBytes(24).toString("hex");
 export const hash = (value: unknown) => createHash("sha256").update(String(value)).digest("hex");
@@ -194,6 +195,14 @@ export function redeemPairing(room: Room, code: unknown) {
   return { member: member.id, room: room.id, token: pair(member) };
 }
 export function act(room: Room, member: Person, body: Fields, now = Date.now()) {
+  if (body.action === "function-assess") {
+    requireValue(
+      Object.keys(body).every((key) => ["action", "candidate", "verdict"].includes(key)),
+      "Submit only the candidate and verdict.",
+    );
+    recordFunctionAssessment(room, member, body.candidate, body.verdict);
+    return;
+  }
   if (body.action === "message") {
     sendMessage(room, member, body);
     return;

@@ -2,6 +2,7 @@ import { consolidate } from "./membership.ts";
 import { fileRequest, type storage } from "./files.ts";
 import { chat } from "./chat.ts";
 import { preflight } from "./preflight.ts";
+import { visibleFunctionReviewCandidates } from "./function-review.ts";
 import { handleAgent } from "./agent.ts";
 import type { Store } from "./types.ts";
 import { ingest, remember } from "./updates.ts";
@@ -142,7 +143,9 @@ export async function roomApi(
     else if (action === "sync") {
       requireValue(!body.importHistory || !agent, "Member access required.", 403);
       ingest(room, member, body);
-    } else if (action === "act" && body.action === "remember") remember(room, member, body);
+    } else if (action === "act" && body.action === "function-review")
+      return json(visibleFunctionReviewCandidates(room, member));
+    else if (action === "act" && body.action === "remember") remember(room, member, body);
     else if (action === "act") {
       requireValue(!agent || body.action !== "override", "Use the dashboard to override.", 403);
       act(room, member, body);

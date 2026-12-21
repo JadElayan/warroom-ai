@@ -92,6 +92,8 @@ test(
       "room_brief",
       "room_connect",
       "room_context",
+      "room_function_assess",
+      "room_function_review",
       "room_message",
       "room_subagent",
       "room_update",
@@ -405,6 +407,67 @@ test("local room tool blocks database evidence when file sharing is disabled", a
         ],
       },
     ],
+  ]);
+  assert.match(result.results[0]?.result.content[0]?.text ?? "", /Enable file sharing/);
+});
+
+test("local room tool blocks function evidence when file sharing is disabled", async () => {
+  const { writeRoom } = await import("../src/connection.ts");
+  const dir = tmp("function-privacy");
+  writeRoom(dir, {
+    origin: "http://127.0.0.1:1",
+    room: "room",
+    member: "member",
+    token: "token",
+    code: "",
+    joined: "",
+    cursor: 0,
+    seen: 0,
+    share: { files: false, prompts: false, replies: false },
+  });
+  const result = await session(dir, "2025-06-18", [
+    [
+      "room_update",
+      {
+        action: "intent",
+        id: "one",
+        functionContracts: [
+          {
+            role: "calls",
+            identity: { resolution: "resolved", declaration: "src/format.ts", symbol: "format" },
+            language: "typescript",
+            site: { line: 1, column: 1 },
+            argumentCount: 0,
+            spread: "none",
+            arguments: [],
+            returnUse: "unknown",
+            overload: { resolution: "single" },
+            complete: true,
+            evidenceFile: "src/client.ts",
+          },
+        ],
+      },
+    ],
+  ]);
+  assert.match(result.results[0]?.result.content[0]?.text ?? "", /Enable file sharing/);
+});
+
+test("local function assessment respects disabled file sharing", async () => {
+  const { writeRoom } = await import("../src/connection.ts");
+  const dir = tmp("assessment-privacy");
+  writeRoom(dir, {
+    origin: "http://127.0.0.1:1",
+    room: "room",
+    member: "member",
+    token: "token",
+    code: "",
+    joined: "",
+    cursor: 0,
+    seen: 0,
+    share: { files: false, prompts: false, replies: false },
+  });
+  const result = await session(dir, "2025-06-18", [
+    ["room_function_assess", { candidate: "a".repeat(64), verdict: "compatible" }],
   ]);
   assert.match(result.results[0]?.result.content[0]?.text ?? "", /Enable file sharing/);
 });
