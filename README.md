@@ -58,7 +58,7 @@ In **Connect agent**, choose what this checkout shares before copying the pairin
 
 ## Pair once and ask your own agent
 
-**[Download War Room Desktop for Windows x64](https://github.com/JadElayan/warroom-ai/releases/download/v2.11.0/War-Room-Windows-x64.zip)** · Portable, unsigned build. The ZIP includes Node. You need a signed-in Claude Code or Codex executable on your PC. No separate API key is required.
+**[Download War Room Desktop for Windows x64](https://github.com/JadElayan/warroom-ai/releases/download/v2.12.0/War-Room-Windows-x64.zip)** · Portable, unsigned build. The ZIP includes Node. You need a signed-in Claude Code or Codex executable on your PC. No separate API key is required.
 
 1. Extract the ZIP and open **War Room.exe**. Pick the project folder and your agent.
 2. In Projects, open your room and select **Connect agent → Generate pairing link**. Paste the private desktop link once. Leave it blank if this folder is already paired with your seat.
