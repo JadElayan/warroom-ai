@@ -1,7 +1,8 @@
 import { scrub, safeSummary } from "../src/privacy.ts";
 import { updatePlan } from "./intent.ts";
 import { schedule } from "./schedule.ts";
-import { workflow } from "./workflow.ts";
+import { promptSteps, postSteps } from "./steps.ts";
+import { needsResult, workflow } from "./workflow.ts";
 import { randomBytes, createHash, createHmac } from "node:crypto";
 import type { Room, Store, PrivateMember as Person, Fields, Session } from "./types.ts";
 import { sendMessage } from "./updates.ts";
@@ -116,7 +117,10 @@ export function create(body: Fields) {
   const host = room.members[0];
   requireValue(host, "Missing owner");
   if (body.recovery) protect(room, host, body.recovery);
-  if (body.template === "demo") {
+  if (body.template === "auto" && room.goal) {
+    const goal = safeSummary(room.goal);
+    postSteps(room, host, promptSteps(goal), "goal", [], goal);
+  } else if (body.template === "demo") {
     act(room, host, {
       action: "add",
       title: "Build the demo flow",
@@ -154,6 +158,14 @@ export function joinRoom(room: Room, body: Fields) {
   if (body.recovery) {
     const existing = room.members.find((m) => m.recovery === hash(body.recovery));
     if (existing) return { room: room.id, member: existing.id, token: recoveryToken(body.recovery, room.id) };
+  }
+  if (!body.recovery && typeof body.person === "string") {
+    const requested = body.person.trim().toLowerCase();
+    requireValue(
+      !requested || !room.members.some((m) => m.name.trim().toLowerCase() === requested),
+      "Someone with that name already joined. Use Connect agent from your existing room or choose a distinct name.",
+      409,
+    );
   }
   const session = enroll(room, body.person);
   const last = room.members.at(-1);
@@ -287,7 +299,9 @@ export function act(room: Room, member: Person, body: Fields, now = Date.now()) 
       ];
       body = {
         action: "intent",
-        ...existing,
+        topics: existing?.topics,
+        needs: existing?.needs,
+        provides: existing?.provides,
         files,
       };
     }
@@ -333,10 +347,12 @@ export function act(room: Room, member: Person, body: Fields, now = Date.now()) 
       event(room, member, "Claimed · " + order.title);
     } else if (body.action === "finish") {
       requireValue(order.owner === member.id, "Claim this order before completing it.", 403);
-      if (order.done) return;
+      const needsLink = needsResult(room.orders, order);
+      if (order.done && (order.artifact || !needsLink)) return;
       requireValue(!schedule(room.orders, now).pending(order).length, "The prerequisite is still open.", 409);
       const summary = scrub(label(body.message, 600));
       if (body.pr) {
+        requireValue(!order.done, "Attach a working preview URL to this completed step.");
         requireValue(!body.artifact, "Choose either a PR or a manual result link.");
         requireValue(
           typeof body.pr === "string" &&
@@ -352,6 +368,19 @@ export function act(room: Room, member: Person, body: Fields, now = Date.now()) 
         "Wait for the submitted PR preview.",
         409,
       );
+      const result = link(body.artifact);
+      if (needsLink && !(order.automatic && !order.done && !result)) {
+        requireValue(
+          result && new URL(result).protocol === "https:" && !new URL(result).username && !new URL(result).password,
+          "Recording needs a shared HTTPS preview or a public GitHub PR.",
+          409,
+        );
+      }
+      requireValue(
+        workflow(room, now).find((i) => i.order.id === order.id)?.status !== "On hold",
+        "This step is still on hold.",
+        409,
+      );
       const before = schedule(room.orders, now);
       const downstream = new Set(before.children.get(order.id));
       const waiting = new Set(
@@ -359,20 +388,22 @@ export function act(room: Room, member: Person, body: Fields, now = Date.now()) 
           .filter((i) => i.waitingOn === order)
           .map((i) => i.order),
       );
-      order.artifact = link(body.artifact);
+      order.artifact = result;
       order.done = true;
       order.finishedAt = new Date().toISOString();
       order.summary = summary;
       event(room, member, order.title + " · " + summary, order.artifact);
       for (const item of workflow(room, now)) {
         const next = item.order;
-        if (next.done || item.status === "On hold" || item.status === "Up next") continue;
+        if (next.done || item.status === "Up next") continue;
         if (!downstream.has(next) && !waiting.has(next)) continue;
-        next.releasedBy = member.id;
+
         if (order.focus && next.owner === member.id && downstream.has(next)) {
           order.focus = false;
           next.focus = true;
         }
+        if (item.status === "On hold") continue;
+        next.releasedBy = member.id;
         const sources = room.orders.filter((p) => p.done && p.artifact && before.parents.get(next.id)?.has(p.id));
         const handoff =
           sources.find((p) => p.preview?.state === "Ready") ?? sources.find((p) => p === order) ?? sources[0] ?? order;

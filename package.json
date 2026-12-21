@@ -1,6 +1,6 @@
 {
   "name": "warroom-ai",
-  "version": "2.9.1",
+  "version": "2.10.0",
   "description": "One shared room for coding agents, decisions and verified handoffs.",
   "type": "module",
   "license": "MIT",

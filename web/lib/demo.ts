@@ -55,7 +55,7 @@ export function demoRoom(now: number, phase: 0 | 1 | 2 = 0) {
       acceptance: "Keep the validation message visible on mobile.",
       done: phase === 2,
       owner: "you",
-      artifact: "",
+      artifact: phase === 2 ? "#signup-preview" : "",
       after: "schema",
       minutes: 5,
       releasedBy: phase >= 1 ? "sam" : undefined,

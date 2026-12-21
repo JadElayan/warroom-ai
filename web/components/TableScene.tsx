@@ -43,12 +43,12 @@ export function TableScene({ compact = false }: { compact?: boolean }) {
           const scale = compact
             ? Math.min(w / (small ? 530 : 1090), h / 391)
             : small
-              ? Math.min(w / 520, h / 1250)
+              ? Math.min(w / 507, h / 1050)
               : Math.min(w / 970, h / 500);
           ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
           ctx.clearRect(0, 0, w, h);
           if (compact) ctx.translate(w * (small ? 0.5 : 0.715), h * 0.55);
-          else ctx.translate(w * (small ? 0.5 : 0.742), h * (small ? 0.815 : 0.56));
+          else ctx.translate(w * (small ? 0.5 : 0.742), h * (small ? 0.6 : 0.56));
           ctx.scale(scale, scale);
           paint(
             ctx,

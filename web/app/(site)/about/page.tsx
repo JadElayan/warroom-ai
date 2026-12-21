@@ -12,11 +12,17 @@ export default function Home() {
           <TableScene />
           <section className="introduction" id="install" data-chapter="">
             <div className="pitch">
+              <a className="source-line" href={repo}>
+                Free &amp; open source <span>↗</span>
+              </a>
               <h1>
                 Cross-platform
                 <br /> AI communication
               </h1>
-              <p>Keep your team’s coding agents in sync. Share decisions, catch overlapping edits and hand off work.</p>
+              <p>
+                Keep Claude Code and Codex in sync. Catch overlapping edits and hand off work with your existing
+                accounts.
+              </p>
               <Installer />
               <div className="start-links">
                 <a href="/#create">

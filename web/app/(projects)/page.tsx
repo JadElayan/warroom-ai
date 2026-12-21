@@ -181,6 +181,7 @@ export default function Page() {
                 <label>
                   Starting plan
                   <select name="template">
+                    <option value="auto">Suggest steps from my goal</option>
                     <option value="empty">Empty room</option>
                     <option value="demo">Hackathon · build, plan and record</option>
                     <option value="goal">Create an order if a goal is set</option>

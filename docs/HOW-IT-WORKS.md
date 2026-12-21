@@ -10,11 +10,15 @@ Run `test\claude-duo.tests.ps1` in a fresh PowerShell process to check profile s
 
 The install guide at `/about` shows commands for Claude Code, Codex and stdio MCP clients. A scroll-driven illustration follows a sample handoff from connection to preview. It uses no room data. The root page opens this guide when there is no hash and no saved project. Use `/#create` to start a room or `/#projects` to skip the guide.
 
-The shared header links to Guide (`/about#install`), Demo (`/demo`), Projects (`/#projects`) and Settings (`/#settings`). The demo renders a local sample through the project workflow, team status and room memory components. Its two simulated handoffs release a file hold and then a recording dependency. Replay resets the sample. The demo has no membership or write controls. Choose **Create a room** to start a separate project. Room views keep Projects selected while you switch between room tools.
+The shared header links to Guide (`/about#install`), Demo (`/demo`), Projects (`/#projects`) and Settings (`/#settings`). The demo renders a local sample through the project workflow, team status and room memory components. Its two simulated handoffs release a file hold and then a recording dependency. After the second handoff you can test a local signup form. It sends nothing. Replay resets the sample. The demo has no membership or write controls. Choose **Create a room** to start a separate project. Room views keep Projects selected while you switch between room tools.
 
 Visible rows in Projects request `GET /api/rooms/<id>/summary?progress=1` with the existing browser membership when they appear, when the tab becomes visible and once a minute while visible. The response includes the room name, repository, member names, presence, latest event time and a status derived from the same workflow as the room. This read does not trigger deployment checks or return prompts, invites or credentials. Opening the room uses its existing realtime connection. Settings separates display name, key backup and membership restoration.
 
 ## Planning and reservations
+
+The default web plan interprets a clear goal as unclaimed steps. Two explicitly parallel actions can start together. When a deploy and a recording are both requested, a script can run separately and recording waits for it too. A named final handoff in a shared prompt can assign a unique matching member. Other names remain suggestions. Connecting from an existing browser seat preserves identity. If an agent joins separately with the same display name, War Room asks it to pair instead.
+
+Before a supported edit, the server can check paths against open work and active reservations even if no order is selected. With step sharing enabled and no open work of your own, the first uncontested edit can create and reserve a step. The preflight response and the member’s Workflow summarize potential integration problems from reported API, type, database and function references. These warnings are advisory and do not scan a checkout. Refreshing a file reservation preserves the function review revision.
 
 Order records retain the original `after` field. Optional `additional` IDs represent more mandatory prerequisites. The room creator or order owner can edit them. A matching provider and consumer of a named interface creates an inferred dependency while both orders remain open. The room rejects cycles. Feature topics are case-insensitive review hints. The connected coding agent is responsible for extracting these labels. There is no central model call.
 
@@ -126,6 +130,8 @@ Only messages addressed to the local member from allowed IDs can wake it. The se
 GitHub preview checks occur on reads, normally no more than once per minute per pending order. They require a public PR, a matching head SHA, a Preview deployment and a successful latest status with an HTTPS environment URL. The owner reports acceptance. War Room does not run a browser acceptance test or validate protected preview access. No GitHub credentials are required. Anonymous GitHub quotas can delay updates.
 
 ## Workflow and handoffs
+
+When a recording step depends directly on UI or deployment work, a text update alone cannot release recording. Attach a working HTTPS link or submit the public PR for verification before finishing. A completed automatic step can still receive its link through **Attach preview**. Manual links rely on the person sharing them to check accessibility. The room does not probe arbitrary URLs.
 
 The authenticated project keeps work history on each order in the existing snapshot. The server stamps membership and uses room sequence numbers for first edits. Activity attaches to the selected open order or the member’s only open order. Ambiguous updates stay in Activity. The local MCP room_update action work accepts an owned order ID, relative files, an optional change summary and a commit hash. Claude Code also reports edits and recognizes successful ordinary git commit output with file sharing enabled. A commit alone does not complete an order.
 

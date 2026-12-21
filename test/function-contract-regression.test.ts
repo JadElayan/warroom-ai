@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { act } from "../rooms/model.ts";
-import { preflight } from "../rooms/preflight.ts";
+import { preflight, integrationNotes } from "../rooms/preflight.ts";
 import { functionReviewCandidates, visibleFunctionReviewCandidates } from "../rooms/function-review.ts";
 import { schedule } from "../rooms/schedule.ts";
 import type { Order, Room } from "../rooms/types.ts";
@@ -484,4 +484,35 @@ test("conflicting duplicate provider assessments are inconclusive", () => {
   const findings = preflight(r, "a", "a1", now).functionAdvisories;
   assert.equal(findings.length, 1);
   assert.equal(findings[0]?.result, "inconclusive");
+});
+
+test("reservation renewals and re-ordered database keys preserve caller reviews and notify both sides", () => {
+  const r = room();
+  act(r, a, { action: "intent", id: "a1", functionContracts: [call] }, now);
+  act(
+    r,
+    c,
+    {
+      action: "intent",
+      id: "p1",
+      functionContracts: [{ ...changed, changes: [{ ...changed.changes[0], compatibility: "incompatible" }] }],
+    },
+    now,
+  );
+  const version = r.orders[2]?.intent?.functionRevision;
+  act(r, c, { action: "reserve", id: "p1", files: ["src/lib/format.ts"] }, now + 1);
+  assert.equal(r.orders[2]?.intent?.functionRevision, version);
+  const facts = r.orders[2]?.intent?.functionContracts?.[0];
+  assert.ok(facts?.role === "changes");
+  const ch = facts.changes[0];
+  assert.ok(ch && "assessmentFor" in ch && ch.assessmentFor?.call);
+  const { complete, ...rest } = ch.assessmentFor.call;
+  ch.assessmentFor.call = { complete, ...rest };
+  const result = preflight(r, "a", "a1", now + 2);
+  assert.match(result.integrationNotes.join(" "), /Function change.*format.ts.*with C/);
+  assert.equal(result.mayStart, true);
+  assert.match(integrationNotes(r, "c").join(" "), /with A/);
+  assert.deepEqual(integrationNotes(r, "b"), []);
+  act(r, a, { action: "intent", id: "a1", functionContracts: [] }, now + 3);
+  assert.deepEqual(integrationNotes(r, "c"), []);
 });

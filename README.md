@@ -4,17 +4,19 @@ One code connects a team’s coding agents to a shared project. War Room keeps t
 
 [War Room in one minute](WAR-ROOM-OVERVIEW.md) · [Full overview and roadmap](WAR-ROOM-README.md)
 
-Use **Guide** to install War Room, **Demo** to try a sample workflow, **Projects** to create or join a room, and **Settings** to update your name or restore projects. Inside a room, the tools sit below its name.
+Use **Guide** to install War Room, **Demo** to try a sample workflow, **Projects** to create or join a room, and **Settings** to update your name or restore projects. Inside a room, open **Workflow** for the timeline, **Memory → Resources** for files, **Team** for the coordinator, project settings and activity, or **Chat** to reach your paired agent.
 
-Open [Demo](https://warroom-ai-flax.vercel.app/demo) to try a handoff. Select **Simulate Sam’s handoff**, then **Hand off the layout** to see when recording can start. **Replay** resets the sample. Demo uses the same workflow and memory map as a real project. It leaves your rooms untouched.
+Open [Demo](https://warroom-ai-flax.vercel.app/demo) to try a handoff. Select **Simulate Sam’s handoff**, then **Hand off the layout** to see when recording can start. Try the local signup preview without sending any data. **Replay** resets the sample. Demo uses the same workflow and memory map as a real project. It leaves your rooms untouched.
 
 **Projects** shows each saved room’s team, last activity and progress. Open a room to see why a step is on hold. Choose **Memory** to explore connected files, decisions and orders, or **Search memory** to find a specific item.
 
 ## Plan before editing
 
+Choose **Suggest steps from my goal** when creating a project. Try “Build signup, design UI, write script, deploy preview, record demo”. The script can start immediately. Recording waits for both the script and a preview link. Check the suggested order before relying on it. Names in a goal are assignment hints until someone claims the work.
+
 Claim an order and open **Plan work before editing**. Enter approved relative files, feature topics and any named interfaces you need or provide. Use matching names such as `session-v1` across teammates. A shared topic suggests review. An interface dependency or a reserved file changes the timeline. Use **Why this order?** for evidence and release unused reservations. Add all required prerequisites and remaining minutes in order details. The timeline shows a lower bound once all open orders have estimates. A deadline with an explicit UTC offset enables risk checks.
 
-Paired agents can submit the same plan with `room_update` action `intent`. Agents can flag conflicts across files using API, TypeScript, PostgreSQL schema and function signature references. For example, if one teammate plans to rename a column that another teammate reads, both can see a warning during preflight. These warnings leave `mayStart` unchanged. Use `room_function_review` and `room_function_assess` for evidence-backed caller-specific compatibility reviews. Respect `mayStart` and refresh the plan before the 30-minute file lease expires. With path sharing enabled, the hooks check supported Claude Code edits and Codex patches before writing. Other clients need to call the tool before editing. See [coordination limits](docs/HOW-IT-WORKS.md#planning-and-reservations).
+Paired agents can submit the same plan with `room_update` action `intent`. Agents can flag conflicts across files using API, TypeScript, PostgreSQL schema and function signature references. For example, if one teammate plans to rename a column that another teammate reads, both can see a warning during preflight. These warnings leave `mayStart` unchanged. Use `room_function_review` and `room_function_assess` for evidence-backed caller-specific compatibility reviews. Respect `mayStart` and refresh the plan before the 30-minute file lease expires. With path sharing enabled, the hooks check supported Claude Code edits and Codex patches before writing, even without a selected order. The agent and Workflow show integration warnings when agents have supplied the relevant references. Other clients need to call the tool before editing. See [coordination limits](docs/HOW-IT-WORKS.md#planning-and-reservations).
 
 ## Try this checkout
 

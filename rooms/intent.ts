@@ -25,21 +25,18 @@ export const planningFields = {
   minutes: z.number().int().min(1).max(43200).optional(),
   additional: z.array(z.string().min(1).max(64)).max(32).optional(),
 };
-const schema = z.object({
-  ...planningFields,
-  files: z
-    .array(
-      term.refine(
-        (s) =>
-          !s.startsWith("/") &&
-          !s.includes(":") &&
-          !s.includes("\\") &&
-          !s.split("/").some((x) => !x || x === "." || x === ".."),
-      ),
-    )
-    .max(10)
-    .optional(),
-});
+export const reservationFiles = z
+  .array(
+    term.refine(
+      (s) =>
+        !s.startsWith("/") &&
+        !s.includes(":") &&
+        !s.includes("\\") &&
+        !s.split("/").some((x) => !x || x === "." || x === ".."),
+    ),
+  )
+  .max(10);
+const schema = z.object({ ...planningFields, files: reservationFiles.optional() });
 export function updatePlan(orders: Order[], o: Order, body: Fields, now: number) {
   const parsed = schema.safeParse(body);
   if (!parsed.success) throw Error("Use short, non-sensitive labels, relative paths and positive whole minutes.");

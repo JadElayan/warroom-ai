@@ -100,7 +100,12 @@ export type Room = {
   messages?: Message[];
   feed?: RoomEvent[];
 };
-export type Board = Omit<Room, "members" | "invite"> & { members: Member[]; invite?: string; realtime?: Realtime };
+export type Board = Omit<Room, "members" | "invite"> & {
+  members: Member[];
+  invite?: string;
+  realtime?: Realtime;
+  integrationNotes?: string[];
+};
 export type Realtime = { url: string; key: string; topic: string };
 export type Store = {
   findRecovery: (digest: string) => string[];

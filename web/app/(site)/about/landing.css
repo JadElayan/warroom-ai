@@ -73,6 +73,22 @@
 .chapter > div {
   width: min(52%, 630px);
 }
+.source-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font: 12px var(--font-mono);
+  color: #c4c7cd;
+  margin-bottom: 16px;
+}
+.source-line::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  background: var(--color-alert);
+  border-radius: 50%;
+  box-shadow: 0 0 12px #ff414196;
+}
 .landing h1,
 .landing h2 {
   font-family: var(--font-head);
@@ -203,13 +219,89 @@
   .introduction,
   .chapter {
     align-items: flex-start;
-    padding-block: 42px max(260px, 35svh);
+    padding-block: 32px max(260px, 36svh);
   }
   .pitch,
   .chapter > div {
     width: 100%;
     max-width: 550px;
     margin: auto;
+  }
+  .introduction .pitch {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    margin-block: 0;
+  }
+  .pitch h1 {
+    font-size: clamp(29px, 9.75vw, 50px);
+  }
+  .pitch > p {
+    max-width: 35ch;
+    text-wrap: balance;
+  }
+  .source-line {
+    margin-bottom: 14px;
+  }
+  .introduction .start-links {
+    order: 1;
+    justify-content: center;
+    gap: clamp(10px, 4vw, 22px);
+  }
+  .introduction .start-links span {
+    margin-left: 4px;
+  }
+  @media (max-width: 360px) {
+    .introduction .start-links {
+      font-size: 12px;
+    }
+    .introduction .start-links a:first-child {
+      padding-inline: 10px;
+    }
+    .introduction .start-links span {
+      display: none;
+    }
+  }
+  .introduction .start-links a {
+    padding-block: 14px;
+  }
+  .introduction .installer {
+    order: 2;
+    text-align: left;
+    margin-top: clamp(260px, 36svh, 322px);
+  }
+  .introduction {
+    padding-bottom: 40px;
+    min-height: auto;
+  }
+  .introduction .installer {
+    background: var(--color-bg);
+    box-shadow: 0 20px 30px 24px var(--color-bg);
+  }
+  .introduction .pitch {
+    background: none;
+    box-shadow: none;
+  }
+  .stagecraft {
+    --scene-height: clamp(676px, calc(100svh - 64px), 810px);
+    height: var(--scene-height);
+    margin-bottom: calc(-1 * var(--scene-height));
+  }
+  .introduction .installer [role="group"] button {
+    min-height: 44px;
+  }
+  .introduction .installer code + button {
+    height: 40px;
+  }
+  .introduction .installer code {
+    font-size: 12px;
+  }
+  .introduction .installer > div + div > div {
+    padding-left: 9px;
+  }
+  .chapter {
+    padding-bottom: 42svh;
   }
   .chapter > div {
     margin-block: auto;
@@ -249,13 +341,12 @@
   }
   .stagecraft img {
     left: 50%;
-    top: 81%;
+    top: 60%;
     width: 24%;
   }
   .stagecraft:after {
-    background: linear-gradient(#08090b 55%, transparent 76%, transparent 94%, #08090b);
+    background: linear-gradient(#08090b 22%, transparent 43%, transparent 72%, #08090b 96%);
   }
-  .pitch,
   .chapter > div {
     background: linear-gradient(#08090b 90%, #08090bbf);
     box-shadow: 0 -40px 24px var(--color-bg);

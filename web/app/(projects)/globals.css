@@ -9,6 +9,85 @@
   --color-edge: var(--color-line);
   --color-card: var(--color-panel);
 }
+
+.subnav {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.subnav button {
+  border-color: transparent;
+  background: none;
+  color: var(--color-muted);
+  padding: 9px 13px;
+}
+.subnav button[aria-current] {
+  background: var(--color-panel-2);
+  color: white;
+  border-color: var(--color-line);
+}
+@media (max-width: 750px) {
+  .room-head {
+    gap: 13px;
+    padding-top: 20px;
+    padding-bottom: 12px;
+  }
+  .room-head h1 {
+    font-size: clamp(27px, 7.5vw, 36px);
+  }
+  .room-head p {
+    font-size: 13px;
+    line-height: 1.55;
+    margin-top: 6px;
+  }
+  .room-head .row {
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .room-head .row > :is(a, button) {
+    padding: 10px 14px;
+    min-height: 42px;
+    font-size: 13px;
+  }
+  .room-tabs {
+    justify-content: space-between;
+    gap: 0 9px;
+    font-size: 13px;
+  }
+  .room-tabs button {
+    min-height: 44px;
+  }
+  .room-tabs button:not([aria-current]) {
+    color: #c4c7ce;
+  }
+  .demo-cue {
+    display: grid;
+    gap: 8px;
+    font-size: 13px;
+    margin-top: 12px;
+  }
+  .demo-cue button {
+    width: 100%;
+    padding: 10px 12px;
+    min-height: 42px;
+  }
+  .tool-view {
+    margin-top: 14px;
+  }
+  .subnav button {
+    font-size: 13px;
+    min-height: 42px;
+  }
+  input:not([type="checkbox"]),
+  textarea,
+  select {
+    font-size: 16px;
+  }
+  .flow .step-summary {
+    padding: 12px 14px;
+    font-size: 12px;
+  }
+}
 @layer base {
   html {
     scroll-behavior: smooth;
@@ -747,13 +826,9 @@
   .room-tabs small {
     display: none;
   }
-  .room-tabs .room-add {
-    margin-left: 0;
-  }
   .room-tabs {
     overflow: visible;
     flex-wrap: wrap;
-    gap: 0 16px;
   }
   .room-tabs button {
     padding: 10px 0;
@@ -761,6 +836,19 @@
   .demo-cue {
     padding: 12px;
     margin-top: 14px;
+  }
+}
+@media (max-width: 370px) {
+  .room-tabs .team-count {
+    display: none;
+  }
+  .room-tabs {
+    font-size: 12px;
+    gap: 0 5px;
+  }
+  .room-head .row > :is(a, button) {
+    padding-inline: 9px;
+    font-size: 12px;
   }
 }
 .demo-cue .jump-link {

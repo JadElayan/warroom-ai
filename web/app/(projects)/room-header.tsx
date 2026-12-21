@@ -9,7 +9,6 @@ export function RoomHeader({
   tabs,
   tab,
   select,
-  tools,
   sample = false,
 }: {
   room: Board;
@@ -18,7 +17,6 @@ export function RoomHeader({
   tabs: string[];
   tab: string;
   select: (name: string) => void;
-  tools?: ReactNode;
   sample?: boolean;
 }) {
   const connected = room.members.filter((m) => presence(room, m, now).online).length;
@@ -50,10 +48,9 @@ export function RoomHeader({
             }}
           >
             {n}
-            {n === "Team" ? " · " + String(room.members.length) : ""}
+            {n === "Team" && <span className="team-count"> · {room.members.length}</span>}
           </button>
         ))}
-        {tools}
       </nav>
     </>
   );

@@ -133,20 +133,32 @@ function relation(
   if (a.declaration !== b.declaration) return "different";
   return a.symbol === b.symbol || a.symbol === renamed ? "same" : "different";
 }
+// Supabase jsonb can return the same call facts in a different key order.
+function facts({
+  language,
+  argumentCount,
+  spread,
+  arguments: args,
+  returnUse,
+  overload,
+  complete,
+}: z.infer<typeof callFacts>) {
+  return JSON.stringify([
+    language,
+    argumentCount,
+    spread,
+    [...args].sort((a, b) => a.position - b.position).map((a) => [a.position, a.state, a.typeClass]),
+    returnUse,
+    overload.resolution,
+    overload.resolution === "resolved" ? [overload.line, overload.column] : null,
+    complete,
+  ]);
+}
 function scoped(call: Call, changed: Changes, proof: z.infer<typeof assessment> | undefined, callerOrder: string) {
   return Boolean(
     proof &&
     proof.call &&
-    JSON.stringify({ ...proof.call, arguments: [...proof.call.arguments].sort((a, b) => a.position - b.position) }) ===
-      JSON.stringify({
-        language: call.language,
-        argumentCount: call.argumentCount,
-        spread: call.spread,
-        arguments: [...call.arguments].sort((a, b) => a.position - b.position),
-        returnUse: call.returnUse,
-        overload: call.overload,
-        complete: call.complete,
-      }) &&
+    facts(proof.call) === facts(call) &&
     proof.order === callerOrder &&
     call.identity.resolution === "resolved" &&
     changed.identity.resolution === "resolved" &&

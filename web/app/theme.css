@@ -84,9 +84,6 @@
 .room-tabs button:focus-visible {
   outline-offset: -2px;
 }
-.room-tabs .room-add {
-  margin-left: auto;
-}
 .room-tabs small {
   margin-left: auto;
   white-space: nowrap;

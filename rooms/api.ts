@@ -2,7 +2,7 @@ import { projectProgress } from "./project-summary.ts";
 import { consolidate } from "./membership.ts";
 import { fileRequest, type storage } from "./files.ts";
 import { chat } from "./chat.ts";
-import { preflight } from "./preflight.ts";
+import { checkEdit, integrationNotes, preflight } from "./preflight.ts";
 import { visibleFunctionReviewCandidates } from "./function-review.ts";
 import { handleAgent } from "./agent.ts";
 import type { Store } from "./types.ts";
@@ -124,6 +124,7 @@ export async function roomApi(
       }
       return json({
         ...view(room),
+        integrationNotes: integrationNotes(room, member.id),
         realtime: realtime ? { ...realtime, topic: "warroom:" + room.id } : undefined,
         invite: agent ? undefined : room.invite,
       });
@@ -151,6 +152,12 @@ export async function roomApi(
     else if (action === "act" && body.action === "remember") remember(room, member, body);
     else if (action === "act") {
       requireValue(!agent || body.action !== "override", "Use the dashboard to override.", 403);
+      if (body.action === "precheck") {
+        const result = checkEdit(room, member, body, Date.now());
+        if (!("order" in result)) return json(result);
+        db.save(room);
+        return json(result);
+      }
       act(room, member, body);
       if (body.action === "intent" || body.action === "reserve") {
         const result = preflight(view(room), member.id, body.id);
