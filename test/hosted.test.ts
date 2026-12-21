@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import * as z from "zod/v4";
 import { GET, POST } from "../web/app/api/rooms/[[...path]]/route.ts";
 
 // A fake Supabase that implements the secret-gated RPCs in memory.
@@ -116,6 +117,102 @@ test("hosted handler stores rooms through secret-gated RPCs", async () => {
     assert.ok(reservations.every((r) => r.status === 200));
     assert.deepEqual(reservations.map((r) => "mayStart" in r.data && r.data.mayStart === true).sort(), [false, true]);
     assert.ok((await call(id, undefined, owner)).data.orders.every((o) => o.intent?.files.includes("Signup.tsx")));
+    assert.equal(
+      (await call(id + "/act", { action: "add", title: "Second caller", acceptance: "works" }, owner)).status,
+      200,
+    );
+    const reviewOrders = (await call(id, undefined, owner)).data.orders;
+    assert.ok(reviewOrders[0] && reviewOrders[1] && reviewOrders[2]);
+    const callerA = reviewOrders[0].id,
+      provider = reviewOrders[1].id,
+      callerB = reviewOrders[2].id;
+    assert.equal((await call(id + "/act", { action: "claim", id: callerB }, owner)).status, 200);
+    const identity = { resolution: "resolved", declaration: "src/lib.ts", symbol: "run", revision: "abcdef1" };
+    const consumer = {
+      role: "calls",
+      identity,
+      site: { line: 1, column: 1 },
+      language: "typescript",
+      argumentCount: 1,
+      spread: "none",
+      arguments: [{ position: 0, state: "present" }],
+      returnUse: "ignored",
+      overload: { resolution: "single" },
+      complete: true,
+      evidenceFile: "src/caller.ts",
+    };
+    const changed = {
+      role: "changes",
+      identity,
+      changes: [{ kind: "parameter-type", position: 0 }],
+      overload: { resolution: "single" },
+      rest: "none",
+      complete: true,
+      evidenceFile: "src/lib.ts",
+    };
+    for (const order of [callerA, callerB])
+      assert.equal(
+        (await call(id + "/act", { action: "intent", id: order, functionContracts: [consumer] }, owner)).status,
+        200,
+      );
+    assert.equal(
+      (await call(id + "/act", { action: "intent", id: provider, functionContracts: [changed] }, ben.data.token))
+        .status,
+      200,
+    );
+    const review = await call(id + "/act", { action: "function-review" }, ben.data.token);
+    const candidates = z.object({ candidates: z.array(z.object({ id: z.string() })) }).parse(review.data).candidates;
+    assert.equal(candidates.length, 2);
+    const results = await Promise.all(
+      candidates.map((candidate, i) =>
+        call(
+          id + "/act",
+          { action: "function-assess", candidate: candidate.id, verdict: i ? "incompatible" : "compatible" },
+          ben.data.token,
+        ),
+      ),
+    );
+    assert.ok(
+      results.every((result) => result.status === 200),
+      JSON.stringify(results),
+    );
+    const saved = (await call(id, undefined, owner)).data.orders.find((order) => order.id === provider);
+    const savedData = z
+      .object({
+        intent: z.object({
+          functionContracts: z.array(z.object({ changes: z.array(z.object({ assessments: z.array(z.unknown()) })) })),
+        }),
+      })
+      .parse(saved);
+    assert.equal(savedData.intent.functionContracts[0]?.changes[0]?.assessments.length, 2);
+    const refreshed = await call(id + "/act", { action: "function-review" }, ben.data.token);
+    const freshCandidates = z
+      .object({ candidates: z.array(z.object({ id: z.string(), caller: z.string() })) })
+      .parse(refreshed.data).candidates;
+    const sameCaller = freshCandidates.find((candidate) => candidate.caller === callerA);
+    assert.ok(sameCaller);
+    assert.equal(
+      (
+        await call(
+          id + "/act",
+          { action: "function-assess", candidate: sameCaller.id, verdict: "unknown" },
+          ben.data.token,
+        )
+      ).status,
+      200,
+    );
+    const afterUnknown = await call(id + "/act", { action: "function-review" }, ben.data.token);
+    const concurrentCandidates = z
+      .object({ candidates: z.array(z.object({ id: z.string(), caller: z.string() })) })
+      .parse(afterUnknown.data).candidates;
+    const concurrentCaller = concurrentCandidates.find((candidate) => candidate.caller === callerA);
+    assert.ok(concurrentCaller);
+    const competing = await Promise.all(
+      ["compatible", "incompatible"].map((verdict) =>
+        call(id + "/act", { action: "function-assess", candidate: concurrentCaller.id, verdict }, ben.data.token),
+      ),
+    );
+    assert.deepEqual(competing.map((result) => result.status).sort(), [200, 400]);
     process.env.WARROOM_HOST_SECRET = "wrong".repeat(10);
     assert.equal((await call("/" + created.data.room, undefined, created.data.token)).status, 503);
   } finally {

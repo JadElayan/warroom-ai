@@ -1,0 +1,1715 @@
+{
+  "cases": [
+    {
+      "id": "c01",
+      "request": "Add an optional third parameter named suffix of type string, preserving existing behavior.",
+      "files": [
+        {
+          "path": "repo01/lib.ts",
+          "content": "export function task(value: string, count?: number): string { return value; }"
+        },
+        {
+          "path": "repo01/client.ts",
+          "content": "import { task } from \"./lib\";\ntask(\"sample\", 2);"
+        },
+        {
+          "path": "repo01/other.ts",
+          "content": "task(\"other\");"
+        }
+      ],
+      "call": {
+        "role": "calls",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "repo01/lib.ts",
+          "symbol": "task",
+          "revision": "abcdef1"
+        },
+        "site": {
+          "line": 2,
+          "column": 1
+        },
+        "language": "typescript",
+        "argumentCount": 2,
+        "spread": "none",
+        "arguments": [
+          {
+            "position": 0,
+            "state": "present",
+            "typeClass": "string"
+          },
+          {
+            "position": 1,
+            "state": "present",
+            "typeClass": "number"
+          }
+        ],
+        "returnUse": "ignored",
+        "overload": {
+          "resolution": "single"
+        },
+        "complete": true,
+        "evidenceFile": "repo01/client.ts"
+      },
+      "provider": {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "repo01/lib.ts",
+          "symbol": "task",
+          "revision": "abcdef1"
+        },
+        "changes": [
+          {
+            "kind": "parameter-add",
+            "position": 2,
+            "requirement": "optional"
+          }
+        ],
+        "overload": {
+          "resolution": "single"
+        },
+        "rest": "none",
+        "complete": true,
+        "evidenceFile": "repo01/lib.ts"
+      },
+      "verdict": "compatible",
+      "outcome": "none",
+      "second": {
+        "role": "calls",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "repo01/lib.ts",
+          "symbol": "task",
+          "revision": "abcdef1"
+        },
+        "site": {
+          "line": 1,
+          "column": 1
+        },
+        "language": "typescript",
+        "argumentCount": 1,
+        "spread": "none",
+        "arguments": [
+          {
+            "position": 0,
+            "state": "present",
+            "typeClass": "string"
+          }
+        ],
+        "returnUse": "ignored",
+        "overload": {
+          "resolution": "single"
+        },
+        "complete": true,
+        "evidenceFile": "repo01/other.ts"
+      }
+    },
+    {
+      "id": "c02",
+      "request": "Add a required second parameter named count of type number.",
+      "files": [
+        {
+          "path": "repo02/lib.ts",
+          "content": "export function task(value: string): string { return value; }"
+        },
+        {
+          "path": "repo02/client.ts",
+          "content": "import { task } from \"./lib\";\ntask(\"sample\");"
+        },
+        {
+          "path": "repo02/other.ts",
+          "content": "task(\"other\");"
+        }
+      ],
+      "call": {
+        "role": "calls",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "repo02/lib.ts",
+          "symbol": "task",
+          "revision": "abcdef1"
+        },
+        "site": {
+          "line": 2,
+          "column": 1
+        },
+        "language": "typescript",
+        "argumentCount": 1,
+        "spread": "none",
+        "arguments": [
+          {
+            "position": 0,
+            "state": "present",
+            "typeClass": "string"
+          }
+        ],
+        "returnUse": "ignored",
+        "overload": {
+          "resolution": "single"
+        },
+        "complete": true,
+        "evidenceFile": "repo02/client.ts"
+      },
+      "provider": {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "repo02/lib.ts",
+          "symbol": "task",
+          "revision": "abcdef1"
+        },
+        "changes": [
+          {
+            "kind": "parameter-add",
+            "position": 1,
+            "requirement": "required"
+          }
+        ],
+        "overload": {
+          "resolution": "single"
+        },
+        "rest": "none",
+        "complete": true,
+        "evidenceFile": "repo02/lib.ts"
+      },
+      "verdict": "incompatible",
+      "outcome": "advisory",
+      "second": {
+        "role": "calls",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "repo02/lib.ts",
+          "symbol": "task",
+          "revision": "abcdef1"
+        },
+        "site": {
+          "line": 1,
+          "column": 1
+        },
+        "language": "typescript",
+        "argumentCount": 1,
+        "spread": "none",
+        "arguments": [
+          {
+            "position": 0,
+            "state": "present",
+            "typeClass": "string"
+          }
+        ],
+        "returnUse": "ignored",
+        "overload": {
+          "resolution": "single"
+        },
+        "complete": true,
+        "evidenceFile": "repo02/other.ts"
+      }
+    },
+    {
+      "id": "c03",
+      "request": "Change the returned object and its type to a string.",
+      "files": [
+        {
+          "path": "repo03/lib.ts",
+          "content": "export function task(value: string): {label: string} { return {label: value}; }"
+        },
+        {
+          "path": "repo03/client.ts",
+          "content": "import { task } from \"./lib\";\nconst result: {label: string} = task(\"sample\");"
+        },
+        {
+          "path": "repo03/other.ts",
+          "content": "task(\"other\");"
+        }
+      ],
+      "call": {
+        "role": "calls",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "repo03/lib.ts",
+          "symbol": "task",
+          "revision": "abcdef1"
+        },
+        "site": {
+          "line": 2,
+          "column": 33
+        },
+        "language": "typescript",
+        "argumentCount": 1,
+        "spread": "none",
+        "arguments": [
+          {
+            "position": 0,
+            "state": "present",
+            "typeClass": "string"
+          }
+        ],
+        "returnUse": "sync-value",
+        "overload": {
+          "resolution": "single"
+        },
+        "complete": true,
+        "evidenceFile": "repo03/client.ts"
+      },
+      "provider": {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "repo03/lib.ts",
+          "symbol": "task",
+          "revision": "abcdef1"
+        },
+        "changes": [
+          {
+            "kind": "return-change"
+          }
+        ],
+        "overload": {
+          "resolution": "single"
+        },
+        "rest": "none",
+        "complete": true,
+        "evidenceFile": "repo03/lib.ts"
+      },
+      "verdict": "incompatible",
+      "outcome": "advisory",
+      "second": {
+        "role": "calls",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "repo03/lib.ts",
+          "symbol": "task",
+          "revision": "abcdef1"
+        },
+        "site": {
+          "line": 1,
+          "column": 1
+        },
+        "language": "typescript",
+        "argumentCount": 1,
+        "spread": "none",
+        "arguments": [
+          {
+            "position": 0,
+            "state": "present",
+            "typeClass": "string"
+          }
+        ],
+        "returnUse": "ignored",
+        "overload": {
+          "resolution": "single"
+        },
+        "complete": true,
+        "evidenceFile": "repo03/other.ts"
+      }
+    },
+    {
+      "id": "c04",
+      "request": "Change the declared return type and returned value to number.",
+      "files": [
+        {
+          "path": "repo04/lib.ts",
+          "content": "export function task(value: string): string { return value; }"
+        },
+        {
+          "path": "repo04/client.ts",
+          "content": "import { task } from \"./lib\";\ntask(\"sample\");"
+        }
+      ],
+      "call": {
+        "role": "calls",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "repo04/lib.ts",
+          "symbol": "task",
+          "revision": "abcdef1"
+        },
+        "site": {
+          "line": 2,
+          "column": 1
+        },
+        "language": "typescript",
+        "argumentCount": 1,
+        "spread": "none",
+        "arguments": [
+          {
+            "position": 0,
+            "state": "present",
+            "typeClass": "string"
+          }
+        ],
+        "returnUse": "ignored",
+        "overload": {
+          "resolution": "single"
+        },
+        "complete": true,
+        "evidenceFile": "repo04/client.ts"
+      },
+      "provider": {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "repo04/lib.ts",
+          "symbol": "task",
+          "revision": "abcdef1"
+        },
+        "changes": [
+          {
+            "kind": "return-change"
+          }
+        ],
+        "overload": {
+          "resolution": "single"
+        },
+        "rest": "none",
+        "complete": true,
+        "evidenceFile": "repo04/lib.ts"
+      },
+      "verdict": "compatible",
+      "outcome": "none"
+    },
+    {
+      "id": "c05",
+      "request": "Make task async without changing its resolved value.",
+      "files": [
+        {
+          "path": "repo05/lib.ts",
+          "content": "export function task(value: string): string { return value; }"
+        },
+        {
+          "path": "repo05/client.ts",
+          "content": "import { task } from \"./lib\";\nawait task(\"sample\");"
+        }
+      ],
+      "call": {
+        "role": "calls",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "repo05/lib.ts",
+          "symbol": "task",
+          "revision": "abcdef1"
+        },
+        "site": {
+          "line": 2,
+          "column": 7
+        },
+        "language": "typescript",
+        "argumentCount": 1,
+        "spread": "none",
+        "arguments": [
+          {
+            "position": 0,
+            "state": "present",
+            "typeClass": "string"
+          }
+        ],
+        "returnUse": "awaited",
+        "overload": {
+          "resolution": "single"
+        },
+        "complete": true,
+        "evidenceFile": "repo05/client.ts"
+      },
+      "provider": {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "repo05/lib.ts",
+          "symbol": "task",
+          "revision": "abcdef1"
+        },
+        "changes": [
+          {
+            "kind": "sync-to-async"
+          }
+        ],
+        "overload": {
+          "resolution": "single"
+        },
+        "rest": "none",
+        "complete": true,
+        "evidenceFile": "repo05/lib.ts"
+      },
+      "verdict": "compatible",
+      "outcome": "none"
+    },
+    {
+      "id": "c06",
+      "request": "Make task async without changing its resolved value.",
+      "files": [
+        {
+          "path": "repo06/lib.ts",
+          "content": "export function task(value: string): string { return value; }"
+        },
+        {
+          "path": "repo06/client.ts",
+          "content": "import { task } from \"./lib\";\nconst result: string = task(\"sample\");"
+        }
+      ],
+      "call": {
+        "role": "calls",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "repo06/lib.ts",
+          "symbol": "task",
+          "revision": "abcdef1"
+        },
+        "site": {
+          "line": 2,
+          "column": 24
+        },
+        "language": "typescript",
+        "argumentCount": 1,
+        "spread": "none",
+        "arguments": [
+          {
+            "position": 0,
+            "state": "present",
+            "typeClass": "string"
+          }
+        ],
+        "returnUse": "sync-value",
+        "overload": {
+          "resolution": "single"
+        },
+        "complete": true,
+        "evidenceFile": "repo06/client.ts"
+      },
+      "provider": {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "repo06/lib.ts",
+          "symbol": "task",
+          "revision": "abcdef1"
+        },
+        "changes": [
+          {
+            "kind": "sync-to-async"
+          }
+        ],
+        "overload": {
+          "resolution": "single"
+        },
+        "rest": "none",
+        "complete": true,
+        "evidenceFile": "repo06/lib.ts"
+      },
+      "verdict": "incompatible",
+      "outcome": "advisory"
+    },
+    {
+      "id": "c07",
+      "request": "Remove the string overload; leave the number overload.",
+      "files": [
+        {
+          "path": "repo07/lib.ts",
+          "content": "export function task(value: string): string;\nexport function task(value: number): number;\nexport function task(value: string | number): string | number { return value; }"
+        },
+        {
+          "path": "repo07/client.ts",
+          "content": "import { task } from \"./lib\";\ntask(\"sample\");"
+        }
+      ],
+      "call": {
+        "role": "calls",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "repo07/lib.ts",
+          "symbol": "task",
+          "revision": "abcdef1"
+        },
+        "site": {
+          "line": 2,
+          "column": 1
+        },
+        "language": "typescript",
+        "argumentCount": 1,
+        "spread": "none",
+        "arguments": [
+          {
+            "position": 0,
+            "state": "present",
+            "typeClass": "string"
+          }
+        ],
+        "returnUse": "ignored",
+        "overload": {
+          "resolution": "resolved",
+          "line": 1,
+          "column": 1
+        },
+        "complete": true,
+        "evidenceFile": "repo07/client.ts"
+      },
+      "provider": {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "repo07/lib.ts",
+          "symbol": "task",
+          "revision": "abcdef1"
+        },
+        "changes": [
+          {
+            "kind": "overload-change"
+          }
+        ],
+        "overload": {
+          "resolution": "resolved",
+          "line": 1,
+          "column": 1
+        },
+        "rest": "none",
+        "complete": true,
+        "evidenceFile": "repo07/lib.ts"
+      },
+      "verdict": "incompatible",
+      "outcome": "advisory"
+    },
+    {
+      "id": "c08",
+      "request": "Replace the overloads, but the set of accepted arguments is unspecified.",
+      "files": [
+        {
+          "path": "repo08/lib.ts",
+          "content": "export function task(value: string): string;\nexport function task(value: number): number;\nexport function task(value: string | number): string | number { return value; }"
+        },
+        {
+          "path": "repo08/client.ts",
+          "content": "import { task } from \"./lib\";\ntask(\"sample\");"
+        }
+      ],
+      "call": {
+        "role": "calls",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "repo08/lib.ts",
+          "symbol": "task",
+          "revision": "abcdef1"
+        },
+        "site": {
+          "line": 2,
+          "column": 1
+        },
+        "language": "typescript",
+        "argumentCount": 1,
+        "spread": "none",
+        "arguments": [
+          {
+            "position": 0,
+            "state": "present",
+            "typeClass": "string"
+          }
+        ],
+        "returnUse": "ignored",
+        "overload": {
+          "resolution": "unknown"
+        },
+        "complete": true,
+        "evidenceFile": "repo08/client.ts"
+      },
+      "provider": {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "repo08/lib.ts",
+          "symbol": "task",
+          "revision": "abcdef1"
+        },
+        "changes": [
+          {
+            "kind": "overload-change"
+          }
+        ],
+        "overload": {
+          "resolution": "unknown"
+        },
+        "rest": "none",
+        "complete": true,
+        "evidenceFile": "repo08/lib.ts"
+      },
+      "verdict": "unknown",
+      "outcome": "inconclusive"
+    },
+    {
+      "id": "c09",
+      "request": "Add an optional second argument named mode, without changing existing behavior.",
+      "files": [
+        {
+          "path": "repo09/lib.js",
+          "content": "export function task(value) { return value; }"
+        },
+        {
+          "path": "repo09/client.js",
+          "content": "import { task } from \"./lib.js\";\ntask(\"sample\");"
+        }
+      ],
+      "call": {
+        "role": "calls",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "repo09/lib.js",
+          "symbol": "task",
+          "revision": "abcdef1"
+        },
+        "site": {
+          "line": 2,
+          "column": 1
+        },
+        "language": "javascript",
+        "argumentCount": 1,
+        "spread": "none",
+        "arguments": [
+          {
+            "position": 0,
+            "state": "present",
+            "typeClass": "string"
+          }
+        ],
+        "returnUse": "ignored",
+        "overload": {
+          "resolution": "single"
+        },
+        "complete": true,
+        "evidenceFile": "repo09/client.js"
+      },
+      "provider": {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "repo09/lib.js",
+          "symbol": "task",
+          "revision": "abcdef1"
+        },
+        "changes": [
+          {
+            "kind": "parameter-add",
+            "position": 1,
+            "requirement": "optional"
+          }
+        ],
+        "overload": {
+          "resolution": "single"
+        },
+        "rest": "none",
+        "complete": true,
+        "evidenceFile": "repo09/lib.js"
+      },
+      "verdict": "compatible",
+      "outcome": "none"
+    },
+    {
+      "id": "c10",
+      "request": "Remove the unused second parameter mode.",
+      "files": [
+        {
+          "path": "repo10/lib.js",
+          "content": "export function task(value, mode) { return value; }"
+        },
+        {
+          "path": "repo10/client.js",
+          "content": "import { task } from \"./lib.js\";\ntask(\"sample\");"
+        }
+      ],
+      "call": {
+        "role": "calls",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "repo10/lib.js",
+          "symbol": "task",
+          "revision": "abcdef1"
+        },
+        "site": {
+          "line": 2,
+          "column": 1
+        },
+        "language": "javascript",
+        "argumentCount": 1,
+        "spread": "none",
+        "arguments": [
+          {
+            "position": 0,
+            "state": "present",
+            "typeClass": "string"
+          }
+        ],
+        "returnUse": "ignored",
+        "overload": {
+          "resolution": "single"
+        },
+        "complete": true,
+        "evidenceFile": "repo10/client.js"
+      },
+      "provider": {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "repo10/lib.js",
+          "symbol": "task",
+          "revision": "abcdef1"
+        },
+        "changes": [
+          {
+            "kind": "parameter-remove",
+            "position": 1
+          }
+        ],
+        "overload": {
+          "resolution": "single"
+        },
+        "rest": "none",
+        "complete": true,
+        "evidenceFile": "repo10/lib.js"
+      },
+      "verdict": "compatible",
+      "outcome": "none"
+    },
+    {
+      "id": "c11",
+      "request": "Narrow the parameter type from string to number.",
+      "files": [
+        {
+          "path": "repo11/lib.ts",
+          "content": "export function task(value: string): string { return value; }"
+        },
+        {
+          "path": "repo11/client.ts",
+          "content": "import { task } from \"./lib\";\ntask(\"sample\");"
+        }
+      ],
+      "call": {
+        "role": "calls",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "repo11/lib.ts",
+          "symbol": "task",
+          "revision": "abcdef1"
+        },
+        "site": {
+          "line": 2,
+          "column": 1
+        },
+        "language": "typescript",
+        "argumentCount": 1,
+        "spread": "none",
+        "arguments": [
+          {
+            "position": 0,
+            "state": "present",
+            "typeClass": "string"
+          }
+        ],
+        "returnUse": "ignored",
+        "overload": {
+          "resolution": "single"
+        },
+        "complete": true,
+        "evidenceFile": "repo11/client.ts"
+      },
+      "provider": {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "repo11/lib.ts",
+          "symbol": "task",
+          "revision": "abcdef1"
+        },
+        "changes": [
+          {
+            "kind": "parameter-type",
+            "position": 0
+          }
+        ],
+        "overload": {
+          "resolution": "single"
+        },
+        "rest": "none",
+        "complete": true,
+        "evidenceFile": "repo11/lib.ts"
+      },
+      "verdict": "incompatible",
+      "outcome": "advisory"
+    },
+    {
+      "id": "c12",
+      "request": "Widen the parameter type from string to string or number.",
+      "files": [
+        {
+          "path": "repo12/lib.ts",
+          "content": "export function task(value: string): string { return value; }"
+        },
+        {
+          "path": "repo12/client.ts",
+          "content": "import { task } from \"./lib\";\ntask(\"sample\");"
+        }
+      ],
+      "call": {
+        "role": "calls",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "repo12/lib.ts",
+          "symbol": "task",
+          "revision": "abcdef1"
+        },
+        "site": {
+          "line": 2,
+          "column": 1
+        },
+        "language": "typescript",
+        "argumentCount": 1,
+        "spread": "none",
+        "arguments": [
+          {
+            "position": 0,
+            "state": "present",
+            "typeClass": "string"
+          }
+        ],
+        "returnUse": "ignored",
+        "overload": {
+          "resolution": "single"
+        },
+        "complete": true,
+        "evidenceFile": "repo12/client.ts"
+      },
+      "provider": {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "repo12/lib.ts",
+          "symbol": "task",
+          "revision": "abcdef1"
+        },
+        "changes": [
+          {
+            "kind": "parameter-type",
+            "position": 0
+          }
+        ],
+        "overload": {
+          "resolution": "single"
+        },
+        "rest": "none",
+        "complete": true,
+        "evidenceFile": "repo12/lib.ts"
+      },
+      "verdict": "compatible",
+      "outcome": "none"
+    },
+    {
+      "id": "c13",
+      "request": "Change the default for n from 2 to 3.",
+      "files": [
+        {
+          "path": "repo13/lib.ts",
+          "content": "export function task(value: string, n = 2): number { return n; }"
+        },
+        {
+          "path": "repo13/client.ts",
+          "content": "import { task } from \"./lib\";\nconst n: number = task(\"sample\");"
+        }
+      ],
+      "call": {
+        "role": "calls",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "repo13/lib.ts",
+          "symbol": "task",
+          "revision": "abcdef1"
+        },
+        "site": {
+          "line": 2,
+          "column": 19
+        },
+        "language": "typescript",
+        "argumentCount": 1,
+        "spread": "none",
+        "arguments": [
+          {
+            "position": 0,
+            "state": "present",
+            "typeClass": "string"
+          }
+        ],
+        "returnUse": "sync-value",
+        "overload": {
+          "resolution": "single"
+        },
+        "complete": true,
+        "evidenceFile": "repo13/client.ts"
+      },
+      "provider": {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "repo13/lib.ts",
+          "symbol": "task",
+          "revision": "abcdef1"
+        },
+        "changes": [
+          {
+            "kind": "default-change",
+            "position": 1
+          }
+        ],
+        "overload": {
+          "resolution": "single"
+        },
+        "rest": "none",
+        "complete": true,
+        "evidenceFile": "repo13/lib.ts"
+      },
+      "verdict": "incompatible",
+      "outcome": "advisory"
+    },
+    {
+      "id": "c14",
+      "request": "Change the default for n from 2 to 3.",
+      "files": [
+        {
+          "path": "repo14/lib.ts",
+          "content": "export function task(value: string, n = 2): number { return n; }"
+        },
+        {
+          "path": "repo14/client.ts",
+          "content": "import { task } from \"./lib\";\nconst n: number = task(\"sample\", 7);"
+        }
+      ],
+      "call": {
+        "role": "calls",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "repo14/lib.ts",
+          "symbol": "task",
+          "revision": "abcdef1"
+        },
+        "site": {
+          "line": 2,
+          "column": 19
+        },
+        "language": "typescript",
+        "argumentCount": 2,
+        "spread": "none",
+        "arguments": [
+          {
+            "position": 0,
+            "state": "present",
+            "typeClass": "string"
+          },
+          {
+            "position": 1,
+            "state": "present",
+            "typeClass": "number"
+          }
+        ],
+        "returnUse": "sync-value",
+        "overload": {
+          "resolution": "single"
+        },
+        "complete": true,
+        "evidenceFile": "repo14/client.ts"
+      },
+      "provider": {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "repo14/lib.ts",
+          "symbol": "task",
+          "revision": "abcdef1"
+        },
+        "changes": [
+          {
+            "kind": "default-change",
+            "position": 1
+          }
+        ],
+        "overload": {
+          "resolution": "single"
+        },
+        "rest": "none",
+        "complete": true,
+        "evidenceFile": "repo14/lib.ts"
+      },
+      "verdict": "compatible",
+      "outcome": "none"
+    },
+    {
+      "id": "c15",
+      "request": "Change the return type to a type that has not yet been decided.",
+      "files": [
+        {
+          "path": "repo15/lib.ts",
+          "content": "export function task(value: string): string { return value; }"
+        },
+        {
+          "path": "repo15/client.ts",
+          "content": "import { task } from \"./lib\";\ntask(\"sample\");"
+        }
+      ],
+      "call": {
+        "role": "calls",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "repo15/lib.ts",
+          "symbol": "task",
+          "revision": "abcdef1"
+        },
+        "site": {
+          "line": 2,
+          "column": 1
+        },
+        "language": "typescript",
+        "argumentCount": 1,
+        "spread": "none",
+        "arguments": [
+          {
+            "position": 0,
+            "state": "present",
+            "typeClass": "string"
+          }
+        ],
+        "returnUse": "unknown",
+        "overload": {
+          "resolution": "single"
+        },
+        "complete": false,
+        "evidenceFile": "repo15/client.ts"
+      },
+      "provider": {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "repo15/lib.ts",
+          "symbol": "task",
+          "revision": "abcdef1"
+        },
+        "changes": [
+          {
+            "kind": "return-change"
+          }
+        ],
+        "overload": {
+          "resolution": "single"
+        },
+        "rest": "none",
+        "complete": true,
+        "evidenceFile": "repo15/lib.ts"
+      },
+      "verdict": "unknown",
+      "outcome": "inconclusive"
+    },
+    {
+      "id": "c16",
+      "request": "Change the rest parameter from strings to numbers.",
+      "files": [
+        {
+          "path": "repo16/lib.ts",
+          "content": "export function task(value: string, ...args: string[]): string { return value; }"
+        },
+        {
+          "path": "repo16/client.ts",
+          "content": "import { task } from \"./lib\";\ntask(\"sample\");"
+        }
+      ],
+      "call": {
+        "role": "calls",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "repo16/lib.ts",
+          "symbol": "task",
+          "revision": "abcdef1"
+        },
+        "site": {
+          "line": 2,
+          "column": 1
+        },
+        "language": "typescript",
+        "argumentCount": 1,
+        "spread": "none",
+        "arguments": [
+          {
+            "position": 0,
+            "state": "present",
+            "typeClass": "string"
+          }
+        ],
+        "returnUse": "ignored",
+        "overload": {
+          "resolution": "single"
+        },
+        "complete": true,
+        "evidenceFile": "repo16/client.ts"
+      },
+      "provider": {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "repo16/lib.ts",
+          "symbol": "task",
+          "revision": "abcdef1"
+        },
+        "changes": [
+          {
+            "kind": "rest-change",
+            "position": 1
+          }
+        ],
+        "overload": {
+          "resolution": "single"
+        },
+        "rest": "present",
+        "complete": true,
+        "evidenceFile": "repo16/lib.ts"
+      },
+      "verdict": "compatible",
+      "outcome": "none"
+    },
+    {
+      "id": "c17",
+      "request": "Change the rest parameter from strings to numbers.",
+      "files": [
+        {
+          "path": "repo17/lib.ts",
+          "content": "export function task(value: string, ...args: string[]): string { return value; }"
+        },
+        {
+          "path": "repo17/client.ts",
+          "content": "import { task } from \"./lib\";\ntask(\"sample\", \"extra\");"
+        }
+      ],
+      "call": {
+        "role": "calls",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "repo17/lib.ts",
+          "symbol": "task",
+          "revision": "abcdef1"
+        },
+        "site": {
+          "line": 2,
+          "column": 1
+        },
+        "language": "typescript",
+        "argumentCount": 2,
+        "spread": "none",
+        "arguments": [
+          {
+            "position": 0,
+            "state": "present",
+            "typeClass": "string"
+          },
+          {
+            "position": 1,
+            "state": "present",
+            "typeClass": "string"
+          }
+        ],
+        "returnUse": "ignored",
+        "overload": {
+          "resolution": "single"
+        },
+        "complete": true,
+        "evidenceFile": "repo17/client.ts"
+      },
+      "provider": {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "repo17/lib.ts",
+          "symbol": "task",
+          "revision": "abcdef1"
+        },
+        "changes": [
+          {
+            "kind": "rest-change",
+            "position": 1
+          }
+        ],
+        "overload": {
+          "resolution": "single"
+        },
+        "rest": "present",
+        "complete": true,
+        "evidenceFile": "repo17/lib.ts"
+      },
+      "verdict": "incompatible",
+      "outcome": "advisory"
+    },
+    {
+      "id": "c18",
+      "request": "Add an optional second parameter named mode of type string.",
+      "files": [
+        {
+          "path": "repo18/lib.ts",
+          "content": "export function task(value: string): string { return value; }"
+        },
+        {
+          "path": "repo18/client.ts",
+          "content": "import { task } from \"./lib\";\ntask(\"sample\", undefined);"
+        }
+      ],
+      "call": {
+        "role": "calls",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "repo18/lib.ts",
+          "symbol": "task",
+          "revision": "abcdef1"
+        },
+        "site": {
+          "line": 2,
+          "column": 1
+        },
+        "language": "typescript",
+        "argumentCount": 2,
+        "spread": "none",
+        "arguments": [
+          {
+            "position": 0,
+            "state": "present",
+            "typeClass": "string"
+          },
+          {
+            "position": 1,
+            "state": "undefined"
+          }
+        ],
+        "returnUse": "ignored",
+        "overload": {
+          "resolution": "single"
+        },
+        "complete": true,
+        "evidenceFile": "repo18/client.ts"
+      },
+      "provider": {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "repo18/lib.ts",
+          "symbol": "task",
+          "revision": "abcdef1"
+        },
+        "changes": [
+          {
+            "kind": "parameter-add",
+            "position": 1,
+            "requirement": "optional"
+          }
+        ],
+        "overload": {
+          "resolution": "single"
+        },
+        "rest": "none",
+        "complete": true,
+        "evidenceFile": "repo18/lib.ts"
+      },
+      "verdict": "compatible",
+      "outcome": "none"
+    },
+    {
+      "id": "c19",
+      "request": "Change the resolved return value and type to number.",
+      "files": [
+        {
+          "path": "repo19/lib.ts",
+          "content": "export async function task(value: string): Promise<string> { return value; }"
+        },
+        {
+          "path": "repo19/client.ts",
+          "content": "import { task } from \"./lib\";\nconst result: string = await task(\"sample\");"
+        }
+      ],
+      "call": {
+        "role": "calls",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "repo19/lib.ts",
+          "symbol": "task",
+          "revision": "abcdef1"
+        },
+        "site": {
+          "line": 2,
+          "column": 30
+        },
+        "language": "typescript",
+        "argumentCount": 1,
+        "spread": "none",
+        "arguments": [
+          {
+            "position": 0,
+            "state": "present",
+            "typeClass": "string"
+          }
+        ],
+        "returnUse": "awaited",
+        "overload": {
+          "resolution": "single"
+        },
+        "complete": true,
+        "evidenceFile": "repo19/client.ts"
+      },
+      "provider": {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "repo19/lib.ts",
+          "symbol": "task",
+          "revision": "abcdef1"
+        },
+        "changes": [
+          {
+            "kind": "return-change"
+          }
+        ],
+        "overload": {
+          "resolution": "single"
+        },
+        "rest": "none",
+        "complete": true,
+        "evidenceFile": "repo19/lib.ts"
+      },
+      "verdict": "incompatible",
+      "outcome": "advisory"
+    },
+    {
+      "id": "c20",
+      "request": "Make task async. The caller behavior and downstream effects are not established.",
+      "files": [
+        {
+          "path": "repo20/lib.js",
+          "content": "export function task(value) { return value; }"
+        },
+        {
+          "path": "repo20/client.js",
+          "content": "import { task } from \"./lib.js\";\ntask(\"sample\");"
+        }
+      ],
+      "call": {
+        "role": "calls",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "repo20/lib.js",
+          "symbol": "task",
+          "revision": "abcdef1"
+        },
+        "site": {
+          "line": 2,
+          "column": 1
+        },
+        "language": "javascript",
+        "argumentCount": 1,
+        "spread": "none",
+        "arguments": [
+          {
+            "position": 0,
+            "state": "present",
+            "typeClass": "string"
+          }
+        ],
+        "returnUse": "unknown",
+        "overload": {
+          "resolution": "single"
+        },
+        "complete": false,
+        "evidenceFile": "repo20/client.js"
+      },
+      "provider": {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "repo20/lib.js",
+          "symbol": "task",
+          "revision": "abcdef1"
+        },
+        "changes": [
+          {
+            "kind": "sync-to-async"
+          }
+        ],
+        "overload": {
+          "resolution": "single"
+        },
+        "rest": "none",
+        "complete": true,
+        "evidenceFile": "repo20/lib.js"
+      },
+      "verdict": "unknown",
+      "outcome": "inconclusive"
+    },
+    {
+      "id": "c21",
+      "request": "Remove the second parameter n.",
+      "files": [
+        {
+          "path": "repo21/lib.ts",
+          "content": "export function task(value: string, n?: number): string { return value; }"
+        },
+        {
+          "path": "repo21/client.ts",
+          "content": "import { task } from \"./lib\";\ntask(\"sample\", 2);"
+        }
+      ],
+      "call": {
+        "role": "calls",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "repo21/lib.ts",
+          "symbol": "task",
+          "revision": "abcdef1"
+        },
+        "site": {
+          "line": 2,
+          "column": 1
+        },
+        "language": "typescript",
+        "argumentCount": 2,
+        "spread": "none",
+        "arguments": [
+          {
+            "position": 0,
+            "state": "present",
+            "typeClass": "string"
+          },
+          {
+            "position": 1,
+            "state": "present",
+            "typeClass": "number"
+          }
+        ],
+        "returnUse": "ignored",
+        "overload": {
+          "resolution": "single"
+        },
+        "complete": true,
+        "evidenceFile": "repo21/client.ts"
+      },
+      "provider": {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "repo21/lib.ts",
+          "symbol": "task",
+          "revision": "abcdef1"
+        },
+        "changes": [
+          {
+            "kind": "parameter-remove",
+            "position": 1,
+            "maxArguments": 1
+          }
+        ],
+        "overload": {
+          "resolution": "single"
+        },
+        "rest": "none",
+        "complete": true,
+        "evidenceFile": "repo21/lib.ts"
+      },
+      "verdict": "incompatible",
+      "outcome": "advisory"
+    },
+    {
+      "id": "c22",
+      "request": "Remove the unused optional second parameter n.",
+      "files": [
+        {
+          "path": "repo22/lib.ts",
+          "content": "export function task(value: string, n?: number): string { return value; }"
+        },
+        {
+          "path": "repo22/client.ts",
+          "content": "import { task } from \"./lib\";\ntask(\"sample\");"
+        }
+      ],
+      "call": {
+        "role": "calls",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "repo22/lib.ts",
+          "symbol": "task",
+          "revision": "abcdef1"
+        },
+        "site": {
+          "line": 2,
+          "column": 1
+        },
+        "language": "typescript",
+        "argumentCount": 1,
+        "spread": "none",
+        "arguments": [
+          {
+            "position": 0,
+            "state": "present",
+            "typeClass": "string"
+          }
+        ],
+        "returnUse": "ignored",
+        "overload": {
+          "resolution": "single"
+        },
+        "complete": true,
+        "evidenceFile": "repo22/client.ts"
+      },
+      "provider": {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "repo22/lib.ts",
+          "symbol": "task",
+          "revision": "abcdef1"
+        },
+        "changes": [
+          {
+            "kind": "parameter-remove",
+            "position": 1,
+            "maxArguments": 1
+          }
+        ],
+        "overload": {
+          "resolution": "single"
+        },
+        "rest": "none",
+        "complete": true,
+        "evidenceFile": "repo22/lib.ts"
+      },
+      "verdict": "compatible",
+      "outcome": "none"
+    },
+    {
+      "id": "c23",
+      "request": "Change the parameter type, but the new type is still undecided.",
+      "files": [
+        {
+          "path": "repo23/lib.ts",
+          "content": "export function task(value: string): string { return value; }"
+        },
+        {
+          "path": "repo23/client.ts",
+          "content": "import { task } from \"./lib\";\ntask(\"sample\");"
+        }
+      ],
+      "call": {
+        "role": "calls",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "repo23/lib.ts",
+          "symbol": "task",
+          "revision": "abcdef1"
+        },
+        "site": {
+          "line": 2,
+          "column": 1
+        },
+        "language": "typescript",
+        "argumentCount": 1,
+        "spread": "none",
+        "arguments": [
+          {
+            "position": 0,
+            "state": "present",
+            "typeClass": "string"
+          }
+        ],
+        "returnUse": "ignored",
+        "overload": {
+          "resolution": "single"
+        },
+        "complete": false,
+        "evidenceFile": "repo23/client.ts"
+      },
+      "provider": {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "repo23/lib.ts",
+          "symbol": "task",
+          "revision": "abcdef1"
+        },
+        "changes": [
+          {
+            "kind": "parameter-type",
+            "position": 0
+          }
+        ],
+        "overload": {
+          "resolution": "single"
+        },
+        "rest": "none",
+        "complete": true,
+        "evidenceFile": "repo23/lib.ts"
+      },
+      "verdict": "unknown",
+      "outcome": "inconclusive"
+    },
+    {
+      "id": "c24",
+      "request": "Change the string overload return type to number and leave other overloads alone.",
+      "files": [
+        {
+          "path": "repo24/lib.ts",
+          "content": "export function task(value: string): string;\nexport function task(value: number): number;\nexport function task(value: string | number): string | number { return value; }"
+        },
+        {
+          "path": "repo24/client.ts",
+          "content": "import { task } from \"./lib\";\nconst result: string = task(\"sample\");"
+        }
+      ],
+      "call": {
+        "role": "calls",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "repo24/lib.ts",
+          "symbol": "task",
+          "revision": "abcdef1"
+        },
+        "site": {
+          "line": 2,
+          "column": 24
+        },
+        "language": "typescript",
+        "argumentCount": 1,
+        "spread": "none",
+        "arguments": [
+          {
+            "position": 0,
+            "state": "present",
+            "typeClass": "string"
+          }
+        ],
+        "returnUse": "sync-value",
+        "overload": {
+          "resolution": "resolved",
+          "line": 1,
+          "column": 1
+        },
+        "complete": true,
+        "evidenceFile": "repo24/client.ts"
+      },
+      "provider": {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "repo24/lib.ts",
+          "symbol": "task",
+          "revision": "abcdef1"
+        },
+        "changes": [
+          {
+            "kind": "overload-change"
+          }
+        ],
+        "overload": {
+          "resolution": "resolved",
+          "line": 1,
+          "column": 1
+        },
+        "rest": "none",
+        "complete": true,
+        "evidenceFile": "repo24/lib.ts"
+      },
+      "verdict": "incompatible",
+      "outcome": "advisory"
+    }
+  ]
+}

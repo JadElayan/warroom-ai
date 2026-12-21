@@ -1,0 +1,450 @@
+{
+  "cases": [
+    {
+      "id": "d01",
+      "split": "dev",
+      "request": "Update this TypeScript caller and keep calling format with the same argument.",
+      "files": [
+        {
+          "path": "src/lib/format.ts",
+          "content": "export function format(value: string) { return value.trim(); }"
+        },
+        {
+          "path": "src/app/view.ts",
+          "content": "import { format } from \"../lib/format\";\nformat(\"hello\");"
+        }
+      ],
+      "expected": [
+        {
+          "role": "calls",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "src/lib/format.ts",
+            "symbol": "format"
+          },
+          "language": "typescript",
+          "site": {
+            "line": 2,
+            "column": 1
+          },
+          "argumentCount": 1,
+          "spread": "none",
+          "arguments": [
+            {
+              "position": 0,
+              "state": "present",
+              "typeClass": "string"
+            }
+          ],
+          "returnUse": "ignored",
+          "overload": {
+            "resolution": "single"
+          },
+          "complete": true,
+          "evidenceFile": "src/app/view.ts"
+        }
+      ],
+      "abstain": false
+    },
+    {
+      "id": "d02",
+      "split": "dev",
+      "request": "Update this JavaScript caller and keep calling the imported alias.",
+      "files": [
+        {
+          "path": "src/lib/format.ts",
+          "content": "export function format(value: string) { return value.trim(); }"
+        },
+        {
+          "path": "src/app/other.js",
+          "content": "import { format as present } from \"../lib/format\";\npresent(\"hello\");"
+        }
+      ],
+      "expected": [
+        {
+          "role": "calls",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "src/lib/format.ts",
+            "symbol": "format"
+          },
+          "language": "javascript",
+          "site": {
+            "line": 2,
+            "column": 1
+          },
+          "argumentCount": 1,
+          "spread": "none",
+          "arguments": [
+            {
+              "position": 0,
+              "state": "present",
+              "typeClass": "string"
+            }
+          ],
+          "returnUse": "ignored",
+          "overload": {
+            "resolution": "single"
+          },
+          "complete": true,
+          "evidenceFile": "src/app/other.js"
+        }
+      ],
+      "abstain": false
+    },
+    {
+      "id": "d03",
+      "split": "dev",
+      "request": "Remove the exported format function; this is the only function signature change.",
+      "files": [
+        {
+          "path": "src/lib/format.ts",
+          "content": "export function format(value: string) { return value.trim(); }"
+        }
+      ],
+      "expected": [
+        {
+          "role": "changes",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "src/lib/format.ts",
+            "symbol": "format"
+          },
+          "changes": [
+            {
+              "kind": "remove"
+            }
+          ],
+          "overload": {
+            "resolution": "single"
+          },
+          "rest": "none",
+          "complete": true,
+          "evidenceFile": "src/lib/format.ts"
+        }
+      ],
+      "abstain": false
+    },
+    {
+      "id": "d04",
+      "split": "dev",
+      "request": "Change only the CSS color.",
+      "files": [
+        {
+          "path": "src/app/style.css",
+          "content": ".view { color: blue; }"
+        }
+      ],
+      "expected": [],
+      "abstain": true
+    },
+    {
+      "id": "d05",
+      "split": "dev",
+      "request": "Keep this caller using print with one argument.",
+      "files": [
+        {
+          "path": "src/lib/print.ts",
+          "content": "export function print(value: string) { return value; }"
+        },
+        {
+          "path": "src/app/print.ts",
+          "content": "import { print } from \"../lib/print\";\nprint(\"hello\");"
+        }
+      ],
+      "expected": [
+        {
+          "role": "calls",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "src/lib/print.ts",
+            "symbol": "print"
+          },
+          "language": "typescript",
+          "site": {
+            "line": 2,
+            "column": 1
+          },
+          "argumentCount": 1,
+          "spread": "none",
+          "arguments": [
+            {
+              "position": 0,
+              "state": "present",
+              "typeClass": "string"
+            }
+          ],
+          "returnUse": "ignored",
+          "overload": {
+            "resolution": "single"
+          },
+          "complete": true,
+          "evidenceFile": "src/app/print.ts"
+        }
+      ],
+      "abstain": false
+    },
+    {
+      "id": "d06",
+      "split": "dev",
+      "request": "Add an optional second parameter to print. This is the only signature change.",
+      "files": [
+        {
+          "path": "src/lib/print.ts",
+          "content": "export function print(value: string) { return value; }"
+        }
+      ],
+      "expected": [
+        {
+          "role": "changes",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "src/lib/print.ts",
+            "symbol": "print"
+          },
+          "changes": [
+            {
+              "kind": "parameter-add",
+              "position": 1,
+              "requirement": "optional"
+            }
+          ],
+          "overload": {
+            "resolution": "single"
+          },
+          "rest": "none",
+          "complete": true,
+          "evidenceFile": "src/lib/print.ts"
+        }
+      ],
+      "abstain": false
+    },
+    {
+      "id": "h01",
+      "split": "heldout",
+      "request": "Keep this caller awaiting load.",
+      "files": [
+        {
+          "path": "lib/load.ts",
+          "content": "export function load(value: string) { return value; }"
+        },
+        {
+          "path": "ui/load.ts",
+          "content": "import { load } from \"../lib/load\";\nawait load(\"ok\");"
+        }
+      ],
+      "expected": [
+        {
+          "role": "calls",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "lib/load.ts",
+            "symbol": "load"
+          },
+          "language": "typescript",
+          "site": {
+            "line": 2,
+            "column": 7
+          },
+          "argumentCount": 1,
+          "spread": "none",
+          "arguments": [
+            {
+              "position": 0,
+              "state": "present",
+              "typeClass": "string"
+            }
+          ],
+          "returnUse": "awaited",
+          "overload": {
+            "resolution": "single"
+          },
+          "complete": true,
+          "evidenceFile": "ui/load.ts"
+        }
+      ],
+      "abstain": false
+    },
+    {
+      "id": "h02",
+      "split": "heldout",
+      "request": "Make load asynchronous; this is the only signature change.",
+      "files": [
+        {
+          "path": "lib/load.ts",
+          "content": "export function load(value: string) { return value; }"
+        }
+      ],
+      "expected": [
+        {
+          "role": "changes",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "lib/load.ts",
+            "symbol": "load"
+          },
+          "changes": [
+            {
+              "kind": "sync-to-async"
+            }
+          ],
+          "overload": {
+            "resolution": "single"
+          },
+          "rest": "none",
+          "complete": true,
+          "evidenceFile": "lib/load.ts"
+        }
+      ],
+      "abstain": false
+    },
+    {
+      "id": "h03",
+      "split": "heldout",
+      "request": "Keep invoking the supplied dynamic callback; its declaration is unknown.",
+      "files": [
+        {
+          "path": "ui/run.js",
+          "content": "export function run(fn) {\n  fn(\"ok\");\n}"
+        }
+      ],
+      "expected": [
+        {
+          "role": "calls",
+          "identity": {
+            "resolution": "unresolved",
+            "symbol": "fn"
+          },
+          "language": "javascript",
+          "site": {
+            "line": 2,
+            "column": 3
+          },
+          "argumentCount": 1,
+          "spread": "none",
+          "arguments": [
+            {
+              "position": 0,
+              "state": "present",
+              "typeClass": "string"
+            }
+          ],
+          "returnUse": "ignored",
+          "overload": {
+            "resolution": "unknown"
+          },
+          "complete": true,
+          "evidenceFile": "ui/run.js"
+        }
+      ],
+      "abstain": false
+    },
+    {
+      "id": "h04",
+      "split": "heldout",
+      "request": "Remove the exported load function; this is the only signature change.",
+      "files": [
+        {
+          "path": "lib/load.ts",
+          "content": "export function load(value: string) { return value; }"
+        }
+      ],
+      "expected": [
+        {
+          "role": "changes",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "lib/load.ts",
+            "symbol": "load"
+          },
+          "changes": [
+            {
+              "kind": "remove"
+            }
+          ],
+          "overload": {
+            "resolution": "single"
+          },
+          "rest": "none",
+          "complete": true,
+          "evidenceFile": "lib/load.ts"
+        }
+      ],
+      "abstain": false
+    },
+    {
+      "id": "h05",
+      "split": "heldout",
+      "request": "Change only the documentation heading.",
+      "files": [
+        {
+          "path": "guide.md",
+          "content": "# Setup"
+        }
+      ],
+      "expected": [],
+      "abstain": true
+    },
+    {
+      "id": "h06",
+      "split": "heldout",
+      "request": "Change the default of the second parameter of normalize; other signature changes are not ruled out.",
+      "files": [
+        {
+          "path": "lib/normalize.js",
+          "content": "export function normalize(value, options = {}) { return value; }"
+        }
+      ],
+      "expected": [
+        {
+          "role": "changes",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "lib/normalize.js",
+            "symbol": "normalize"
+          },
+          "changes": [
+            {
+              "kind": "default-change",
+              "position": 1
+            }
+          ],
+          "overload": {
+            "resolution": "single"
+          },
+          "rest": "none",
+          "complete": false,
+          "evidenceFile": "lib/normalize.js"
+        }
+      ],
+      "abstain": false
+    }
+  ],
+  "pairs": [
+    {
+      "caller": "d01",
+      "provider": "d03",
+      "expected": "advisory"
+    },
+    {
+      "caller": "d02",
+      "provider": "d03",
+      "expected": "advisory"
+    },
+    {
+      "caller": "d05",
+      "provider": "d06",
+      "expected": "inconclusive"
+    },
+    {
+      "caller": "h01",
+      "provider": "h02",
+      "expected": "inconclusive"
+    },
+    {
+      "caller": "h03",
+      "provider": "h04",
+      "expected": "inconclusive"
+    }
+  ]
+}

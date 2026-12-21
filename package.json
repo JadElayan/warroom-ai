@@ -1,6 +1,6 @@
 {
   "name": "warroom-ai",
-  "version": "2.9.0",
+  "version": "2.9.1",
   "description": "One shared room for coding agents, decisions and verified handoffs.",
   "type": "module",
   "license": "MIT",
@@ -38,7 +38,9 @@
     "format:check": "prettier --check .",
     "knip": "knip",
     "eval:type-extraction": "node evals/type-extraction.ts",
-    "eval:database-extraction": "node evals/database-extraction.ts"
+    "eval:database-extraction": "node evals/database-extraction.ts",
+    "eval:function-extraction": "node evals/function-extraction.ts",
+    "eval:function-review": "node evals/function-review-eval.ts"
   },
   "engines": {
     "node": ">=22.18"
