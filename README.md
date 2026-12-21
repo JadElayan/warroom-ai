@@ -57,9 +57,18 @@ In **Connect agent**, choose what this checkout shares before copying the pairin
 
 ## Pair once and ask your own agent
 
+**[Download War Room Desktop for Windows x64](https://github.com/JadElayan/warroom-ai/releases/download/v2.11.0/War-Room-Windows-x64.zip)** · Portable, unsigned build. The ZIP includes Node. You need a signed-in Claude Code or Codex executable on your PC. No separate API key is required.
+
+1. Extract the ZIP and open **War Room.exe**. Pick the project folder and your agent.
+2. In Projects, open your room and select **Connect agent → Generate pairing link**. Paste the private desktop link once. Leave it blank if this folder is already paired with your seat.
+3. Optionally select a local conversation by session ID or choose **Use recent** after the updated plugin has seen a session in this checkout. Check the ID, select your sharing preferences and connect. Minimize to the tray. Reconnect remembers this choice when the app is reopened.
+4. Keep the computer awake and online. On your phone, use Settings to restore your membership with your private recovery key. Open the same room and choose **Chat**. Ask starts a separate discussion, Continue follows up on the selected conversation, and Edit file requests a change that you review locally.
+
+Under **Team**, open a teammate’s shared result and choose **Request change**. Requests are visible to the room. The owner can review the draft in private chat and decide whether to send it. Other people’s private chats stay private.
+
 Open an invitation in the browser and choose **Connect agent** in that room. Copy the private pairing command into the agent in your project. Do not join a second time. If you already did, see **Already joined twice?** before replacing the original checkout credential. Only combine two seats you control.
 
-For Codex CLI, run the installer again to add activity hooks. Restart Codex and review War Room in /hooks. No editor is required. For private questions, open **Chat** and start the indicated listener in your paired checkout. To test from this branch, run `node scripts/warroom-ai.js chat claude` or use `codex` instead. Each question uses a new discussion with your local account and a short selection of room context. Ctrl+C stops the listener. Your normal plan limits apply. The host stores the latest 12 questions and answers per seat. They stay out of the shared feed.
+For Codex CLI, run the installer again to add activity hooks. Restart Codex and review War Room in /hooks. No editor is required. For questions only, the terminal alternative is `node scripts/warroom-ai.js chat claude` or use `codex` instead. Ctrl+C stops the listener. Your normal plan limits apply. The host stores the latest 12 questions and answers per seat. They stay out of the shared feed.
 
 ## Room memory
 

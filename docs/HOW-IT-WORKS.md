@@ -167,7 +167,19 @@ Tested with Codex CLI 0.175.0. The [hook transcript format](https://developers.o
 
 The paired plugin refreshes its checkout receipt every two minutes while running. Opted-in Codex and Claude hooks send filtered summaries through the existing sync operation. Codex reports paths from apply_patch. Neither shell edits outside the agent nor unsubmitted drafts appear automatically. Membership consolidation needs both a fresh pairing and the original standalone credential, on the same host and room. A recovered or already paired source seat cannot be transferred.
 
-The chat listener watches the authenticated room and uses the existing local CLI adapters. The separate chat endpoint returns only the caller’s turns. Browser credentials ask questions. A paired listener must claim one before triggering a model, with a five-minute pickup window and at most three submissions per minute and twelve per hour per seat. Context includes the goal and selected memory items, including file names. Private questions do not resume the editor conversation. Local account quotas apply.
+The chat listener watches the authenticated room and uses the existing local CLI adapters. The separate chat endpoint returns only the caller’s turns. Browser credentials ask questions. A paired listener must claim one before triggering a model, with a five-minute pickup window and at most three submissions per minute and twelve per hour per seat. Ask includes the goal and selected memory items, including file names. Local account quotas apply.
+
+### Windows companion
+
+The Windows Forms shell starts the bundled desktop listener through local pipes. It uses the same checkout credential as the plugin and never opens an inbound port. The optional reconnect setting binds the choice to the account credential, checkout, agent, thread and watch preference. Disconnect clears that choice. Closing the application stops the listener. The server stores a private per-seat heartbeat, valid for 150 seconds. Re-pairing clears it. Continuing a session or requesting an edit requires that specific running desktop. The existing room JSON supports these additive fields without a schema migration.
+
+The paired session and prompt hooks remember the most recent supported session UUID on this computer. The user pins a particular ID before connecting. Continue uses Codex thread/resume in read-only mode or Claude Code --resume with tools off. Only a new question and its short answer enter private room chat. This requires a resumable local session. Open editor windows may need refreshing. An agent that has reached its quota cannot answer until its plan allows it.
+
+Edit file prompts the local owner to choose a source file before sending its contents to their signed-in agent. Only an existing unlinked UTF-8 source file inside the checkout up to 32 KiB is eligible. The agent proposes one exact replacement. Approval compares both versions locally. A missing connection, active hold or stale source stops the write. No shell command, automatic commit or push is accepted through chat.
+
+When sharing paths, supported pre-edit hooks discover local relative JS, TS and CSS imports without agent reports. The optional desktop watcher also shares saved paths and creates steps after a save. It does not intercept that save. Import labels reuse the existing needs list, bounded to ten combined labels and the file lease. Explicit dependencies take precedence over inferred edges. Dynamic imports with computed paths, aliases, remote APIs and arbitrary language contracts may still require agent input.
+
+Build on Windows with a signed x64 Node installation. Run `npm run bundle`, then `scripts/package-desktop.ps1` in PowerShell. The script compiles the native window with the Windows .NET Framework compiler and packages the runtime and its license in `.warroom-dev/War-Room-Windows-x64.zip` after a smoke test.
 
 ## API intent extraction pilot
 

@@ -4,6 +4,11 @@ import { roomMemory } from "../rooms/memory.ts";
 import type { Question } from "../rooms/types.ts";
 import { scrub } from "./privacy.ts";
 
+type DesktopSession = {
+  id: string;
+  run: (request: Question, verify: () => void) => Promise<string>;
+  verify: () => void;
+};
 export async function answerChat(
   turns: Question[],
   agent: string,
@@ -11,27 +16,42 @@ export async function answerChat(
   model: (input: string) => Promise<string>,
   context: string,
   now: number,
+  session?: DesktopSession,
 ) {
   for (const turn of turns) {
     if (turn.agent !== agent || turn.started || turn.reply || now - turn.at >= 300000) continue;
-    const target = { agent, id: turn.id };
+    if (turn.mode && (!session || turn.desktop !== session.id)) continue;
+    const target = { agent, id: turn.id, ...(turn.mode ? { desktop: session?.id } : {}) };
     await post({ ...target, action: "claim" });
     let text = "";
     try {
-      text = scrub(await model(JSON.stringify({ question: turn.text, roomContext: context })))
-        .trim()
-        .slice(0, 600);
+      session?.verify();
+      const answer =
+        turn.mode && session
+          ? await session.run(turn, session.verify)
+          : await model(JSON.stringify({ question: turn.text, roomContext: context }));
+      text = scrub(answer).trim().slice(0, 600);
     } catch {
       text = "";
     }
     await post({
       ...target,
       action: "reply",
-      text: text || "Could not get a local answer. Check your CLI sign-in and try again.",
+      text:
+        text ||
+        (turn.mode
+          ? "The desktop could not complete this request. Check your local session and usage limits."
+          : "Could not get a local answer. Check your CLI sign-in and try again."),
     });
   }
 }
-export function listenChat(dir: string, b: Connection, agent: string, model: (input: string) => Promise<string>) {
+export function listenChat(
+  dir: string,
+  b: Connection,
+  agent: string,
+  model: (input: string) => Promise<string>,
+  desktop?: Omit<DesktopSession, "verify">,
+) {
   if (!b.paired) throw Error("Use Connect agent in the dashboard to pair this checkout first.");
   const verify = () => {
     if (readRoom(dir)?.token !== b.token) throw Error("Pairing changed. Restart chat.");
@@ -60,6 +80,7 @@ export function listenChat(dir: string, b: Connection, agent: string, model: (in
         },
         context,
         Date.now(),
+        desktop ? { ...desktop, verify } : undefined,
       );
       return room;
     },
