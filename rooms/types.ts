@@ -1,4 +1,5 @@
 import type { RoomEvent } from "../src/room.ts";
+import type { FunctionReference } from "./function-contracts.ts";
 import type { DatabaseReference } from "./database-contracts.ts";
 import type { ContractReference } from "./contracts.ts";
 import type { TypeReference } from "./type-contracts.ts";
@@ -50,6 +51,8 @@ export type Order = {
     contracts?: ContractReference[];
     typeContracts?: TypeReference[];
     databaseContracts?: DatabaseReference[];
+    functionContracts?: FunctionReference[];
+    functionRevision?: number;
     until: number;
     priority: Record<string, number>;
   };
@@ -97,7 +100,12 @@ export type Room = {
   messages?: Message[];
   feed?: RoomEvent[];
 };
-export type Board = Omit<Room, "members" | "invite"> & { members: Member[]; invite?: string; realtime?: Realtime };
+export type Board = Omit<Room, "members" | "invite"> & {
+  members: Member[];
+  invite?: string;
+  realtime?: Realtime;
+  integrationNotes?: string[];
+};
 export type Realtime = { url: string; key: string; topic: string };
 export type Store = {
   findRecovery: (digest: string) => string[];

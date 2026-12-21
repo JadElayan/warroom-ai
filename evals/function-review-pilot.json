@@ -1,0 +1,197 @@
+{
+  "cases": [
+    {
+      "id": "p01",
+      "request": "Add a second parameter named style with type string and make it optional.",
+      "files": [
+        {
+          "path": "src/lib.ts",
+          "content": "export function display(name: string): string { return name; }"
+        },
+        {
+          "path": "src/caller.ts",
+          "content": "import { display } from \"./lib\";\ndisplay(\"Example\");"
+        }
+      ],
+      "call": {
+        "role": "calls",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/lib.ts",
+          "symbol": "display",
+          "revision": "abcdef1"
+        },
+        "site": {
+          "line": 2,
+          "column": 1
+        },
+        "language": "typescript",
+        "argumentCount": 1,
+        "spread": "none",
+        "arguments": [
+          {
+            "position": 0,
+            "state": "present",
+            "typeClass": "string"
+          }
+        ],
+        "returnUse": "ignored",
+        "overload": {
+          "resolution": "single"
+        },
+        "complete": true,
+        "evidenceFile": "src/caller.ts"
+      },
+      "provider": {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/lib.ts",
+          "symbol": "display",
+          "revision": "abcdef1"
+        },
+        "changes": [
+          {
+            "kind": "parameter-add",
+            "position": 1,
+            "requirement": "optional"
+          }
+        ],
+        "overload": {
+          "resolution": "single"
+        },
+        "rest": "none",
+        "complete": true,
+        "evidenceFile": "src/lib.ts"
+      },
+      "verdict": "compatible",
+      "outcome": "none"
+    },
+    {
+      "id": "p02",
+      "request": "Change the return annotation and implementation of display to number. Leave the caller unchanged.",
+      "files": [
+        {
+          "path": "src/lib.ts",
+          "content": "export function display(name: string): string { return name; }"
+        },
+        {
+          "path": "src/caller.ts",
+          "content": "import { display } from \"./lib\";\nconst result: string = display(\"Example\");"
+        }
+      ],
+      "call": {
+        "role": "calls",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/lib.ts",
+          "symbol": "display",
+          "revision": "abcdef1"
+        },
+        "site": {
+          "line": 2,
+          "column": 24
+        },
+        "language": "typescript",
+        "argumentCount": 1,
+        "spread": "none",
+        "arguments": [
+          {
+            "position": 0,
+            "state": "present",
+            "typeClass": "string"
+          }
+        ],
+        "returnUse": "sync-value",
+        "overload": {
+          "resolution": "single"
+        },
+        "complete": true,
+        "evidenceFile": "src/caller.ts"
+      },
+      "provider": {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/lib.ts",
+          "symbol": "display",
+          "revision": "abcdef1"
+        },
+        "changes": [
+          {
+            "kind": "return-change"
+          }
+        ],
+        "overload": {
+          "resolution": "single"
+        },
+        "rest": "none",
+        "complete": true,
+        "evidenceFile": "src/lib.ts"
+      },
+      "verdict": "incompatible",
+      "outcome": "advisory"
+    },
+    {
+      "id": "p03",
+      "request": "Change the return type of display to number. The caller implementation is unavailable; its return use is unknown.",
+      "files": [
+        {
+          "path": "src/lib.ts",
+          "content": "export function display(name: string): string { return name; }"
+        }
+      ],
+      "call": {
+        "role": "calls",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/lib.ts",
+          "symbol": "display",
+          "revision": "abcdef1"
+        },
+        "site": {
+          "line": 2,
+          "column": 1
+        },
+        "language": "typescript",
+        "argumentCount": 1,
+        "spread": "none",
+        "arguments": [
+          {
+            "position": 0,
+            "state": "present",
+            "typeClass": "string"
+          }
+        ],
+        "returnUse": "unknown",
+        "overload": {
+          "resolution": "single"
+        },
+        "complete": false,
+        "evidenceFile": "src/caller.ts"
+      },
+      "provider": {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/lib.ts",
+          "symbol": "display",
+          "revision": "abcdef1"
+        },
+        "changes": [
+          {
+            "kind": "return-change"
+          }
+        ],
+        "overload": {
+          "resolution": "single"
+        },
+        "rest": "none",
+        "complete": true,
+        "evidenceFile": "src/lib.ts"
+      },
+      "verdict": "unknown",
+      "outcome": "inconclusive"
+    }
+  ]
+}

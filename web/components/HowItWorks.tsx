@@ -10,8 +10,8 @@ const options = [
     lines: joinCommands("claude", "", "").install,
     help: (
       <>
-        Run both commands in Claude Code, one at a time. Restart Claude Code, then type <code>/warroom:create</code>{" "}
-        followed by your goal.
+        Run both commands in Claude Code, one at a time. Restart it and choose <strong>Connect agent</strong> in your
+        room.
       </>
     ),
   },
@@ -20,7 +20,8 @@ const options = [
     lines: joinCommands("codex", "", "").install,
     help: (
       <>
-        Run this in your terminal. Restart Codex, then type <code>$war-room create</code> followed by your goal.
+        Run this in your terminal. Restart Codex, review <code>/hooks</code> and choose <strong>Connect agent</strong>{" "}
+        in your room.
       </>
     ),
   },
@@ -30,7 +31,7 @@ const options = [
     help: (
       <>
         Add a stdio server named <code>warroom</code> using this command. Ask your agent to call{" "}
-        <code>room_connect</code> with your invite.
+        <code>room_connect</code> with your private pairing link from Connect agent.
       </>
     ),
   },

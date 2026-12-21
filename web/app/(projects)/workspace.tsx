@@ -1,11 +1,12 @@
 import { Chat, Files } from "./extras.tsx";
 import { joinCommands } from "../../lib/joinCommands.ts";
 import { prerequisites, schedule } from "../../../rooms/schedule.ts";
-import { workflow } from "../../../rooms/workflow.ts";
+import { needsResult, workflow } from "../../../rooms/workflow.ts";
 import { activeSubagents } from "../../../rooms/subagents.ts";
 import { useEffect, useState, useCallback, useRef } from "react";
 import { Workflow } from "./workflow.tsx";
-import { presence } from "../../../rooms/workflow.ts";
+import { RoomHeader } from "./room-header.tsx";
+import { RoomMemory } from "./memory.tsx";
 import { Copy, Form, Modal, api, Details } from "./ui.tsx";
 import { subscribe } from "../../../rooms/realtime.ts";
 import { advise, plan } from "../../../rooms/coordinator.ts";
@@ -136,6 +137,7 @@ export function Workspace({ session, update }: { session: Session; update: (titl
   const roles = (id: string) => activeSubagents(room.feed ?? [], id, now).join(", ");
   const { state, split } = plan(room);
   const finish = room.orders.find((o) => o.id === modal);
+  const requiresLink = finish && needsResult(room.orders, finish);
   const close = () => {
     open("");
     link("");
@@ -271,14 +273,14 @@ export function Workspace({ session, update }: { session: Session; update: (titl
               />
             ))}
           {!o.owner && <Form label="Claim order" submit={() => act({ action: "claim", id: o.id })} />}
-          {o.owner === me && !o.done && !blocked && (
+          {o.owner === me && (!o.done || (!o.artifact && needsResult(room.orders, o))) && !blocked && (
             <button
               onClick={() => {
                 dismiss();
                 open(o.id);
               }}
             >
-              Hand off ↗
+              {o.done ? "Attach preview ↗" : "Hand off ↗"}
             </button>
           )}
           {o.owner && o.owner !== me && (
@@ -297,82 +299,66 @@ export function Workspace({ session, update }: { session: Session; update: (titl
   };
   return (
     <>
-      <div className="room-head">
-        <div>
-          <h1>{room.name}</h1>
-          <p>
-            {room.goal && room.goal + " · "}
-            {room.deadline && room.deadline + " · "}
-            {room.members.filter((m) => presence(room, m, now).online).length} of {room.members.length} agents connected
-          </p>
-        </div>
-        <div className="row">
-          <button
-            onClick={() => {
-              open("Connect agent");
-            }}
-          >
-            Connect agent
-          </button>
-          <button
-            className="primary"
-            onClick={() => {
-              open("Invite people");
-            }}
-          >
-            Invite
-          </button>
-        </div>
-      </div>
-      <nav className="room-tabs" aria-label="Room">
-        {["Workflow", "Chat", "Memory", "Coordinator", "Team", "Activity", "Resources"].map((n) => (
-          <button
-            aria-current={tab === n ? "page" : undefined}
-            key={n}
-            onClick={() => {
-              select(n);
-            }}
-          >
-            {n}
-            {n === "Team" ? " · " + String(room.members.length) : ""}
-          </button>
-        ))}
-        <button
-          className="room-add"
-          onClick={() => {
-            open("New order");
-          }}
-        >
-          ＋ Order
-        </button>
-        {owner && (
-          <button
-            onClick={() => {
-              open("Project settings");
-            }}
-          >
-            Edit project
-          </button>
-        )}
-      </nav>
+      <RoomHeader
+        room={room}
+        now={now}
+        tab={tab === "Resources" ? "Memory" : tab === "Activity" || tab === "Coordinator" ? "Team" : tab}
+        select={select}
+        tabs={["Workflow", "Memory", "Team", "Chat"]}
+        actions={
+          <>
+            {" "}
+            <button
+              onClick={() => {
+                open("Connect agent");
+              }}
+            >
+              Connect agent
+            </button>
+            <button
+              className="primary"
+              onClick={() => {
+                open("Invite people");
+              }}
+            >
+              Invite
+            </button>
+            <button
+              onClick={() => {
+                open("New order");
+              }}
+            >
+              ＋ Order
+            </button>
+          </>
+        }
+      />
       {error && <p role="alert">Sync paused · {error}</p>}
       {tab === "Workflow" ? (
         <Workflow
-          save={act}
           room={room}
           me={me}
           now={now}
           details={card}
-          message={message}
-          wait={async (to, text) => {
-            await act({ action: "message", kind: "dependency", to, message: text });
+          actions={{
+            save: act,
+            message,
+            wait: async (to, text) => {
+              await act({ action: "message", kind: "dependency", to, message: text });
+            },
+            open,
           }}
-          open={open}
           team={() => {
             select("Team");
           }}
           warnings={
             <>
+              {room.integrationNotes?.map((note) => (
+                <article key={note} className="notice">
+                  <strong>Integration check</strong>
+                  <p>{note}</p>
+                </article>
+              ))}
               {state.openConflicts.map((c) => (
                 <article key={c.id} className="notice">
                   <span className="text-ember">Conflict</span>
@@ -396,10 +382,39 @@ export function Workspace({ session, update }: { session: Session; update: (titl
           }
         />
       ) : (
-        <div className="max-w-3xl mx-auto stack pt-8">
+        <div className={"tool-view stack " + (tab === "Memory" ? "memory-view" : "")}>
+          {tab !== "Chat" && (
+            <nav className="subnav" aria-label="Explore">
+              {(tab === "Memory" || tab === "Resources"
+                ? ["Memory", "Resources"]
+                : ["Team", "Coordinator", "Activity"]
+              ).map((t) => (
+                <button
+                  key={t}
+                  aria-current={tab === t ? "page" : undefined}
+                  onClick={() => {
+                    select(t);
+                  }}
+                >
+                  {t === "Memory" ? "Map & notes" : t === "Team" ? "People" : t}
+                </button>
+              ))}
+            </nav>
+          )}
           {tab === "Chat" && <Chat key={me} room={room} session={session} refresh={refresh} />}
           {tab === "Team" && (
             <>
+              {owner && (
+                <div className="row">
+                  <button
+                    onClick={() => {
+                      open("Project settings");
+                    }}
+                  >
+                    Edit project
+                  </button>
+                </div>
+              )}
               {room.members.map((m) => (
                 <article className="panel stack" key={m.id}>
                   <div className="row">
@@ -454,12 +469,14 @@ export function Workspace({ session, update }: { session: Session; update: (titl
           {tab === "Resources" && (
             <>
               <Files room={room} session={session} refresh={refresh} />
-              <Link url={room.repo} label="Repository" />
-              {Object.entries(room.resources ?? {}).map(([kind, url]) => (
-                <Link key={kind} url={url} label={kind} />
-              ))}
               <div className="panel stack">
                 <h2>Shared links</h2>
+                <div className="row">
+                  <Link url={room.repo} label="Repository" />
+                  {Object.entries(room.resources ?? {}).map(([kind, url]) => (
+                    <Link key={kind} url={url} label={kind} />
+                  ))}
+                </div>
                 <p>
                   For environment secrets, link to the access-controlled vault page. Never paste values or access links.
                 </p>
@@ -482,6 +499,9 @@ export function Workspace({ session, update }: { session: Session; update: (titl
           )}
           {tab === "Memory" && (
             <>
+              <div className="sky orbit-field atlas">
+                <RoomMemory room={room} me={me} save={act} expanded />
+              </div>
               <div className="panel stack">
                 <small>Project goal</small>
                 <h2>{room.goal || room.name}</h2>
@@ -538,15 +558,18 @@ export function Workspace({ session, update }: { session: Session; update: (titl
                   <input required name="message" maxLength={600} />
                 </label>
               </Form>
-              {logItems.reverse().map((e, i) => (
-                <article className="panel" key={i}>
-                  <small>
-                    {e.by} · {e.kind} · {new Date(e.at).toLocaleString()}
-                  </small>
-                  <p>{e.message}</p>
-                  <Link url={e.artifact} label="Open result" />
-                </article>
-              ))}
+              <div className="rows activity-list">
+                {logItems.reverse().map((e, i) => (
+                  <article key={i}>
+                    <small>
+                      {e.by} · {e.kind} · {new Date(e.at).toLocaleString()}
+                    </small>
+                    <p>{e.message}</p>
+                    <Link url={e.artifact} label="Open result" />
+                  </article>
+                ))}
+                {!logItems.length && <p>No shared activity yet.</p>}
+              </div>
             </>
           )}
           {tab === "Coordinator" && (
@@ -635,8 +658,14 @@ export function Workspace({ session, update }: { session: Session; update: (titl
               {room.invite?.length === 6 && (
                 <p>Anyone with this short code can also view the team feed without joining.</p>
               )}
-              <Copy value={room.invite ?? ""} />
               <Copy value={location.origin + "/#join=" + (room.invite ?? "")} />
+              <details>
+                <summary>Show the standalone join code</summary>
+                <p>
+                  For teammates who have never joined this room. Joining again from an agent can create another seat.
+                </p>
+                <Copy value={room.invite ?? ""} />
+              </details>
             </div>
           )}
           {modal === "Connect agent" && (
@@ -660,6 +689,7 @@ export function Workspace({ session, update }: { session: Session; update: (titl
               </p>
               <div className="stack rounded-lg border border-edge p-4">
                 <strong>Share with this room</strong>
+                <small>File paths are shared by default. Choose whether to also share short prompts or images.</small>
                 <label className="row">
                   <input
                     type="checkbox"
@@ -735,7 +765,7 @@ export function Workspace({ session, update }: { session: Session; update: (titl
               {pair ? (
                 <Copy
                   key={String(coordinate) + String(images) + String(codexImages)}
-                  value={`Pair my checkout using room_connect with share_prompts ${String(coordinate)}, share_steps ${String(coordinate)}, share_attachments ${String(images)}, share_codex_images ${String(codexImages)} and this private link ${pair}`}
+                  value={`Pair my checkout using room_connect with share_prompts ${String(coordinate)}, share_steps ${String(coordinate)}, share_attachments ${String(images)}, share_codex_images ${String(codexImages)}. Then call room_brief and confirm my agent, checkout and sharing settings. Use this private pairing link ${pair}`}
                 />
               ) : (
                 <Form
@@ -754,7 +784,7 @@ export function Workspace({ session, update }: { session: Session; update: (titl
                   orders and any host rights to your browser seat. Only combine your own seats.
                 </p>
               </details>
-              <small>After pairing, ask the agent for a room brief. Check the Team tab for the receipt.</small>
+              <small>After pairing, Team shows your checkout and last sync.</small>
             </div>
           )}
           {modal === "Project settings" && (
@@ -827,14 +857,16 @@ export function Workspace({ session, update }: { session: Session; update: (titl
                 What changed?
                 <textarea required name="message" defaultValue={finish.work?.changed || finish.summary} />
               </label>
-              <details>
-                <summary>Add a preview or result link</summary>
+              <details open={!!requiresLink}>
+                <summary>{requiresLink ? "Preview needed before recording" : "Add a preview or result link"}</summary>
+                {!finish.done && (
+                  <label>
+                    Public GitHub PR · wait for preview
+                    <input name="pr" type="url" />
+                  </label>
+                )}
                 <label>
-                  Public GitHub PR · wait for preview
-                  <input name="pr" type="url" />
-                </label>
-                <label>
-                  Or share a result link
+                  {requiresLink ? "Working HTTPS preview · confirm it opens for the team" : "Or share a result link"}
                   <input name="artifact" type="url" />
                 </label>
               </details>

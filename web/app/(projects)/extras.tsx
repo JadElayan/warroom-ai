@@ -160,7 +160,7 @@ export function Files({ room, session, refresh, compact = false }: Props & { com
           placeholder="Team photo for the About page"
         />
       </label>
-      <label>
+      <label className="file-drop">
         Drop or select files · 2 MiB each
         <input
           type="file"
@@ -176,12 +176,18 @@ export function Files({ room, session, refresh, compact = false }: Props & { com
         Shared with everyone until project deletion. Connected agents can open images up to 2 MiB and .txt or .md files
         up to 32 KiB. Keep secrets out.
       </small>
-      <p role="status">{status}</p>
-      {!compact && (
-        <div className="grid sm:grid-cols-2 gap-3">
-          {room.files?.map((f) => (
-            <article key={f.id} className="stack rounded-xl border border-edge p-4 min-w-0">
-              {f.image && <Thumbnail id={f.id} session={session} alt={f.description || f.name} />}
+      {status && <p role="status">{status}</p>}
+      {!compact && !!room.files?.length && (
+        <div className="rows">
+          {room.files.map((f) => (
+            <article key={f.id} className="file-row">
+              {f.image ? (
+                <Thumbnail id={f.id} session={session} alt={f.description || f.name} />
+              ) : (
+                <small className="file-type">
+                  {f.name.includes(".") ? f.name.split(".").at(-1)?.slice(0, 6) : "File"}
+                </small>
+              )}
               <div>
                 <strong className="break-all">{f.name}</strong>
                 <p>{f.description}</p>
@@ -246,14 +252,7 @@ function Thumbnail({ id, session, alt }: { id: string; session: Session; alt: st
     };
   }, [id, session.room, session.token]);
   return src ? (
-    <Image
-      src={src}
-      width={360}
-      height={192}
-      unoptimized
-      alt={alt}
-      className="h-40 w-full rounded-md bg-black object-contain"
-    />
+    <Image src={src} width={360} height={192} unoptimized alt={alt} />
   ) : (
     <small>{error ? "Preview unavailable" : "Loading preview…"}</small>
   );

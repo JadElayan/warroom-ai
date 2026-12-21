@@ -1,5 +1,6 @@
 import * as z from "zod/v4";
 import { contractReferences } from "./contracts.ts";
+import { functionReferences } from "./function-contracts.ts";
 import { databaseReferences } from "./database-contracts.ts";
 import { typeReferences } from "./type-contracts.ts";
 import { scrub } from "../src/privacy.ts";
@@ -20,24 +21,22 @@ export const planningFields = {
   contracts: contractReferences,
   typeContracts: typeReferences,
   databaseContracts: databaseReferences,
+  functionContracts: functionReferences,
   minutes: z.number().int().min(1).max(43200).optional(),
   additional: z.array(z.string().min(1).max(64)).max(32).optional(),
 };
-const schema = z.object({
-  ...planningFields,
-  files: z
-    .array(
-      term.refine(
-        (s) =>
-          !s.startsWith("/") &&
-          !s.includes(":") &&
-          !s.includes("\\") &&
-          !s.split("/").some((x) => !x || x === "." || x === ".."),
-      ),
-    )
-    .max(10)
-    .optional(),
-});
+export const reservationFiles = z
+  .array(
+    term.refine(
+      (s) =>
+        !s.startsWith("/") &&
+        !s.includes(":") &&
+        !s.includes("\\") &&
+        !s.split("/").some((x) => !x || x === "." || x === ".."),
+    ),
+  )
+  .max(10);
+const schema = z.object({ ...planningFields, files: reservationFiles.optional() });
 export function updatePlan(orders: Order[], o: Order, body: Fields, now: number) {
   const parsed = schema.safeParse(body);
   if (!parsed.success) throw Error("Use short, non-sensitive labels, relative paths and positive whole minutes.");
@@ -47,7 +46,10 @@ export function updatePlan(orders: Order[], o: Order, body: Fields, now: number)
   if (body.action === "intent") {
     if (
       o.intent &&
-      (data.contracts?.length === 0 || data.typeContracts !== undefined || data.databaseContracts !== undefined) &&
+      (data.contracts?.length === 0 ||
+        data.typeContracts !== undefined ||
+        data.databaseContracts !== undefined ||
+        data.functionContracts !== undefined) &&
       data.files === undefined &&
       data.topics === undefined &&
       data.needs === undefined &&
@@ -60,6 +62,8 @@ export function updatePlan(orders: Order[], o: Order, body: Fields, now: number)
         ...(data.contracts ? { contracts: data.contracts } : {}),
         ...(data.typeContracts ? { typeContracts: data.typeContracts } : {}),
         ...(data.databaseContracts ? { databaseContracts: data.databaseContracts } : {}),
+        ...(data.functionContracts ? { functionContracts: data.functionContracts } : {}),
+        ...(data.functionContracts !== undefined ? { functionRevision: (o.intent.functionRevision ?? 0) + 1 } : {}),
       };
       return next;
     }
@@ -73,6 +77,7 @@ export function updatePlan(orders: Order[], o: Order, body: Fields, now: number)
         data.contracts,
         data.typeContracts,
         data.databaseContracts,
+        data.functionContracts,
       ].some((list) => list?.length)
     )
       throw Error("Declare planned files, topics or interfaces.");
@@ -90,6 +95,12 @@ export function updatePlan(orders: Order[], o: Order, body: Fields, now: number)
         : {}),
       ...((data.databaseContracts ?? o.intent?.databaseContracts)
         ? { databaseContracts: data.databaseContracts ?? o.intent?.databaseContracts }
+        : {}),
+      ...((data.functionContracts ?? o.intent?.functionContracts)
+        ? { functionContracts: data.functionContracts ?? o.intent?.functionContracts }
+        : {}),
+      ...(data.functionContracts !== undefined || o.intent?.functionRevision !== undefined
+        ? { functionRevision: (o.intent?.functionRevision ?? 0) + (data.functionContracts !== undefined ? 1 : 0) }
         : {}),
       until: now + 30 * 60000,
       priority: Object.fromEntries(

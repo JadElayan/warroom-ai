@@ -1,10 +1,65 @@
+import { functionAdvisories } from "./function-contracts.ts";
 import { databaseAdvisories } from "./database-contracts.ts";
 import { typeAdvisories } from "./type-contracts.ts";
 import { contractAdvisories } from "./contracts.ts";
 import { workflow } from "./workflow.ts";
 import { recall } from "./memory.ts";
 import { schedule } from "./schedule.ts";
-import type { Board } from "./types.ts";
+import { act, requireValue, view } from "./model.ts";
+import { reservationFiles } from "./intent.ts";
+import type { Board, Order, PrivateMember, Room, Fields } from "./types.ts";
+
+function compare(orders: Order[], o: Order) {
+  const contracts = contractAdvisories(orders, o);
+  const types = typeAdvisories(orders, o);
+  const databases = databaseAdvisories(orders, o);
+  const functions = functionAdvisories(orders, o);
+  return { contracts, types, databases, functions };
+}
+
+type Team = Pick<Board, "orders" | "members">;
+function describe(team: Team, checks: ReturnType<typeof compare>) {
+  const notes = new Set<string>();
+  const categories = {
+    API: checks.contracts,
+    Type: checks.types,
+    Database: checks.databases,
+    Function: checks.functions,
+  };
+  for (const [kind, group] of Object.entries(categories)) {
+    const issue = group.findings.find((f) => f.result === "advisory");
+    if (!issue) continue;
+    const other = team.orders.find((o) => o.id === issue.order);
+    const who = team.members.find((m) => m.id === other?.owner)?.name ?? "the team";
+    const detail = "method" in issue ? issue.method + " " + issue.route : issue.changes[0]?.kind.replaceAll("-", " ");
+    notes.add(
+      kind +
+        " change (" +
+        (detail ?? "review") +
+        ") · Check " +
+        issue.evidence.join(" ↔ ") +
+        " with " +
+        who +
+        " before integrating.",
+    );
+  }
+  return [...notes];
+}
+
+export function integrationNotes(team: Team, member: string) {
+  const owned = team.orders.filter(
+    (o) =>
+      !o.done &&
+      o.owner === member &&
+      o.intent &&
+      (o.intent.contracts?.length ||
+        o.intent.typeContracts?.length ||
+        o.intent.functionContracts?.length ||
+        o.intent.databaseContracts?.length),
+  );
+  const current = owned.sort((a, b) => Number(!!b.focus) - Number(!!a.focus)).slice(0, 3);
+  return [...new Set(current.flatMap((o) => describe(team, compare(team.orders, o))))].slice(0, 4);
+}
 
 export function preflight(room: Board, member: string, id: unknown, now = Date.now()) {
   const steps = workflow(room, now),
@@ -16,21 +71,23 @@ export function preflight(room: Board, member: string, id: unknown, now = Date.n
   const available = steps
     .filter((i) => i.order !== o && (i.status === "Ready" || (i.status === "Working now" && i.order.owner === member)))
     .slice(0, 3);
-  const contracts = contractAdvisories(room.orders, o);
-  const types = typeAdvisories(room.orders, o);
-  const databases = databaseAdvisories(room.orders, o);
+  const checks = compare(room.orders, o);
+  const { contracts, types, databases, functions } = checks;
   return {
     order: o.id,
     mayStart: item.status === "Working now",
     reason: item.reason,
     waitsFor: graph.pending(o),
     warnings,
+    integrationNotes: describe(room, checks),
     contractAdvisories: contracts.findings,
     contractAdvisoriesTruncated: contracts.truncated,
     typeAdvisories: types.findings,
     typeAdvisoriesTruncated: types.truncated,
     databaseAdvisories: databases.findings,
     databaseAdvisoriesTruncated: databases.truncated,
+    functionAdvisories: functions.findings,
+    functionAdvisoriesTruncated: functions.truncated,
     alternatives: available.map((i) => ({ id: i.order.id, title: i.order.title })),
     context: recall(room, [
       ...(o.intent?.topics ?? []),
@@ -40,4 +97,41 @@ export function preflight(room: Board, member: string, id: unknown, now = Date.n
     ]),
     until: o.intent?.until,
   };
+}
+
+export function checkEdit(room: Room, member: PrivateMember, body: Fields, now: number) {
+  const parsed = reservationFiles.min(1).safeParse(body.files);
+  requireValue(parsed.success, "Provide relative files.");
+  const files = parsed.data;
+  const conflict = room.orders.find(
+    (o) =>
+      !o.done &&
+      o.owner &&
+      o.owner !== member.id &&
+      files.some((f) => o.work?.files.includes(f) || (o.intent && o.intent.until > now && o.intent.files.includes(f))),
+  );
+  if (conflict) {
+    const name = room.members.find((m) => m.id === conflict.owner)?.name ?? "the other editor";
+    return {
+      mayStart: false,
+      reason: "Coordinate with " + name + " on " + conflict.title + " before editing shared files.",
+    };
+  }
+  const owned = room.orders.filter((o) => !o.done && !o.preview && o.owner === member.id);
+  let target = owned.length === 1 ? owned[0] : owned.find((o) => o.focus);
+  if (!target) {
+    if (owned.length || body.capture !== true)
+      return { mayStart: true, warnings: ["Select your own order to reserve files."] };
+    act(
+      room,
+      member,
+      { action: "add", title: "Edit " + String(files[0]), acceptance: "Check the change before handing it off." },
+      now,
+    );
+    target = room.orders.at(-1);
+    requireValue(target, "Could not start work.");
+    act(room, member, { action: "claim", id: target.id }, now);
+  }
+  act(room, member, { action: "reserve", id: target.id, files }, now);
+  return preflight(view(room), member.id, target.id, now);
 }

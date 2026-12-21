@@ -37,7 +37,7 @@
   align-items: center;
   gap: 9px;
   padding: 8px 14px;
-  background: #111;
+  background: var(--color-panel);
   font-size: 13px;
 }
 .memory-open svg {
@@ -67,7 +67,7 @@
   border-radius: 50%;
   background: currentColor;
   box-shadow:
-    0 0 0 4px #0a0a0a,
+    0 0 0 4px var(--color-bg),
     0 0 12px #fff2;
   transition: scale 0.2s;
   animation: arrive 0.35s ease-out;
@@ -91,7 +91,7 @@
   scale: 1.35;
 }
 .memory-dot.blocked {
-  color: var(--red);
+  color: var(--color-alert);
 }
 .memory-dot span {
   position: absolute;
@@ -100,7 +100,7 @@
   white-space: nowrap;
   text-overflow: ellipsis;
   overflow: hidden;
-  background: #0a0a0a;
+  background: var(--color-bg);
   padding: 2px 6px;
   color: #bbb;
   font:
@@ -117,8 +117,8 @@
 .memory-body {
   overflow-wrap: anywhere;
 }
-.flow .memory-body .memory-row {
-  border-radius: 14px;
+.memory-body .memory-row {
+  border-radius: var(--radius-panel);
   display: grid;
   gap: 4px;
   text-align: left;
@@ -142,7 +142,7 @@
   border-radius: 50%;
   background: #1a1a1a;
   color: #eee;
-  box-shadow: 0 0 0 3px #0a0a0a;
+  box-shadow: 0 0 0 3px var(--color-bg);
   width: clamp(13px, 3.15cqw, 22px);
   aspect-ratio: 1;
   font:
@@ -155,7 +155,7 @@
 }
 @container (max-width: 1039px) {
   .sky .network {
-    width: min(65%, 650px);
+    width: min(45%, 460px);
   }
   .memory-dot span {
     font-size: 10px;
@@ -165,9 +165,9 @@
     padding: 6px 10px;
   }
 }
-@container (max-width: 810px) {
+@container (max-width: 960px) {
   .sky .network {
-    width: min(76%, 600px);
+    width: min(52%, 435px);
   }
   .memory-map .memory-dot {
     display: none;
@@ -191,9 +191,10 @@
     margin: 0 auto 22px;
   }
 }
-@container (max-width:660px) {
+@container (max-width:715px) {
   .sky .network {
-    width: min(100%, 380px);
+    width: min(88%, 380px);
+    margin-bottom: 32px;
   }
   .memory-map {
     opacity: 0.3;
@@ -206,4 +207,81 @@
     animation: none;
     transition: none;
   }
+}
+
+.sky.atlas {
+  width: 100%;
+  height: clamp(370px, 46vw, 520px);
+  margin: 0 auto 10px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-panel);
+  background-color: #0b0c0f;
+}
+.atlas .memory-map {
+  inset: 36px 12px 22px;
+  opacity: 1;
+}
+.atlas .memory-map svg {
+  mask-image: none;
+}
+.atlas .memory-map .memory-dot {
+  display: grid;
+}
+.atlas .memory-map .compact-nodes {
+  display: none;
+}
+.atlas .memory-open {
+  top: 12px;
+  left: 12px;
+  position: absolute;
+  margin: 0;
+}
+.atlas .memory-dot span {
+  background: #0b0c0f;
+  max-width: 17cqw;
+  font-size: 12px;
+}
+.atlas .memory-map line {
+  stroke: #b1bccd;
+  opacity: 0.33;
+}
+.atlas .memory-map .lit {
+  opacity: 0.9;
+}
+.atlas .memory-dot.hub:before {
+  box-shadow:
+    0 0 0 6px var(--color-panel),
+    0 0 0 7px #515660,
+    0 0 32px #ffffff42;
+}
+.atlas .memory-dot:focus-visible,
+.memory-dot:hover {
+  z-index: 4;
+}
+.atlas .memory-dot:is(:hover, :focus-visible) span {
+  max-width: min(22cqw, 200px);
+}
+
+@container (max-width:580px) {
+  .atlas .memory-map {
+    inset: 44px 24px 18px;
+  }
+  .atlas .memory-map .memory-dot span.persistent {
+    max-width: 26cqw;
+    font-size: 10px;
+  }
+  .atlas .memory-map .memory-dot:not(:hover, :focus-visible, :nth-of-type(-n + 5)) span {
+    display: none;
+  }
+}
+
+.map-empty {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  padding: 40px;
+  text-align: center;
+}
+.sky.atlas:has(.map-empty) {
+  height: 200px;
 }

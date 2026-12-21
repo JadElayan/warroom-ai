@@ -4,7 +4,7 @@ import { who, type State } from "../../src/events.ts";
 
 function Panel({ title, count, children }: { title: string; count: number; children: ReactNode }) {
   return (
-    <section className="min-w-0 rounded-xl border border-line bg-panel p-4">
+    <section className="min-w-0 rounded-panel border border-line bg-panel p-4">
       <h2 className="mb-3 flex items-baseline justify-between font-mono text-[11px] tracking-[0.14em] text-muted uppercase">
         {title}
         <span className="text-dim">{count}</span>
@@ -32,8 +32,8 @@ export function RoomPanels({ state, people }: { state: State; people: readonly s
   const decisions = state.active.slice(-12).reverse();
   const advice = advise(state, people);
   return (
-    <div className="grid gap-4 p-4 md:grid-cols-2 xl:grid-cols-4">
-      <section className="min-w-0 rounded-xl border border-info/35 bg-panel p-4 md:col-span-2 xl:col-span-4">
+    <div className="grid gap-4 p-4 md:grid-cols-2">
+      <section className="min-w-0 rounded-panel border border-line-2 bg-panel p-4 md:col-span-2">
         <h2 className="mb-3 flex items-baseline justify-between font-mono text-[11px] tracking-[0.14em] text-info uppercase">
           Coordinator · what should happen next
           <span className="text-dim">{advice.length}</span>

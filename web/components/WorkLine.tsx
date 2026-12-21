@@ -69,7 +69,7 @@ function Bubble({ item, side, delay }: { item: WorkItem; side: "left" | "right";
     <article
       aria-label={`Step ${item.step}: ${item.member}, ${statusWord(item)}`}
       style={after(delay)}
-      className={`flex gap-3.5 rounded-[28px] border bg-panel p-5 sm:gap-4 sm:p-6 ${BORDER[item.status]} ${side === "left" ? "max-sm:animate-slide-r sm:animate-slide-l" : "animate-slide-r"}`}
+      className={`flex gap-3.5 rounded-panel border bg-panel p-5 sm:gap-4 sm:p-6 ${BORDER[item.status]} ${side === "left" ? "max-sm:animate-slide-r sm:animate-slide-l" : "animate-slide-r"}`}
     >
       <span
         aria-hidden
@@ -108,7 +108,7 @@ function Bubble({ item, side, delay }: { item: WorkItem; side: "left" | "right";
             onClick={() => {
               setOpen(!open);
             }}
-            className="mt-2.5 cursor-pointer rounded-full border border-line px-3 py-1 text-xs text-muted hover:border-line-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg"
+            className="mt-2.5 cursor-pointer rounded-control border border-line px-3 py-1 text-xs text-muted hover:border-line-2 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg"
           >
             {open ? "Hide" : "Show"} {plural(item.prompts.length, "prompt")}
             {item.commits.length > 0 && `, ${plural(item.commits.length, "commit")}`}

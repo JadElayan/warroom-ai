@@ -3,7 +3,7 @@ import { roomMemory, searchMemory, type Memory } from "../../../rooms/memory.ts"
 import type { Board } from "../../../rooms/types.ts";
 import { Form, Modal } from "./ui.tsx";
 
-type Props = { room: Board; me: string; save: (body: object) => Promise<void> };
+type Props = { room: Board; me: string; expanded?: boolean; save?: (body: object) => Promise<void> };
 
 // The outer fifths of the canvas leave the people, labels and workflow line unobstructed.
 const positions = [
@@ -31,7 +31,7 @@ const positions = [
   [966, 99],
 ] as const;
 
-function graph(nodes: Memory[]) {
+function graph(nodes: Memory[], expanded: boolean) {
   // Keep a mix of sources visible even in rooms with hundreds of orders.
   const groups = new Map<string, Memory[]>();
   for (const node of nodes) {
@@ -46,12 +46,25 @@ function graph(nodes: Memory[]) {
       if (n) visible.push(n);
     }
   }
-  const available = positions.slice(0, visible.length);
+  const available: (readonly [number, number])[] = expanded
+    ? visible.map((_, i) => {
+        if (i === 0) return [500, 300] as const;
+        const outer = i > 8;
+        const singleRing = visible.length <= 9;
+        const angle =
+          (2 * Math.PI * (i - (outer ? 9 : 1))) / Math.min(outer ? 13 : 8, visible.length - (outer ? 9 : 1)) +
+          (outer ? 0.2 : 0);
+        return [
+          500 + (outer ? 408 : singleRing ? 320 : 229) * Math.sin(angle),
+          300 - (outer ? 232 : singleRing ? 192 : 133) * Math.cos(angle),
+        ] as const;
+      })
+    : positions.slice(0, visible.length);
   const placed: { node: Memory; x: number; y: number }[] = [];
   for (const node of visible) {
     const parent = placed.find((p) => p.node.kind !== "Goal" && node.links.includes(p.node.id));
     if (parent) {
-      const distance = ([x, y]: (typeof positions)[number]) => Math.hypot(x - parent.x, y - parent.y);
+      const distance = ([x, y]: readonly [number, number]) => Math.hypot(x - parent.x, y - parent.y);
       available.sort((a, b) => distance(a) - distance(b));
     }
     const point = available.shift();
@@ -61,9 +74,9 @@ function graph(nodes: Memory[]) {
   return placed;
 }
 
-export function RoomMemory({ room, me, save }: Props) {
+export function RoomMemory({ room, me, save, expanded = false }: Props) {
   const nodes = roomMemory(room);
-  const points = graph(nodes);
+  const points = graph(nodes, expanded);
   const [panel, setPanel] = useState<"list" | "detail" | "edit">();
   const [id, select] = useState("");
   const [limit, setLimit] = useState(40);
@@ -72,6 +85,7 @@ export function RoomMemory({ room, me, save }: Props) {
   const current = nodes.find((n) => n.id === id);
   const related = nodes.find((n) => n.id === hover)?.links ?? [];
   const canReplace =
+    save &&
     current?.kind === "Decision" &&
     (room.members[0]?.id === me || room.feed?.some((e) => e.id === id && e.member === me));
   function inspect(key: string) {
@@ -107,6 +121,9 @@ export function RoomMemory({ room, me, save }: Props) {
   }
   return (
     <>
+      {expanded && !points.length && (
+        <p className="map-empty">Add a decision, goal or file to start your room’s memory.</p>
+      )}
       <div className="memory-map" aria-label="Room memory graph">
         <svg viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true">
           {points.flatMap(({ node, x, y }, i) => {
@@ -156,7 +173,7 @@ export function RoomMemory({ room, me, save }: Props) {
               inspect(node.id);
             }}
           >
-            <span className={i < 2 ? "persistent" : ""}>{node.title}</span>
+            <span className={i < (expanded ? 9 : 2) ? "persistent" : ""}>{node.title}</span>
           </button>
         ))}
       </div>
@@ -172,7 +189,7 @@ export function RoomMemory({ room, me, save }: Props) {
           <circle cx="15" cy="4" r="2.3" />
           <circle cx="11" cy="16" r="2.8" />
         </svg>
-        Room memory <small>{nodes.length}</small>
+        {expanded ? "Search memory" : "Room memory"} <small>{nodes.length}</small>
       </button>
       {panel && (
         <Modal
@@ -213,15 +230,17 @@ export function RoomMemory({ room, me, save }: Props) {
                     search(e.target.value);
                   }}
                 />
-                <button
-                  className="primary"
-                  onClick={() => {
-                    select("");
-                    setPanel("edit");
-                  }}
-                >
-                  ＋ Add decision
-                </button>
+                {save && (
+                  <button
+                    className="primary"
+                    onClick={() => {
+                      select("");
+                      setPanel("edit");
+                    }}
+                  >
+                    ＋ Add decision
+                  </button>
+                )}
                 <small role="status">
                   {matches.length} {matches.length === 1 ? "match" : "matches"}
                   {matches.length > limit ? " · Showing the first " + String(limit) : ""}
@@ -263,7 +282,7 @@ export function RoomMemory({ room, me, save }: Props) {
               ) : (
                 <p>This item is no longer current.</p>
               ))}
-            {panel === "edit" && (
+            {panel === "edit" && save && (
               <Form
                 label={id ? "Replace decision" : "Save decision"}
                 submit={async (data) => {
