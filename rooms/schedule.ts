@@ -1,3 +1,4 @@
+import { currentObservations, sharedEndpoints, routeHint, databaseNote } from "./integration.ts";
 import type { Order } from "./types.ts";
 
 export function prerequisites(o: Order) {
@@ -85,6 +86,52 @@ export function schedule(orders: Order[], now: number) {
         ?.push((review ? "Check mutual dependency on " : "Imports ") + path + " from " + provider.title);
     }
   }
+  const integration = new Map<string, string[]>();
+  function note(o: Order, text: string) {
+    const notes = integration.get(o.id) ?? [];
+    if (notes.length < 5 && !notes.includes(text)) notes.push(text);
+    integration.set(o.id, notes);
+  }
+  const active = currentObservations(orders, now);
+  for (const { order: consumer, signals: reads } of active)
+    for (const { order: provider, signals: writes } of active) {
+      if (provider.owner === consumer.owner || (provider.done && consumer.done)) continue;
+      for (const { use, source, missing } of sharedEndpoints(reads, writes)) {
+        const hint = routeHint(use, source, missing);
+        if (provider.done || consumer.done) {
+          if (missing.length)
+            note(
+              provider.done ? consumer : provider,
+              hint + " " + (provider.done ? provider : consumer).title + " is already finished.",
+            );
+          continue;
+        }
+        const final = /^(?:integrate|connect|wire|deploy|publish|release|test|record)\b/i.test(consumer.title);
+        const mutual = ancestors(provider).has(consumer.id);
+        if (final && !mutual) parents.get(consumer.id)?.add(provider.id);
+        const action = mutual
+          ? "Review the existing prerequisite together."
+          : final
+            ? "Waiting for " + provider.title + "."
+            : "Build with sample data while " + provider.title + " is in progress.";
+        note(consumer, hint + " " + action);
+        note(provider, hint + " Coordinate with " + consumer.title + ".");
+      }
+      for (const read of reads.db)
+        for (const write of writes.db) {
+          const hint = databaseNote(read, write);
+          if (!hint) continue;
+          if (!consumer.done)
+            note(
+              consumer,
+              hint +
+                (provider.done
+                  ? ". Already changed in " + provider.title + ". Update this query."
+                  : ". Verify against " + provider.title + " before integration."),
+            );
+          if (!provider.done) note(provider, hint + ". Check " + consumer.title + " before migration.");
+        }
+    }
   const children = new Map<string, Order[]>();
   for (const o of open)
     for (const id of parents.get(o.id) ?? []) {
@@ -104,5 +151,17 @@ export function schedule(orders: Order[], now: number) {
   const missing = open.filter((o) => !o.minutes).length;
   const minutes = Math.max(0, ...open.map(duration));
   const pending = (o: Order) => [...(parents.get(o.id) ?? [])].filter((id) => !byId.get(id)?.done);
-  return { cycle, parents, ancestors, reservations, warnings, children, pending, minutes, missing, duration };
+  return {
+    integration,
+    cycle,
+    parents,
+    ancestors,
+    reservations,
+    warnings,
+    children,
+    pending,
+    minutes,
+    missing,
+    duration,
+  };
 }

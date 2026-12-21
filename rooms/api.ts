@@ -23,12 +23,13 @@ import {
   issuePairing,
   redeemPairing,
 } from "./model.ts";
-import { checkPreview } from "./previews.ts";
+import { checkPreview, duePreview } from "./previews.ts";
 export async function roomApi(
   req: Request,
   db: Store,
   realtime?: { url: string; key: string },
   files?: ReturnType<typeof storage>,
+  deferPreview?: () => void,
 ) {
   const json = (data: unknown, status = 200) =>
     Response.json(data, { status, headers: { "Cache-Control": "no-store" } });
@@ -98,6 +99,8 @@ export async function roomApi(
             : (member.chat ?? []),
         );
       chat(member, body, agent);
+      if (body.action === "desktop" && body.checkout && !body.offline)
+        agentSync(room, member, body.agent === "claude" ? "Claude Code" : "Codex", body.checkout, null);
       db.save(room);
       return json({ ok: true });
     }
@@ -114,7 +117,8 @@ export async function roomApi(
       return json({ name, goal, repo, deadline, canManage });
     }
     if (!action && req.method === "GET") {
-      await checkPreview(db, room);
+      if (deferPreview && duePreview(room, Date.now())) deferPreview();
+      else if (!deferPreview) await checkPreview(db, room);
       room = db.read(id);
       member = identify(room, token, agent);
       if (req.headers.has("x-warroom-agent")) {

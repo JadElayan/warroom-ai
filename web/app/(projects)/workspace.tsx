@@ -76,6 +76,7 @@ export function Workspace({ session, update }: { session: Session; update: (titl
     [tab, select] = useState("Workflow"),
     [pair, link] = useState(""),
     [coordinate, setCoordinate] = useState(false),
+    [integration, setIntegration] = useState(false),
     [images, setImages] = useState(false),
     [codexImages, setCodexImages] = useState(false),
     [draft, draftRequest] = useState(""),
@@ -108,9 +109,16 @@ export function Workspace({ session, update }: { session: Session; update: (titl
   }, [path, token]);
   useEffect(() => {
     void refresh();
-    const timer = setInterval(() => void refresh(), 15000);
+    const resume = () => {
+      if (document.visibilityState === "visible") void refresh();
+    };
+    window.addEventListener("online", resume);
+    document.addEventListener("visibilitychange", resume);
+    const timer = setInterval(resume, 15000);
     return () => {
       clearInterval(timer);
+      window.removeEventListener("online", resume);
+      document.removeEventListener("visibilitychange", resume);
     };
   }, [refresh]);
   const { url, key, topic } = room?.realtime ?? {};
@@ -744,6 +752,21 @@ export function Workspace({ session, update }: { session: Session; update: (titl
                   <input
                     type="checkbox"
                     className="!w-auto"
+                    checked={integration}
+                    onChange={(e) => {
+                      setIntegration(e.target.checked);
+                    }}
+                  />{" "}
+                  Detect API and database dependencies
+                </label>
+                <small>
+                  Share route templates, table and field names from files your agent edits. An edit without a claimed
+                  step creates one. Source and values stay local. Choose this separately in Desktop if you pair there.
+                </small>
+                <label className="row">
+                  <input
+                    type="checkbox"
+                    className="!w-auto"
                     checked={images}
                     onChange={(e) => {
                       setImages(e.target.checked);
@@ -781,7 +804,7 @@ export function Workspace({ session, update }: { session: Session; update: (titl
                 <details>
                   <summary className="cursor-pointer text-sm">Already paired? Apply these choices</summary>
                   <Copy
-                    key={String(coordinate) + String(images) + String(codexImages)}
+                    key={String(coordinate) + String(integration) + String(images) + String(codexImages)}
                     value={[
                       "In my current checkout use the War Room live tool with expected_room",
                       session.room,
@@ -789,6 +812,8 @@ export function Workspace({ session, update }: { session: Session; update: (titl
                       String(coordinate),
                       "and share_steps",
                       String(coordinate),
+                      "share_integration",
+                      String(integration),
                       "share_attachments",
                       String(images),
                       "and share_codex_images",
@@ -806,8 +831,8 @@ export function Workspace({ session, update }: { session: Session; update: (titl
               )}
               {pair ? (
                 <Copy
-                  key={String(coordinate) + String(images) + String(codexImages)}
-                  value={`Pair my checkout using room_connect with share_prompts ${String(coordinate)}, share_steps ${String(coordinate)}, share_attachments ${String(images)}, share_codex_images ${String(codexImages)}. Then call room_brief and confirm my agent, checkout and sharing settings. Use this private pairing link ${pair}`}
+                  key={String(coordinate) + String(integration) + String(images) + String(codexImages)}
+                  value={`Pair my checkout using room_connect with share_prompts ${String(coordinate)}, share_steps ${String(coordinate)}, share_integration ${String(integration)}, share_attachments ${String(images)}, share_codex_images ${String(codexImages)}. Then call room_brief and confirm my agent, checkout and sharing settings. Use this private pairing link ${pair}`}
                 />
               ) : (
                 <Form

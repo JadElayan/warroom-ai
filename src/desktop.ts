@@ -5,7 +5,8 @@ import { statSync, realpathSync } from "node:fs";
 import * as z from "zod/v4";
 import { listenChat } from "./chat.ts";
 import { connect, activity, sync } from "./room.ts";
-import { change, readRoom, request } from "./connection.ts";
+import { observations } from "./project-map.ts";
+import { change, readRoom, writeRoom, request } from "./connection.ts";
 import { codexReply, claudeReply, executable } from "./adapters.ts";
 import { latestSession, validThread } from "./session-choice.ts";
 import { reviewEdit } from "./desktop-edit.ts";
@@ -20,6 +21,7 @@ const input = z.object({
   thread: z.string().max(64),
   remembered: z.string().max(64),
   steps: z.boolean(),
+  integration: z.boolean().optional(),
   watch: z.boolean().default(false),
 });
 const send = (body: object) => process.stdout.write(JSON.stringify(body) + "\n");
@@ -60,11 +62,21 @@ async function start(data: z.infer<typeof input>) {
   )
     throw Error();
   const b = data.link
-    ? await connect(folder, { invite: data.link, switch_room: true, share_steps: steps, share_prompts: steps }, agent)
+    ? await connect(
+        folder,
+        {
+          invite: data.link,
+          switch_room: true,
+          share_steps: steps,
+          share_prompts: steps,
+          share_integration: data.integration,
+        },
+        agent,
+      )
     : existing;
   if (!b?.paired || b.origin !== origin) throw Error();
   const consent = createHash("sha256")
-    .update(JSON.stringify([b.token, agent, folder, thread, data.watch]))
+    .update(JSON.stringify([b.token, agent, folder, thread, data.watch, ...(data.integration ? [true] : [])]))
     .digest("hex");
   if (remembered && remembered !== consent) throw Error();
   const id = randomBytes(16).toString("hex");
@@ -78,11 +90,27 @@ async function start(data: z.infer<typeof input>) {
   };
   const pulse = async (replace = false) => {
     local();
-    await change(b, "chat", { action: "desktop", agent, desktop: id, resume: !!thread, replace });
-    await change(b, "verify", { agent: agent === "claude" ? "Claude Code" : "Codex", checkout: basename(folder) });
+    await change(b, "chat", {
+      action: "desktop",
+      agent,
+      desktop: id,
+      resume: !!thread,
+      replace,
+      checkout: basename(folder),
+    });
     send({ type: "ready", consent, room: b.room });
   };
   await pulse(!remembered);
+  const current = readRoom(folder);
+  if (
+    !remembered &&
+    data.integration !== undefined &&
+    current?.token === b.token &&
+    current.share.integration !== data.integration
+  ) {
+    current.share.integration = data.integration;
+    writeRoom(folder, current);
+  }
   const warn = () => send({ type: "hold" });
   let stopWatching: (() => void) | undefined;
   if (data.watch) {
@@ -127,7 +155,8 @@ async function start(data: z.infer<typeof input>) {
               action: "precheck",
               files: [file],
               imports,
-              capture: current.share.steps === true,
+              observed: current.share.integration ? observations(folder, [file]) : undefined,
+              capture: current.share.steps === true || !!current.share.integration,
             });
             return typeof result === "object" && result !== null && "mayStart" in result && result.mayStart === true;
           },

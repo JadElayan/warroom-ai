@@ -302,10 +302,8 @@ export function Workflow({ room, actions, me, now, details, team, warnings }: Pr
               {pending.length > 0 &&
                 (graph.missing
                   ? " · " + String(graph.missing) + " without estimates"
-                  : " · At least " +
-                    String(graph.minutes) +
-                    " min remaining" +
-                    (Number.isFinite(deadline) && deadline < now + graph.minutes * 60000 ? " · Deadline at risk" : ""))}
+                  : " · At least " + String(graph.minutes) + " min remaining") +
+                  (graph.minutes && deadline < now + graph.minutes * 60000 ? " · Deadline at risk" : "")}
             </summary>
             {critical && !graph.missing && (
               <p>Longest chain starts with {critical.order.title}. Assumes independent work runs in parallel.</p>
@@ -445,6 +443,9 @@ export function Workflow({ room, actions, me, now, details, team, warnings }: Pr
             <p>{selected.reason}</p>
             {graph.warnings.get(selected.order.id)?.map((w) => (
               <p key={w}>{w}</p>
+            ))}
+            {graph.integration.get(selected.order.id)?.map((note) => (
+              <p key={note}>{note}</p>
             ))}
             {selected.order.intent && (
               <p>

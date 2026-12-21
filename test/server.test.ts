@@ -95,6 +95,7 @@ test(
       "room_function_assess",
       "room_function_review",
       "room_image",
+      "room_integration",
       "room_message",
       "room_resources",
       "room_subagent",

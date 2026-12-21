@@ -1,10 +1,11 @@
+import { apiName, currentObservations } from "./integration.ts";
 import { schedule } from "./schedule.ts";
 import { replay } from "./replay.ts";
 import type { Board } from "./types.ts";
 
 export type Memory = {
   id: string;
-  kind: "Goal" | "Decision" | "Order" | "File" | "Blocker";
+  kind: "Goal" | "Decision" | "Order" | "File" | "Blocker" | "API";
   title: string;
   text: string;
   author?: string;
@@ -81,6 +82,17 @@ export function roomMemory(room: Pick<Board, "orders" | "members" | "feed" | "go
       }
     }
   }
+  for (const { order, signals } of currentObservations(room.orders, Date.now()))
+    for (const ref of signals.api) {
+      const id = "api:" + apiName(ref);
+      const shape = (ref.role === "provider" ? "Returns " : "Reads ") + (ref.fields.join(", ") || "an unknown shape");
+      const text = shape + " · " + ref.evidenceFile + " · Read from code, not tested";
+      const existing = nodes.get(id);
+      if (existing) existing.text += "\n" + text;
+      else add({ id, kind: "API", title: apiName(ref), text });
+      link(id, order.id);
+      link(id, "file:" + ref.evidenceFile);
+    }
   return Array.from(nodes.values());
 }
 

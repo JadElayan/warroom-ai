@@ -10,7 +10,7 @@ export function subscribe(config: Realtime, refresh: () => void) {
     pending ??= setTimeout(() => {
       pending = undefined;
       refresh();
-    }, 350);
+    }, 90);
   };
   client
     .channel(config.topic)

@@ -50,7 +50,7 @@ create or replace function public.warroom_project_get(p_secret text, p_id text) 
 language plpgsql stable security definer set search_path=public,pg_temp as $$
 begin
   perform warroom_host_check(p_secret);
-  return coalesce((select jsonb_agg(jsonb_build_object('id',id,'state',state,'revision',revision))
+  return coalesce((select jsonb_agg(jsonb_build_object('id',id,'state',state,'revision',revision,'delta',true))
     from warroom_projects where id = p_id), '[]'::jsonb);
 end $$;
 
@@ -77,6 +77,30 @@ begin
   end if;
   return found;
 end $$;
+
+-- Apply host-generated field or array-entry changes to one exact revision.
+create or replace function public.warroom_project_patch(p_secret text,p_id text,p_patch jsonb,p_revision bigint,p_digests text[])
+returns boolean language plpgsql security definer set search_path=public,pg_temp as $patch$
+declare doc jsonb; step jsonb; keys text[];
+begin
+  perform warroom_host_check(p_secret);
+  if jsonb_typeof(p_patch) is distinct from 'array' or jsonb_array_length(p_patch) not between 1 and 32 then
+    raise exception 'invalid patch';
+  end if;
+  select state into doc from warroom_projects where id=p_id and revision=p_revision for update;
+  if not found then return false; end if;
+  for step in select value from jsonb_array_elements(p_patch) loop
+    keys:=array(select jsonb_array_elements_text(step->'path'));
+    if cardinality(keys) not between 1 and 2 or not (step ? 'value')
+      or (cardinality(keys)=2 and (jsonb_typeof(doc->keys[1]) is distinct from 'array' or keys[2] !~ '^[0-9]{1,6}$' or keys[2]::int>jsonb_array_length(doc->keys[1]))) then
+      raise exception 'invalid path';
+    end if;
+    doc:=jsonb_set(doc,keys,step->'value',true);
+  end loop;
+  return warroom_project_save(p_secret,p_id,doc,p_revision,p_digests);
+end $patch$;
+revoke all on function public.warroom_project_patch(text,text,jsonb,bigint,text[]) from public;
+grant execute on function public.warroom_project_patch(text,text,jsonb,bigint,text[]) to anon,authenticated;
 
 create or replace function public.warroom_project_delete(p_secret text, p_id text, p_revision bigint) returns boolean
 language plpgsql security definer set search_path=public,pg_temp as $$
