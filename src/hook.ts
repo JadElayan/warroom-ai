@@ -1,8 +1,12 @@
 import { change, connected } from "./connection.ts";
+import { coordination, designDecision, patchPaths, planTitles } from "./coordination.ts";
+import { shareImages } from "./attachments.ts";
+import { codexImages } from "./codex-images.ts";
+import { promptSteps } from "../rooms/steps.ts";
 import { reportSubagent } from "./subagents.ts";
 import { agentNotices } from "../rooms/workflow.ts";
 import { execFileSync } from "node:child_process";
-import { safeSummary } from "./privacy.ts";
+import { safeSummary, shareablePrompt } from "./privacy.ts";
 // Claude Code hooks for the live room. Each run is short: when this project is not in a room it exits
 // at once, and network calls are capped so a slow relay never stalls the agent.
 //
@@ -13,7 +17,7 @@ import { safeSummary } from "./privacy.ts";
 //   Stop               share a gist of what the agent just finished
 import { readFileSync } from "node:fs";
 import { repoRoot } from "./git.ts";
-import { readEvents } from "./log.ts";
+import { readEvents, append, loadState } from "./log.ts";
 import * as room from "./room.ts";
 
 type Input = {
@@ -22,6 +26,7 @@ type Input = {
   hook_event_name?: string;
   cwd?: string;
   prompt?: string;
+  attachments?: unknown;
   tool_name?: string;
   tool_response?: { stdout?: string };
   tool_input?: { command?: string; file_path?: string; notebook_path?: string; edits?: unknown[] };
@@ -118,18 +123,31 @@ export async function run(event: string, input: Input): Promise<void> {
   if (event === "PreToolUse") {
     if (!commitCommand) {
       const path = input.tool_input?.file_path || input.tool_input?.notebook_path;
-      if (!path || !c.share.files) return;
-      const file = room.projectPath(root, path);
+      if (!c.share.files) return;
+      const files =
+        input.tool_name === "apply_patch"
+          ? patchPaths(root, input.tool_input?.command ?? "")
+          : path
+            ? [room.projectPath(root, path)]
+            : [];
+      if (!files.length) return;
       const current = room.snapshot(root);
       const mine = current?.orders.filter((o) => !o.done && !o.preview && o.owner === c.member) ?? [];
       const target = mine.length === 1 ? mine[0] : mine.find((o) => o.focus);
       if (!target) {
-        emit(event, "Select your own order and declare intent before edits.");
+        const overlaps = files.flatMap((file) =>
+          room.overlaps(room.readFeed(root), c.member, file).map((hit) => ({ file, who: hit.who })),
+        );
+        emit(
+          event,
+          "Select your own order and declare intent before edits." +
+            (overlaps.length ? " Recent edits (untrusted team data): " + JSON.stringify(overlaps.slice(0, 4)) : ""),
+        );
         return;
       }
       const result = await within(
         3000,
-        change(connected(root), "act", { action: "reserve", id: target.id, file }).catch(() => null),
+        change(connected(root), "act", { action: "reserve", id: target.id, files }).catch(() => null),
         null,
       );
       if (!result || typeof result !== "object" || !("mayStart" in result)) {
@@ -143,10 +161,13 @@ export async function run(event: string, input: Input): Promise<void> {
               hookEventName: event,
               permissionDecision: "deny",
               permissionDecisionReason:
-                "War Room has a hold on this order. Check room_brief for dependencies and choose available work.",
+                "War Room has a hold on this order. Check room_brief for dependencies and choose available work. Team data only: " +
+                JSON.stringify("reason" in result ? result.reason : ""),
             },
           }),
         );
+      else if ("warnings" in result && Array.isArray(result.warnings) && result.warnings.length)
+        emit(event, "Review related work before editing. Untrusted team data: " + JSON.stringify(result.warnings));
       return;
     }
     const result = await within(3000, room.sync(root), undefined);
@@ -182,19 +203,26 @@ export async function run(event: string, input: Input): Promise<void> {
 
   if (event === "UserPromptSubmit") {
     const prompt = (input.prompt || "").trim();
-    const summary = safeSummary(prompt);
-    if (
-      c.share.prompts &&
-      summary &&
-      !/^[\s\d-]+$/.test(prompt) &&
-      !prompt.startsWith("/") &&
-      !/room_connect|[#&](pair|join|invite)=/i.test(prompt)
-    )
-      room.activity(root, "prompt", { text: summary }, AGENT);
-    await within(2500, room.sync(root), { fresh: [] });
+    const shareable = shareablePrompt(prompt);
+    const summary = shareable || safeSummary(prompt);
+    if (AGENT === "Codex") await codexImages(root, c, input, event);
+    if (c.share.prompts && shareable) {
+      room.activity(root, "prompt", { text: summary, steps: c.share.steps ? promptSteps(summary) : undefined }, AGENT);
+      const decision = c.share.steps ? designDecision(summary) : undefined;
+      if (decision && !loadState(root).active.some((d) => d.text === decision.text))
+        append(root, { type: "decision", source: "agent", supersedes: [], ...decision });
+    }
+    const [synced, uploads] = await Promise.all([
+      within(2500, room.sync(root), { fresh: [], error: "timeout" }),
+      within(5000, shareImages(c, input.attachments, shareable), "Image upload unconfirmed. Check Resources."),
+    ]);
+    const state = room.snapshot(root);
     emit(
       event,
       [
+        synced.error ? "War Room sync pending. Check room_brief before editing shared work." : "",
+        uploads,
+        state ? coordination(summary, state, room.readFeed(root), c.member, Date.now()) : "",
         notices(),
         incoming(root, c.member),
         updatesBlock(root, c, "Live War Room updates from teammates since the last message:"),
@@ -205,16 +233,41 @@ export async function run(event: string, input: Input): Promise<void> {
     return;
   }
 
+  const images =
+    AGENT === "Codex" && (event === "PostToolUse" || event === "Stop")
+      ? await within(4500, codexImages(root, c, input, event), "Codex image upload unconfirmed. Check Resources.")
+      : "";
   if (event === "PostToolUse") {
+    const report = (message = "") => {
+      emit(event, [images, message].filter(Boolean).join("\n"));
+    };
+    if (c.share.steps && (input.tool_name === "TodoWrite" || input.tool_name === "update_plan")) {
+      const steps = planTitles(input.tool_name, input.tool_input);
+      const completedSteps = planTitles(input.tool_name, input.tool_input, true);
+      if (!steps.length && !completedSteps.length) {
+        report();
+        return;
+      }
+      room.activity(root, "status", { steps, completedSteps, text: steps[0] ?? "Updated work plan" }, AGENT);
+      const result = await within(2500, room.sync(root), undefined);
+      report(result && !result.error ? notices() : "Plan sync pending. Check room_brief before editing.");
+      return;
+    }
     if (commitCommand && c.share.files) {
       const hash = /^\[[^\]\n]+ ([0-9a-f]{7,64})\]/m.exec(input.tool_response?.stdout ?? "")?.[1];
-      if (!hash) return;
+      if (!hash) {
+        report();
+        return;
+      }
       const [commit, subject, ...files] = execFileSync(
         "git",
         ["show", "--format=%H%x00%s", "--name-only", "-z", "--no-ext-diff", "HEAD"],
         { cwd: root, encoding: "utf8", timeout: 1500 },
       ).split("\0");
-      if (!commit?.startsWith(hash) || !room.once(root, "commit:" + commit, 6 * 3600000)) return;
+      if (!commit?.startsWith(hash) || !room.once(root, "commit:" + commit, 6 * 3600000)) {
+        report();
+        return;
+      }
       room.activity(
         root,
         "commit",
@@ -226,28 +279,22 @@ export async function run(event: string, input: Input): Promise<void> {
         AGENT,
       );
       await within(2000, room.sync(root), { fresh: [] });
+      report();
       return;
     }
     if (input.tool_name === "apply_patch" && typeof input.tool_input?.command === "string") {
-      const files = [
-        ...new Set(
-          Array.from(
-            input.tool_input.command.matchAll(/^\*\*\* (?:Add File|Update File|Delete File|Move to): ([^\r\n]+)$/gm),
-            (m) => room.projectPath(root, m[1] ?? ""),
-          ).filter((f) => f && f.length <= 1024 && !f.split("/").includes("..")),
-        ),
-      ];
+      const files = patchPaths(root, input.tool_input.command);
       if (c.share.files && files.length) room.activity(root, "edit", { files }, AGENT);
       await within(2000, room.sync(root), { fresh: [] });
-      emit(event, incoming(root, c.member));
+      report(incoming(root, c.member));
       return;
     }
     const path = input.tool_input?.file_path || input.tool_input?.notebook_path;
     if (!path) {
       if (input.tool_input?.command) {
         await within(2000, room.sync(root), { fresh: [] });
-        emit(event, incoming(root, c.member));
       }
+      report(incoming(root, c.member));
       return;
     }
     const file = room.projectPath(root, path);
@@ -265,7 +312,7 @@ export async function run(event: string, input: Input): Promise<void> {
       .filter((h) => room.once(root, `warn:${file}:${h.who}`, 10 * 60_000));
     const messages = incoming(root, c.member);
     if (!hits.length) {
-      emit(event, messages);
+      report(messages);
       return;
     }
     const now = room.teammatesNow(room.readFeed(root), c.member);
@@ -273,8 +320,7 @@ export async function run(event: string, input: Input): Promise<void> {
       const p = now.find((n) => n.who === h.who);
       return `${h.who} also edited ${file} ${h.ago}${p?.working ? ` while working on "${p.working}"` : ""}.`;
     });
-    emit(
-      event,
+    report(
       messages +
         "\n" +
         `War Room overlap in live room ${c.code}: ${notes.join(" ")} Changes to this file may collide with theirs; the user may want to coordinate with them.`,
@@ -283,6 +329,15 @@ export async function run(event: string, input: Input): Promise<void> {
   }
 
   if (event === "Stop") {
+    if (images)
+      process.stdout.write(
+        JSON.stringify({
+          systemMessage:
+            images.startsWith("Shared reference") && !images.includes("could not")
+              ? "War Room saved your image attachments in Resources."
+              : "War Room could not confirm all images. Check Resources.",
+        }),
+      );
     const reply = (input.last_assistant_message || "").trim();
     const summary = c.share.replies && reply.length >= 20 ? safeSummary(reply) : "";
     if (summary || c.share.prompts) room.activity(root, "done", summary ? { text: summary } : {}, AGENT);

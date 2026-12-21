@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import Image from "next/image";
+import { imageLimit, imageType } from "../../../rooms/images.ts";
 import { api, Copy, Form } from "./ui.tsx";
 import type { Board, Question, Session } from "../../../rooms/types.ts";
 type Props = { room: Board; session: Session; refresh: () => Promise<void> };
@@ -65,6 +67,11 @@ export function Chat({ room, session, refresh }: Props) {
             </article>
           ))}
       </div>
+      <details className="panel">
+        <summary className="cursor-pointer text-sm">＋ Share an attachment with the room</summary>
+        <p className="my-3">Files go to Resources for your whole team. Your question stays private.</p>
+        <Files room={room} session={session} refresh={refresh} compact />
+      </details>
       <Form
         label="Ask"
         submit={async (data) => {
@@ -83,7 +90,8 @@ export function Chat({ room, session, refresh }: Props) {
     </div>
   );
 }
-export function Files({ room, session, refresh }: Props) {
+export function Files({ room, session, refresh, compact = false }: Props & { compact?: boolean }) {
+  const [description, describe] = useState("");
   const [status, set] = useState(""),
     [busy, toggle] = useState(false);
   const path = "/" + room.id + "/file";
@@ -93,14 +101,19 @@ export function Files({ room, session, refresh }: Props) {
     try {
       for (const file of files) {
         set("Uploading " + file.name + "…");
-        if (!file.size || file.size > 2097152) throw Error("Choose a non-empty file up to 2 MiB.");
+        if (!file.size || file.size > imageLimit) throw Error("Choose a non-empty file up to 2 MiB.");
         const bytes = new Uint8Array(await file.arrayBuffer());
         let raw = "";
         for (let i = 0; i < bytes.length; i += 8192) raw += String.fromCharCode(...bytes.subarray(i, i + 8192));
-        await api(path, { name: file.name, data: btoa(raw) }, session.token);
+        const saved = await api<{ duplicate?: boolean }>(
+          path,
+          { name: file.name, data: btoa(raw), description, readableText: true },
+          session.token,
+        );
         await refresh();
-        set("Added " + file.name + " to room memory.");
+        set(saved.duplicate ? "This image is already in Resources." : "Added " + file.name + " to room memory.");
       }
+      describe("");
     } catch (e) {
       set((e as Error).message);
     } finally {
@@ -135,7 +148,18 @@ export function Files({ room, session, refresh }: Props) {
         void upload(Array.from(e.dataTransfer.files));
       }}
     >
-      <h2>Room files</h2>
+      {!compact && <h2>Room files</h2>}
+      <label>
+        What’s this for? (optional)
+        <input
+          value={description}
+          onChange={(e) => {
+            describe(e.target.value);
+          }}
+          maxLength={180}
+          placeholder="Team photo for the About page"
+        />
+      </label>
       <label>
         Drop or select files · 2 MiB each
         <input
@@ -148,13 +172,89 @@ export function Files({ room, session, refresh }: Props) {
           }}
         />
       </label>
-      <small>Shared with all members until project deletion. Agents see file names. Keep secrets out.</small>
+      <small>
+        Shared with everyone until project deletion. Connected agents can open images up to 2 MiB and .txt or .md files
+        up to 32 KiB. Keep secrets out.
+      </small>
       <p role="status">{status}</p>
-      {room.files?.map((f) => (
-        <button key={f.id} onClick={() => void download(f.id, f.name)}>
-          Download {f.name} · {Math.ceil(f.size / 1024)} KB
-        </button>
-      ))}
+      {!compact && (
+        <div className="grid sm:grid-cols-2 gap-3">
+          {room.files?.map((f) => (
+            <article key={f.id} className="stack rounded-xl border border-edge p-4 min-w-0">
+              {f.image && <Thumbnail id={f.id} session={session} alt={f.description || f.name} />}
+              <div>
+                <strong className="break-all">{f.name}</strong>
+                <p>{f.description}</p>
+                <small>
+                  {room.members.find((m) => m.id === f.member)?.name || "Teammate"} · {Math.ceil(f.size / 1024)} KB
+                </small>
+              </div>
+              <button onClick={() => void download(f.id, f.name)}>Download</button>
+              {(session.member === f.member || session.member === room.members[0]?.id) && (
+                <details>
+                  <summary className="cursor-pointer text-sm text-muted">Edit description</summary>
+                  <Form
+                    label="Save description"
+                    submit={async (data) => {
+                      await api(
+                        "/" + room.id + "/act",
+                        { action: "describeFile", id: f.id, description: data.description },
+                        session.token,
+                      );
+                      await refresh();
+                    }}
+                  >
+                    <label>
+                      Description
+                      <input key={f.description} name="description" maxLength={180} defaultValue={f.description} />
+                    </label>
+                  </Form>
+                </details>
+              )}
+            </article>
+          ))}
+        </div>
+      )}
     </section>
+  );
+}
+
+function Thumbnail({ id, session, alt }: { id: string; session: Session; alt: string }) {
+  const [src, show] = useState("");
+  const [error, fail] = useState(false);
+  useEffect(() => {
+    const abort = new AbortController();
+    let url = "";
+    void (async () => {
+      const r = await fetch("/api/rooms/" + session.room + "/file?id=" + encodeURIComponent(id), {
+        headers: { Authorization: "Bearer " + session.token },
+        signal: abort.signal,
+      });
+      if (!r.ok) throw Error();
+      const data = await r.arrayBuffer(),
+        type = imageType(new Uint8Array(data));
+      if (!type) throw Error();
+      if (abort.signal.aborted) return;
+      url = URL.createObjectURL(new Blob([data], { type }));
+      show(url);
+    })().catch(() => {
+      if (!abort.signal.aborted) fail(true);
+    });
+    return () => {
+      abort.abort();
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [id, session.room, session.token]);
+  return src ? (
+    <Image
+      src={src}
+      width={360}
+      height={192}
+      unoptimized
+      alt={alt}
+      className="h-40 w-full rounded-md bg-black object-contain"
+    />
+  ) : (
+    <small>{error ? "Preview unavailable" : "Loading preview…"}</small>
   );
 }

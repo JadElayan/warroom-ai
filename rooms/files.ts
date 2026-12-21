@@ -1,4 +1,6 @@
-import { randomUUID } from "node:crypto";
+import { randomUUID, createHash } from "node:crypto";
+import { imageType, imageLimit } from "./images.ts";
+import { safeSummary } from "../src/privacy.ts";
 import { requireValue } from "./model.ts";
 import type { Room, Fields, Store } from "./types.ts";
 
@@ -70,15 +72,16 @@ export async function fileRequest(
   url: URL,
   db: Store,
   files?: ReturnType<typeof storage>,
+  agent = false,
 ) {
   requireValue(files, "Private file storage has not been configured.", 503);
   if (!post) {
     const item = room.files?.find((f) => f.id === url.searchParams.get("id"));
     requireValue(item, "Unknown attachment.", 404);
+    requireValue(!agent || item.image || item.readableText, "This attachment is only available to people.", 403);
     return files.get(room.id, item.id);
   }
   const list = (room.files ??= []);
-  requireValue(list.length < 25, "Room file limit reached.", 409);
   requireValue(
     typeof body.name === "string" &&
       /^[^/\\:\p{C}]{1,120}$/u.test(body.name) &&
@@ -91,9 +94,31 @@ export async function fileRequest(
     413,
   );
   const bytes = Buffer.from(body.data, "base64");
-  requireValue(bytes.length <= 2097152 && bytes.toString("base64") === body.data, "Invalid attachment.");
+  requireValue(bytes.length <= imageLimit && bytes.toString("base64") === body.data, "Invalid attachment.");
+  const image = imageType(bytes);
+  const readableText =
+    /\.(txt|md)$/i.test(body.name) &&
+    body.readableText === true &&
+    !image &&
+    bytes.length <= 32768 &&
+    !bytes.includes(0) &&
+    Buffer.from(bytes.toString("utf8")).equals(bytes);
+  requireValue(!agent || image || readableText, "Agents can only upload supported images and short text notes.", 415);
+  const digest = image ? createHash("sha256").update(bytes).digest("hex") : undefined;
+  const existing = digest && list.find((f) => f.digest === digest);
+  if (existing) return Response.json({ id: existing.id, duplicate: true });
+  requireValue(list.length < 25, "Room file limit reached.", 409);
+  const description = typeof body.description === "string" ? safeSummary(body.description) : undefined;
   const id = await files.put(room.id, bytes);
-  list.push({ id, member, name: body.name, size: bytes.length });
+  list.push({
+    id,
+    member,
+    name: body.name,
+    size: bytes.length,
+    description,
+    ...(image ? { image, digest } : {}),
+    ...(readableText ? { readableText } : {}),
+  });
   db.save(room);
   return Response.json({ id }, { status: 201 });
 }

@@ -1,4 +1,4 @@
-import { scrub } from "../src/privacy.ts";
+import { scrub, safeSummary } from "../src/privacy.ts";
 import { updatePlan } from "./intent.ts";
 import { schedule } from "./schedule.ts";
 import { workflow } from "./workflow.ts";
@@ -207,6 +207,19 @@ export function act(room: Room, member: Person, body: Fields, now = Date.now()) 
     sendMessage(room, member, body);
     return;
   }
+  if (body.action === "describeFile") {
+    const file = room.files?.find((item) => item.id === body.id);
+    requireValue(file, "Unknown attachment.", 404);
+    requireValue(
+      file.member === member.id || room.members[0]?.id === member.id,
+      "Only the uploader or project owner can edit this description.",
+      403,
+    );
+    const description = optionalLabel(body.description, 180);
+    requireValue(safeSummary(description) === description, "Keep secrets and links out of the description.");
+    file.description = description;
+    return;
+  }
   if (body.action === "resource") {
     const kind = label(body.kind, 30);
     requireValue(["PRD", "Environment", "Deployment", "Slides", "Demo", "Pitch"].includes(kind), "Invalid resource");
@@ -256,13 +269,22 @@ export function act(room: Room, member: Person, body: Fields, now = Date.now()) 
   } else {
     requireValue(order, "Order no longer exists.", 404);
     if (body.action === "reserve") {
-      requireValue(typeof body.file === "string", "Provide a file.");
+      const requested = body.files ?? [body.file];
+      requireValue(
+        Array.isArray(requested) &&
+          requested.length > 0 &&
+          requested.length <= 10 &&
+          requested.every((f) => typeof f === "string"),
+        "Provide a file.",
+      );
       const existing = order.intent;
-      if (existing && existing.until > now + 15 * 60000 && existing.files.includes(body.file)) {
+      if (existing && existing.until > now + 15 * 60000 && requested.every((f) => existing.files.includes(f))) {
         requireValue(!order.done && !order.preview && order.owner === member.id, "Choose your own open order.", 403);
         return;
       }
-      const files = [...new Set([...(existing && existing.until > now ? existing.files : []), body.file])];
+      const files = [
+        ...new Set([...(existing && existing.until > now ? existing.files : []), ...requested.map(String)]),
+      ];
       body = {
         action: "intent",
         ...existing,
@@ -347,6 +369,10 @@ export function act(room: Room, member: Person, body: Fields, now = Date.now()) 
         if (next.done || item.status === "On hold" || item.status === "Up next") continue;
         if (!downstream.has(next) && !waiting.has(next)) continue;
         next.releasedBy = member.id;
+        if (order.focus && next.owner === member.id && downstream.has(next)) {
+          order.focus = false;
+          next.focus = true;
+        }
         const sources = room.orders.filter((p) => p.done && p.artifact && before.parents.get(next.id)?.has(p.id));
         const handoff =
           sources.find((p) => p.preview?.state === "Ready") ?? sources.find((p) => p === order) ?? sources[0] ?? order;

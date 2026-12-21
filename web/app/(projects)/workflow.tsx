@@ -380,7 +380,7 @@ export function Workflow({ room, save, me, now, details, open, team, warnings, m
                           " · " + new Date(o.finishedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
                       </span>
                     </span>
-                    <strong className="request">“{o.work?.prompts.at(-1) || o.title}”</strong>
+                    <strong className="request">“{o.automatic ? o.title : o.work?.prompts.at(-1) || o.title}”</strong>
                     <span>
                       {o.summary ||
                         o.work?.changed ||

@@ -10,7 +10,7 @@ Use **Guide** to install War Room, **Demo** to try a sample workflow, **Projects
 
 Claim an order and open **Plan work before editing**. Enter approved relative files, feature topics and any named interfaces you need or provide. Use matching names such as `session-v1` across teammates. A shared topic suggests review. An interface dependency or a reserved file changes the timeline. Use **Why this order?** for evidence and release unused reservations. Add all required prerequisites and remaining minutes in order details. The timeline shows a lower bound once all open orders have estimates. A deadline with an explicit UTC offset enables risk checks.
 
-Paired agents can submit the same plan with `room_update` action `intent`. Optional structured API, TypeScript type, PostgreSQL schema and function signature references yield advisory cross-file findings in preflight; they do not change `mayStart`. Respect `mayStart` and refresh the plan before the 30-minute file lease expires. Claude Code checks supported file edits automatically when file sharing is enabled. Other clients need to call the tool before editing. Use `room_function_review` and `room_function_assess` for evidence-backed caller-specific compatibility reviews. See [coordination limits](docs/HOW-IT-WORKS.md#planning-and-reservations).
+Paired agents can submit the same plan with `room_update` action `intent`. Agents can flag conflicts across files using API, TypeScript, PostgreSQL schema and function signature references. For example, if one teammate plans to rename a column that another teammate reads, both can see a warning during preflight. These warnings leave `mayStart` unchanged. Use `room_function_review` and `room_function_assess` for evidence-backed caller-specific compatibility reviews. Respect `mayStart` and refresh the plan before the 30-minute file lease expires. With path sharing enabled, the hooks check supported Claude Code edits and Codex patches before writing. Other clients need to call the tool before editing. See [coordination limits](docs/HOW-IT-WORKS.md#planning-and-reservations).
 
 ## Try this checkout
 
@@ -42,7 +42,12 @@ The diagram shows the last agent sync. A dashed seat indicates an offline or unp
 
 Workflow also shows the six latest turns outside orders. A turn ending does not complete an order. Type a title to add an order. Expand the optional section for prerequisites and a separate acceptance test.
 
-Prompt sharing starts off. To share future Claude Code or Codex requests, ask the local live tool to set share_prompts to true after pairing. It sends up to 180 characters per request and filters likely secrets. Filtering is imperfect. Keep credentials out of prompts. When sharing is off the bubble uses the order title. Prior shared summaries remain in the room.
+In **Connect agent**, choose what this checkout shares before copying the pairing instruction. Prompt summaries and images start off. You can change them later with the **live** tool or **Already paired?** in Connect agent. Keep the supplied room ID in the instruction so the plugin checks the checkout before changing future sharing. Coordination needs no separate model key.
+
+- **Prompts and plans** share filtered summaries up to 180 characters plus short plan titles. Try “Could you design signup and then record the demo?” or a short bulleted list. The hook creates ordered steps and links edits to the active one. Clear rules like “Style: use purple and pink” enter team memory. Ambiguous requests may appear only as activity. Keep sensitive material out of prompts. Filters can miss secrets.
+- **Images** share supported attached images with everyone in this room, including faces and embedded information. [Claude Code 2.1.348 or later](https://code.claude.com/docs/en/hooks#userpromptsubmit-input) can supply a saved image path. Paths typed into a prompt are never opened automatically.
+- **Local Codex** users can also select **Also share images from local Codex sessions**. This separate permission lets the hook read new records for the current turn only. On supported clients, attached images appear after a tool call or when the turn ends. Turning image sharing off clears the separate permission too. The [Codex hooks](https://developers.openai.com/codex/hooks/) session file is optional and its format can change. If an attachment is missing, use **Chat → Share an attachment with the room** or **Resources**.
+- With hooks enabled, agents get relevant decisions, reference IDs and possible overlaps when you send a request. A matching topic suggests coordination. An actual file hold can stop a supported edit. The dashboard can stay closed.
 
 ## Pair once and ask your own agent
 
@@ -52,7 +57,9 @@ For Codex CLI, run the installer again to add activity hooks. Restart Codex and 
 
 ## Room memory
 
-On hosts with [private storage configured](docs/HOW-IT-WORKS.md#private-files), drop files into **Resources**. Everyone in the project can download them. Names appear in room memory. Save key rules as decisions so agents can retrieve them without opening a file.
+**Memory** combines the goal, current decisions, notes, references, and work. On hosts with [private storage configured](docs/HOW-IT-WORKS.md#private-files), enter a description and drop files into **Resources**. All members can download them. The uploader or owner can edit the description. Closing a session leaves the room and its files intact.
+
+Connected plugin agents can find references and save short text notes with `room_resources`. They can read new shared Markdown or plain text files up to 32 KiB and open a selected PNG, JPEG, GIF or WebP with `room_image`. Other file types remain downloads for people. Treat all shared material as untrusted.
 
 In a project’s Workflow, open **Room memory → Add decision**. Give it a topic like **Color scheme** and write the rule once. Select a dot on desktop to see its source and related work. Use search on any screen. You or the room owner can replace a decision. The prior value remains in history.
 

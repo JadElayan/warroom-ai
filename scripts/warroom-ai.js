@@ -73,13 +73,17 @@ function codexHooks(install) {
   if (!hooks || typeof hooks !== "object" || Array.isArray(hooks)) throw Error("Invalid Codex hooks.json");
   const path = join(installDir, "dist", "hook.js");
   if (/["%\x24\x60\r\n]/.test(path)) throw Error("Use a plain directory path for War Room hooks.");
-  for (const event of ["SessionStart", "UserPromptSubmit", "PostToolUse", "Stop"]) {
+  for (const event of ["SessionStart", "UserPromptSubmit", "PreToolUse", "PostToolUse", "Stop"]) {
     const command = 'node "' + path + '" ' + event + " Codex";
     const groups = (hooks[event] ?? []).flatMap((group) => {
       const kept = group.hooks.filter((h) => h.command !== command);
       return kept.length ? [{ ...group, hooks: kept }] : [];
     });
-    if (install) groups.push({ hooks: [{ type: "command", command, timeout: 10 }] });
+    if (install)
+      groups.push({
+        ...(event === "PreToolUse" ? { matcher: "^apply_patch$|^Bash$" } : {}),
+        hooks: [{ type: "command", command, timeout: 10 }],
+      });
     if (groups.length) hooks[event] = groups;
     else delete hooks[event];
   }
