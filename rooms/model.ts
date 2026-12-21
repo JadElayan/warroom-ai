@@ -1,5 +1,5 @@
 import { scrub, safeSummary } from "../src/privacy.ts";
-import { updatePlan } from "./intent.ts";
+import { reservationFiles, updatePlan } from "./intent.ts";
 import { schedule } from "./schedule.ts";
 import { promptSteps, postSteps } from "./steps.ts";
 import { needsResult, workflow } from "./workflow.ts";
@@ -43,7 +43,9 @@ export function view(room: Room) {
   const { members, invite, ...publicRoom } = room;
   return {
     ...publicRoom,
-    members: members.map(({ chat, credential, agentKey, recovery, recoveredCredential, pairing, ...person }) => person),
+    members: members.map(
+      ({ chat, desktop, credential, agentKey, recovery, recoveredCredential, pairing, ...person }) => person,
+    ),
   };
 }
 function enroll(room: Room, name: unknown): Session {
@@ -183,6 +185,7 @@ export function pair(member: Person) {
   const token = key();
   member.agentKey = hash(token);
   delete member.pairing;
+  delete member.desktop;
   delete member.checkout;
   delete member.agent;
   member.synced = null;
@@ -290,7 +293,21 @@ export function act(room: Room, member: Person, body: Fields, now = Date.now()) 
         "Provide a file.",
       );
       const existing = order.intent;
-      if (existing && existing.until > now + 15 * 60000 && requested.every((f) => existing.files.includes(f))) {
+      const manual = existing?.needs.filter((n) => !n.startsWith("import:")) ?? [];
+      const discovered = reservationFiles.optional().safeParse(body.imports);
+      requireValue(discovered.success, "Invalid import references.");
+      const needs = discovered.data
+        ? [...manual, ...discovered.data.filter((f) => f.length <= 90).map((f) => "import:" + f.toLowerCase())].slice(
+            0,
+            10,
+          )
+        : existing?.needs;
+      if (
+        existing &&
+        JSON.stringify(existing.needs) === JSON.stringify(needs) &&
+        existing.until > now + 15 * 60000 &&
+        requested.every((f) => existing.files.includes(f))
+      ) {
         requireValue(!order.done && !order.preview && order.owner === member.id, "Choose your own open order.", 403);
         return;
       }
@@ -300,7 +317,7 @@ export function act(room: Room, member: Person, body: Fields, now = Date.now()) 
       body = {
         action: "intent",
         topics: existing?.topics,
-        needs: existing?.needs,
+        needs,
         provides: existing?.provides,
         files,
       };

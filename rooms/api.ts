@@ -1,7 +1,7 @@
 import { projectProgress } from "./project-summary.ts";
 import { consolidate } from "./membership.ts";
 import { fileRequest, type storage } from "./files.ts";
-import { chat } from "./chat.ts";
+import { activeDesktop, chat } from "./chat.ts";
 import { checkEdit, integrationNotes, preflight } from "./preflight.ts";
 import { visibleFunctionReviewCandidates } from "./function-review.ts";
 import { handleAgent } from "./agent.ts";
@@ -91,7 +91,12 @@ export async function roomApi(
     let member = identify(room, token, agent);
     if (action === "file") return await fileRequest(room, member.id, body, post, url, db, files, agent);
     if (action === "chat") {
-      if (!post) return json(member.chat ?? []);
+      if (!post)
+        return json(
+          url.searchParams.has("status")
+            ? { turns: member.chat ?? [], desktop: activeDesktop(member) }
+            : (member.chat ?? []),
+        );
       chat(member, body, agent);
       db.save(room);
       return json({ ok: true });

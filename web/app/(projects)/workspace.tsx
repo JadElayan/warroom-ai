@@ -5,6 +5,7 @@ import { needsResult, workflow } from "../../../rooms/workflow.ts";
 import { activeSubagents } from "../../../rooms/subagents.ts";
 import { useEffect, useState, useCallback, useRef } from "react";
 import { Workflow } from "./workflow.tsx";
+import { DesktopLink } from "../../components/DesktopLink";
 import { RoomHeader } from "./room-header.tsx";
 import { RoomMemory } from "./memory.tsx";
 import { Copy, Form, Modal, api, Details } from "./ui.tsx";
@@ -77,6 +78,7 @@ export function Workspace({ session, update }: { session: Session; update: (titl
     [coordinate, setCoordinate] = useState(false),
     [images, setImages] = useState(false),
     [codexImages, setCodexImages] = useState(false),
+    [draft, draftRequest] = useState(""),
     [target, send] = useState(""),
     [prompt, ask] = useState(""),
     [history, log] = useState<string[]>([]);
@@ -401,7 +403,7 @@ export function Workspace({ session, update }: { session: Session; update: (titl
               ))}
             </nav>
           )}
-          {tab === "Chat" && <Chat key={me} room={room} session={session} refresh={refresh} />}
+          {tab === "Chat" && <Chat key={me} draft={draft} room={room} session={session} refresh={refresh} />}
           {tab === "Team" && (
             <>
               {owner && (
@@ -428,6 +430,24 @@ export function Workspace({ session, update }: { session: Session; update: (titl
                     {m.agent || "No agent paired"} {m.checkout}{" "}
                     {m.synced && " · Last sync " + new Date(m.synced).toLocaleString()}
                   </p>
+                  {room.orders
+                    .filter((o) => o.owner === m.id && o.artifact)
+                    .slice(-3)
+                    .reverse()
+                    .map((o) => (
+                      <div className="row" key={o.id}>
+                        <Link url={o.artifact} label={o.title} />
+                        {m.id !== me && (
+                          <button
+                            onClick={() => {
+                              message(m.id, "Change request for " + o.title + ": ");
+                            }}
+                          >
+                            Request change
+                          </button>
+                        )}
+                      </div>
+                    ))}
                   {roles(m.id) && <p>Active subagents · {roles(m.id)}</p>}
                   {m.id !== me && (
                     <div className="row">
@@ -462,6 +482,16 @@ export function Workspace({ session, update }: { session: Session; update: (titl
                       {name(m.from)} → {name(m.to)} · {m.kind}
                     </small>
                     <p>{m.text}</p>
+                    {m.to === me && m.kind === "review" && (
+                      <button
+                        onClick={() => {
+                          draftRequest(m.text);
+                          select("Chat");
+                        }}
+                      >
+                        Review in private chat
+                      </button>
+                    )}
                   </article>
                 ))}
             </>
@@ -670,7 +700,12 @@ export function Workspace({ session, update }: { session: Session; update: (titl
           )}
           {modal === "Connect agent" && (
             <div className="stack">
-              <strong>1. Install once in your project</strong>
+              <DesktopLink />
+              <p>
+                For desktop chat, select your project folder and paste a private link below. To share work as you type,
+                install the plugin too.
+              </p>
+              <strong>1. Install the plugin for live activity</strong>
               {(["codex", "claude"] as const).map((a) => (
                 <details key={a}>
                   <summary>{a === "codex" ? "Codex · terminal" : "Claude Code · chat"}</summary>
@@ -761,6 +796,13 @@ export function Workspace({ session, update }: { session: Session; update: (titl
                     ].join(" ")}
                   />
                 </details>
+              )}
+              {pair && (
+                <>
+                  <strong>Desktop pairing link · keep private</strong>
+                  <Copy value={pair} />
+                  <small>Or pair through the plugin instead</small>
+                </>
               )}
               {pair ? (
                 <Copy
@@ -880,7 +922,7 @@ export function Workspace({ session, update }: { session: Session; update: (titl
               <p>Visible in the room. May wake a trusted agent.</p>
               <label>
                 Type
-                <select name="kind">
+                <select name="kind" defaultValue={prompt.startsWith("Change request for ") ? "review" : "question"}>
                   {kinds
                     .filter((k) => k !== "reply" && k !== "coordinate")
                     .map((k) => (

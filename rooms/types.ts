@@ -5,7 +5,10 @@ import type { ContractReference } from "./contracts.ts";
 import type { TypeReference } from "./type-contracts.ts";
 export type Session = { group?: string; room: string; member: string; token: string; name?: string };
 export type Member = { id: string; name: string; synced: string | null; agent?: string; checkout?: string };
+export type Desktop = { agent: "claude" | "codex"; id: string; at: number; resume: boolean };
 export type Question = {
+  mode?: "continue" | "edit";
+  desktop?: string;
   id: string;
   at: number;
   text: string;
@@ -15,6 +18,7 @@ export type Question = {
 };
 export type PrivateMember = Member & {
   chat?: Question[];
+  desktop?: Desktop;
   credential: string;
   agentKey: string | null;
   recovery?: string;

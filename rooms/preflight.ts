@@ -132,6 +132,6 @@ export function checkEdit(room: Room, member: PrivateMember, body: Fields, now: 
     requireValue(target, "Could not start work.");
     act(room, member, { action: "claim", id: target.id }, now);
   }
-  act(room, member, { action: "reserve", id: target.id, files }, now);
+  act(room, member, { action: "reserve", id: target.id, files, imports: body.imports }, now);
   return preflight(view(room), member.id, target.id, now);
 }

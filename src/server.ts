@@ -21,7 +21,7 @@ async function live(root: string, t: string) {
 serveStdio(() => {
   const channels = process.env.WARROOM_CHANNEL === "1" && addresses().size > 0;
   const server = new McpServer(
-    { name: "warroom", version: "2.10.0" },
+    { name: "warroom", version: "2.11.0" },
     { capabilities: { tools: {}, ...(channels ? { experimental: { "claude/channel": {} } } : {}) } },
   );
 

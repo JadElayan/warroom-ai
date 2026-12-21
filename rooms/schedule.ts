@@ -68,6 +68,23 @@ export function schedule(orders: Order[], now: number) {
       }
     }
   }
+  // Explicit plans and file priority win over inferred imports. Never introduce a cycle.
+  for (const consumer of open) {
+    const needed = live(consumer)?.needs.filter((n) => n.startsWith("import:"));
+    if (!needed?.length) continue;
+    for (const provider of open) {
+      if (!provider.owner || provider.owner === consumer.owner) continue;
+      const path = [...(live(provider)?.files ?? []), ...(provider.work?.files ?? [])].find((f) =>
+        needed.includes("import:" + f.toLowerCase()),
+      );
+      if (!path) continue;
+      const review = ancestors(provider).has(consumer.id);
+      if (!review) parents.get(consumer.id)?.add(provider.id);
+      warnings
+        .get(consumer.id)
+        ?.push((review ? "Check mutual dependency on " : "Imports ") + path + " from " + provider.title);
+    }
+  }
   const children = new Map<string, Order[]>();
   for (const o of open)
     for (const id of parents.get(o.id) ?? []) {

@@ -18,6 +18,54 @@
   --radius-control: 7px;
   --radius-panel: 9px;
 }
+
+.install-head,
+.chat-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+.desktop-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  width: fit-content;
+  border: 1px solid #42444a;
+  background: #17191c;
+  color: #fafafa;
+  border-radius: 8px;
+  font-size: 13px;
+  padding: 10px 13px;
+  font-weight: 550;
+}
+.desktop-link:hover {
+  background: #25272c;
+  border-color: #757881;
+}
+.chat-head small.online::before {
+  content: "";
+  display: inline-block;
+  margin-right: 6px;
+  width: 7px;
+  height: 7px;
+  background: #83dcaa;
+  border-radius: 50%;
+}
+@media (max-width: 540px) {
+  .install-head {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 12px;
+  }
+  .install-head .desktop-link {
+    width: 100%;
+    justify-content: center;
+    padding: 13px;
+  }
+}
 @layer base {
   html {
     scroll-padding-top: 76px;

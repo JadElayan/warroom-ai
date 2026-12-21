@@ -1,3 +1,5 @@
+import { importsFor } from "./discovery.ts";
+import { noteSession } from "./session-choice.ts";
 import { integrationNotes } from "../rooms/preflight.ts";
 import { change, connected } from "./connection.ts";
 import { coordination, designDecision, patchPaths, planTitles } from "./coordination.ts";
@@ -22,6 +24,7 @@ import { readEvents, append, loadState } from "./log.ts";
 import * as room from "./room.ts";
 
 type Input = {
+  session_id?: string;
   agent_id?: string;
   agent_type?: string;
   hook_event_name?: string;
@@ -107,7 +110,9 @@ function updatesBlock(root: string, c: room.RoomConfig, heading: string): string
 export async function run(event: string, input: Input): Promise<void> {
   const root = process.env.WARROOM_DIR || process.env.CLAUDE_PROJECT_DIR || repoRoot(input.cwd || process.cwd());
   const c = room.readRoom(root);
-  if (!c) return;
+  if (!c || process.env.WARROOM_PRIVATE_TURN === "1") return;
+  if (c.paired && !input.agent_id && (event === "UserPromptSubmit" || event === "SessionStart"))
+    noteSession(root, AGENT.toLowerCase(), input.session_id);
 
   if (event === "SubagentStart" || event === "SubagentStop") {
     await within(3000, reportSubagent(root, AGENT, event === "SubagentStart", input.agent_id, input.agent_type), false);
@@ -138,14 +143,15 @@ export async function run(event: string, input: Input): Promise<void> {
       const current = room.snapshot(root);
       const mine = current?.orders.filter((o) => !o.done && !o.preview && o.owner === c.member) ?? [];
       const target = mine.length === 1 ? mine[0] : mine.find((o) => o.focus);
+      const imports = importsFor(root, [...new Set([...files, ...(target?.intent?.files ?? [])])]);
       const result = await within(
         3000,
         change(
           connected(root),
           "act",
           target
-            ? { action: "reserve", id: target.id, files }
-            : { action: "precheck", files, capture: !!c.share.steps },
+            ? { action: "reserve", id: target.id, files, imports }
+            : { action: "precheck", files, imports, capture: !!c.share.steps },
         ).catch(() => null),
         null,
       );
