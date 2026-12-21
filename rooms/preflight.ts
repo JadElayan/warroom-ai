@@ -46,7 +46,11 @@ function describe(team: Team, checks: ReturnType<typeof compare>) {
   return [...notes];
 }
 
-export function integrationNotes(team: Team, member: string) {
+export function integrationNotes(team: Team, member: string, now = Date.now()) {
+  const graph = schedule(team.orders, now);
+  const automatic = team.orders
+    .filter((o) => !o.done && o.owner === member)
+    .flatMap((o) => graph.integration.get(o.id) ?? []);
   const owned = team.orders.filter(
     (o) =>
       !o.done &&
@@ -58,7 +62,7 @@ export function integrationNotes(team: Team, member: string) {
         o.intent.databaseContracts?.length),
   );
   const current = owned.sort((a, b) => Number(!!b.focus) - Number(!!a.focus)).slice(0, 3);
-  return [...new Set(current.flatMap((o) => describe(team, compare(team.orders, o))))].slice(0, 4);
+  return [...new Set([...automatic, ...current.flatMap((o) => describe(team, compare(team.orders, o)))])].slice(0, 4);
 }
 
 export function preflight(room: Board, member: string, id: unknown, now = Date.now()) {
@@ -79,7 +83,7 @@ export function preflight(room: Board, member: string, id: unknown, now = Date.n
     reason: item.reason,
     waitsFor: graph.pending(o),
     warnings,
-    integrationNotes: describe(room, checks),
+    integrationNotes: [...(graph.integration.get(o.id) ?? []), ...describe(room, checks)],
     contractAdvisories: contracts.findings,
     contractAdvisoriesTruncated: contracts.truncated,
     typeAdvisories: types.findings,
@@ -132,6 +136,6 @@ export function checkEdit(room: Room, member: PrivateMember, body: Fields, now: 
     requireValue(target, "Could not start work.");
     act(room, member, { action: "claim", id: target.id }, now);
   }
-  act(room, member, { action: "reserve", id: target.id, files, imports: body.imports }, now);
+  act(room, member, { action: "reserve", id: target.id, files, imports: body.imports, observed: body.observed }, now);
   return preflight(view(room), member.id, target.id, now);
 }

@@ -17,6 +17,7 @@ export type Connection = Session & {
     attachments?: boolean;
     codexImages?: boolean;
     steps?: boolean;
+    integration?: boolean;
   };
 };
 const base = (root: string) =>

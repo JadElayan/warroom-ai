@@ -35,11 +35,12 @@ export async function resolvePreview(
     return { state: "Ready", sha: head.sha, url: new URL(status.environment_url).href };
   return { state: "Preview " + (status?.state || "pending"), sha: head.sha };
 }
+export function duePreview(room: Room, now: number) {
+  return room.orders.find((o) => !o.done && o.preview && (!o.preview.checked || now - o.preview.checked > 60000));
+}
 // Re-read after network I/O. A concurrent handoff must win over this poll.
 export async function checkPreview(db: Store, room: Room, resolve = resolvePreview) {
-  const order = room.orders.find(
-    (o) => !o.done && o.preview && (!o.preview.checked || Date.now() - o.preview.checked > 60000),
-  );
+  const order = duePreview(room, Date.now());
   if (!order?.preview) return;
   const { pr } = order.preview;
   order.preview.checked = Date.now();

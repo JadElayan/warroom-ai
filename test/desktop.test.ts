@@ -11,6 +11,7 @@ import { activeDesktop, chat } from "../rooms/chat.ts";
 import { answerChat } from "../src/chat.ts";
 import { reviewEdit } from "../src/desktop-edit.ts";
 import { importsFor, sourcePath } from "../src/discovery.ts";
+import { saveDelay } from "../src/desktop-watch.ts";
 import { latestSession, validThread } from "../src/session-choice.ts";
 import { schedule } from "../rooms/schedule.ts";
 import type { Desktop } from "../rooms/types.ts";
@@ -225,4 +226,14 @@ test("inferred imports respect explicit order and expire with reservations", () 
   two.after = "";
   assert.deepEqual(schedule(room.orders, 20).pending(one), ["2"]);
   assert.deepEqual(schedule(room.orders, 101).pending(one), []);
+});
+test("saves are batched quickly, never wait past the cap and back off during an outage", () => {
+  assert.equal(saveDelay(1, 0, 0), 200);
+  assert.equal(saveDelay(40, 0, 0), 900);
+  assert.equal(saveDelay(1, 0, 850), 50);
+  assert.equal(saveDelay(1, 0, 5000), 0);
+  assert.deepEqual(
+    [1, 2, 3, 9].map((failures) => saveDelay(1, failures, 0)),
+    [2500, 5000, 10000, 60000],
+  );
 });

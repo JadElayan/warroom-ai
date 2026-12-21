@@ -15,7 +15,7 @@ sealed class WarRoom : Form {
     readonly Color white = Color.FromArgb(246,246,248), dark = Color.FromArgb(13,14,17), panel = Color.FromArgb(32,34,40);
     readonly TextBox folder = new TextBox(), link = new TextBox(), thread = new TextBox();
     readonly ComboBox agent = new ComboBox();
-    readonly CheckBox steps = new CheckBox(), remember = new CheckBox(), watch = new CheckBox();
+    readonly CheckBox integration=new CheckBox(), steps = new CheckBox(), remember = new CheckBox(), watch = new CheckBox();
     readonly NotifyIcon tray = new NotifyIcon();
     readonly Label status = new Label();
     readonly Button connect = new Button(), latest = new Button(), browse = new Button();
@@ -69,7 +69,7 @@ sealed class WarRoom : Form {
                 if(remember.Checked && stamp!=Field(d,"consent")){
                     stamp=Field(d,"consent");
                     Directory.CreateDirectory(Path.GetDirectoryName(settings));
-                    File.WriteAllText(settings,json.Serialize(new {folder=folder.Text,agent=agent.Text,thread=thread.Text,stamp=stamp,watch=watch.Checked}));
+                    File.WriteAllText(settings,json.Serialize(new {folder=folder.Text,agent=agent.Text,thread=thread.Text,stamp=stamp,watch=watch.Checked,integration=integration.Checked}));
                 }
                 break;
             case "thread":
@@ -98,7 +98,7 @@ sealed class WarRoom : Form {
     }
     void Toggle(bool on){
         running=on;
-        foreach(Control c in new Control[]{folder,agent,thread,steps,remember,link,latest,browse,watch})c.Enabled=!on;
+        foreach(Control c in new Control[]{folder,agent,thread,steps,remember,link,latest,browse,watch,integration})c.Enabled=!on;
         connect.Enabled=!on; connect.Text=on?"Connecting…":"Connect";
     }
     void Send(object value){
@@ -111,7 +111,7 @@ sealed class WarRoom : Form {
             if(link.Text.Length>0 && MessageBox.Show(this,"Pair this folder with your War Room seat? This replaces any previous pairing for the folder or seat.","Confirm pairing",MessageBoxButtons.OKCancel)!=DialogResult.OK)return;
             Toggle(true);status.Text="Contacting War Room…";
         }
-        Send(new {type=type,folder=folder.Text,agent=agent.Text.ToLowerInvariant(),link=link.Text.Trim(),thread=thread.Text.Trim(),remembered=stamp,steps=steps.Checked,watch=watch.Checked});
+        Send(new {type=type,folder=folder.Text,agent=agent.Text.ToLowerInvariant(),link=link.Text.Trim(),thread=thread.Text.Trim(),remembered=stamp,steps=steps.Checked,watch=watch.Checked,integration=integration.Checked});
     }
     void Launch(){
         var si=new ProcessStartInfo(Path.Combine(home,"node.exe"),"desktop.js"){
@@ -128,14 +128,14 @@ sealed class WarRoom : Form {
             try{
                 var d=json.Deserialize<Dictionary<string,object>>(File.ReadAllText(settings));
                 folder.Text=Field(d,"folder");agent.SelectedItem=Field(d,"agent");thread.Text=Field(d,"thread");stamp=Field(d,"stamp");
-                watch.Checked=Field(d,"watch")=="True";
+                watch.Checked=Field(d,"watch")=="True";integration.Checked=Field(d,"integration")=="True";
                 if(stamp.Length==64){remember.Checked=true;Request("connect");}
             }catch{status.Text="Choose a checkout and reconnect.";}
         }
     }
     WarRoom(){
         Text="War Room  /  Desktop"; Font=new Font("Segoe UI",10);BackColor=dark;ForeColor=white;
-        ClientSize=new Size(584,632);AutoScaleMode=AutoScaleMode.Dpi;FormBorderStyle=FormBorderStyle.FixedSingle;StartPosition=FormStartPosition.CenterScreen;MaximizeBox=false;
+        ClientSize=new Size(584,665);AutoScaleMode=AutoScaleMode.Dpi;FormBorderStyle=FormBorderStyle.FixedSingle;StartPosition=FormStartPosition.CenterScreen;MaximizeBox=false;
         Add(new Label(),"●",25,19,33,40).ForeColor=Color.FromArgb(255,77,77);
         Add(new Label(),"War Room",51,10,310,50).Font=new Font("Segoe UI",21,FontStyle.Bold);
         Add(new Button(),"Open room  ↗",417,16,140,36).Click+=(s,e)=>Process.Start("https://warroom-ai-flax.vercel.app/#"+(room==""?"projects":"room="+room));
@@ -153,10 +153,11 @@ sealed class WarRoom : Form {
         Add(thread,"",26,342,400,31);
         Add(latest,"Use recent",436,338,121,34).Click+=(s,e)=>Request("latest");
         Add(new Label(),"Allow private questions from your own room seat. A selected chat can receive follow-ups. Edits always require your approval here.",26,386,531,54);
-        Add(watch,"Track JS, TS and CSS saves · share paths and create steps",26,442,531,31);
-        Add(remember,"Reconnect when I open War Room on this PC",26,477,531,31);
-        Add(connect,"Connect",26,520,531,44);connect.BackColor=white;connect.ForeColor=dark;
-        Add(status,"Start in Projects → Connect agent. Keep your pairing link private.",26,575,531,51);
+        Add(watch,"Track JS, TS, CSS and SQL saves · share paths and create steps",26,442,531,31);
+        Add(integration,"Share API routes, tables and fields on edits · create steps",26,476,531,31);
+        Add(remember,"Reconnect when I open War Room on this PC",26,510,531,31);
+        Add(connect,"Connect",26,553,531,44);connect.BackColor=white;connect.ForeColor=dark;
+        Add(status,"Start in Projects → Connect agent. Keep your pairing link private.",26,608,531,51);
         connect.Click+=(s,e)=>{
             if(!running){Request("connect");return;}
             if(File.Exists(settings))File.Delete(settings);

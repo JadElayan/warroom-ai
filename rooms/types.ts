@@ -34,6 +34,7 @@ export type Work = {
   changed?: string;
 };
 export type Order = {
+  observed?: import("./integration.ts").Signals;
   automatic?: "prompt" | "plan";
   work?: Work;
   finishedAt?: string;

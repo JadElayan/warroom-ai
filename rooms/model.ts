@@ -1,3 +1,4 @@
+import { apiName, endpointReaders, signals } from "./integration.ts";
 import { scrub, safeSummary } from "../src/privacy.ts";
 import { reservationFiles, updatePlan } from "./intent.ts";
 import { schedule } from "./schedule.ts";
@@ -293,6 +294,24 @@ export function act(room: Room, member: Person, body: Fields, now = Date.now()) 
         "Provide a file.",
       );
       const existing = order.intent;
+      let observationChanged = false;
+      if (body.observed !== undefined) {
+        const parsed = signals.safeParse(body.observed);
+        requireValue(
+          parsed.success && [...parsed.data.api, ...parsed.data.db].every((r) => requested.includes(r.evidenceFile)),
+          "Invalid integration evidence.",
+        );
+        const fresh = existing && existing.until > now ? order.observed : undefined;
+        const kept = (r: { evidenceFile: string }) => !requested.includes(r.evidenceFile);
+        const next = {
+          api: [...parsed.data.api, ...(fresh?.api.filter(kept) ?? [])].slice(0, 6),
+          db: [...parsed.data.db, ...(fresh?.db.filter(kept) ?? [])].slice(0, 6),
+        };
+        const value = next.api.length || next.db.length ? next : undefined;
+        observationChanged = JSON.stringify(value) !== JSON.stringify(order.observed);
+        if (value) order.observed = value;
+        else delete order.observed;
+      } else if (existing && existing.until <= now) delete order.observed;
       const manual = existing?.needs.filter((n) => !n.startsWith("import:")) ?? [];
       const discovered = reservationFiles.optional().safeParse(body.imports);
       requireValue(discovered.success, "Invalid import references.");
@@ -304,6 +323,7 @@ export function act(room: Room, member: Person, body: Fields, now = Date.now()) 
         : existing?.needs;
       if (
         existing &&
+        !observationChanged &&
         JSON.stringify(existing.needs) === JSON.stringify(needs) &&
         existing.until > now + 15 * 60000 &&
         requested.every((f) => existing.files.includes(f))
@@ -327,12 +347,19 @@ export function act(room: Room, member: Person, body: Fields, now = Date.now()) 
       if (body.action === "intent") {
         const planned = updatePlan(room.orders, order, body, now);
         Object.assign(order, planned);
+        if (order.observed) {
+          const active = (r: { evidenceFile: string }) => order.intent?.files.includes(r.evidenceFile);
+          order.observed.api = order.observed.api.filter(active);
+          order.observed.db = order.observed.db.filter(active);
+          if (!order.observed.api.length && !order.observed.db.length) delete order.observed;
+        }
         for (const other of room.orders) if (other.owner === member.id) other.focus = order === other;
       } else if (body.action === "release") {
         if (order.intent) {
           order.intent.until = 0;
           order.intent.files = [];
         }
+        delete order.observed;
         delete order.override;
       } else {
         const hold = workflow(room, now).find((i) => i.order === order);
@@ -443,6 +470,26 @@ export function act(room: Room, member: Person, body: Fields, now = Date.now()) 
             },
             true,
           );
+      }
+      // Work built on sample data was never blocked, so tell its owner the endpoint is ready to try.
+      for (const { order: next, source, missing } of endpointReaders(room.orders, order, now)) {
+        if (!next.owner || downstream.has(next)) continue;
+        const check = missing.length
+          ? "Missing response fields: " + missing.join(", ") + "."
+          : "Check the live response.";
+        sendMessage(
+          room,
+          member,
+          {
+            to: next.owner,
+            kind: "dependency",
+            message: (apiName(source) + " was handed off. Replace sample data in " + next.title + ". " + check).slice(
+              0,
+              600,
+            ),
+          },
+          true,
+        );
       }
     } else requireValue(false, "Unknown action.");
   }

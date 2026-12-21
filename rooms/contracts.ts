@@ -6,6 +6,8 @@ const safe = (s: string) =>
   scrub(s) === s && !Array.from(s).some((c) => c.charCodeAt(0) < 32 || c.charCodeAt(0) === 127);
 const identifier = /^[A-Za-z_][A-Za-z0-9_-]*$/;
 const segment = /^(?:[A-Za-z0-9_.~-]+|:[A-Za-z_][A-Za-z0-9_]*|\{[A-Za-z_][A-Za-z0-9_]*\}|\[[A-Za-z_][A-Za-z0-9_]*\])$/;
+// Framework folders such as [id], [...path] and (group) are ordinary path parts.
+const pathPart = /^(?:[A-Za-z0-9_.@-]+|\([A-Za-z0-9_-]+\)|\[(?:\.\.\.)?\w+\]|\[\[\.\.\.\w+\]\])$/;
 export const evidencePath = z
   .string()
   .min(1)
@@ -16,7 +18,7 @@ export const evidencePath = z
       !s.startsWith("/") &&
       !s.includes(":") &&
       !s.includes("\\") &&
-      s.split("/").every((part) => /^[A-Za-z0-9_.@-]+$/.test(part) && part !== "." && part !== "..") &&
+      s.split("/").every((part) => pathPart.test(part) && part !== "." && part !== "..") &&
       !/(^|\/)(?:\.env(?:\.|$)|id_rsa(?:\.|$)|[^/]*(?:credential|secret|password|token)[^/]*|[^/]*\.(?:pem|key|p12|pfx)$)/i.test(
         s,
       ),
