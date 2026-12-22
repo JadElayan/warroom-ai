@@ -99,6 +99,7 @@ test(
       "room_function_assess",
       "room_function_review",
       "room_image",
+      "room_integration",
       "room_jsx_discover",
       "room_jsx_submit",
       "room_message",

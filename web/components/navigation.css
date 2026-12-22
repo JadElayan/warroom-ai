@@ -52,8 +52,7 @@ html {
   outline-offset: -2px;
 }
 @media (max-width: 680px) {
-  .wr-header .wr-source,
-  .wr-home span {
+  .wr-header .wr-source {
     display: none;
   }
   .wr-header nav {
@@ -64,8 +63,19 @@ html {
   }
   .wr-header .wr-home {
     margin: 0;
+    gap: 6px;
+    font-size: 16px;
   }
   .wr-home img {
     width: 25px;
+  }
+}
+
+@media (max-width: 369px) {
+  .wr-home span {
+    display: none;
+  }
+  .wr-header nav {
+    padding: 0 16px;
   }
 }

@@ -1,7 +1,9 @@
+import { apiName, endpointReaders, signals } from "./integration.ts";
 import { scrub, safeSummary } from "../src/privacy.ts";
-import { updatePlan } from "./intent.ts";
+import { reservationFiles, updatePlan } from "./intent.ts";
 import { schedule } from "./schedule.ts";
-import { workflow } from "./workflow.ts";
+import { promptSteps, postSteps } from "./steps.ts";
+import { needsResult, workflow } from "./workflow.ts";
 import { randomBytes, createHash, createHmac } from "node:crypto";
 import type { Room, Store, PrivateMember as Person, Fields, Session } from "./types.ts";
 import { sendMessage } from "./updates.ts";
@@ -43,7 +45,9 @@ export function view(room: Room) {
   const { members, invite, ...publicRoom } = room;
   return {
     ...publicRoom,
-    members: members.map(({ chat, credential, agentKey, recovery, recoveredCredential, pairing, ...person }) => person),
+    members: members.map(
+      ({ chat, desktop, credential, agentKey, recovery, recoveredCredential, pairing, ...person }) => person,
+    ),
   };
 }
 function enroll(room: Room, name: unknown): Session {
@@ -117,7 +121,10 @@ export function create(body: Fields) {
   const host = room.members[0];
   requireValue(host, "Missing owner");
   if (body.recovery) protect(room, host, body.recovery);
-  if (body.template === "demo") {
+  if (body.template === "auto" && room.goal) {
+    const goal = safeSummary(room.goal);
+    postSteps(room, host, promptSteps(goal), "goal", [], goal);
+  } else if (body.template === "demo") {
     act(room, host, {
       action: "add",
       title: "Build the demo flow",
@@ -156,6 +163,14 @@ export function joinRoom(room: Room, body: Fields) {
     const existing = room.members.find((m) => m.recovery === hash(body.recovery));
     if (existing) return { room: room.id, member: existing.id, token: recoveryToken(body.recovery, room.id) };
   }
+  if (!body.recovery && typeof body.person === "string") {
+    const requested = body.person.trim().toLowerCase();
+    requireValue(
+      !requested || !room.members.some((m) => m.name.trim().toLowerCase() === requested),
+      "Someone with that name already joined. Use Connect agent from your existing room or choose a distinct name.",
+      409,
+    );
+  }
   const session = enroll(room, body.person);
   const last = room.members.at(-1);
   if (body.recovery && last) protect(room, last, body.recovery);
@@ -172,6 +187,7 @@ export function pair(member: Person) {
   const token = key();
   member.agentKey = hash(token);
   delete member.pairing;
+  delete member.desktop;
   delete member.checkout;
   delete member.agent;
   member.synced = null;
@@ -287,7 +303,40 @@ export function act(room: Room, member: Person, body: Fields, now = Date.now()) 
         "Provide a file.",
       );
       const existing = order.intent;
-      if (existing && existing.until > now + 15 * 60000 && requested.every((f) => existing.files.includes(f))) {
+      let observationChanged = false;
+      if (body.observed !== undefined) {
+        const parsed = signals.safeParse(body.observed);
+        requireValue(
+          parsed.success && [...parsed.data.api, ...parsed.data.db].every((r) => requested.includes(r.evidenceFile)),
+          "Invalid integration evidence.",
+        );
+        const fresh = existing && existing.until > now ? order.observed : undefined;
+        const kept = (r: { evidenceFile: string }) => !requested.includes(r.evidenceFile);
+        const next = {
+          api: [...parsed.data.api, ...(fresh?.api.filter(kept) ?? [])].slice(0, 6),
+          db: [...parsed.data.db, ...(fresh?.db.filter(kept) ?? [])].slice(0, 6),
+        };
+        const value = next.api.length || next.db.length ? next : undefined;
+        observationChanged = JSON.stringify(value) !== JSON.stringify(order.observed);
+        if (value) order.observed = value;
+        else delete order.observed;
+      } else if (existing && existing.until <= now) delete order.observed;
+      const manual = existing?.needs.filter((n) => !n.startsWith("import:")) ?? [];
+      const discovered = reservationFiles.optional().safeParse(body.imports);
+      requireValue(discovered.success, "Invalid import references.");
+      const needs = discovered.data
+        ? [...manual, ...discovered.data.filter((f) => f.length <= 90).map((f) => "import:" + f.toLowerCase())].slice(
+            0,
+            10,
+          )
+        : existing?.needs;
+      if (
+        existing &&
+        !observationChanged &&
+        JSON.stringify(existing.needs) === JSON.stringify(needs) &&
+        existing.until > now + 15 * 60000 &&
+        requested.every((f) => existing.files.includes(f))
+      ) {
         requireValue(!order.done && !order.preview && order.owner === member.id, "Choose your own open order.", 403);
         return;
       }
@@ -296,7 +345,9 @@ export function act(room: Room, member: Person, body: Fields, now = Date.now()) 
       ];
       body = {
         action: "intent",
-        ...existing,
+        topics: existing?.topics,
+        needs,
+        provides: existing?.provides,
         files,
       };
     }
@@ -318,12 +369,19 @@ export function act(room: Room, member: Person, body: Fields, now = Date.now()) 
         }
         const planned = updatePlan(room.orders, order, body, now);
         Object.assign(order, planned);
+        if (order.observed) {
+          const active = (r: { evidenceFile: string }) => order.intent?.files.includes(r.evidenceFile);
+          order.observed.api = order.observed.api.filter(active);
+          order.observed.db = order.observed.db.filter(active);
+          if (!order.observed.api.length && !order.observed.db.length) delete order.observed;
+        }
         for (const other of room.orders) if (other.owner === member.id) other.focus = order === other;
       } else if (body.action === "release") {
         if (order.intent) {
           order.intent.until = 0;
           order.intent.files = [];
         }
+        delete order.observed;
         delete order.override;
       } else {
         const hold = workflow(room, now).find((i) => i.order === order);
@@ -355,10 +413,12 @@ export function act(room: Room, member: Person, body: Fields, now = Date.now()) 
       event(room, member, "Claimed · " + order.title);
     } else if (body.action === "finish") {
       requireValue(order.owner === member.id, "Claim this order before completing it.", 403);
-      if (order.done) return;
+      const needsLink = needsResult(room.orders, order);
+      if (order.done && (order.artifact || !needsLink)) return;
       requireValue(!schedule(room.orders, now).pending(order).length, "The prerequisite is still open.", 409);
       const summary = scrub(label(body.message, 600));
       if (body.pr) {
+        requireValue(!order.done, "Attach a working preview URL to this completed step.");
         requireValue(!body.artifact, "Choose either a PR or a manual result link.");
         requireValue(
           typeof body.pr === "string" &&
@@ -374,6 +434,19 @@ export function act(room: Room, member: Person, body: Fields, now = Date.now()) 
         "Wait for the submitted PR preview.",
         409,
       );
+      const result = link(body.artifact);
+      if (needsLink && !(order.automatic && !order.done && !result)) {
+        requireValue(
+          result && new URL(result).protocol === "https:" && !new URL(result).username && !new URL(result).password,
+          "Recording needs a shared HTTPS preview or a public GitHub PR.",
+          409,
+        );
+      }
+      requireValue(
+        workflow(room, now).find((i) => i.order.id === order.id)?.status !== "On hold",
+        "This step is still on hold.",
+        409,
+      );
       const before = schedule(room.orders, now);
       const downstream = new Set(before.children.get(order.id));
       const waiting = new Set(
@@ -381,20 +454,22 @@ export function act(room: Room, member: Person, body: Fields, now = Date.now()) 
           .filter((i) => i.waitingOn === order)
           .map((i) => i.order),
       );
-      order.artifact = link(body.artifact);
+      order.artifact = result;
       order.done = true;
       order.finishedAt = new Date().toISOString();
       order.summary = summary;
       event(room, member, order.title + " · " + summary, order.artifact);
       for (const item of workflow(room, now)) {
         const next = item.order;
-        if (next.done || item.status === "On hold" || item.status === "Up next") continue;
+        if (next.done || item.status === "Up next") continue;
         if (!downstream.has(next) && !waiting.has(next)) continue;
-        next.releasedBy = member.id;
+
         if (order.focus && next.owner === member.id && downstream.has(next)) {
           order.focus = false;
           next.focus = true;
         }
+        if (item.status === "On hold") continue;
+        next.releasedBy = member.id;
         const sources = room.orders.filter((p) => p.done && p.artifact && before.parents.get(next.id)?.has(p.id));
         const handoff =
           sources.find((p) => p.preview?.state === "Ready") ?? sources.find((p) => p === order) ?? sources[0] ?? order;
@@ -417,6 +492,26 @@ export function act(room: Room, member: Person, body: Fields, now = Date.now()) 
             },
             true,
           );
+      }
+      // Work built on sample data was never blocked, so tell its owner the endpoint is ready to try.
+      for (const { order: next, source, missing } of endpointReaders(room.orders, order, now)) {
+        if (!next.owner || downstream.has(next)) continue;
+        const check = missing.length
+          ? "Missing response fields: " + missing.join(", ") + "."
+          : "Check the live response.";
+        sendMessage(
+          room,
+          member,
+          {
+            to: next.owner,
+            kind: "dependency",
+            message: (apiName(source) + " was handed off. Replace sample data in " + next.title + ". " + check).slice(
+              0,
+              600,
+            ),
+          },
+          true,
+        );
       }
     } else requireValue(false, "Unknown action.");
   }

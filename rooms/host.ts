@@ -1,5 +1,6 @@
 import type { Room, Store } from "./types.ts";
-type Snapshot = { id: string; state: Room; revision: number };
+import { roomChanges } from "./changes.ts";
+type Snapshot = { delta?: boolean; id: string; state: Room; revision: number };
 import { storage } from "./files.ts";
 type Env = Parameters<typeof storage>[0] & {
   SUPABASE_URL?: string;
@@ -10,7 +11,12 @@ import { roomApi } from "./api.ts";
 import { hash, requireValue } from "./model.ts";
 // The shared room model mutates a request-local snapshot. Compare-and-swap
 // commits stop simultaneous agents in different regions overwriting each other.
-export async function hostedApi(request: Request, env: Env, transport = fetch) {
+export async function hostedApi(
+  request: Request,
+  env: Env,
+  transport = fetch,
+  defer?: (work: () => Promise<void>) => void,
+) {
   const fail = (message: string, status: number) =>
     Response.json({ error: message }, { status, headers: { "Cache-Control": "no-store" } });
   const path = new URL(request.url).pathname;
@@ -96,10 +102,21 @@ export async function hostedApi(request: Request, env: Env, transport = fetch) {
         db,
         env.SUPABASE_KEY.startsWith("sb_publishable_") ? { url: env.SUPABASE_URL, key: env.SUPABASE_KEY } : undefined,
         files,
+        defer && request.method === "GET"
+          ? () => {
+              defer(async () => {
+                await hostedApi(new Request(request.url, { headers: request.headers }), env, transport);
+              });
+            }
+          : undefined,
       );
       const { dirty, removed } = pending;
       if (!result.ok || (!dirty && !removed)) return result;
-      const rev = records.find((r) => r.id === (removed || dirty?.id))?.revision || 0;
+      const original = records.find((r) => r.id === (removed || dirty?.id));
+      const rev = original?.revision ?? 0;
+      const patch = original && dirty ? roomChanges(original.state, dirty) : undefined;
+      if (patch?.length === 0 && !removed) return result;
+      const partial = original?.delta && patch && JSON.stringify(patch).length < JSON.stringify(dirty).length;
       if (removed) {
         if (await rpc<boolean>("warroom_project_delete", { p_id: removed, p_revision: rev })) {
           await files
@@ -114,9 +131,9 @@ export async function hostedApi(request: Request, env: Env, transport = fetch) {
         }
       } else if (
         dirty &&
-        (await rpc<boolean>("warroom_project_save", {
+        (await rpc<boolean>(partial ? "warroom_project_patch" : "warroom_project_save", {
           p_id: dirty.id,
-          p_state: dirty,
+          ...(partial ? { p_patch: patch } : { p_state: dirty }),
           p_revision: rev,
           p_digests: [hash("invite:" + dirty.invite), ...dirty.members.map((m) => m.recovery).filter(Boolean)],
         }))

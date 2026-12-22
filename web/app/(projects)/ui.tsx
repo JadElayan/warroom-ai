@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 export type Submit = (values: Record<string, string>) => Promise<void> | void;
-export async function api<T>(path: string, body?: object, token?: string): Promise<T> {
+export async function api<T>(path: string, body?: object, token?: string, signal?: AbortSignal): Promise<T> {
   const res = await fetch("/api/rooms" + path, {
     method: body ? "POST" : "GET",
     headers: { "Content-Type": "application/json", ...(token ? { Authorization: "Bearer " + token } : {}) },
     body: body ? JSON.stringify(body) : undefined,
     cache: "no-store",
+    signal,
   });
   const value: unknown = await res.json();
   if (!res.ok) throw Error((value as { error?: string }).error || "Please retry.");

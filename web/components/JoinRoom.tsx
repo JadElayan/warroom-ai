@@ -19,7 +19,7 @@ const AGENTS: Record<AgentKind, { label: string; note: string }> = {
   },
 };
 
-const card = "rounded-2xl border border-line bg-panel p-6";
+const card = "rounded-panel border border-line bg-panel p-6";
 const primary =
   "inline-flex h-11 cursor-pointer items-center justify-center rounded-lg bg-fg px-5 text-sm font-medium text-bg hover:bg-neutral-200 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg";
 
@@ -83,7 +83,7 @@ export function JoinRoom({ code }: { code: string }) {
   const room = lookup.state === "ready" ? lookup.room : undefined;
   return (
     <main className="mx-auto max-w-4xl px-6 pt-10 pb-20">
-      <h1 className="font-head text-[clamp(32px,5vw,48px)] leading-tight font-bold tracking-tight">
+      <h1 className="font-head text-[clamp(32px,5vw,48px)] leading-tight font-[580] tracking-[-.056em]">
         Join {room ? <>&ldquo;{room.name}&rdquo;</> : "the room"}
       </h1>
       <p className="mt-2 text-muted">
@@ -124,7 +124,7 @@ export function JoinRoom({ code }: { code: string }) {
                     onClick={() => {
                       setAgent(a);
                     }}
-                    className={`cursor-pointer rounded-full border px-3.5 py-1.5 text-[13px] ${
+                    className={`cursor-pointer rounded-control border px-3.5 py-1.5 text-[13px] ${
                       agent === a
                         ? "border-fg bg-fg text-bg"
                         : "border-line text-muted hover:border-line-2 hover:text-fg"

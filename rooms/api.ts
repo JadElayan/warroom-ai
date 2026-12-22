@@ -1,7 +1,8 @@
+import { projectProgress } from "./project-summary.ts";
 import { consolidate } from "./membership.ts";
 import { fileRequest, type storage } from "./files.ts";
-import { chat } from "./chat.ts";
-import { preflight } from "./preflight.ts";
+import { activeDesktop, chat } from "./chat.ts";
+import { checkEdit, integrationNotes, preflight } from "./preflight.ts";
 import { visibleFunctionReviewCandidates } from "./function-review.ts";
 import { visibleComponentReviewCandidates } from "./component-review.ts";
 import { handleAgent } from "./agent.ts";
@@ -23,12 +24,13 @@ import {
   issuePairing,
   redeemPairing,
 } from "./model.ts";
-import { checkPreview } from "./previews.ts";
+import { checkPreview, duePreview } from "./previews.ts";
 export async function roomApi(
   req: Request,
   db: Store,
   realtime?: { url: string; key: string },
   files?: ReturnType<typeof storage>,
+  deferPreview?: () => void,
 ) {
   const json = (data: unknown, status = 200) =>
     Response.json(data, { status, headers: { "Cache-Control": "no-store" } });
@@ -91,8 +93,15 @@ export async function roomApi(
     let member = identify(room, token, agent);
     if (action === "file") return await fileRequest(room, member.id, body, post, url, db, files, agent);
     if (action === "chat") {
-      if (!post) return json(member.chat ?? []);
+      if (!post)
+        return json(
+          url.searchParams.has("status")
+            ? { turns: member.chat ?? [], desktop: activeDesktop(member) }
+            : (member.chat ?? []),
+        );
       chat(member, body, agent);
+      if (body.action === "desktop" && body.checkout && !body.offline)
+        agentSync(room, member, body.agent === "claude" ? "Claude Code" : "Codex", body.checkout, null);
       db.save(room);
       return json({ ok: true });
     }
@@ -104,10 +113,13 @@ export async function roomApi(
     const canManage = room.members[0]?.id === member.id;
     if (action === "summary" && req.method === "GET") {
       const { name, goal, repo, deadline } = room;
+      if (url.searchParams.get("progress") === "1")
+        return json({ name, repo, progress: projectProgress(room, Date.now()) });
       return json({ name, goal, repo, deadline, canManage });
     }
     if (!action && req.method === "GET") {
-      await checkPreview(db, room);
+      if (deferPreview && duePreview(room, Date.now())) deferPreview();
+      else if (!deferPreview) await checkPreview(db, room);
       room = db.read(id);
       member = identify(room, token, agent);
       if (req.headers.has("x-warroom-agent")) {
@@ -122,6 +134,7 @@ export async function roomApi(
       }
       return json({
         ...view(room),
+        integrationNotes: integrationNotes(room, member.id),
         realtime: realtime ? { ...realtime, topic: "warroom:" + room.id } : undefined,
         invite: agent ? undefined : room.invite,
       });
@@ -174,6 +187,12 @@ export async function roomApi(
           "Invalid room revision.",
         );
         requireValue(db.revision?.(id) === body.expectedRoomRevision, "Room changed; rediscover the sites.", 409);
+      }
+      if (body.action === "precheck") {
+        const result = checkEdit(room, member, body, Date.now());
+        if (!("order" in result)) return json(result);
+        db.save(room);
+        return json(result);
       }
       act(room, member, body);
       if (body.action === "intent" || body.action === "reserve") {

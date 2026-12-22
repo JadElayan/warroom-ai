@@ -49,7 +49,7 @@ export function gist(text: string, max = 180): string {
 export function projectPath(root: string, file: string): string {
   const rel = isAbsolute(file) ? relative(root, file) : file;
   const clean = rel.replace(/\\/g, "/");
-  return clean.startsWith("../") || isAbsolute(clean) ? clean.split("/").pop() || clean : clean;
+  return clean.split("/").includes("..") || isAbsolute(clean) || clean.includes(":") ? "" : clean.replace(/^\.\//, "");
 }
 
 export function shareablePrompt(prompt: string) {
@@ -57,7 +57,7 @@ export function shareablePrompt(prompt: string) {
   return text &&
     !/^[\s\d-]+$/.test(text) &&
     !text.startsWith("/") &&
-    !/room_connect|share_(prompts|attachments|steps|codex_images)|[#&](pair|join|invite)=/i.test(text)
+    !/room_connect|share_(prompts|attachments|steps|codex_images|integration)|[#&](pair|join|invite)=/i.test(text)
     ? safeSummary(text)
     : "";
 }

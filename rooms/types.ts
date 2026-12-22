@@ -6,7 +6,10 @@ import type { ContractReference } from "./contracts.ts";
 import type { TypeReference } from "./type-contracts.ts";
 export type Session = { group?: string; room: string; member: string; token: string; name?: string };
 export type Member = { id: string; name: string; synced: string | null; agent?: string; checkout?: string };
+export type Desktop = { agent: "claude" | "codex"; id: string; at: number; resume: boolean };
 export type Question = {
+  mode?: "continue" | "edit";
+  desktop?: string;
   id: string;
   at: number;
   text: string;
@@ -16,6 +19,7 @@ export type Question = {
 };
 export type PrivateMember = Member & {
   chat?: Question[];
+  desktop?: Desktop;
   credential: string;
   agentKey: string | null;
   recovery?: string;
@@ -31,6 +35,7 @@ export type Work = {
   changed?: string;
 };
 export type Order = {
+  observed?: import("./integration.ts").Signals;
   automatic?: "prompt" | "plan";
   work?: Work;
   finishedAt?: string;
@@ -103,7 +108,12 @@ export type Room = {
   messages?: Message[];
   feed?: RoomEvent[];
 };
-export type Board = Omit<Room, "members" | "invite"> & { members: Member[]; invite?: string; realtime?: Realtime };
+export type Board = Omit<Room, "members" | "invite"> & {
+  members: Member[];
+  invite?: string;
+  realtime?: Realtime;
+  integrationNotes?: string[];
+};
 export type Realtime = { url: string; key: string; topic: string };
 export type Store = {
   revision?: (id: string) => number | undefined;

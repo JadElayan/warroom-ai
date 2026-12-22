@@ -7,19 +7,36 @@ import type { Board, Order } from "../../../rooms/types.ts";
 import { presence, workflow, turnNotice } from "../../../rooms/workflow.ts";
 import { Modal, Form } from "./ui.tsx";
 
+export function teamStatus(room: Board, now: number, steps = workflow(room, now)) {
+  return room.members.map((m) => {
+    const p = presence(room, m, now);
+    const hold = steps.find((i) => i.order.owner === m.id && i.status === "On hold");
+    let status = p.status;
+    if (hold)
+      status = !p.online
+        ? "On hold · " + status
+        : hold.waitingOn
+          ? "Waiting for " + (room.members.find((person) => person.id === hold.waitingOn?.owner)?.name ?? "Teammate")
+          : "On hold · Review needed";
+    return { ...m, ...p, roles: activeSubagents(room.feed ?? [], m.id, now), status, held: !!hold };
+  });
+}
+
 type Props = {
   room: Board;
-  save: (body: object) => Promise<void>;
   me: string;
   now: number;
-  details: (order: Order, close: () => void) => ReactNode;
-  open: (name: string) => void;
+  details?: (order: Order, close: () => void) => ReactNode;
   team: () => void;
-  message: (to: string, text?: string) => void;
-  wait: (to: string, text: string) => Promise<void>;
-  warnings: ReactNode;
+  actions?: {
+    save: (body: object) => Promise<void>;
+    open: (name: string) => void;
+    message: (to: string, text?: string) => void;
+    wait: (to: string, text: string) => Promise<void>;
+  };
+  warnings?: ReactNode;
 };
-export function Workflow({ room, save, me, now, details, open, team, warnings, message, wait }: Props) {
+export function Workflow({ room, actions, me, now, details, team, warnings }: Props) {
   const [shown, show] = useState("");
   const turns = recentTurns(room.feed ?? []);
   const steps = workflow(room, now);
@@ -48,21 +65,10 @@ export function Workflow({ room, save, me, now, details, open, team, warnings, m
   const selected = steps.find((w) => w.order.id === shown);
   const name = (id?: string | null) => room.members.find((m) => m.id === id)?.name ?? "Teammate";
   const mine = steps.find((i) => i.order.owner === me && i.status === "On hold");
-  const members = room.members.map((m) => {
-    const p = presence(room, m, now);
-    const hold = steps.find((i) => i.order.owner === m.id && i.status === "On hold");
-    let status = p.status;
-    if (hold)
-      status = !p.online
-        ? "On hold · " + status
-        : hold.waitingOn
-          ? "On hold, waiting for " + name(hold.waitingOn.owner)
-          : "On hold · Review needed";
-    return { ...m, ...p, roles: activeSubagents(room.feed ?? [], m.id, now), status, held: !!hold };
-  });
+  const members = teamStatus(room, now, steps);
   const label = (id: string | null) => {
     const m = members.find((x) => x.id === id);
-    return m ? [m.id === me ? "You" : m.name, m.agent].filter(Boolean).join(", ") : "Unassigned";
+    return m ? [m.id === me ? "You" : m.name, m.agent].filter(Boolean).join(" · ") : "Unassigned";
   };
   const size = members.length;
   const groups = new Map<number, typeof steps>();
@@ -152,37 +158,39 @@ export function Workflow({ room, save, me, now, details, open, team, warnings, m
             </li>
           )}
         </ol>
-        <div className="row">
-          {waiting ? (
-            <span role="status">Waiting for {person} · Message sent</span>
-          ) : (
-            <Form label={"Wait for " + person} submit={() => wait(to, confirmation)} />
-          )}
-          <button
-            onClick={() => {
-              message(to);
-            }}
-          >
-            Message {person}
-          </button>
-          <button
-            onClick={() => {
-              message(
-                to,
-                ("Can I go first on " + file + "? I’ll let you know when my changes are ready.").slice(0, 600),
-              );
-            }}
-          >
-            Ask to go first
-          </button>
-        </div>
-        {!waiting && <small>Waiting sends {person} a room message. Your assignments stay the same.</small>}
+        {actions && (
+          <div className="row">
+            {waiting ? (
+              <span role="status">Waiting for {person} · Message sent</span>
+            ) : (
+              <Form label={"Wait for " + person} submit={() => actions.wait(to, confirmation)} />
+            )}
+            <button
+              onClick={() => {
+                actions.message(to);
+              }}
+            >
+              Message {person}
+            </button>
+            <button
+              onClick={() => {
+                actions.message(
+                  to,
+                  ("Can I go first on " + file + "? I’ll let you know when my changes are ready.").slice(0, 600),
+                );
+              }}
+            >
+              Ask to go first
+            </button>
+          </div>
+        )}
+        {actions && !waiting && <small>Waiting sends {person} a room message. Your assignments stay the same.</small>}
       </article>
     );
   }
   return (
     <div className="flow">
-      {mine && (
+      {mine && actions && (
         <button
           className="jump-hold"
           onClick={() => {
@@ -194,11 +202,16 @@ export function Workflow({ room, save, me, now, details, open, team, warnings, m
           On hold · View step {mine.step} ↓
         </button>
       )}
-      <div className="sky">
-        <RoomMemory room={room} me={me} save={save} />
-        <div className={"network" + (size > 7 ? " dense" : "")} aria-label="Team connections">
+      <div className="sky orbit-field">
+        <RoomMemory room={room} me={me} save={actions?.save} />
+        <div
+          className={"network" + (size > 7 ? " dense" : "")}
+          style={{ "--count": size } as React.CSSProperties}
+          aria-label="Team connections"
+        >
           <svg viewBox="-300 -300 600 600" aria-hidden="true">
-            <circle r="218" fill="none" stroke="#343434" strokeWidth="1.65" />
+            <circle r="244" fill="none" stroke="#414550" strokeWidth="1.25" />
+            <circle r="258" fill="none" stroke="#393b43" strokeDasharray="1 6" strokeWidth="1.5" />
             <circle r="118" fill="none" stroke="#262626" strokeWidth="1.4" />
             {steps.flatMap((item) => {
               if (item.order.done || !item.order.owner) return [];
@@ -225,7 +238,7 @@ export function Workflow({ room, save, me, now, details, open, team, warnings, m
                 ];
               });
             })}
-            <path d="M0 54V300" stroke="#ddd" strokeWidth="1.7" />
+            <path d="M0 54V300" stroke="#70747e" strokeWidth="1.4" />
             {members.map((m, i) => {
               const a = ((i + (size % 2 ? 0 : 0.5)) * 2 * Math.PI) / size;
               const path = "M" + String(244 * Math.sin(a)) + " " + String(-244 * Math.cos(a)) + " L0 0";
@@ -235,7 +248,7 @@ export function Workflow({ room, save, me, now, details, open, team, warnings, m
                     d={path}
                     stroke={m.held ? "#ff4d4d" : m.online ? "#888" : "#555"}
                     strokeDasharray={m.online ? undefined : "4 7"}
-                    strokeWidth="1.7"
+                    strokeWidth="1.35"
                   />
                   {m.online && (
                     <circle className="moving" r="2.5" fill={m.held ? "#ff4d4d" : "white"}>
@@ -245,9 +258,10 @@ export function Workflow({ room, save, me, now, details, open, team, warnings, m
                 </g>
               );
             })}
-            <circle r="55" fill="#0a0a0a" />
-            <image href="/mark.svg" width="100" height="100" x="-50" y="-50" />
           </svg>
+          <div className="orbit-core" aria-hidden="true">
+            <img src="/mark.svg" alt="" />
+          </div>
           {members.map((m, i) => {
             const a = ((i + (size % 2 ? 0 : 0.5)) * 2 * Math.PI) / size;
             return (
@@ -255,7 +269,13 @@ export function Workflow({ room, save, me, now, details, open, team, warnings, m
                 key={m.id}
                 onClick={team}
                 title={[label(m.id), m.status, ...m.roles].join(" · ")}
-                className={"seat" + (m.held ? " held" : "") + (!m.online ? " offline" : "") + (a === 0 ? " north" : "")}
+                className={
+                  "seat" +
+                  (m.held ? " held" : "") +
+                  (!m.online ? " offline" : "") +
+                  (a === 0 ? " north" : Math.sin(a) < 0 ? " west" : " east") +
+                  (Math.sin(a) < -0.83 ? " edge-west" : Math.sin(a) > 0.83 ? " edge-east" : "")
+                }
                 style={{ left: String(50 + 40.67 * Math.sin(a)) + "%", top: String(50 - 40.67 * Math.cos(a)) + "%" }}
               >
                 <Satellites roles={m.roles} />
@@ -275,17 +295,15 @@ export function Workflow({ room, save, me, now, details, open, team, warnings, m
       </div>
       <div className="track" ref={track}>
         {!!steps.length && (
-          <details className="notice">
+          <details className="notice step-summary">
             <summary>
               {steps.length - pending.length} of {steps.length} complete ·{" "}
               {pending.filter((i) => i.status === "On hold").length} held{" "}
               {pending.length > 0 &&
                 (graph.missing
-                  ? " · " + String(graph.missing) + " missing estimates"
-                  : " · At least " +
-                    String(graph.minutes) +
-                    " min remaining" +
-                    (Number.isFinite(deadline) && deadline < now + graph.minutes * 60000 ? " · Deadline at risk" : ""))}
+                  ? " · " + String(graph.missing) + " without estimates"
+                  : " · At least " + String(graph.minutes) + " min remaining") +
+                  (graph.minutes && deadline < now + graph.minutes * 60000 ? " · Deadline at risk" : "")}
             </summary>
             {critical && !graph.missing && (
               <p>Longest chain starts with {critical.order.title}. Assumes independent work runs in parallel.</p>
@@ -330,13 +348,13 @@ export function Workflow({ room, save, me, now, details, open, team, warnings, m
             </article>
           </div>
         ))}
-        {!turns.length && !steps.length && (
+        {actions && !turns.length && !steps.length && (
           <div className="notice">
             <h3>What needs to happen first?</h3>
-            <p>Add a task and a way to tell when it’s done.</p>
+            <p>Add an order or connect your agent to share progress.</p>
             <button
               onClick={() => {
-                open("New order");
+                actions.open("New order");
               }}
             >
               Add first order
@@ -381,13 +399,15 @@ export function Workflow({ room, save, me, now, details, open, team, warnings, m
                       </span>
                     </span>
                     <strong className="request">“{o.automatic ? o.title : o.work?.prompts.at(-1) || o.title}”</strong>
-                    <span>
-                      {o.summary ||
-                        o.work?.changed ||
-                        (o.work?.commits.length
-                          ? "Committed changes to " + String(o.work.files.length) + " files."
-                          : o.acceptance)}
-                    </span>
+                    {o.summary || o.work?.changed || o.work?.commits.length || o.acceptance !== o.title ? (
+                      <span>
+                        {o.summary ||
+                          o.work?.changed ||
+                          (o.work?.commits.length
+                            ? "Committed changes to " + String(o.work.files.length) + " files."
+                            : o.acceptance)}
+                      </span>
+                    ) : null}
                     {o.work?.files.length ? (
                       <code>
                         {o.work.files.slice(0, 3).join(" · ")}
@@ -423,6 +443,9 @@ export function Workflow({ room, save, me, now, details, open, team, warnings, m
             <p>{selected.reason}</p>
             {graph.warnings.get(selected.order.id)?.map((w) => (
               <p key={w}>{w}</p>
+            ))}
+            {graph.integration.get(selected.order.id)?.map((note) => (
+              <p key={note}>{note}</p>
             ))}
             {selected.order.intent && (
               <p>
@@ -460,7 +483,7 @@ export function Workflow({ room, save, me, now, details, open, team, warnings, m
                 ))}
               </>
             )}
-            {details(selected.order, () => {
+            {details?.(selected.order, () => {
               show("");
             })}
           </div>

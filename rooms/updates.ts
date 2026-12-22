@@ -159,7 +159,7 @@ export function ingest(room: Room, member: PrivateMember, body: Fields, syncAgen
       if (e.text) e.text = safeSummary(e.text) || undefined;
       if (e.kind === "prompt" && !e.text) continue;
       if (!imported && !e.orderId && e.steps && (e.kind === "prompt" || e.kind === "status")) {
-        postSteps(room, member, e.steps, e.kind, e.completedSteps);
+        postSteps(room, member, e.steps, e.kind, e.completedSteps, e.kind === "prompt" ? e.text : "");
       }
       delete e.steps;
       if (!imported && e.kind === "status" && e.completedSteps) finishSteps(room, member, e.completedSteps, Date.now());

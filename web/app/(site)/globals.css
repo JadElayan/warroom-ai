@@ -1,38 +1,6 @@
 @import "tailwindcss";
 
-/* The War Room palette: near-black surfaces, white type, red for conflicts and the dot in the mark. */
-@theme {
-  --color-bg: #0a0a0a;
-  --color-panel: #111111;
-  --color-panel-2: #161616;
-  --color-line: #262626;
-  --color-line-2: #333333;
-  --color-muted: #a1a1a1;
-  --color-dim: #5c5c5c;
-  --color-fg: #fafafa;
-  --color-alert: #ff4d4d;
-  --color-ok: #4ade80;
-  --color-warn: #fbbf24;
-  --color-info: #38bdf8;
-  --font-sans: "Inter Variable", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
-  --font-head: "Space Grotesk", "Inter Variable", system-ui, sans-serif;
-}
-
-@layer base {
-  body {
-    @apply bg-bg text-fg font-sans antialiased;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation: none !important;
-    transition: none !important;
-  }
-}
+@import "../theme.css";
 
 /*
  * The Workflow's opening: the line draws down from the mark, branches out at each step, and the work

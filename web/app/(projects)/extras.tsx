@@ -1,25 +1,44 @@
+import { DesktopLink } from "../../components/DesktopLink";
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import { imageLimit, imageType } from "../../../rooms/images.ts";
 import { api, Copy, Form } from "./ui.tsx";
-import type { Board, Question, Session } from "../../../rooms/types.ts";
+import type { Board, Desktop, Question, Session } from "../../../rooms/types.ts";
 type Props = { room: Board; session: Session; refresh: () => Promise<void> };
-export function Chat({ room, session, refresh }: Props) {
-  const [agent, choose] = useState("claude"),
+export function Chat({ room, session, refresh, draft = "" }: Props & { draft?: string }) {
+  const [selected, choose] = useState(""),
+    [mode, pick] = useState<"ask" | "continue" | "edit">("ask"),
+    [desktop, device] = useState<Desktop>(),
+    [pinned, pin] = useState(""),
     [turns, set] = useState<Question[]>([]),
     [error, fail] = useState("");
   const path = "/" + room.id + "/chat";
+  const agent =
+    selected ||
+    desktop?.agent ||
+    (room.members
+      .find((m) => m.id === session.member)
+      ?.agent?.toLowerCase()
+      .includes("codex")
+      ? "codex"
+      : "claude");
+  const available = desktop?.agent === agent;
+  const action = available && desktop.id === pinned && (mode !== "continue" || desktop.resume) ? mode : "ask";
   useEffect(() => {
     let active = true;
-    void api<Question[]>(path, undefined, session.token).then(
+    void api<{ turns: Question[]; desktop?: Desktop }>(path + "?status=1", undefined, session.token).then(
       (list) => {
         if (active) {
-          set(list);
+          set(list.turns);
+          device(list.desktop);
           fail("");
         }
       },
       () => {
-        if (active) fail("Could not refresh chat.");
+        if (active) {
+          device(undefined);
+          fail("Could not refresh chat.");
+        }
       },
     );
     return () => {
@@ -28,11 +47,12 @@ export function Chat({ room, session, refresh }: Props) {
   }, [path, session.token, room]);
   return (
     <div className="panel stack">
-      <h2>Ask your agent</h2>
-      <p>
-        Only you and your paired checkout can read these messages in the room. The host stores your last 12 questions
-        and answers. Each question starts a separate discussion with room context. It won’t edit your code.
-      </p>
+      <div className="chat-head">
+        <h2>Private chat</h2>
+        <small className={desktop ? "online" : ""}>
+          {desktop ? (desktop.agent === "codex" ? "Codex" : "Claude") + " desktop connected" : "Desktop offline"}
+        </small>
+      </div>
       <div className="row">
         {["claude", "codex"].map((a) => (
           <button
@@ -41,27 +61,70 @@ export function Chat({ room, session, refresh }: Props) {
             className={agent === a ? "primary" : ""}
             onClick={() => {
               choose(a);
+              pick("ask");
             }}
           >
-            {a === "claude" ? "Claude" : "Codex"}
+            {a === "claude" ? "Claude Code" : "Codex"}
           </button>
         ))}
       </div>
-      <p>Run in your paired project to enable replies. Uses your local sign-in and plan limits. Stop with Ctrl+C.</p>
-      <Copy value={"npx -y github:JadElayan/warroom-ai chat " + agent} />
+      {available ? (
+        <>
+          <div className="subnav" role="group" aria-label="Request type">
+            {(["ask", "continue", "edit"] as const).map((option) => (
+              <button
+                key={option}
+                aria-current={action === option ? "true" : undefined}
+                disabled={option === "continue" && !desktop.resume}
+                onClick={() => {
+                  pin(desktop.id);
+                  pick(option);
+                }}
+              >
+                {option === "ask" ? "Ask" : option === "edit" ? "Edit file" : "Continue"}
+              </button>
+            ))}
+          </div>
+          <p>
+            {action === "continue"
+              ? "Send a follow-up to the conversation selected on your PC. Only the reply appears here."
+              : action === "edit"
+                ? "Choose the file on your PC and review the proposed changes there before anything is saved."
+                : "Ask a new question with room context."}{" "}
+            {!desktop.resume && "Choose a session on your desktop to enable Continue."}
+          </p>
+        </>
+      ) : (
+        <div className="notice stack">
+          <strong>Connect your computer</strong>
+          <p>
+            Extract the ZIP, open War Room and select your paired project and agent. Minimize the window to keep it
+            running.
+          </p>
+          <DesktopLink />
+          <details>
+            <summary>Terminal option · questions only</summary>
+            <Copy value={"npx -y github:JadElayan/warroom-ai chat " + agent} />
+          </details>
+        </div>
+      )}
+      <small>Only your seat and its paired checkout see the last 12 exchanges. Your local account limits apply.</small>
       {error && <p role="alert">{error}</p>}
       <div aria-live="polite" className="stack">
         {turns
           .filter((t) => t.agent === agent)
           .map((t) => (
             <article key={t.id} className="notice">
-              <strong>{t.text}</strong>
+              <small>{t.mode === "edit" ? "Edit request" : t.mode === "continue" ? "Follow-up" : "Question"}</small>
+              <strong className="block">{t.text}</strong>
               <p>
                 {t.reply ||
-                  (Date.now() - t.at > 300000
+                  (Date.now() - (t.started ?? t.at) > (t.started ? 660000 : 300000)
                     ? "Timed out. Check the listener and ask again."
                     : t.started
-                      ? "Thinking…"
+                      ? t.mode === "edit"
+                        ? "Waiting for review on your PC…"
+                        : "Thinking…"
                       : "Waiting for your local listener…")}
               </p>
             </article>
@@ -73,13 +136,27 @@ export function Chat({ room, session, refresh }: Props) {
         <Files room={room} session={session} refresh={refresh} compact />
       </details>
       <Form
-        label="Ask"
+        label={action === "continue" ? "Send follow-up" : action === "edit" ? "Request edit" : "Ask"}
         submit={async (data) => {
-          await api(path, { text: data.text, action: "ask", agent }, session.token);
+          if (mode !== action) {
+            pick("ask");
+            throw Error("Desktop changed. Select a request type again.");
+          }
+          await api(
+            path,
+            {
+              text: data.text,
+              action: "ask",
+              agent,
+              ...(action === "ask" ? {} : { mode: action, desktop: desktop?.id }),
+            },
+            session.token,
+          );
           await refresh();
         }}
       >
         <textarea
+          defaultValue={draft}
           aria-label="Question"
           name="text"
           required
@@ -160,7 +237,7 @@ export function Files({ room, session, refresh, compact = false }: Props & { com
           placeholder="Team photo for the About page"
         />
       </label>
-      <label>
+      <label className="file-drop">
         Drop or select files · 2 MiB each
         <input
           type="file"
@@ -176,12 +253,18 @@ export function Files({ room, session, refresh, compact = false }: Props & { com
         Shared with everyone until project deletion. Connected agents can open images up to 2 MiB and .txt or .md files
         up to 32 KiB. Keep secrets out.
       </small>
-      <p role="status">{status}</p>
-      {!compact && (
-        <div className="grid sm:grid-cols-2 gap-3">
-          {room.files?.map((f) => (
-            <article key={f.id} className="stack rounded-xl border border-edge p-4 min-w-0">
-              {f.image && <Thumbnail id={f.id} session={session} alt={f.description || f.name} />}
+      {status && <p role="status">{status}</p>}
+      {!compact && !!room.files?.length && (
+        <div className="rows">
+          {room.files.map((f) => (
+            <article key={f.id} className="file-row">
+              {f.image ? (
+                <Thumbnail id={f.id} session={session} alt={f.description || f.name} />
+              ) : (
+                <small className="file-type">
+                  {f.name.includes(".") ? f.name.split(".").at(-1)?.slice(0, 6) : "File"}
+                </small>
+              )}
               <div>
                 <strong className="break-all">{f.name}</strong>
                 <p>{f.description}</p>
@@ -246,14 +329,7 @@ function Thumbnail({ id, session, alt }: { id: string; session: Session; alt: st
     };
   }, [id, session.room, session.token]);
   return src ? (
-    <Image
-      src={src}
-      width={360}
-      height={192}
-      unoptimized
-      alt={alt}
-      className="h-40 w-full rounded-md bg-black object-contain"
-    />
+    <Image src={src} width={360} height={192} unoptimized alt={alt} />
   ) : (
     <small>{error ? "Preview unavailable" : "Loading preview…"}</small>
   );
