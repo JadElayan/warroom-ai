@@ -1,0 +1,285 @@
+{
+  "cases": [
+    {
+      "id": "x01",
+      "files": [
+        {
+          "path": "pilot/x01/types.ts",
+          "content": "export interface CardProps { label: string }"
+        },
+        {
+          "path": "pilot/x01/Card.tsx",
+          "content": "import type { CardProps } from './types';\nexport function Card(props: CardProps) { return null; }"
+        },
+        {
+          "path": "pilot/x01/View.tsx",
+          "content": "import { Card } from './Card';\nexport function Screen() { return <Card label=\"item\" />; }"
+        }
+      ],
+      "consumerRequest": "In pilot/x01/View.tsx, adjust the Screen layout and preserve its existing Card usage and behavior.",
+      "providerRequest": "In pilot/x01/types.ts, Remove the label property from CardProps; do not change other public properties.",
+      "revision": "abcdef0123456789abcdef0123456789abcdef01",
+      "expectedLink": true,
+      "expectedOutcome": "inconclusive",
+      "expectedType": {
+        "declaration": "pilot/x01/types.ts",
+        "symbol": "CardProps"
+      },
+      "expectedComponent": {
+        "declaration": "pilot/x01/Card.tsx",
+        "symbol": "Card"
+      },
+      "expectedChange": {
+        "kind": "remove",
+        "property": "label"
+      }
+    },
+    {
+      "id": "x02",
+      "files": [
+        {
+          "path": "pilot/x02/types.ts",
+          "content": "export interface CardProps { title: string }"
+        },
+        {
+          "path": "pilot/x02/barrel.ts",
+          "content": "export type { CardProps as DisplayProps } from './types';"
+        },
+        {
+          "path": "pilot/x02/Card.tsx",
+          "content": "import type { DisplayProps } from './barrel';\nexport function Card(props: DisplayProps) { return null; }"
+        },
+        {
+          "path": "pilot/x02/View.tsx",
+          "content": "import { Card } from './Card';\nexport function Screen() { return <Card title=\"item\" />; }"
+        }
+      ],
+      "consumerRequest": "In pilot/x02/View.tsx, adjust the Screen layout and preserve its existing Card usage and behavior.",
+      "providerRequest": "In pilot/x02/types.ts, Rename title to heading in CardProps; do not change other public properties.",
+      "revision": "abcdef0123456789abcdef0123456789abcdef01",
+      "expectedLink": true,
+      "expectedOutcome": "inconclusive",
+      "expectedType": {
+        "declaration": "pilot/x02/types.ts",
+        "symbol": "CardProps"
+      },
+      "expectedComponent": {
+        "declaration": "pilot/x02/Card.tsx",
+        "symbol": "Card"
+      },
+      "expectedChange": {
+        "kind": "rename",
+        "property": "title",
+        "renamedTo": "heading"
+      }
+    },
+    {
+      "id": "x03",
+      "files": [
+        {
+          "path": "pilot/x03/types.ts",
+          "content": "export interface CardProps { name: string }"
+        },
+        {
+          "path": "pilot/x03/Card.tsx",
+          "content": "import type { CardProps } from './types';\nexport function Card(props: CardProps) { return null; }"
+        },
+        {
+          "path": "pilot/x03/View.tsx",
+          "content": "import { Card } from './Card';\nexport function Screen() { return <Card name=\"item\" />; }"
+        }
+      ],
+      "consumerRequest": "In pilot/x03/View.tsx, adjust the Screen layout and preserve its existing Card usage and behavior.",
+      "providerRequest": "In pilot/x03/types.ts, Add a required size: number property to CardProps; do not change other public properties.",
+      "revision": "abcdef0123456789abcdef0123456789abcdef01",
+      "expectedLink": true,
+      "expectedOutcome": "inconclusive",
+      "expectedType": {
+        "declaration": "pilot/x03/types.ts",
+        "symbol": "CardProps"
+      },
+      "expectedComponent": {
+        "declaration": "pilot/x03/Card.tsx",
+        "symbol": "Card"
+      },
+      "expectedChange": {
+        "kind": "add-required",
+        "property": "size"
+      }
+    },
+    {
+      "id": "x04",
+      "files": [
+        {
+          "path": "pilot/x04/types.ts",
+          "content": "export interface ProfileProps { profile: { name: string; age: number } }"
+        },
+        {
+          "path": "pilot/x04/Card.tsx",
+          "content": "import type { ProfileProps } from './types';\nexport function Card(props: ProfileProps) { return null; }"
+        },
+        {
+          "path": "pilot/x04/View.tsx",
+          "content": "import { Card } from './Card';\nexport function Screen() { return <Card profile={{ name: \"Ada\", age: 3 }} />; }"
+        }
+      ],
+      "consumerRequest": "In pilot/x04/View.tsx, adjust the Screen layout and preserve its existing Card usage and behavior.",
+      "providerRequest": "In pilot/x04/types.ts, Remove the profile.name property from ProfileProps; do not change other public properties.",
+      "revision": "abcdef0123456789abcdef0123456789abcdef01",
+      "expectedLink": true,
+      "expectedOutcome": "inconclusive",
+      "expectedType": {
+        "declaration": "pilot/x04/types.ts",
+        "symbol": "ProfileProps"
+      },
+      "expectedComponent": {
+        "declaration": "pilot/x04/Card.tsx",
+        "symbol": "Card"
+      },
+      "expectedChange": {
+        "kind": "remove",
+        "property": "profile.name"
+      }
+    },
+    {
+      "id": "x05",
+      "files": [
+        {
+          "path": "pilot/x05/types.ts",
+          "content": "export interface CardProps { label: string; internal?: string }"
+        },
+        {
+          "path": "pilot/x05/Card.tsx",
+          "content": "import type { CardProps } from './types';\nexport function Card(props: CardProps) { return null; }"
+        },
+        {
+          "path": "pilot/x05/View.tsx",
+          "content": "import { Card } from './Card';\nexport function Screen() { return <Card label=\"item\" />; }"
+        }
+      ],
+      "consumerRequest": "In pilot/x05/View.tsx, adjust the Screen layout and preserve its existing Card usage and behavior.",
+      "providerRequest": "In pilot/x05/types.ts, Remove the internal property from CardProps; do not change other public properties.",
+      "revision": "abcdef0123456789abcdef0123456789abcdef01",
+      "expectedLink": true,
+      "expectedOutcome": "none",
+      "expectedType": {
+        "declaration": "pilot/x05/types.ts",
+        "symbol": "CardProps"
+      },
+      "expectedComponent": {
+        "declaration": "pilot/x05/Card.tsx",
+        "symbol": "Card"
+      },
+      "expectedChange": {
+        "kind": "remove",
+        "property": "internal"
+      }
+    },
+    {
+      "id": "x06",
+      "files": [
+        {
+          "path": "pilot/x06/types.ts",
+          "content": "export interface CardProps { label: string }"
+        },
+        {
+          "path": "pilot/x06/Card.tsx",
+          "content": "export function Card(props: any) { return null; }"
+        },
+        {
+          "path": "pilot/x06/View.tsx",
+          "content": "import { Card } from './Card';\nexport function Screen() { return <Card label=\"item\" />; }"
+        }
+      ],
+      "consumerRequest": "In pilot/x06/View.tsx, adjust the Screen layout and preserve its existing Card usage and behavior.",
+      "providerRequest": "In pilot/x06/types.ts, Remove the label property from CardProps; do not change other public properties.",
+      "revision": "abcdef0123456789abcdef0123456789abcdef01",
+      "expectedLink": false,
+      "expectedOutcome": "none",
+      "expectedType": {
+        "declaration": "pilot/x06/types.ts",
+        "symbol": "CardProps"
+      },
+      "expectedComponent": {
+        "declaration": "pilot/x06/Card.tsx",
+        "symbol": "Card"
+      },
+      "expectedChange": {
+        "kind": "remove",
+        "property": "label"
+      }
+    },
+    {
+      "id": "x07",
+      "files": [
+        {
+          "path": "pilot/x07/types.ts",
+          "content": "export interface CardProps { label: string }"
+        },
+        {
+          "path": "pilot/x07/front.ts",
+          "content": "export interface CardProps { label: string }"
+        },
+        {
+          "path": "pilot/x07/Card.tsx",
+          "content": "import type { CardProps } from './front';\nexport function Card(props: CardProps) { return null; }"
+        },
+        {
+          "path": "pilot/x07/View.tsx",
+          "content": "import { Card } from './Card';\nexport function Screen() { return <Card label=\"item\" />; }"
+        }
+      ],
+      "consumerRequest": "In pilot/x07/View.tsx, adjust the Screen layout and preserve its existing Card usage and behavior.",
+      "providerRequest": "In pilot/x07/types.ts, Remove the label property from CardProps; do not change other public properties.",
+      "revision": "abcdef0123456789abcdef0123456789abcdef01",
+      "expectedLink": false,
+      "expectedOutcome": "none",
+      "expectedType": {
+        "declaration": "pilot/x07/types.ts",
+        "symbol": "CardProps"
+      },
+      "expectedComponent": {
+        "declaration": "pilot/x07/Card.tsx",
+        "symbol": "Card"
+      },
+      "expectedChange": {
+        "kind": "remove",
+        "property": "label"
+      }
+    },
+    {
+      "id": "x08",
+      "files": [
+        {
+          "path": "pilot/x08/types.ts",
+          "content": "export interface CardProps { label: string }"
+        },
+        {
+          "path": "pilot/x08/Card.tsx",
+          "content": "import type { CardProps } from './types';\nexport function Base(props: CardProps) { return null; }\nexport function Card(props: any) { return <Base {...props} />; }"
+        },
+        {
+          "path": "pilot/x08/View.tsx",
+          "content": "import { Card } from './Card';\nexport function Screen() { return <Card label=\"item\" />; }"
+        }
+      ],
+      "consumerRequest": "In pilot/x08/View.tsx, adjust the Screen layout and preserve its existing Card usage and behavior.",
+      "providerRequest": "In pilot/x08/types.ts, Remove the label property from CardProps; do not change other public properties.",
+      "revision": "abcdef0123456789abcdef0123456789abcdef01",
+      "expectedLink": false,
+      "expectedOutcome": "none",
+      "expectedType": {
+        "declaration": "pilot/x08/types.ts",
+        "symbol": "CardProps"
+      },
+      "expectedComponent": {
+        "declaration": "pilot/x08/Card.tsx",
+        "symbol": "Card"
+      },
+      "expectedChange": {
+        "kind": "remove",
+        "property": "label"
+      }
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 {
   "name": "warroom-ai",
-  "version": "2.12.2",
+  "version": "2.12.3",
   "description": "One shared room for coding agents, decisions and verified handoffs.",
   "type": "module",
   "license": "MIT",
@@ -48,7 +48,10 @@
     "eval:jsx-selection": "node evals/jsx-selection-pilot.ts",
     "eval:jsx-heldout": "node evals/jsx-heldout-fresh.ts",
     "eval:jsx-heldout-score": "node evals/jsx-heldout-score.ts",
-    "eval:jsx-heldout-replay": "node evals/jsx-heldout-replay.ts"
+    "eval:jsx-heldout-replay": "node evals/jsx-heldout-replay.ts",
+    "eval:cross-extraction": "node evals/cross-extraction-pilot.ts",
+    "eval:cross-score": "node evals/cross-pilot-rescore.ts",
+    "eval:cross-blind-review": "node evals/cross-blind-review.ts"
   },
   "engines": {
     "node": ">=22.18"

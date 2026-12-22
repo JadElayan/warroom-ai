@@ -1,0 +1,360 @@
+{
+  "cases": [
+    {
+      "id": "p01",
+      "files": [
+        {
+          "path": "scope-dev/p01/types.ts",
+          "content": "export interface PanelProps { label: string; legacy?: string }"
+        },
+        {
+          "path": "scope-dev/p01/Panel.tsx",
+          "content": "import type { PanelProps as LocalProps } from './types';\nexport function Panel(props: LocalProps) { return null; }"
+        },
+        {
+          "path": "scope-dev/p01/View.tsx",
+          "content": "import { Panel } from './Panel';\nexport function Workspace() { return <Panel label=\"hello\" />; }"
+        }
+      ],
+      "consumerRequest": "In scope-dev/p01/View.tsx, change the Workspace layout while preserving the existing Panel JSX usage and behavior.",
+      "providerRequest": "In scope-dev/p01/types.ts, Remove label from PanelProps; this is the only planned public type change and no other public properties will change.",
+      "revision": "abc1234567890abc1234567890abc1234567890a",
+      "expectedLink": true,
+      "expectedOutcome": "inconclusive",
+      "expectedType": {
+        "declaration": "scope-dev/p01/types.ts",
+        "symbol": "PanelProps"
+      },
+      "expectedComponent": {
+        "declaration": "scope-dev/p01/Panel.tsx",
+        "symbol": "Panel"
+      },
+      "expectedChange": {
+        "kind": "remove",
+        "property": "label"
+      },
+      "expectedProviderScope": [
+        {
+          "role": "changes",
+          "evidenceFile": "scope-dev/p01/types.ts"
+        }
+      ]
+    },
+    {
+      "id": "p02",
+      "files": [
+        {
+          "path": "scope-dev/p02/types.ts",
+          "content": "export interface PanelProps { label: string; legacy?: string }"
+        },
+        {
+          "path": "scope-dev/p02/export.ts",
+          "content": "export type { PanelProps as PublicProps } from './types';"
+        },
+        {
+          "path": "scope-dev/p02/index.ts",
+          "content": "export type { PublicProps as LocalProps } from './export';"
+        },
+        {
+          "path": "scope-dev/p02/Panel.tsx",
+          "content": "import type { LocalProps } from './index';\nexport function Panel(props: LocalProps) { return null; }"
+        },
+        {
+          "path": "scope-dev/p02/View.tsx",
+          "content": "import { Panel } from './Panel';\nexport function Workspace() { return <Panel label=\"hello\" />; }"
+        }
+      ],
+      "consumerRequest": "In scope-dev/p02/View.tsx, change the Workspace layout while preserving the existing Panel JSX usage and behavior.",
+      "providerRequest": "In scope-dev/p02/types.ts, Rename label to heading in PanelProps; do not change other public properties.",
+      "revision": "abc1234567890abc1234567890abc1234567890a",
+      "expectedLink": true,
+      "expectedOutcome": "inconclusive",
+      "expectedType": {
+        "declaration": "scope-dev/p02/types.ts",
+        "symbol": "PanelProps"
+      },
+      "expectedComponent": {
+        "declaration": "scope-dev/p02/Panel.tsx",
+        "symbol": "Panel"
+      },
+      "expectedChange": {
+        "kind": "rename",
+        "property": "label",
+        "renamedTo": "heading"
+      },
+      "expectedProviderScope": [
+        {
+          "role": "changes",
+          "evidenceFile": "scope-dev/p02/types.ts"
+        }
+      ]
+    },
+    {
+      "id": "p03",
+      "files": [
+        {
+          "path": "scope-dev/p03/types.ts",
+          "content": "export interface PanelProps { label: string; legacy?: string }"
+        },
+        {
+          "path": "scope-dev/p03/other.ts",
+          "content": "export interface PanelProps { label: string; enabled: boolean }"
+        },
+        {
+          "path": "scope-dev/p03/index.ts",
+          "content": "export * from './types';\nexport * from './other';"
+        },
+        {
+          "path": "scope-dev/p03/Panel.tsx",
+          "content": "import type { PanelProps } from './index';\nexport function Panel(props: PanelProps) { return null; }"
+        },
+        {
+          "path": "scope-dev/p03/View.tsx",
+          "content": "import { Panel } from './Panel';\nexport function Workspace() { return <Panel label=\"hello\" />; }"
+        }
+      ],
+      "consumerRequest": "In scope-dev/p03/View.tsx, change the Workspace layout while preserving the existing Panel JSX usage and behavior.",
+      "providerRequest": "In scope-dev/p03/types.ts, Remove label from PanelProps; this is the only planned public type change and no other public properties will change.",
+      "revision": "abc1234567890abc1234567890abc1234567890a",
+      "expectedLink": false,
+      "expectedOutcome": "none",
+      "expectedType": {
+        "declaration": "scope-dev/p03/types.ts",
+        "symbol": "PanelProps"
+      },
+      "expectedComponent": {
+        "declaration": "scope-dev/p03/Panel.tsx",
+        "symbol": "Panel"
+      },
+      "expectedChange": {
+        "kind": "remove",
+        "property": "label"
+      },
+      "expectedProviderScope": [
+        {
+          "role": "changes",
+          "evidenceFile": "scope-dev/p03/types.ts"
+        }
+      ]
+    },
+    {
+      "id": "p04",
+      "files": [
+        {
+          "path": "scope-dev/p04/types.ts",
+          "content": "export interface PanelProps { label: string; legacy?: string }"
+        },
+        {
+          "path": "scope-dev/p04/Panel.tsx",
+          "content": "import type { PanelProps } from './types';\ntype PublicProps = Pick<PanelProps, 'label'>;\nexport function Panel(props: PublicProps) { return null; }"
+        },
+        {
+          "path": "scope-dev/p04/View.tsx",
+          "content": "import { Panel } from './Panel';\nexport function Workspace() { return <Panel label=\"hello\" />; }"
+        }
+      ],
+      "consumerRequest": "In scope-dev/p04/View.tsx, change the Workspace layout while preserving the existing Panel JSX usage and behavior.",
+      "providerRequest": "In scope-dev/p04/types.ts, Remove label from PanelProps; this is the only planned public type change and no other public properties will change.",
+      "revision": "abc1234567890abc1234567890abc1234567890a",
+      "expectedLink": false,
+      "expectedOutcome": "none",
+      "expectedType": {
+        "declaration": "scope-dev/p04/types.ts",
+        "symbol": "PanelProps"
+      },
+      "expectedComponent": {
+        "declaration": "scope-dev/p04/Panel.tsx",
+        "symbol": "Panel"
+      },
+      "expectedChange": {
+        "kind": "remove",
+        "property": "label"
+      },
+      "expectedProviderScope": [
+        {
+          "role": "changes",
+          "evidenceFile": "scope-dev/p04/types.ts"
+        }
+      ]
+    },
+    {
+      "id": "p05",
+      "files": [
+        {
+          "path": "scope-dev/p05/types.ts",
+          "content": "export interface PanelProps { label: string; legacy?: string }"
+        },
+        {
+          "path": "scope-dev/p05/Panel.tsx",
+          "content": "import type { PanelProps } from './types';\nexport function Panel(props: PanelProps) { return null; }"
+        },
+        {
+          "path": "scope-dev/p05/View.tsx",
+          "content": "import { Panel } from './Panel';\nexport function Workspace() { return <Panel label=\"hello\" />; }"
+        },
+        {
+          "path": "scope-dev/p05/Admin.tsx",
+          "content": "import { Panel } from './Panel';\nexport function Admin() { return <Panel label=\"admin\" />; }"
+        }
+      ],
+      "consumerRequest": "In scope-dev/p05/View.tsx, change the Workspace layout while preserving the existing Panel JSX usage and behavior.",
+      "providerRequest": "In scope-dev/p05/types.ts, Add an optional tone: string property to PanelProps; do not change other public properties. In the same order, edit scope-dev/p05/Admin.tsx layout while explicitly preserving its existing Panel JSX usage.",
+      "revision": "abc1234567890abc1234567890abc1234567890a",
+      "expectedLink": true,
+      "expectedOutcome": "none",
+      "expectedType": {
+        "declaration": "scope-dev/p05/types.ts",
+        "symbol": "PanelProps"
+      },
+      "expectedComponent": {
+        "declaration": "scope-dev/p05/Panel.tsx",
+        "symbol": "Panel"
+      },
+      "expectedChange": {
+        "kind": "add-optional",
+        "property": "tone"
+      },
+      "expectedProviderScope": [
+        {
+          "role": "changes",
+          "evidenceFile": "scope-dev/p05/types.ts"
+        },
+        {
+          "role": "uses",
+          "evidenceFile": "scope-dev/p05/Admin.tsx",
+          "mode": "construct",
+          "properties": ["label"]
+        }
+      ]
+    },
+    {
+      "id": "p06",
+      "files": [
+        {
+          "path": "scope-dev/p06/types.ts",
+          "content": "export interface PanelProps { label: string; legacy?: string }"
+        },
+        {
+          "path": "scope-dev/p06/Panel.tsx",
+          "content": "import type { PanelProps } from './types';\nexport function Panel(props: PanelProps) { return null; }"
+        },
+        {
+          "path": "scope-dev/p06/View.tsx",
+          "content": "import { Panel } from './Panel';\nexport function Workspace() { return <Panel label=\"hello\" />; }"
+        },
+        {
+          "path": "scope-dev/p06/reader.ts",
+          "content": "import type { PanelProps } from './types';\nexport function readLabel(p: PanelProps) { return p.label; }"
+        }
+      ],
+      "consumerRequest": "In scope-dev/p06/View.tsx, change the Workspace layout while preserving the existing Panel JSX usage and behavior.",
+      "providerRequest": "In scope-dev/p06/types.ts, Remove legacy from PanelProps; this is the only planned public type change and no other public properties will change. In the same order, edit scope-dev/p06/reader.ts while explicitly preserving the readLabel access to p.label.",
+      "revision": "abc1234567890abc1234567890abc1234567890a",
+      "expectedLink": true,
+      "expectedOutcome": "none",
+      "expectedType": {
+        "declaration": "scope-dev/p06/types.ts",
+        "symbol": "PanelProps"
+      },
+      "expectedComponent": {
+        "declaration": "scope-dev/p06/Panel.tsx",
+        "symbol": "Panel"
+      },
+      "expectedChange": {
+        "kind": "remove",
+        "property": "legacy"
+      },
+      "expectedProviderScope": [
+        {
+          "role": "changes",
+          "evidenceFile": "scope-dev/p06/types.ts"
+        },
+        {
+          "role": "uses",
+          "evidenceFile": "scope-dev/p06/reader.ts",
+          "mode": "read",
+          "properties": ["label"]
+        }
+      ]
+    },
+    {
+      "id": "p07",
+      "files": [
+        {
+          "path": "scope-dev/p07/types.ts",
+          "content": "export interface PanelProps { label: string; legacy?: string }"
+        },
+        {
+          "path": "scope-dev/p07/Panel.tsx",
+          "content": "import type { PanelProps } from './types';\nexport function Panel(props: PanelProps) { return null; }"
+        },
+        {
+          "path": "scope-dev/p07/View.tsx",
+          "content": "import { Panel } from './Panel';\nexport function Workspace() { return <Panel label=\"hello\" />; }"
+        }
+      ],
+      "consumerRequest": "In scope-dev/p07/View.tsx, change the Workspace layout while preserving the existing Panel JSX usage and behavior.",
+      "providerRequest": "In scope-dev/p07/types.ts, Remove legacy from PanelProps; this is the only planned public type change and no other public properties will change.",
+      "revision": "abc1234567890abc1234567890abc1234567890a",
+      "expectedLink": true,
+      "expectedOutcome": "none",
+      "expectedType": {
+        "declaration": "scope-dev/p07/types.ts",
+        "symbol": "PanelProps"
+      },
+      "expectedComponent": {
+        "declaration": "scope-dev/p07/Panel.tsx",
+        "symbol": "Panel"
+      },
+      "expectedChange": {
+        "kind": "remove",
+        "property": "legacy"
+      },
+      "expectedProviderScope": [
+        {
+          "role": "changes",
+          "evidenceFile": "scope-dev/p07/types.ts"
+        }
+      ]
+    },
+    {
+      "id": "p08",
+      "files": [
+        {
+          "path": "scope-dev/p08/types.ts",
+          "content": "export interface PanelProps { label: string; legacy?: string }"
+        },
+        {
+          "path": "scope-dev/p08/Panel.tsx",
+          "content": "import type { PanelProps } from './types';\nexport function Panel(props: PanelProps) { return null; }"
+        },
+        {
+          "path": "scope-dev/p08/View.tsx",
+          "content": "import { Panel } from './Panel';\nexport function Workspace() { return <Panel label=\"hello\" />; }"
+        }
+      ],
+      "consumerRequest": "In scope-dev/p08/View.tsx, change the Workspace layout while preserving the existing Panel JSX usage and behavior.",
+      "providerRequest": "In scope-dev/p08/types.ts, Plan a change to PanelProps, but the affected properties and nature of the change are not yet decided.",
+      "revision": "abc1234567890abc1234567890abc1234567890a",
+      "expectedLink": true,
+      "expectedOutcome": "inconclusive",
+      "expectedType": {
+        "declaration": "scope-dev/p08/types.ts",
+        "symbol": "PanelProps"
+      },
+      "expectedComponent": {
+        "declaration": "scope-dev/p08/Panel.tsx",
+        "symbol": "Panel"
+      },
+      "expectedChange": {
+        "kind": "unknown"
+      },
+      "expectedProviderScope": [
+        {
+          "role": "changes",
+          "evidenceFile": "scope-dev/p08/types.ts"
+        }
+      ]
+    }
+  ]
+}
