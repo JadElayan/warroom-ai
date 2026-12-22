@@ -15,7 +15,17 @@ function compare(orders: Order[], o: Order) {
   const types = typeAdvisories(orders, o);
   const databases = databaseAdvisories(orders, o);
   const functions = functionAdvisories(orders, o);
-  return { contracts, types, databases, functions };
+  const components = componentAdvisories(orders, o);
+  return {
+    contracts,
+    types,
+    databases,
+    functions,
+    components: {
+      findings: uniqueComponentAdvisories(components.findings, o, orders, types.findings),
+      truncated: components.truncated,
+    },
+  };
 }
 
 type Team = Pick<Board, "orders" | "members">;
@@ -26,6 +36,7 @@ function describe(team: Team, checks: ReturnType<typeof compare>) {
     Type: checks.types,
     Database: checks.databases,
     Function: checks.functions,
+    React: checks.components,
   };
   for (const [kind, group] of Object.entries(categories)) {
     const issue = group.findings.find((f) => f.result === "advisory");
@@ -60,7 +71,8 @@ export function integrationNotes(team: Team, member: string, now = Date.now()) {
       (o.intent.contracts?.length ||
         o.intent.typeContracts?.length ||
         o.intent.functionContracts?.length ||
-        o.intent.databaseContracts?.length),
+        o.intent.databaseContracts?.length ||
+        o.intent.componentContracts?.length),
   );
   const current = owned.sort((a, b) => Number(!!b.focus) - Number(!!a.focus)).slice(0, 3);
   return [...new Set([...automatic, ...current.flatMap((o) => describe(team, compare(team.orders, o)))])].slice(0, 4);
@@ -89,7 +101,7 @@ export function preflight(room: Board, member: string, id: unknown, now = Date.n
   const available = alternatives(steps, member, room.members.find((m) => m.id === member)?.name ?? "", o.id);
   const checks = compare(room.orders, o);
   const { contracts, types, databases, functions } = checks;
-  const components = componentAdvisories(room.orders, o);
+  const { components } = checks;
   return {
     order: o.id,
     mayStart: item.status === "Working now",
@@ -105,7 +117,7 @@ export function preflight(room: Board, member: string, id: unknown, now = Date.n
     databaseAdvisoriesTruncated: databases.truncated,
     functionAdvisories: functions.findings,
     functionAdvisoriesTruncated: functions.truncated,
-    componentAdvisories: uniqueComponentAdvisories(components.findings, o, room.orders, types.findings),
+    componentAdvisories: components.findings,
     componentAdvisoriesTruncated: components.truncated,
     alternatives: available,
     context: recall(room, [

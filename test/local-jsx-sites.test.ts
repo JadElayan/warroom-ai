@@ -73,9 +73,17 @@ test("local inspection refuses symlinks, sensitive paths, malformed syntax and o
     mkdirSync(join(root, ".aws"));
     writeFileSync(join(root, ".aws/inside.tsx"), "const x = <Private />;");
     writeFileSync(join(outside, "Outside.tsx"), "const x = <Secret />;");
-    symlinkSync(join(outside, "Outside.tsx"), join(root, "src/Link.tsx"));
+    const link = join(root, "src/Link.tsx");
+    try {
+      symlinkSync(join(outside, "Outside.tsx"), link);
+    } catch (error) {
+      // Non-admin Windows profiles can create junctions without Developer Mode.
+      if (process.platform !== "win32" || !(error instanceof Error) || !("code" in error) || error.code !== "EPERM")
+        throw error;
+      symlinkSync(outside, link, "junction");
+    }
     linkSync(join(outside, "Outside.tsx"), join(root, "src/Hardlink.tsx"));
-    symlinkSync(outside, join(root, "foreign"));
+    symlinkSync(outside, join(root, "foreign"), process.platform === "win32" ? "junction" : "dir");
     writeFileSync(join(root, "src/Bad.tsx"), "const x = <Card");
     writeFileSync(join(root, "src/Large.tsx"), "x".repeat(524289));
     writeFileSync(join(root, "src/Namespace.tsx"), "const x = <svg:path />;");
@@ -94,6 +102,7 @@ test("local inspection refuses symlinks, sensitive paths, malformed syntax and o
       componentRevision: 0,
       roomRevision: 1,
     };
+    assert.throws(() => sites.discover(context, "src/Link.tsx"), /symlink/i);
     for (const path of [
       "src/Link.tsx",
       ".aws/inside.tsx",
@@ -223,6 +232,28 @@ test(
   },
 );
 
+test("opening a different regular file at the same path is rejected before inspecting its contents", () => {
+  const root = mkdtempSync(join(tmpdir(), "jsx-replace-"));
+  try {
+    const path = join(root, "Card.tsx");
+    writeFileSync(path, "const x = <Card />;");
+    const sites = new LocalJsxSites(
+      () => 1,
+      () => "a".repeat(64),
+      () => "b".repeat(40),
+      () => assert.fail("Read a replacement file"),
+      () => {
+        renameSync(path, join(root, "previous.tsx"));
+        writeFileSync(path, "const x = <Text />;");
+      },
+    );
+    const context = { root, room: "r", member: "m", session: "s", order: "o", componentRevision: 0, roomRevision: 1 };
+    assert.throws(() => sites.discover(context, "Card.tsx"), /path changed while opening/i);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test("an observed directory replacement during inspection fails before publishing candidates", () => {
   const root = mkdtempSync(join(tmpdir(), "jsx-swap-"));
   try {
@@ -262,7 +293,7 @@ test("a symlink swapped into an ancestor during inspection is rejected", () => {
     writeFileSync(join(outside, "View.tsx"), "const A = () => <Private />;");
     const replace = () => {
       renameSync(join(root, "src"), join(root, "previous"));
-      symlinkSync(outside, join(root, "src"));
+      symlinkSync(outside, join(root, "src"), process.platform === "win32" ? "junction" : "dir");
     };
     const sites = new LocalJsxSites(
       () => 1,

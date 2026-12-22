@@ -307,16 +307,21 @@ export function act(room: Room, member: Person, body: Fields, now = Date.now()) 
       if (body.observed !== undefined) {
         const parsed = signals.safeParse(body.observed);
         requireValue(
-          parsed.success && [...parsed.data.api, ...parsed.data.db].every((r) => requested.includes(r.evidenceFile)),
+          parsed.success &&
+            [...parsed.data.api, ...parsed.data.db, ...(parsed.data.react ?? [])].every((r) =>
+              requested.includes(r.evidenceFile),
+            ),
           "Invalid integration evidence.",
         );
         const fresh = existing && existing.until > now ? order.observed : undefined;
         const kept = (r: { evidenceFile: string }) => !requested.includes(r.evidenceFile);
+        const react = [...(parsed.data.react ?? []), ...(fresh?.react?.filter(kept) ?? [])].slice(0, 8);
         const next = {
           api: [...parsed.data.api, ...(fresh?.api.filter(kept) ?? [])].slice(0, 6),
           db: [...parsed.data.db, ...(fresh?.db.filter(kept) ?? [])].slice(0, 6),
+          ...(react.length ? { react } : {}),
         };
-        const value = next.api.length || next.db.length ? next : undefined;
+        const value = next.api.length || next.db.length || react.length ? next : undefined;
         observationChanged = JSON.stringify(value) !== JSON.stringify(order.observed);
         if (value) order.observed = value;
         else delete order.observed;
@@ -373,7 +378,9 @@ export function act(room: Room, member: Person, body: Fields, now = Date.now()) 
           const active = (r: { evidenceFile: string }) => order.intent?.files.includes(r.evidenceFile);
           order.observed.api = order.observed.api.filter(active);
           order.observed.db = order.observed.db.filter(active);
-          if (!order.observed.api.length && !order.observed.db.length) delete order.observed;
+          if (order.observed.react) order.observed.react = order.observed.react.filter(active);
+          if (!order.observed.api.length && !order.observed.db.length && !order.observed.react?.length)
+            delete order.observed;
         }
         for (const other of room.orders) if (other.owner === member.id) other.focus = order === other;
       } else if (body.action === "release") {

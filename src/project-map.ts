@@ -1,6 +1,9 @@
 import { readFileSync, lstatSync } from "node:fs";
 import { join } from "node:path";
 import { analyze } from "./analyze.ts";
+import { readJsx } from "./jsx-sites.ts";
+import { reactScan } from "./react-scan.ts";
+import type { Connection } from "./connection.ts";
 import { projectFiles, sourcePath, importsFor } from "./discovery.ts";
 import {
   apiName,
@@ -34,6 +37,26 @@ export function observations(root: string, files: string[]): Signals {
     budget -= result.bytes;
     out.api.push(...result.api.slice(0, 6 - out.api.length));
     out.db.push(...result.db.slice(0, 6 - out.db.length));
+  }
+  return out;
+}
+export function sharedObservations(root: string, files: string[], share: Connection["share"]): Signals | undefined {
+  if (!share.files) return;
+  const tsx = share.react ? files.filter((f) => f.endsWith(".tsx")).slice(0, 4) : [];
+  if (!share.integration && !tsx.length) return;
+  const out: Signals = share.integration ? observations(root, files) : { api: [], db: [] };
+  if (tsx.length) {
+    const react: NonNullable<Signals["react"]> = [];
+    for (const f of tsx) {
+      try {
+        if (!sourcePath(root, f) || /(?:\.generated\.|\.min\.|\.bundle\.)/i.test(f)) continue;
+        react.push(...reactScan(root, f, readJsx(root, f)).slice(0, 8 - react.length));
+      } catch {
+        /* A deletion or unsupported file must still clear old evidence. */
+      }
+      if (react.length >= 8) break;
+    }
+    out.react = react;
   }
   return out;
 }

@@ -1,4 +1,5 @@
 import { currentObservations, sharedEndpoints, routeHint, databaseNote } from "./integration.ts";
+import { reactHints } from "./react-observations.ts";
 import type { Order } from "./types.ts";
 
 export function prerequisites(o: Order) {
@@ -107,6 +108,10 @@ export function schedule(orders: Order[], now: number) {
   for (const { order: consumer, signals: reads } of active)
     for (const { order: provider, signals: writes } of active) {
       if (provider.owner === consumer.owner || (provider.done && consumer.done)) continue;
+      for (const hint of reactHints(reads.react, writes.react)) {
+        if (!consumer.done) note(consumer, hint + " Check the props against " + provider.title + ".");
+        if (!provider.done) note(provider, hint + " Check the caller in " + consumer.title + ".");
+      }
       for (const { use, source, missing } of sharedEndpoints(reads, writes)) {
         const hint = routeHint(use, source, missing);
         if (!provider.done) {

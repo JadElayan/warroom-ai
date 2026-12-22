@@ -21,7 +21,7 @@ async function live(root: string, t: string) {
 serveStdio(() => {
   const channels = process.env.WARROOM_CHANNEL === "1" && addresses().size > 0;
   const server = new McpServer(
-    { name: "warroom", version: "2.12.2" },
+    { name: "warroom", version: "2.12.3" },
     { capabilities: { tools: {}, ...(channels ? { experimental: { "claude/channel": {} } } : {}) } },
   );
 
@@ -192,6 +192,12 @@ serveStdio(() => {
           .optional()
           .describe("Include the room ID from Connect agent when applying settings from the dashboard."),
         share_prompts: z.boolean().optional(),
+        share_react: z
+          .boolean()
+          .optional()
+          .describe(
+            "Only after separate explicit project permission to share saved React component names, prop names, basic types and locations. Requires file sharing.",
+          ),
         share_integration: z
           .boolean()
           .optional()
@@ -215,6 +221,7 @@ serveStdio(() => {
       share_replies,
       share_files,
       share_integration,
+      share_react,
       share_steps,
       share_attachments,
       share_codex_images,
@@ -226,6 +233,7 @@ serveStdio(() => {
           replies: share_replies,
           files: share_files,
           integration: share_integration,
+          react: share_react,
           steps: share_steps,
           attachments: share_attachments,
           codexImages: share_codex_images,

@@ -77,6 +77,7 @@ export function Workspace({ session, update }: { session: Session; update: (titl
     [pair, link] = useState(""),
     [coordinate, setCoordinate] = useState(false),
     [integration, setIntegration] = useState(false),
+    [react, setReact] = useState(false),
     [images, setImages] = useState(false),
     [codexImages, setCodexImages] = useState(false),
     [draft, draftRequest] = useState(""),
@@ -767,6 +768,21 @@ export function Workspace({ session, update }: { session: Session; update: (titl
                   <input
                     type="checkbox"
                     className="!w-auto"
+                    checked={react}
+                    onChange={(e) => {
+                      setReact(e.target.checked);
+                    }}
+                  />
+                  Detect React prop conflicts
+                </label>
+                <small>
+                  Share component and prop names, basic types and locations from saved TSX files. Both agents can see
+                  mismatches. Edits can create steps. Source, values and drafts stay local.
+                </small>
+                <label className="row">
+                  <input
+                    type="checkbox"
+                    className="!w-auto"
                     checked={images}
                     onChange={(e) => {
                       setImages(e.target.checked);
@@ -804,7 +820,9 @@ export function Workspace({ session, update }: { session: Session; update: (titl
                 <details>
                   <summary className="cursor-pointer text-sm">Already paired? Apply these choices</summary>
                   <Copy
-                    key={String(coordinate) + String(integration) + String(images) + String(codexImages)}
+                    key={
+                      String(coordinate) + String(integration) + String(react) + String(images) + String(codexImages)
+                    }
                     value={[
                       "In my current checkout use the War Room live tool with expected_room",
                       session.room,
@@ -814,6 +832,8 @@ export function Workspace({ session, update }: { session: Session; update: (titl
                       String(coordinate),
                       "share_integration",
                       String(integration),
+                      "share_react",
+                      String(react),
                       "share_attachments",
                       String(images),
                       "and share_codex_images",
@@ -831,8 +851,8 @@ export function Workspace({ session, update }: { session: Session; update: (titl
               )}
               {pair ? (
                 <Copy
-                  key={String(coordinate) + String(integration) + String(images) + String(codexImages)}
-                  value={`Pair my checkout using room_connect with share_prompts ${String(coordinate)}, share_steps ${String(coordinate)}, share_integration ${String(integration)}, share_attachments ${String(images)}, share_codex_images ${String(codexImages)}. Then call room_brief and confirm my agent, checkout and sharing settings. Use this private pairing link ${pair}`}
+                  key={String(coordinate) + String(integration) + String(react) + String(images) + String(codexImages)}
+                  value={`Pair my checkout using room_connect with share_prompts ${String(coordinate)}, share_steps ${String(coordinate)}, share_integration ${String(integration)}, share_react ${String(react)}, share_attachments ${String(images)}, share_codex_images ${String(codexImages)}. Then call room_brief and confirm my agent, checkout and sharing settings. Use this private pairing link ${pair}`}
                 />
               ) : (
                 <Form

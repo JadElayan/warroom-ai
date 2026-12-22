@@ -119,6 +119,12 @@ export function registerRooms(server: McpServer, root: () => string) {
           .boolean()
           .optional()
           .describe("Only when the developer explicitly chooses to share future prompt summaries for this checkout."),
+        share_react: z
+          .boolean()
+          .optional()
+          .describe(
+            "Only after separate explicit project permission to share saved React component names, prop names, basic types and locations. Requires file sharing.",
+          ),
         share_integration: z
           .boolean()
           .optional()
