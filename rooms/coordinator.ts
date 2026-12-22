@@ -2,11 +2,11 @@ import { workflow } from "./workflow.ts";
 import { schedule } from "./schedule.ts";
 import { replay } from "./replay.ts";
 import type { Board } from "./types.ts";
-export function plan(room: Board) {
+export function plan(room: Board, now = Date.now()) {
   const state = replay((room.feed ?? []).flatMap((e) => (e.type === "activity" ? [] : [e])));
   const pending = room.orders.filter((o) => !o.done);
-  const graph = schedule(room.orders, Date.now());
-  const steps = workflow(room);
+  const graph = schedule(room.orders, now);
+  const steps = workflow(room, now);
   const queue = steps.filter((i) => i.status === "Ready" || i.status === "Working now").map((i) => i.order);
   const waiting = pending.filter((o) => !queue.includes(o));
   const assigned = new Map(room.members.map((m) => [m.id, pending.filter((o) => o.owner === m.id).length]));
@@ -21,10 +21,26 @@ export function plan(room: Board) {
   });
   return { state, split, waiting, steps, graph };
 }
-export function advise(room: Board, question: string) {
-  const { state, split, waiting, steps, graph } = plan(room);
+export function advise(room: Board, question: string, now = Date.now()) {
+  const { state, split, waiting, steps, graph } = plan(room, now);
   const q = question.toLowerCase();
   const notes: string[] = [];
+  const deadline = Date.parse(room.deadline);
+  if (graph.minutes && Number.isFinite(deadline) && now + graph.minutes * 60000 > deadline) {
+    const next = split.find(({ order }) => graph.duration(order) === graph.minutes);
+    const late = Math.ceil((now + graph.minutes * 60000 - deadline) / 60000);
+    notes.push(
+      "Deadline at risk by at least " +
+        String(late) +
+        " min. " +
+        (next
+          ? "Prioritize " + next.order.title + " with " + next.owner.name + "."
+          : "Resolve the blocked steps first.") +
+        (graph.missing ? " Some tasks still need estimates." : ""),
+    );
+  }
+  for (const group of graph.integration.values())
+    for (const warning of group) if (notes.length < 4 && !notes.includes(warning)) notes.push(warning);
   for (const c of state.openConflicts) {
     const a = state.decisions.get(c.decision_a),
       b = state.decisions.get(c.decision_b);

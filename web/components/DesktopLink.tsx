@@ -1,4 +1,4 @@
-const download = "https://github.com/JadElayan/warroom-ai/releases/download/v2.12.0/War-Room-Windows-x64.zip";
+const download = "https://github.com/JadElayan/warroom-ai/releases/download/v2.12.1/War-Room-Windows-x64.zip";
 export function DesktopLink() {
   return (
     <a className="desktop-link" href={download}>

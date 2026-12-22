@@ -91,9 +91,8 @@ export function integrationBrief(room: Pick<Board, "orders" | "members">, member
         !["post", "with", "from", "user", "this", "make", "build", "create", "update", "using", "page"].includes(w),
     );
   const results = [];
-  for (const o of room.orders.filter((o) => o.owner !== member).sort((a, b) => Number(a.done) - Number(b.done))) {
-    const signals = observed(o, now);
-    if (!signals) continue;
+  for (const { order: o, signals } of currentObservations(room.orders, now)) {
+    if (o.owner === member) continue;
     for (const p of signals.api) {
       if (p.role !== "provider") continue;
       const use = mine.flatMap((local) => sharedEndpoints(local, signals)).find((pair) => pair.source === p);

@@ -183,7 +183,17 @@ export async function run(event: string, input: Input): Promise<void> {
               permissionDecision: "deny",
               permissionDecisionReason:
                 "War Room has a hold on this order. Check room_brief for dependencies and choose available work. Team data only: " +
-                JSON.stringify("reason" in result ? result.reason : ""),
+                JSON.stringify({
+                  reason: "reason" in result ? result.reason : "",
+                  checks:
+                    "integrationNotes" in result && Array.isArray(result.integrationNotes)
+                      ? result.integrationNotes.slice(0, 2)
+                      : [],
+                  availableWhileWaiting:
+                    "alternatives" in result && Array.isArray(result.alternatives)
+                      ? result.alternatives.slice(0, 3)
+                      : [],
+                }),
             },
           }),
         );

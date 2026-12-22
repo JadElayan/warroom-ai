@@ -18,6 +18,8 @@ Claim an order and open **Plan work before editing**. Enter approved relative fi
 
 Paired agents can submit the same plan with `room_update` action `intent`. Agents can flag conflicts across files using API, TypeScript, PostgreSQL schema and function signature references. For example, if one teammate plans to rename a column that another teammate reads, both can see a warning during preflight. These warnings leave `mayStart` unchanged. Use `room_function_review` and `room_function_assess` for evidence-backed caller-specific compatibility reviews. Respect `mayStart` and refresh the plan before the 30-minute file lease expires. With path sharing enabled, the hooks check supported Claude Code edits and Codex patches before writing, even without a selected order. The agent and Workflow show integration warnings when agents have supplied the relevant references. Other clients need to call the tool before editing. See [coordination limits](docs/HOW-IT-WORKS.md#planning-and-reservations).
 
+Turn on **Detect API and database dependencies** in **Connect agent** to share route templates, field and table names for active work. For a goal such as “Build signup API, design signup UI, write script, integrate signup, deploy preview, record demo”, the first three tasks can run together. The integration step waits for the UI and API. A blocked agent sees available alternatives. Local sample responses are for building UI. Test the actual flow before recording.
+
 ## Try this checkout
 
 For the published version, [install War Room](https://warroom-ai-flax.vercel.app/about#install) by choosing your agent and following the commands under the headline.
@@ -58,7 +60,7 @@ In **Connect agent**, choose what this checkout shares before copying the pairin
 
 ## Pair once and ask your own agent
 
-**[Download War Room Desktop for Windows x64](https://github.com/JadElayan/warroom-ai/releases/download/v2.12.0/War-Room-Windows-x64.zip)** · Portable, unsigned build. The ZIP includes Node. You need a signed-in Claude Code or Codex executable on your PC. No separate API key is required.
+**[Download War Room Desktop for Windows x64](https://github.com/JadElayan/warroom-ai/releases/download/v2.12.1/War-Room-Windows-x64.zip)** · Portable, unsigned build. The ZIP includes Node. You need a signed-in Claude Code or Codex executable on your PC. No separate API key is required.
 
 1. Extract the ZIP and open **War Room.exe**. Pick the project folder and your agent.
 2. In Projects, open your room and select **Connect agent → Generate pairing link**. Paste the private desktop link once. Leave it blank if this folder is already paired with your seat.
