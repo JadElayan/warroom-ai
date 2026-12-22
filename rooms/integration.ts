@@ -1,4 +1,5 @@
 import * as z from "zod/v4";
+import { reactObservation } from "./react-observations.ts";
 import { contractReferences, pathsOverlap, type ContractReference } from "./contracts.ts";
 import { databaseReferences, type DatabaseReference } from "./database-contracts.ts";
 import type { Order } from "./types.ts";
@@ -8,6 +9,7 @@ export const signals = z
   .strictObject({
     api: contractReferences.unwrap().max(6),
     db: databaseReferences.unwrap().max(6),
+    react: z.array(reactObservation).max(8).optional(),
   })
   .refine(
     ({ api, db }) =>
@@ -42,7 +44,8 @@ export function observed(o: Order, now: number) {
 type Observation = { order: Order; signals: Signals };
 // Finished work keeps its last observed shape until someone changes that file again.
 export function currentObservations(orders: Order[], now: number) {
-  const evidence = (s: Signals | undefined) => [...(s?.api ?? []), ...(s?.db ?? [])].map((r) => r.evidenceFile);
+  const evidence = (s: Signals | undefined) =>
+    [...(s?.api ?? []), ...(s?.db ?? []), ...(s?.react ?? [])].map((r) => r.evidenceFile);
   const files = (o: Order) => [...(o.work?.files ?? []), ...(o.intent?.files ?? []), ...evidence(o.observed)];
   const result: Observation[] = [];
   const open = orders.filter((o) => !o.done);
@@ -59,7 +62,9 @@ export function currentObservations(orders: Order[], now: number) {
     const kept = (r: { evidenceFile: string }) => !touched.has(r.evidenceFile);
     const api = order.observed?.api.filter(kept) ?? [],
       db = order.observed?.db.filter(kept) ?? [];
-    if (api.length || db.length) result.push({ order, signals: { api, db } });
+    const react = order.observed?.react?.filter(kept);
+    if (api.length || db.length || react?.length)
+      result.push({ order, signals: { api, db, ...(react?.length ? { react } : {}) } });
     for (const file of files(order)) touched.add(file);
   }
   return result;

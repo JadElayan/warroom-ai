@@ -273,6 +273,7 @@ export async function connect(
     share_prompts?: boolean;
     share_steps?: boolean;
     share_integration?: boolean;
+    share_react?: boolean;
     share_attachments?: boolean;
     share_codex_images?: boolean;
   },
@@ -346,6 +347,7 @@ export async function connect(
   c.share = { ...c.share };
   if (opts.share_prompts !== undefined) c.share.prompts = opts.share_prompts;
   if (opts.share_integration !== undefined) c.share.integration = opts.share_integration;
+  if (opts.share_react !== undefined) c.share.react = opts.share_react;
   if (opts.share_steps !== undefined) c.share.steps = opts.share_steps;
   if (opts.share_attachments !== undefined) c.share.attachments = opts.share_attachments;
   if (opts.share_codex_images !== undefined) c.share.codexImages = opts.share_codex_images;
@@ -512,6 +514,7 @@ export function sharingSummary(share: Share): string {
     share.steps ? "short work plan titles as workflow steps" : null,
     share.attachments ? "supported images attached to future prompts, including image contents" : null,
     share.files && share.integration ? "API and database summaries" : null,
+    share.files && share.react ? "React component and prop summaries" : null,
     share.attachments && share.codexImages ? "Codex images from the current local turn" : null,
     "every War Room decision, owner, blocker, goal and conflict",
   ].filter(Boolean);

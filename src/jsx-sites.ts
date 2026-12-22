@@ -36,10 +36,19 @@ function revision(root: string) {
   if (!/^[a-f0-9]{40,64}$/.test(value)) throw Error("Cannot establish checkout revision.");
   return value;
 }
-function readSource(root: string, path: string, afterRead: () => void, beforeOpen: () => void) {
+export function readJsx(root: string, path: string) {
+  return readSource(
+    root,
+    path,
+    () => {},
+    () => {},
+    true,
+  ).source;
+}
+function readSource(root: string, path: string, afterRead: () => void, beforeOpen: () => void, automatic = false) {
   if (
     !evidencePath.safeParse(path).success ||
-    !/\.(?:tsx|jsx)$/.test(path) ||
+    !(automatic ? /\.tsx?$/ : /\.(?:tsx|jsx)$/).test(path) ||
     path
       .split("/")
       .some((part) => [".git", ".aws", ".ssh", ".codex", ".agents", ".warroom", "node_modules"].includes(part))
@@ -83,7 +92,7 @@ function readSource(root: string, path: string, afterRead: () => void, beforeOpe
         !before.ino
       )
         throw Error("Source path changed while opening.");
-      if (!before.isFile() || before.nlink !== 1n || before.size > 524288n)
+      if (!before.isFile() || before.nlink !== 1n || before.size > (automatic ? 98304n : 524288n))
         throw Error("Source must be a singly linked regular file no larger than 512 KiB.");
       const size = Number(before.size);
       bytes = Buffer.alloc(size);
