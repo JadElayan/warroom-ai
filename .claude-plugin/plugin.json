@@ -1,7 +1,7 @@
 {
   "name": "warroom",
   "displayName": "War Room",
-  "version": "2.9.1",
+  "version": "2.9.2",
   "description": "A shared team brain for teams building with AI agents: decisions, owners, blockers, and conflicts between teammates, shared in one room.",
   "author": {
     "name": "Jad Elayan",

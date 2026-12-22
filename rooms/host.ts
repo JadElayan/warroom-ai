@@ -76,6 +76,7 @@ export async function hostedApi(request: Request, env: Env, transport = fetch) {
       const snapshots = new Map(records.map((r) => [r.id, r.state]));
       const pending: { dirty?: Room; removed?: string } = {};
       const db: Store = {
+        revision: (key) => records.find((record) => record.id === key)?.revision,
         findRecovery: () => [...snapshots.keys()],
         read(key) {
           const snapshot = snapshots.get(key);

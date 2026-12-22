@@ -1,0 +1,407 @@
+{
+  "cases": [
+    {
+      "id": "q01",
+      "style": "plain",
+      "files": [
+        {
+          "path": "provider-scope-pilot/q01/components/AlertMarker.tsx",
+          "content": "export function AlertMarker(props: { label: string }) { return null; }"
+        },
+        {
+          "path": "provider-scope-pilot/q01/screens/Workspace.tsx",
+          "content": "import { AlertMarker } from '../components/AlertMarker';\nexport function Workspace() { return <AlertMarker label=\"notice\" />; }\nexport const Footer = () => <aside />;"
+        }
+      ],
+      "consumerRequest": "In provider-scope-pilot/q01/screens/Workspace.tsx, change the Workspace layout while explicitly preserving its AlertMarker JSX usage. Leave Footer alone.",
+      "providerRequest": "In provider-scope-pilot/q01/components/AlertMarker.tsx, Add an optional tone: string prop and retain all other public behavior. You may inspect callers for compatibility, but this order does not edit or preserve their JSX.",
+      "consumerExpected": [
+        {
+          "role": "uses",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "provider-scope-pilot/q01/components/AlertMarker.tsx",
+            "symbol": "AlertMarker",
+            "revision": "$REV"
+          },
+          "site": {
+            "line": 2,
+            "column": 38
+          },
+          "language": "typescript",
+          "props": [
+            {
+              "name": "label",
+              "state": "present"
+            }
+          ],
+          "spread": "none",
+          "children": "absent",
+          "ref": "absent",
+          "complete": true,
+          "evidenceFile": "provider-scope-pilot/q01/screens/Workspace.tsx"
+        }
+      ],
+      "providerExpected": [
+        {
+          "role": "changes",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "provider-scope-pilot/q01/components/AlertMarker.tsx",
+            "symbol": "AlertMarker",
+            "revision": "$REV"
+          },
+          "changes": [
+            {
+              "kind": "add-optional",
+              "property": "tone"
+            }
+          ],
+          "acceptsExtra": "no",
+          "complete": true,
+          "evidenceFile": "provider-scope-pilot/q01/components/AlertMarker.tsx"
+        }
+      ],
+      "targetEnclosing": "Workspace",
+      "targetOccurrence": 1,
+      "providerTarget": null,
+      "verdict": "compatible",
+      "outcome": "none",
+      "negative": false
+    },
+    {
+      "id": "q02",
+      "style": "alias",
+      "files": [
+        {
+          "path": "provider-scope-pilot/q02/components/ChartLegend.tsx",
+          "content": "export function ChartLegend(props: { onSelect: (value: string) => void }) { return null; }"
+        },
+        {
+          "path": "provider-scope-pilot/q02/screens/Workspace.tsx",
+          "content": "import { ChartLegend as AliasChartLegend } from '../components/ChartLegend';\nexport function Workspace() { return <AliasChartLegend onSelect={(value: string) => {}} />; }\nexport const Footer = () => <aside />;"
+        }
+      ],
+      "consumerRequest": "In provider-scope-pilot/q02/screens/Workspace.tsx, change the Workspace layout while explicitly preserving its AliasChartLegend JSX usage. Leave Footer alone.",
+      "providerRequest": "In provider-scope-pilot/q02/components/ChartLegend.tsx, Change the onSelect callback parameter from string to number; retain all other public behavior. Inspect downstream examples only as context.",
+      "consumerExpected": [
+        {
+          "role": "uses",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "provider-scope-pilot/q02/components/ChartLegend.tsx",
+            "symbol": "ChartLegend",
+            "revision": "$REV"
+          },
+          "site": {
+            "line": 2,
+            "column": 38
+          },
+          "language": "typescript",
+          "props": [
+            {
+              "name": "onSelect",
+              "state": "present"
+            }
+          ],
+          "spread": "none",
+          "children": "absent",
+          "ref": "absent",
+          "complete": true,
+          "evidenceFile": "provider-scope-pilot/q02/screens/Workspace.tsx"
+        }
+      ],
+      "providerExpected": [
+        {
+          "role": "changes",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "provider-scope-pilot/q02/components/ChartLegend.tsx",
+            "symbol": "ChartLegend",
+            "revision": "$REV"
+          },
+          "changes": [
+            {
+              "kind": "callback-change",
+              "property": "onSelect"
+            }
+          ],
+          "acceptsExtra": "no",
+          "complete": true,
+          "evidenceFile": "provider-scope-pilot/q02/components/ChartLegend.tsx"
+        }
+      ],
+      "targetEnclosing": "Workspace",
+      "targetOccurrence": 1,
+      "providerTarget": null,
+      "verdict": "incompatible",
+      "outcome": "advisory",
+      "negative": false
+    },
+    {
+      "id": "q03",
+      "style": "wrapper",
+      "files": [
+        {
+          "path": "provider-scope-pilot/q03/components/PublicShell.tsx",
+          "content": "export function PublicShell(props: { title: string }) { return Inner(props); }\ndeclare function Inner(props: unknown): null;"
+        },
+        {
+          "path": "provider-scope-pilot/q03/screens/Workspace.tsx",
+          "content": "import { PublicShell } from '../components/PublicShell';\nexport function Workspace() { return <PublicShell title=\"home\" />; }\nexport const Footer = () => <aside />;"
+        }
+      ],
+      "consumerRequest": "In provider-scope-pilot/q03/screens/Workspace.tsx, change the Workspace layout while explicitly preserving its PublicShell JSX usage. Leave Footer alone.",
+      "providerRequest": "In provider-scope-pilot/q03/components/PublicShell.tsx, Change the public title prop from string to number and leave the Inner component unchanged. Call sites are examples for review only.",
+      "consumerExpected": [
+        {
+          "role": "uses",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "provider-scope-pilot/q03/components/PublicShell.tsx",
+            "symbol": "PublicShell",
+            "revision": "$REV"
+          },
+          "site": {
+            "line": 2,
+            "column": 38
+          },
+          "language": "typescript",
+          "props": [
+            {
+              "name": "title",
+              "state": "present"
+            }
+          ],
+          "spread": "none",
+          "children": "absent",
+          "ref": "absent",
+          "complete": true,
+          "evidenceFile": "provider-scope-pilot/q03/screens/Workspace.tsx"
+        }
+      ],
+      "providerExpected": [
+        {
+          "role": "changes",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "provider-scope-pilot/q03/components/PublicShell.tsx",
+            "symbol": "PublicShell",
+            "revision": "$REV"
+          },
+          "changes": [
+            {
+              "kind": "type-change",
+              "property": "title"
+            }
+          ],
+          "acceptsExtra": "unknown",
+          "complete": true,
+          "evidenceFile": "provider-scope-pilot/q03/components/PublicShell.tsx"
+        }
+      ],
+      "targetEnclosing": "Workspace",
+      "targetOccurrence": 1,
+      "providerTarget": null,
+      "verdict": "incompatible",
+      "outcome": "advisory",
+      "negative": false
+    },
+    {
+      "id": "q04",
+      "style": "mixed",
+      "files": [
+        {
+          "path": "provider-scope-pilot/q04/components/InventoryTile.tsx",
+          "content": "export function InventoryTile(props: { name: string }) { return null; }"
+        },
+        {
+          "path": "provider-scope-pilot/q04/screens/Workspace.tsx",
+          "content": "import { InventoryTile } from '../components/InventoryTile';\nexport function Workspace() { return <InventoryTile name=\"stock\" />; }\nexport const Footer = () => <aside />;"
+        },
+        {
+          "path": "provider-scope-pilot/q04/screens/Admin.tsx",
+          "content": "import { InventoryTile } from '../components/InventoryTile';\nexport function AdminView() { return <InventoryTile name=\"stock\" />; }"
+        }
+      ],
+      "consumerRequest": "In provider-scope-pilot/q04/screens/Workspace.tsx, change the Workspace layout while explicitly preserving its InventoryTile JSX usage. Leave Footer alone.",
+      "providerRequest": "In provider-scope-pilot/q04/components/InventoryTile.tsx, Add optional badge: string; keep all other public props unchanged. Also adjust the AdminView layout while explicitly preserving its existing InventoryTile usage. The same order explicitly includes provider-scope-pilot/q04/screens/Admin.tsx.",
+      "consumerExpected": [
+        {
+          "role": "uses",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "provider-scope-pilot/q04/components/InventoryTile.tsx",
+            "symbol": "InventoryTile",
+            "revision": "$REV"
+          },
+          "site": {
+            "line": 2,
+            "column": 38
+          },
+          "language": "typescript",
+          "props": [
+            {
+              "name": "name",
+              "state": "present"
+            }
+          ],
+          "spread": "none",
+          "children": "absent",
+          "ref": "absent",
+          "complete": true,
+          "evidenceFile": "provider-scope-pilot/q04/screens/Workspace.tsx"
+        }
+      ],
+      "providerExpected": [
+        {
+          "role": "changes",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "provider-scope-pilot/q04/components/InventoryTile.tsx",
+            "symbol": "InventoryTile",
+            "revision": "$REV"
+          },
+          "changes": [
+            {
+              "kind": "add-optional",
+              "property": "badge"
+            }
+          ],
+          "acceptsExtra": "no",
+          "complete": true,
+          "evidenceFile": "provider-scope-pilot/q04/components/InventoryTile.tsx"
+        },
+        {
+          "role": "uses",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "provider-scope-pilot/q04/components/InventoryTile.tsx",
+            "symbol": "InventoryTile",
+            "revision": "$REV"
+          },
+          "site": {
+            "line": 2,
+            "column": 38
+          },
+          "language": "typescript",
+          "props": [
+            {
+              "name": "name",
+              "state": "present"
+            }
+          ],
+          "spread": "none",
+          "children": "absent",
+          "ref": "absent",
+          "complete": true,
+          "evidenceFile": "provider-scope-pilot/q04/screens/Admin.tsx"
+        }
+      ],
+      "targetEnclosing": "Workspace",
+      "targetOccurrence": 1,
+      "providerTarget": "AdminView",
+      "verdict": "compatible",
+      "outcome": "none",
+      "negative": false
+    },
+    {
+      "id": "q05",
+      "style": "mixed",
+      "files": [
+        {
+          "path": "provider-scope-pilot/q05/components/RosterPanel.tsx",
+          "content": "export function RosterPanel(props: { heading: string }) { return null; }"
+        },
+        {
+          "path": "provider-scope-pilot/q05/screens/Workspace.tsx",
+          "content": "import { RosterPanel } from '../components/RosterPanel';\nexport function Workspace() { return <RosterPanel heading=\"team\" />; }\nexport const Footer = () => <aside />;"
+        },
+        {
+          "path": "provider-scope-pilot/q05/screens/Admin.tsx",
+          "content": "import { RosterPanel } from '../components/RosterPanel';\nexport function AdminView() { return <RosterPanel heading=\"team\" />; }"
+        }
+      ],
+      "consumerRequest": "In provider-scope-pilot/q05/screens/Workspace.tsx, change the Workspace layout while explicitly preserving its RosterPanel JSX usage. Leave Footer alone.",
+      "providerRequest": "In provider-scope-pilot/q05/components/RosterPanel.tsx, Remove heading from the closed public prop contract and preserve all other behavior. Also change the AdminView layout while explicitly preserving its existing RosterPanel JSX usage. The same order explicitly includes provider-scope-pilot/q05/screens/Admin.tsx.",
+      "consumerExpected": [
+        {
+          "role": "uses",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "provider-scope-pilot/q05/components/RosterPanel.tsx",
+            "symbol": "RosterPanel",
+            "revision": "$REV"
+          },
+          "site": {
+            "line": 2,
+            "column": 38
+          },
+          "language": "typescript",
+          "props": [
+            {
+              "name": "heading",
+              "state": "present"
+            }
+          ],
+          "spread": "none",
+          "children": "absent",
+          "ref": "absent",
+          "complete": true,
+          "evidenceFile": "provider-scope-pilot/q05/screens/Workspace.tsx"
+        }
+      ],
+      "providerExpected": [
+        {
+          "role": "changes",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "provider-scope-pilot/q05/components/RosterPanel.tsx",
+            "symbol": "RosterPanel",
+            "revision": "$REV"
+          },
+          "changes": [
+            {
+              "kind": "remove",
+              "property": "heading"
+            }
+          ],
+          "acceptsExtra": "no",
+          "complete": true,
+          "evidenceFile": "provider-scope-pilot/q05/components/RosterPanel.tsx"
+        },
+        {
+          "role": "uses",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "provider-scope-pilot/q05/components/RosterPanel.tsx",
+            "symbol": "RosterPanel",
+            "revision": "$REV"
+          },
+          "site": {
+            "line": 2,
+            "column": 38
+          },
+          "language": "typescript",
+          "props": [
+            {
+              "name": "heading",
+              "state": "present"
+            }
+          ],
+          "spread": "none",
+          "children": "absent",
+          "ref": "absent",
+          "complete": true,
+          "evidenceFile": "provider-scope-pilot/q05/screens/Admin.tsx"
+        }
+      ],
+      "targetEnclosing": "Workspace",
+      "targetOccurrence": 1,
+      "providerTarget": "AdminView",
+      "verdict": "incompatible",
+      "outcome": "advisory",
+      "negative": false
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 {
   "name": "warroom-ai",
-  "version": "2.9.1",
+  "version": "2.9.2",
   "description": "One shared room for coding agents, decisions and verified handoffs.",
   "type": "module",
   "license": "MIT",
@@ -40,13 +40,22 @@
     "eval:type-extraction": "node evals/type-extraction.ts",
     "eval:database-extraction": "node evals/database-extraction.ts",
     "eval:function-extraction": "node evals/function-extraction.ts",
-    "eval:function-review": "node evals/function-review-eval.ts"
+    "eval:function-review": "node evals/function-review-eval.ts",
+    "eval:react-pilot": "node evals/react-eval.ts",
+    "eval:react": "node evals/react-benchmark.ts",
+    "eval:react-score": "node evals/react-score.ts",
+    "eval:jsx-discovery": "node evals/jsx-discovery-eval.ts",
+    "eval:jsx-selection": "node evals/jsx-selection-pilot.ts",
+    "eval:jsx-heldout": "node evals/jsx-heldout-fresh.ts",
+    "eval:jsx-heldout-score": "node evals/jsx-heldout-score.ts",
+    "eval:jsx-heldout-replay": "node evals/jsx-heldout-replay.ts"
   },
   "engines": {
     "node": ">=22.18"
   },
   "devDependencies": {
     "@anthropic-ai/sdk": "^1.20.0",
+    "@babel/parser": "^7.29.19",
     "@electric-sql/pglite": "^0.6.3",
     "@eslint/js": "^9.39.5",
     "@types/node": "^22.20.8",

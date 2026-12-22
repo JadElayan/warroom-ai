@@ -1,9 +1,11 @@
 import { planningFields } from "../rooms/intent.ts";
+import { componentReferences } from "../rooms/component-contracts.ts";
+import { LocalJsxSites } from "./jsx-sites.ts";
 import { registerResources } from "./attachments.ts";
 import { registerRecall } from "../rooms/recall.ts";
 import { reportSubagent } from "./subagents.ts";
 import { agentNotices } from "../rooms/workflow.ts";
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { safeSummary, scrub } from "./privacy.ts";
 import { basename } from "node:path";
 import { execFileSync } from "node:child_process";
@@ -17,6 +19,7 @@ const response = (value: unknown) => ({
   content: [{ type: "text" as const, text: typeof value === "string" ? value : JSON.stringify(value) }],
 });
 export function registerRooms(server: McpServer, root: () => string) {
+  const localSites = new LocalJsxSites();
   registerRecall(server, () => board(connected(root())));
   registerResources(server, () => connected(root()));
   server.registerTool(
@@ -173,6 +176,113 @@ export function registerRooms(server: McpServer, root: () => string) {
       response(await change(connected(root()), "act", { action: "message", ...args, message: scrub(args.message) })),
   );
   server.registerTool(
+    "room_component_review",
+    { description: "Review caller-specific component changes for your owned orders.", inputSchema: z.object({}) },
+    async () => response(await change(connected(root()), "act", { action: "component-review" })),
+  );
+  server.registerTool(
+    "room_jsx_discover",
+    {
+      description:
+        "Inspect an approved local JSX or TSX file for an owned order. Returns bounded local candidate IDs, tag names, locations, safe enclosing declaration names when known, and occurrence numbers among matching tags and enclosing names. Hints do not prove identity or relevance; inspect locally and abstain if ambiguous. Source is never sent to the room.",
+      inputSchema: z.strictObject({ id: z.string().min(1), path: z.string().min(1) }),
+    },
+    async (args) => {
+      const dir = root(),
+        binding = connected(dir);
+      if (!binding.share.files) throw Error("Enable file sharing before inspecting JSX sites.");
+      const plan = z
+        .object({ roomRevision: z.number().int().positive(), componentRevision: z.number().int().min(0) })
+        .parse(await change(binding, "act", { action: "component-site-context", id: args.id }));
+      return response(
+        localSites.discover(
+          {
+            root: dir,
+            room: binding.origin + "/" + binding.room,
+            member: binding.member,
+            session: createHash("sha256").update(binding.token).digest("hex"),
+            order: args.id,
+            componentRevision: plan.componentRevision,
+            roomRevision: plan.roomRevision,
+          },
+          args.path,
+        ),
+      );
+    },
+  );
+  const useShape = componentReferences.unwrap().element.options[0].shape;
+  const { site: _site, ...useWithoutSite } = useShape;
+  server.registerTool(
+    "room_jsx_submit",
+    {
+      description:
+        "Explicitly select local JSX candidate IDs and replace the order's component references. Include every desired use and provider change; sites come from selected candidates. References must be evidence-backed and contain no source or values.",
+      inputSchema: z.strictObject({
+        id: z.string().min(1),
+        uses: z
+          .array(
+            z.strictObject({
+              candidate: z.string().regex(/^[a-f0-9]{64}$/),
+              reference: z.strictObject(useWithoutSite),
+            }),
+          )
+          .min(1)
+          .max(10),
+        changes: z.array(componentReferences.unwrap().element.options[1]).max(10).optional(),
+      }),
+    },
+    async (args) => {
+      const dir = root(),
+        binding = connected(dir);
+      if (!binding.share.files) throw Error("Enable file sharing before submitting JSX sites.");
+      if (args.uses.length + (args.changes?.length ?? 0) > 10) throw Error("Too many component references.");
+      const selected = localSites.consume(
+        {
+          root: dir,
+          room: binding.origin + "/" + binding.room,
+          member: binding.member,
+          session: createHash("sha256").update(binding.token).digest("hex"),
+          order: args.id,
+        },
+        args.uses.map((item) => item.candidate),
+      );
+      const uses = args.uses.map((item, index) => {
+        const site = selected.sites[index];
+        if (!site || item.reference.evidenceFile !== site.path)
+          throw Error("Candidate and evidence path do not match.");
+        if (item.reference.identity.resolution === "resolved" && item.reference.identity.revision !== selected.revision)
+          throw Error("Component revision does not match the checkout.");
+        return { ...item.reference, site: site.site };
+      });
+      const refs = componentReferences.parse([...uses, ...(args.changes ?? [])]);
+      return response(
+        await change(binding, "act", {
+          action: "intent",
+          id: args.id,
+          componentContracts: refs,
+          expectedComponentRevision: selected.componentRevision,
+          expectedRoomRevision: selected.roomRevision,
+        }),
+      );
+    },
+  );
+  server.registerTool(
+    "room_component_assess",
+    {
+      description:
+        "Submit a presented component candidate ID and verdict. Incompatible requires evidence of this caller's type failure or violated behavioral requirement; choose unknown if uncertain.",
+      inputSchema: z.strictObject({
+        candidate: z.string(),
+        verdict: z.enum(["compatible", "incompatible", "unknown"]),
+      }),
+    },
+    async (args) => {
+      const binding = connected(root());
+      if (!binding.share.files) throw Error("Enable file sharing before submitting a component assessment.");
+      return response(await change(binding, "act", { action: "component-assess", ...args }));
+    },
+  );
+  server.registerTool(
     "room_function_review",
     {
       description: "Review bounded caller-specific function changes for your owned provider orders.",
@@ -199,7 +309,7 @@ export function registerRooms(server: McpServer, root: () => string) {
     "room_update",
     {
       description:
-        "Before edits use action intent with claimed id, topics, needs and provides (shared interface names), optional approved relative files and minutes. For APIs include only contracts directly affected by the order, with evidence-backed method, route, service when known, role, nested fields and an approved evidenceFile separate from reserved files. Consumers list fields they will use; providers list changed fields, including old and new paths for renames. Use unknown impact or abstain when evidence is insufficient. Set fieldsComplete only when the entire relevant use or impact is established; a field removal alone does not establish other behavior is unchanged, while an explicit guarantee of unchanged external behavior can establish completeness. Never send source or secrets. For shared TypeScript types, include typeContracts with evidence-backed declaration path and symbol, or unresolved identity, use mode and properties or planned changes. Evidence paths are not reserved files. For PostgreSQL schema work, include databaseContracts only with evidence-backed approved logical database, schema and table names; use unresolved identities when uncertain. Report select, insert, update, delete or unknown use, explicit columns and complete, partial or wildcard coverage. Describe only classified schema changes and column-specific write behavior; mark unknown effects and defaults conservatively. Evidence paths do not reserve files. Never share SQL, credentials, connection strings, records or literal values. A verified logical database alias must be explicitly approved in the request or established by repository evidence; do not infer it from a vague database description, host or environment variable. Resolve schema and table only when supported; unqualified names and search paths may be ambiguous. A server-supplied value is compatible only when evidence establishes it satisfies the required column; an explicit default or generated expression alone does not prove compatibility. Use absent only when defaults, generation and supplying triggers are ruled out. Nullable columns can have an implicit null default; use unknown when compatibility or trigger effects are uncertain. For the affected insert or update, report each explicitly written column and its known null, nonnull or unknown behavior; report relevant explicit omissions, and exclude unrelated helpers. For a required column, explicitly established absence of defaults, generation and supplying triggers means absent; use unknown when that evidence is incomplete. For shared function signatures, report functionContracts with evidence-backed canonical declaration and symbol, call site and revision, language, argument positions and states, spread, return use and overload certainty, or use unresolved identity when unsure. Classify changes without source or argument values. Scope any compatibility assessment to the caller order, evidence path, exact location and matching revision; do not apply it to other callers. Include the bounded call-facts snapshot inside assessmentFor and refresh the assessment when those facts change; an absent or mismatched snapshot is inconclusive. Completeness covers all relevant observed call facts or the full planned change scope, independently of whether the function identity is resolved; keep it false when those facts or scope are uncertain. Use single only when evidence establishes one callable declaration and no overload declarations or typed wrappers, including for JavaScript; otherwise use unknown. A compatibility assessment requires evidence of the exact caller order, path, location and revision; use the explicitly identified caller order, not the current intent ID, and never guess. Include only references directly affected by the current order; a caller shown solely as context for a provider assessment is not a separate calls reference. Report planned call facts rather than stale facts. Mark incomplete or dynamic calls and uncertain overloads inconclusive. Review functionAdvisories, databaseAdvisories, typeAdvisories and contractAdvisories, including inconclusive results. Respect mayStart, coordinate warnings. Refresh within 30 minutes. Use release for files. Use additional for extra prerequisite IDs. Update the connected shared room. Add an order with title, acceptance and optional prerequisite ID (after), claim or focus by id, report work by id with relative files and optional commit hash and safe change summary (message), note a message, or finish by id with a handoff message and optional artifact URL.",
+        "Before edits use action intent with claimed id, topics, needs and provides (shared interface names), optional approved relative files and minutes. For APIs include only contracts directly affected by the order, with evidence-backed method, route, service when known, role, nested fields and an approved evidenceFile separate from reserved files. Consumers list fields they will use; providers list changed fields, including old and new paths for renames. Use unknown impact or abstain when evidence is insufficient. Set fieldsComplete only when the entire relevant use or impact is established; a field removal alone does not establish other behavior is unchanged, while an explicit guarantee of unchanged external behavior can establish completeness. Never send source or secrets. For shared TypeScript types, include typeContracts with evidence-backed declaration path and symbol, or unresolved identity, use mode and properties or planned changes. Evidence paths are not reserved files. For PostgreSQL schema work, include databaseContracts only with evidence-backed approved logical database, schema and table names; use unresolved identities when uncertain. Report select, insert, update, delete or unknown use, explicit columns and complete, partial or wildcard coverage. Describe only classified schema changes and column-specific write behavior; mark unknown effects and defaults conservatively. Evidence paths do not reserve files. Never share SQL, credentials, connection strings, records or literal values. A verified logical database alias must be explicitly approved in the request or established by repository evidence; do not infer it from a vague database description, host or environment variable. Resolve schema and table only when supported; unqualified names and search paths may be ambiguous. A server-supplied value is compatible only when evidence establishes it satisfies the required column; an explicit default or generated expression alone does not prove compatibility. Use absent only when defaults, generation and supplying triggers are ruled out. Nullable columns can have an implicit null default; use unknown when compatibility or trigger effects are uncertain. For the affected insert or update, report each explicitly written column and its known null, nonnull or unknown behavior; report relevant explicit omissions, and exclude unrelated helpers. For a required column, explicitly established absence of defaults, generation and supplying triggers means absent; use unknown when that evidence is incomplete. For shared function signatures, report functionContracts with evidence-backed canonical declaration and symbol, call site and revision, language, argument positions and states, spread, return use and overload certainty, or use unresolved identity when unsure. Classify changes without source or argument values. Scope any compatibility assessment to the caller order, evidence path, exact location and matching revision; do not apply it to other callers. Include the bounded call-facts snapshot inside assessmentFor and refresh the assessment when those facts change; an absent or mismatched snapshot is inconclusive. Completeness covers all relevant observed call facts or the full planned change scope, independently of whether the function identity is resolved; keep it false when those facts or scope are uncertain. Use single only when evidence establishes one callable declaration and no overload declarations or typed wrappers, including for JavaScript; otherwise use unknown. A compatibility assessment requires evidence of the exact caller order, path, location and revision; use the explicitly identified caller order, not the current intent ID, and never guess. Include only references directly affected by the current order; a caller shown solely as context for a provider assessment is not a separate calls reference. Report planned call facts rather than stale facts. Mark incomplete or dynamic calls and uncertain overloads inconclusive. For JSX component dependencies, report componentContracts for work directly changed by this order and for specific existing JSX usages whose behavior the order explicitly must preserve, even when their JSX is unchanged. A surrounding-layout task with an explicit preservation requirement depends on that specific usage. Do not report incidental nearby usages or callers shown only as context. A provider-only change reports changes references; include both roles when the order itself changes both. Before reporting a uses reference, identify the current order's explicit instruction to edit that JSX site or preserve its behavior. A possible impact, example caller, or another order's review context alone is not work assigned to this order. A provider task that also explicitly edits or preserves a site should report both roles. Report a wrapper internal as a change only when evidence establishes that this order changes its contract; forwarding alone is insufficient. Report every directly affected JSX site. Use an evidence-backed canonical declaration, symbol and revision, or unresolved identity when uncertain. Site line and column are one-based; column counts UTF-16 code units from the start of the line, including tabs as one unit, and points to the opening < of the JSX element. Verify coordinates against the local file; never guess or silently move a site. Keep children and ref only in their dedicated fields, never in props. Report effective prop, children and ref presence after JSX attribute and spread order; use unknown when a later unresolved spread could override or supply them. Never include prop values or source. Mark uses complete only when all relevant site facts are known; mark changes complete only when the full planned public change scope is established. Use acceptsExtra no only when evidence establishes the externally accepted JSX contract rejects extra explicit props; unknown when uncertain, including unverified wrappers. For a directly exported TypeScript component with a fully visible closed object prop type, no index signature, no wrapper or JSX contract augmentation, and a planned removal that does not add extra-prop acceptance, that evidence can establish no; inspect the post-change external contract, not just the removed declaration. Index signatures, wrappers, JavaScript and missing type context require separate evidence. When available, compare local type diagnostics for the exact caller against the planned provider change; existing errors or a check of the unchanged revision do not establish a new failure. Keep source, diagnostics and values local. Prefer callback-change for a known callback signature change; use type-change when the change is known but its callback nature is not. Use externallyRequired only for additions or requiredness changes, and only when evidence establishes the external JSX requirement including defaults; otherwise unknown or omit it. Do not add irrelevant change metadata. Unknown spreads, wrappers, defaults, ref behavior and callback compatibility remain inconclusive. When local room_jsx_discover and room_jsx_submit are available, discover an approved JSX file and explicitly select candidate IDs instead of calculating coordinates. Submission replaces the component reference list, so include all desired use and change references; rediscover if the file, checkout or room context changed. Candidate tags and enclosing names are local syntax hints, not proof of component identity or relevance; use them with the requested work and inspect the approved file locally. Select every directly affected site, and abstain when multiple candidates cannot be distinguished. These tools identify syntax sites, not component identities. Use room_component_review and room_component_assess for caller-specific judgments. Return incompatible only when evidence establishes that this caller will fail its type contract or a demonstrated behavioral requirement; a changed default alone does not establish the caller relies on its prior value. Return unknown when evidence is insufficient. Review componentAdvisories, functionAdvisories, databaseAdvisories, typeAdvisories and contractAdvisories, including inconclusive results. Respect mayStart, coordinate warnings. Refresh within 30 minutes. Use release for files. Use additional for extra prerequisite IDs. Update the connected shared room. Add an order with title, acceptance and optional prerequisite ID (after), claim or focus by id, report work by id with relative files and optional commit hash and safe change summary (message), note a message, or finish by id with a handoff message and optional artifact URL.",
       inputSchema: z.object({
         ...planningFields,
         action: z.enum(["intent", "release", "add", "claim", "focus", "work", "note", "finish"]),
@@ -225,7 +335,8 @@ export function registerRooms(server: McpServer, root: () => string) {
           args.contracts?.length ||
           args.typeContracts?.length ||
           args.databaseContracts?.length ||
-          args.functionContracts?.length) &&
+          args.functionContracts?.length ||
+          args.componentContracts?.length) &&
         !b.share.files
       )
         throw Error("Enable file sharing or omit files.");

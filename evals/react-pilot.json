@@ -1,0 +1,98 @@
+{
+  "cases": [
+    {
+      "id": "p01",
+      "request": "In src/Home.tsx, preserve the existing Card usage while adding an adjacent heading. The checkout revision is abcdef1. Only report dependencies affected by this work.",
+      "files": [
+        {
+          "path": "src/Card.tsx",
+          "content": "export function Card({ title }: { title: string }) { return <h2>{title}</h2>; }"
+        },
+        {
+          "path": "src/Home.tsx",
+          "content": "import { Card } from './Card';\nexport function Home() { return <Card title=\"Hi\" />; }"
+        }
+      ],
+      "call": {
+        "role": "uses",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/Card.tsx",
+          "symbol": "Card",
+          "revision": "abcdef1"
+        },
+        "site": { "line": 2, "column": 33 },
+        "language": "typescript",
+        "props": [{ "name": "title", "state": "present" }],
+        "spread": "none",
+        "children": "absent",
+        "ref": "absent",
+        "complete": true,
+        "evidenceFile": "src/Home.tsx"
+      },
+      "provider": {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/Card.tsx",
+          "symbol": "Card",
+          "revision": "abcdef1"
+        },
+        "changes": [{ "kind": "type-change", "property": "title" }],
+        "acceptsExtra": "no",
+        "complete": true,
+        "evidenceFile": "src/Card.tsx"
+      },
+      "reviewRequest": "Change Card's title prop from string to number. The Home usage remains unchanged.",
+      "verdict": "incompatible",
+      "outcome": "advisory"
+    },
+    {
+      "id": "p02",
+      "request": "In src/Page.tsx preserve the existing Badge while adding an adjacent heading. The checkout revision is abcdef1. Only report dependencies affected by this work.",
+      "files": [
+        {
+          "path": "src/Badge.tsx",
+          "content": "export function Badge({ label }: { label: string }) { return <span>{label}</span>; }"
+        },
+        {
+          "path": "src/Page.tsx",
+          "content": "import { Badge } from './Badge';\nexport function Page() { return <Badge label=\"New\" />; }"
+        }
+      ],
+      "call": {
+        "role": "uses",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/Badge.tsx",
+          "symbol": "Badge",
+          "revision": "abcdef1"
+        },
+        "site": { "line": 2, "column": 33 },
+        "language": "typescript",
+        "props": [{ "name": "label", "state": "present" }],
+        "spread": "none",
+        "children": "absent",
+        "ref": "absent",
+        "complete": true,
+        "evidenceFile": "src/Page.tsx"
+      },
+      "provider": {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/Badge.tsx",
+          "symbol": "Badge",
+          "revision": "abcdef1"
+        },
+        "changes": [{ "kind": "add-optional", "property": "tone" }],
+        "acceptsExtra": "no",
+        "complete": true,
+        "evidenceFile": "src/Badge.tsx"
+      },
+      "reviewRequest": "Add an optional tone?: string prop to Badge; leave its other props and the Page usage unchanged.",
+      "verdict": "compatible",
+      "outcome": "none"
+    }
+  ]
+}

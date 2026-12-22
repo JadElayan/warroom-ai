@@ -1,19 +1,20 @@
 import assert from "node:assert/strict";
 import { logPath } from "../src/log.ts";
 import { spawn } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { git, repo, tmp } from "./helpers.ts";
 
 const server = fileURLToPath(new URL("../dist/server.js", import.meta.url));
+type ToolReply = { result: { tools: { name: string }[]; content: { text: string }[] }; error?: unknown };
 
 /** Talk to the built server over stdio the way Cursor or Claude Code would. */
 async function session(
   cwd: string,
   protocolVersion: string,
-  calls: [string, object][],
+  calls: [string, Record<string, unknown> | ((previous: ToolReply[]) => Record<string, unknown>)][],
   { client = "test", env = { WARROOM_DIR: cwd } }: { client?: string; env?: Record<string, string> } = {},
 ) {
   const child = spawn("node", [server], { cwd, env: { ...process.env, ...env } });
@@ -54,9 +55,10 @@ async function session(
   send({ method: "notifications/initialized" });
   send({ id: 1, method: "tools/list", params: {} });
   const list = await wait(1);
-  const results = [];
+  const results: ToolReply[] = [];
   for (const [i, [name, args]] of calls.entries()) {
-    send({ id: 10 + i, method: "tools/call", params: { name, arguments: args } });
+    const resolved = typeof args === "function" ? args(results) : args;
+    send({ id: 10 + i, method: "tools/call", params: { name, arguments: resolved } });
     results.push(await wait(10 + i));
   }
   child.kill();
@@ -90,11 +92,15 @@ test(
       "record_check",
       "resolve",
       "room_brief",
+      "room_component_assess",
+      "room_component_review",
       "room_connect",
       "room_context",
       "room_function_assess",
       "room_function_review",
       "room_image",
+      "room_jsx_discover",
+      "room_jsx_submit",
       "room_message",
       "room_resources",
       "room_subagent",
@@ -555,4 +561,228 @@ test("local function assessment respects disabled file sharing", async () => {
     ["room_function_assess", { candidate: "a".repeat(64), verdict: "compatible" }],
   ]);
   assert.match(result.results[0]?.result.content[0]?.text ?? "", /Enable file sharing/);
+});
+
+test("local component metadata and assessment respect disabled file sharing", async () => {
+  const { writeRoom } = await import("../src/connection.ts");
+  const dir = tmp("component-privacy");
+  writeRoom(dir, {
+    origin: "http://127.0.0.1:1",
+    room: "room",
+    member: "member",
+    token: "token",
+    code: "",
+    joined: "",
+    cursor: 0,
+    seen: 0,
+    share: { files: false, prompts: false, replies: false },
+  });
+  const result = await session(dir, "2025-06-18", [
+    ["room_component_assess", { candidate: "a".repeat(64), verdict: "compatible" }],
+    ["room_jsx_discover", { id: "one", path: "src/client.tsx" }],
+    [
+      "room_jsx_submit",
+      {
+        id: "one",
+        uses: [
+          {
+            candidate: "a".repeat(64),
+            reference: {
+              role: "uses",
+              identity: { resolution: "unresolved" },
+              language: "typescript",
+              props: [],
+              spread: "unknown",
+              children: "unknown",
+              ref: "unknown",
+              complete: false,
+              evidenceFile: "src/client.tsx",
+            },
+          },
+        ],
+      },
+    ],
+    [
+      "room_update",
+      {
+        action: "intent",
+        id: "one",
+        componentContracts: [
+          {
+            role: "uses",
+            identity: { resolution: "unresolved" },
+            site: { line: 1, column: 1 },
+            language: "typescript",
+            props: [],
+            spread: "unknown",
+            children: "unknown",
+            ref: "unknown",
+            complete: false,
+            evidenceFile: "src/client.tsx",
+          },
+        ],
+      },
+    ],
+  ]);
+  assert.match(result.results[0]?.result.content[0]?.text ?? "", /Enable file sharing/);
+  assert.match(result.results[1]?.result.content[0]?.text ?? "", /Enable file sharing/);
+  assert.match(result.results[2]?.result.content[0]?.text ?? "", /Enable file sharing/);
+  assert.match(result.results[3]?.result.content[0]?.text ?? "", /Enable file sharing/);
+});
+
+test("local JSX discovery submits an explicitly selected site without sharing source", async (t) => {
+  const { roomServer } = await import("./host.ts");
+  const { connect } = await import("../src/room.ts");
+  const { board, change } = await import("../src/connection.ts");
+  const { preflight } = await import("../rooms/preflight.ts");
+  const { schedule } = await import("../rooms/schedule.ts");
+  const dir = tmp("jsx-integration");
+  git(dir, "init", "-b", "main");
+  repo(dir, "Ana");
+  mkdirSync(join(dir, "src"));
+  writeFileSync(
+    join(dir, "src/View.tsx"),
+    'const one = <Card />;\nconst two = <Card label="private fixture value" />;',
+  );
+  git(dir, "add", "src/View.tsx");
+  git(dir, "commit", "-m", "synthetic fixture");
+  const head = git(dir, "rev-parse", "HEAD");
+  const host = roomServer(tmp("jsx-room"));
+  await new Promise<void>((resolve) => host.listen(0, "127.0.0.1", resolve));
+  t.after(() => host.close());
+  const origin = "http://127.0.0.1:" + String((host.address() as import("node:net").AddressInfo).port);
+  const binding = await connect(dir, { goal: "JSX fixture" }, "Codex", origin);
+  await change(binding, "act", { action: "add", title: "Edit view", acceptance: "done" });
+  const created = (await board(binding)).orders.find((order) => order.title === "Edit view");
+  assert.ok(created);
+  await change(binding, "act", { action: "claim", id: created.id });
+  const before = await board(binding);
+  const beforeCheck = preflight(before, binding.member, created.id, 1);
+  let submitted: Record<string, unknown> | undefined;
+  const result = await session(dir, "2025-06-18", [
+    ["room_jsx_discover", { id: created.id, path: "src/View.tsx" }],
+    [
+      "room_jsx_submit",
+      (previous) => {
+        const output = JSON.parse(previous[0]?.result.content[0]?.text ?? "{}") as { candidates: { id: string }[] };
+        assert.equal(output.candidates.length, 2);
+        const candidate = output.candidates[1];
+        assert.ok(candidate);
+        submitted = {
+          id: created.id,
+          uses: [
+            {
+              candidate: candidate.id,
+              reference: {
+                role: "uses",
+                identity: { resolution: "resolved", declaration: "src/Card.tsx", symbol: "Card", revision: head },
+                language: "typescript",
+                props: [{ name: "label", state: "present" }],
+                spread: "none",
+                children: "absent",
+                ref: "absent",
+                complete: true,
+                evidenceFile: "src/View.tsx",
+              },
+            },
+          ],
+        };
+        return submitted;
+      },
+    ],
+    [
+      "room_jsx_submit",
+      () => {
+        assert.ok(submitted);
+        return submitted;
+      },
+    ],
+  ]);
+  assert.ok(!result.results[1]?.error);
+  assert.match(result.results[2]?.result.content[0]?.text ?? "", /stale|unavailable/i);
+  const state = await board(binding);
+  const afterCheck = preflight(state, binding.member, created.id, 1);
+  assert.equal(afterCheck.mayStart, beforeCheck.mayStart);
+  assert.deepEqual(afterCheck.waitsFor, beforeCheck.waitsFor);
+  assert.deepEqual([...schedule(state.orders, 1).reservations], [...schedule(before.orders, 1).reservations]);
+  const saved = state.orders.find((order) => order.id === created.id);
+  assert.deepEqual(saved?.intent?.files, []);
+  assert.ok(saved.intent.componentContracts);
+  assert.deepEqual(saved.intent.componentContracts[0]?.role, "uses");
+  const ref = saved.intent.componentContracts[0];
+  assert.deepEqual(ref.site, { line: 2, column: 13 });
+  assert.doesNotMatch(JSON.stringify(state), /private fixture value/);
+  assert.doesNotMatch(JSON.stringify(state), /"enclosing"|"occurrence"/);
+  const wrongRevision = await session(dir, "2025-06-18", [
+    ["room_jsx_discover", { id: created.id, path: "src/View.tsx" }],
+    [
+      "room_jsx_submit",
+      (previous) => {
+        const output = JSON.parse(previous[0]?.result.content[0]?.text ?? "{}") as { candidates: { id: string }[] };
+        const candidate = output.candidates[0];
+        assert.ok(candidate);
+        return {
+          id: created.id,
+          uses: [
+            {
+              candidate: candidate.id,
+              reference: {
+                role: "uses",
+                identity: {
+                  resolution: "resolved",
+                  declaration: "src/Card.tsx",
+                  symbol: "Card",
+                  revision: head.slice(0, 7),
+                },
+                language: "typescript",
+                props: [],
+                spread: "none",
+                children: "absent",
+                ref: "absent",
+                complete: true,
+                evidenceFile: "src/View.tsx",
+              },
+            },
+          ],
+        };
+      },
+    ],
+  ]);
+  assert.match(wrongRevision.results[1]?.result.content[0]?.text ?? "", /revision does not match/);
+  const stale = await session(dir, "2025-06-18", [
+    ["room_jsx_discover", { id: created.id, path: "src/View.tsx" }],
+    [
+      "room_jsx_submit",
+      (previous) => {
+        const output = JSON.parse(previous[0]?.result.content[0]?.text ?? "{}") as { candidates: { id: string }[] };
+        const candidate = output.candidates[0];
+        assert.ok(candidate);
+        writeFileSync(join(dir, "src/View.tsx"), "const replacement = <Other />;");
+        return {
+          id: created.id,
+          uses: [
+            {
+              candidate: candidate.id,
+              reference: {
+                role: "uses",
+                identity: { resolution: "unresolved" },
+                language: "typescript",
+                props: [],
+                spread: "none",
+                children: "absent",
+                ref: "absent",
+                complete: true,
+                evidenceFile: "src/View.tsx",
+              },
+            },
+          ],
+        };
+      },
+    ],
+  ]);
+  assert.match(stale.results[1]?.result.content[0]?.text ?? "", /Source changed/);
+  assert.deepEqual(
+    (await board(binding)).orders.find((order) => order.id === created.id)?.intent?.componentContracts,
+    saved.intent.componentContracts,
+  );
 });
