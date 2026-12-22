@@ -92,12 +92,30 @@ export function schedule(orders: Order[], now: number) {
     if (notes.length < 5 && !notes.includes(text)) notes.push(text);
     integration.set(o.id, notes);
   }
+  // The next integration step may have no file of its own yet. A UI built
+  // with sample data is safe to finish while its API remains in progress.
+  const integrationStep = /^(?:integrate|connect|wire|deploy|publish|release|test|record)\b/i;
+  const following = new Map<string, Order[]>();
+  for (const step of open.filter((o) => integrationStep.test(o.title))) {
+    for (const id of prerequisites(step)) {
+      const children = following.get(id) ?? [];
+      children.push(step);
+      following.set(id, children);
+    }
+  }
   const active = currentObservations(orders, now);
   for (const { order: consumer, signals: reads } of active)
     for (const { order: provider, signals: writes } of active) {
       if (provider.owner === consumer.owner || (provider.done && consumer.done)) continue;
       for (const { use, source, missing } of sharedEndpoints(reads, writes)) {
         const hint = routeHint(use, source, missing);
+        if (!provider.done) {
+          for (const next of following.get(consumer.id) ?? []) {
+            if (provider.id === next.id || ancestors(provider).has(next.id)) continue;
+            parents.get(next.id)?.add(provider.id);
+            note(next, hint + " " + consumer.title + " uses this endpoint. Waiting for " + provider.title + ".");
+          }
+        }
         if (provider.done || consumer.done) {
           if (missing.length)
             note(
@@ -106,7 +124,7 @@ export function schedule(orders: Order[], now: number) {
             );
           continue;
         }
-        const final = /^(?:integrate|connect|wire|deploy|publish|release|test|record)\b/i.test(consumer.title);
+        const final = integrationStep.test(consumer.title);
         const mutual = ancestors(provider).has(consumer.id);
         if (final && !mutual) parents.get(consumer.id)?.add(provider.id);
         const action = mutual

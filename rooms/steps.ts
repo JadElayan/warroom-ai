@@ -141,6 +141,17 @@ export function postSteps(
   const last = steps.at(-1)?.[0];
   const script = /\b(?:write|prepare|draft)\b.*\b(?:script|narration|shot list)\b/i;
   const planDemo = steps.some(([, t]) => /^record\b/i.test(t)) && steps.some(([, t]) => /^deploy\b/i.test(t));
+  // Split two clearly independent opening tasks in a goal list. Preserve written sequences.
+  const ui = /\b(?:UI|frontend|front end|form|layout|screen)\b/i;
+  const backend = /\b(?:API|backend|back end|endpoint)\b/i;
+  const [one = "", two = "", join = ""] = steps.map(([, title]) => title).filter((t) => !planDemo || !script.test(t));
+  const split =
+    source === "goal" &&
+    !/\b(?:before|after|then|once|until|when)\b/i.test(request) &&
+    /^(?:connect|integrate|wire|deploy|test)\b/i.test(join) &&
+    ((ui.test(one) && !backend.test(one) && backend.test(two) && !ui.test(two)) ||
+      (backend.test(one) && !ui.test(one) && ui.test(two) && !backend.test(two)));
+  let parallelId = "";
   let scriptId = "";
   let after = "";
   for (const [key, title] of steps) {
@@ -150,16 +161,23 @@ export function postSteps(
       after = existing.id;
       continue;
     }
-    const firstInGroup = (parallel && key !== steps[0]?.[0]) || (planDemo && script.test(title));
+    const firstInGroup =
+      (split && title === two) || (parallel && key !== steps[0]?.[0]) || (planDemo && script.test(title));
     act(room, member, {
       action: "add",
       title,
       acceptance: "Verify the result before handing it off.",
       after: firstInGroup ? "" : after,
-      additional: planDemo && scriptId && /^record\b/i.test(title) ? [scriptId] : [],
+      additional:
+        split && title === join && parallelId
+          ? [parallelId]
+          : planDemo && scriptId && /^record\b/i.test(title)
+            ? [scriptId]
+            : [],
     });
     const added = room.orders.at(-1);
     if (!added) return;
+    if (split && title === one) parallelId = added.id;
     if (planDemo && script.test(title)) {
       scriptId = added.id;
       continue;

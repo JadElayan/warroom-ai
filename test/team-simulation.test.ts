@@ -1,10 +1,11 @@
+import { advise } from "../rooms/coordinator.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { teammate, hookOutput, runHook } from "./helpers.ts";
 import { startRelay } from "./host.ts";
-import { board, readRoom, request, writeRoom } from "../src/connection.ts";
+import { board, readRoom, request, writeRoom, change } from "../src/connection.ts";
 import { connect } from "../src/room.ts";
 import { analyze } from "../src/analyze.ts";
 import { checkShape, integrationBrief } from "../src/project-map.ts";
@@ -72,6 +73,125 @@ test("two checkouts sharing only POST /api/signup are connected from code, witho
   );
   const state = JSON.stringify(await board(first));
   assert.doesNotMatch(state, /secret-value|Response\.json|show\(/, "source and values stay local");
+});
+
+test("a Codex patch hold offers an independent task and identifies the missing response field", async (t) => {
+  const relay = await startRelay();
+  t.after(relay.close);
+  const apiRoot = teammate("Provider"),
+    uiRoot = teammate("Client");
+  const first = await connect(apiRoot, { goal: "Ship", share_integration: true }, "Claude", relay.url);
+  const second = await connect(uiRoot, { invite: first.code, share_integration: true }, "Codex", relay.url);
+  mkdirSync(dirname(join(apiRoot, apiFile)), { recursive: true });
+  writeFileSync(join(apiRoot, apiFile), api("id:1"));
+  await runHook(
+    apiRoot,
+    "PostToolUse",
+    { tool_name: "Edit", tool_input: { file_path: join(apiRoot, apiFile) } },
+    "Claude",
+  );
+  for (const title of ["Connect signup API", "Write demo script"]) {
+    await change(second, "act", { action: "add", title, acceptance: "Check" });
+  }
+  const wire = (await board(second)).orders.find((o) => o.title === "Connect signup API");
+  assert.ok(wire);
+  await change(second, "act", { action: "claim", id: wire.id });
+  writeFileSync(join(uiRoot, "form.ts"), ui(["userId"]));
+  const patch = {
+    tool_name: "apply_patch",
+    tool_input: { command: "*** Begin Patch\n*** Update File: form.ts\n*** End Patch" },
+  };
+  const result = await hookOutput(uiRoot, "PreToolUse", patch, "Codex");
+  assert.equal(result.permissionDecision, "deny");
+  assert.match(result.permissionDecisionReason ?? "", /Write demo script/);
+  assert.match(result.permissionDecisionReason ?? "", /missing response fields: userId/);
+});
+test("a replacement API hides a stale sample from prompt and room_integration", () => {
+  const { room, who } = team("Ana", "Ben", "Cy");
+  const ana = who("Ana"),
+    ben = who("Ben"),
+    cy = who("Cy");
+  const old = start(room, ana, "Original endpoint");
+  save(room, ana, apiFile, api("id: 1"));
+  act(room, ana, { action: "finish", id: old.id, message: "Handed off" }, now);
+  const lookup = () => integrationBrief(view(room), ben.id, "Build signup", now);
+  assert.equal(lookup().length, 1);
+  start(room, cy, "Rework signup response");
+  save(room, cy, apiFile, api("userId: 2"));
+  assert.deepEqual(
+    lookup().map((e) => e.placeholderOnly),
+    [{ userId: "sample-userId" }],
+  );
+  save(room, cy, apiFile, "export const removed=true;");
+  assert.deepEqual(lookup(), []);
+});
+
+test("a UI handoff on sample data cannot unlock dependent integration while the provider is still working", () => {
+  const { room, who } = team("Ana", "Ben", "Cy");
+  const ana = who("Ana"),
+    ben = who("Ben"),
+    cy = who("Cy");
+  const provider = start(room, ana, "Build signup API");
+  const screen = start(room, ben, "Design signup form");
+  const wire = start(room, cy, "Integrate signup");
+  wire.after = screen.id;
+  const script = start(room, cy, "Write demo script");
+  script.after = screen.id;
+  save(room, ana, apiFile, api("id: 1"));
+  save(room, ben, "ui/Signup.ts", ui(["id"]));
+  const graph = () => schedule(room.orders, now);
+  provider.minutes = 30;
+  screen.minutes = 5;
+  wire.minutes = 10;
+  script.minutes = 10;
+  room.deadline = new Date(now + 35 * 60000).toISOString();
+  assert.match(advise(view(room), "deadline", now), /at least 5 min.*Prioritize Build signup API/);
+  assert.match(advise(view(room), "deadline", now), /POST \/api\/signup/);
+  assert.deepEqual(graph().pending(screen), []);
+  assert.deepEqual(graph().pending(wire), [screen.id, provider.id]);
+  assert.deepEqual(graph().pending(script), [screen.id]);
+  act(room, ben, { action: "finish", id: screen.id, message: "UI built with sample data" }, now);
+  assert.deepEqual(graph().pending(wire), [provider.id]);
+  const other = start(room, ana, "Record unrelated walkthrough");
+  other.owner = null;
+  other.assignee = ana.name;
+  const options = preflight(view(room), cy.id, wire.id, now).alternatives.map((a) => a.id);
+  assert.ok(options.includes(script.id));
+  assert.ok(!options.includes(other.id));
+  assert.deepEqual(graph().pending(script), []);
+  assert.match(notesFor(room, cy), /POST .*signup/);
+  assert.throws(() => {
+    act(room, cy, { action: "finish", id: wire.id, message: "premature" }, now);
+  }, /prerequisite/);
+  provider.after = wire.id;
+  assert.deepEqual(graph().pending(wire), []);
+  provider.after = "";
+  act(room, ana, { action: "finish", id: provider.id, message: "Ready" }, now);
+  assert.deepEqual(graph().pending(wire), []);
+  assert.equal(wire.releasedBy, ana.id);
+  assert.doesNotMatch(advise(view(room), "deadline", now), /Deadline at risk/);
+});
+
+test("an unordered goal splits UI and API work before the integration milestone, without undoing explicit order", () => {
+  const parts = [
+    "Build signup API",
+    "Design signup UI",
+    "Write script",
+    "Integrate signup",
+    "Deploy preview",
+    "Record demo",
+  ];
+  const plan = (sep: string) => create({ template: "auto", goal: parts.join(sep) }).room;
+  const room = plan(", ");
+  const [apiStep, screen, script, joinStep, deploy, recording] = room.orders;
+  assert.ok(apiStep && screen && script && joinStep && deploy && recording);
+  const graph = schedule(room.orders, now);
+  for (const o of [apiStep, screen, script]) assert.deepEqual(graph.pending(o), []);
+  assert.deepEqual(new Set(graph.pending(joinStep)), new Set([apiStep.id, screen.id]));
+  assert.deepEqual(graph.pending(deploy), [joinStep.id]);
+  assert.deepEqual(new Set(graph.pending(recording)), new Set([deploy.id, script.id]));
+  const sequential = plan(" then ");
+  assert.equal(sequential.orders[1]?.after, sequential.orders[0]?.id);
 });
 
 test("without the project choice, or with file sharing off, nothing inferred leaves the checkout", async (t) => {

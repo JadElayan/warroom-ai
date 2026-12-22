@@ -65,6 +65,19 @@ export function integrationNotes(team: Team, member: string, now = Date.now()) {
   return [...new Set([...automatic, ...current.flatMap((o) => describe(team, compare(team.orders, o)))])].slice(0, 4);
 }
 
+function alternatives(steps: ReturnType<typeof workflow>, member: string, name: string, skip?: string) {
+  return steps
+    .filter(
+      ({ order, status }) =>
+        order.id !== skip &&
+        !order.preview &&
+        ((status === "Ready" && (!order.assignee || order.assignee.toLowerCase() === name.toLowerCase())) ||
+          (status === "Working now" && order.owner === member)),
+    )
+    .slice(0, 3)
+    .map(({ order }) => ({ id: order.id, title: order.title }));
+}
+
 export function preflight(room: Board, member: string, id: unknown, now = Date.now()) {
   const steps = workflow(room, now),
     item = steps.find((i) => i.order.id === id && i.order.owner === member);
@@ -72,9 +85,7 @@ export function preflight(room: Board, member: string, id: unknown, now = Date.n
   const o = item.order;
   const graph = schedule(room.orders, now);
   const warnings = graph.warnings.get(o.id) ?? [];
-  const available = steps
-    .filter((i) => i.order !== o && (i.status === "Ready" || (i.status === "Working now" && i.order.owner === member)))
-    .slice(0, 3);
+  const available = alternatives(steps, member, room.members.find((m) => m.id === member)?.name ?? "", o.id);
   const checks = compare(room.orders, o);
   const { contracts, types, databases, functions } = checks;
   return {
@@ -92,7 +103,7 @@ export function preflight(room: Board, member: string, id: unknown, now = Date.n
     databaseAdvisoriesTruncated: databases.truncated,
     functionAdvisories: functions.findings,
     functionAdvisoriesTruncated: functions.truncated,
-    alternatives: available.map((i) => ({ id: i.order.id, title: i.order.title })),
+    alternatives: available,
     context: recall(room, [
       ...(o.intent?.topics ?? []),
       ...(o.intent?.needs ?? []),
@@ -118,6 +129,12 @@ export function checkEdit(room: Room, member: PrivateMember, body: Fields, now: 
     const name = room.members.find((m) => m.id === conflict.owner)?.name ?? "the other editor";
     return {
       mayStart: false,
+      alternatives: alternatives(
+        workflow(view(room), now),
+        member.id,
+        member.name,
+        room.orders.find((o) => o.owner === member.id && o.focus)?.id,
+      ),
       reason: "Coordinate with " + name + " on " + conflict.title + " before editing shared files.",
     };
   }
