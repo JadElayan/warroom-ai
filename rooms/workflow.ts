@@ -1,4 +1,5 @@
 import { schedule, prerequisites } from "./schedule.ts";
+import { holdsFile } from "./work.ts";
 import { subagentNotice } from "./subagents.ts";
 import type { Board, Member, Order } from "./types.ts";
 
@@ -41,8 +42,10 @@ export type Item = {
   predictive?: boolean;
   decision?: string;
 };
-function shared(a: Order, b: Order) {
-  return a.work?.files.find((file) => b.work?.files.includes(file));
+function shared(a: Order, b: Order, now: number) {
+  return a.work?.files.find(
+    (file) => b.work?.files.includes(file) && holdsFile(a, file, now) && holdsFile(b, file, now),
+  );
 }
 function independent(a: Order, b: Order, now?: number) {
   const paths = (o: Order) => [
@@ -118,7 +121,7 @@ export function workflow(room: Pick<Board, "orders" | "feed" | "members">, now =
     for (const other of pending) {
       if (order === other || order.owner === other.owner) continue;
       const reserved = graph.reservations.get(order.id)?.get(other.id);
-      const file = reserved ?? shared(order, other);
+      const file = reserved ?? shared(order, other, now);
       if (!file || order.override?.some((x) => x.file === file && x.id === other.id && x.until > now)) continue;
       if (ancestors.get(other.id)?.has(order.id)) continue;
       const a = order.work?.firstEdits[file],

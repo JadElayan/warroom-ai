@@ -2,7 +2,7 @@ import { projectProgress } from "./project-summary.ts";
 import { consolidate } from "./membership.ts";
 import { fileRequest, type storage } from "./files.ts";
 import { activeDesktop, chat } from "./chat.ts";
-import { checkEdit, integrationNotes, preflight } from "./preflight.ts";
+import { checkEdit, integrationNotes, preflight, staleFiles } from "./preflight.ts";
 import { visibleFunctionReviewCandidates } from "./function-review.ts";
 import { handleAgent } from "./agent.ts";
 import type { Store } from "./types.ts";
@@ -152,7 +152,7 @@ export async function roomApi(
       db.save(room);
       return json({ token: secret });
     } else if (action === "protect") protect(room, member, body.code);
-    else if (action === "verify") agentSync(room, member, body.agent, body.checkout, body.ack);
+    else if (action === "verify") agentSync(room, member, body.agent, body.checkout, body.ack, body.detects);
     else if (action === "sync") {
       requireValue(!body.importHistory || !agent, "Member access required.", 403);
       ingest(room, member, body);
@@ -171,7 +171,8 @@ export async function roomApi(
       if (body.action === "intent" || body.action === "reserve") {
         const result = preflight(view(room), member.id, body.id);
         db.save(room);
-        return json(result);
+        const files = body.action === "reserve" && Array.isArray(body.files) ? body.files.map(String) : [];
+        return json({ ...result, stale: staleFiles(room, member.id, files) });
       }
     } else requireValue(false, "Unknown action.", 404);
     db.save(room);

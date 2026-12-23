@@ -2,7 +2,7 @@ import { observations } from "./project-map.ts";
 import { watch } from "node:fs";
 import { change, readRoom, type Connection } from "./connection.ts";
 import { activity, sync, snapshot } from "./room.ts";
-import { importsFor, sourcePath } from "./discovery.ts";
+import { importsFor, sourceFile, sourcePath } from "./discovery.ts";
 
 // Merge a burst of saves, cap the wait, and back off while the room is unreachable.
 export function saveDelay(count: number, failures: number, waited: number) {
@@ -79,7 +79,7 @@ export function observeCheckout(
     );
   }
   const watcher = watch(folder, { recursive: true }, (_, file) => {
-    if (!file || pending.size >= 80 || !/\.(?:[cm]?[jt]sx?|css|scss|sql)$/i.test(file)) return;
+    if (!file || pending.size >= 80 || !sourceFile.test(file)) return;
     try {
       const path = sourcePath(folder, file);
       if (path) {

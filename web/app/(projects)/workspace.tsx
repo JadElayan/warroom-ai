@@ -76,7 +76,7 @@ export function Workspace({ session, update }: { session: Session; update: (titl
     [tab, select] = useState("Workflow"),
     [pair, link] = useState(""),
     [coordinate, setCoordinate] = useState(false),
-    [integration, setIntegration] = useState(false),
+    [integration, setIntegration] = useState<boolean>(),
     [images, setImages] = useState(false),
     [codexImages, setCodexImages] = useState(false),
     [draft, draftRequest] = useState(""),
@@ -144,6 +144,10 @@ export function Workspace({ session, update }: { session: Session; update: (titl
   const host = room.members[0]?.id ?? "";
   const owner = host === me;
   const name = (id?: string | null) => room.members.find((m) => m.id === id)?.name;
+  // Only agents that reported their setting count. Older plugins say nothing.
+  const uncovered = room.members.some((m) => m.detects)
+    ? room.members.filter((m) => m.agent && m.detects === false)
+    : [];
   const roles = (id: string) => activeSubagents(room.feed ?? [], id, now).join(", ");
   const { state, split } = plan(room);
   const finish = room.orders.find((o) => o.id === modal);
@@ -363,6 +367,25 @@ export function Workspace({ session, update }: { session: Session; update: (titl
           }}
           warnings={
             <>
+              {uncovered.length > 0 && (
+                <article className="notice">
+                  <strong>Conflicts can be missed</strong>
+                  <p>
+                    API and table conflicts are not checked for{" "}
+                    {uncovered.map((m) => (m.id === me ? "you" : m.name)).join(", ")}. Each person turns this on for
+                    their own checkout.
+                  </p>
+                  {uncovered.some((m) => m.id === me) && (
+                    <button
+                      onClick={() => {
+                        open("Connect agent");
+                      }}
+                    >
+                      Turn on for my agent
+                    </button>
+                  )}
+                </article>
+              )}
               {room.integrationNotes?.map((note) => (
                 <article key={note} className="notice">
                   <strong>Integration check</strong>
@@ -437,6 +460,7 @@ export function Workspace({ session, update }: { session: Session; update: (titl
                   <p>
                     {m.agent || "No agent paired"} {m.checkout}{" "}
                     {m.synced && " · Last sync " + new Date(m.synced).toLocaleString()}
+                    {m.agent && m.detects !== undefined && " · Conflict detection " + (m.detects ? "on" : "off")}
                   </p>
                   {room.orders
                     .filter((o) => o.owner === m.id && o.artifact)
@@ -730,8 +754,41 @@ export function Workspace({ session, update }: { session: Session; update: (titl
                 Paste in your agent chat. This private link expires in five minutes and replaces your previous pairing.
                 Do not join again.
               </p>
-              <div className="stack rounded-lg border border-edge p-4">
-                <strong>Share with this room</strong>
+              <fieldset className="stack rounded-lg border border-edge p-4">
+                <legend>Catch conflicts with teammates?</legend>
+                <label className="flex items-start gap-3">
+                  <input
+                    type="radio"
+                    name="detection"
+                    className="mt-1 !w-auto shrink-0"
+                    checked={integration === true}
+                    onChange={() => {
+                      setIntegration(true);
+                    }}
+                  />
+                  Yes, compare our APIs and tables · recommended
+                </label>
+                <small>
+                  Shares route, table and field names from files your agent edits, and starts a step for unclaimed
+                  edits. Source and values stay on your computer.
+                </small>
+                <label className="flex items-start gap-3">
+                  <input
+                    type="radio"
+                    name="detection"
+                    className="mt-1 !w-auto shrink-0"
+                    checked={integration === false}
+                    onChange={() => {
+                      setIntegration(false);
+                    }}
+                  />
+                  No, only warn about the same file
+                </label>
+              </fieldset>
+              <details className="stack rounded-lg border border-edge p-4">
+                <summary className="cursor-pointer">
+                  {coordinate || images ? "Also sharing prompts or images" : "Also share prompts or images · off"}
+                </summary>
                 <small>File paths are shared by default. Choose whether to also share short prompts or images.</small>
                 <label className="row">
                   <input
@@ -747,21 +804,6 @@ export function Workspace({ session, update }: { session: Session; update: (titl
                 <small>
                   Up to 180 characters per prompt plus short plan titles. Clear requests become orders. Keep sensitive
                   information out.
-                </small>
-                <label className="row">
-                  <input
-                    type="checkbox"
-                    className="!w-auto"
-                    checked={integration}
-                    onChange={(e) => {
-                      setIntegration(e.target.checked);
-                    }}
-                  />{" "}
-                  Detect API and database dependencies
-                </label>
-                <small>
-                  Share route templates, table and field names from files your agent edits. An edit without a claimed
-                  step creates one. Source and values stay local. Choose this separately in Desktop if you pair there.
                 </small>
                 <label className="row">
                   <input
@@ -799,8 +841,8 @@ export function Workspace({ session, update }: { session: Session; update: (titl
                 <small>
                   These choices apply to this checkout until you change them with the live tool or pair again.
                 </small>
-              </div>
-              {room.members.find((m) => m.id === me)?.agent && (
+              </details>
+              {integration !== undefined && room.members.find((m) => m.id === me)?.agent && (
                 <details>
                   <summary className="cursor-pointer text-sm">Already paired? Apply these choices</summary>
                   <Copy
@@ -822,14 +864,16 @@ export function Workspace({ session, update }: { session: Session; update: (titl
                   />
                 </details>
               )}
-              {pair && (
+              {pair && integration !== undefined && (
                 <>
                   <strong>Desktop pairing link · keep private</strong>
                   <Copy value={pair} />
                   <small>Or pair through the plugin instead</small>
                 </>
               )}
-              {pair ? (
+              {integration === undefined ? (
+                <p>Choose above whether to catch conflicts. Then you can pair.</p>
+              ) : pair ? (
                 <Copy
                   key={String(coordinate) + String(integration) + String(images) + String(codexImages)}
                   value={`Pair my checkout using room_connect with share_prompts ${String(coordinate)}, share_steps ${String(coordinate)}, share_integration ${String(integration)}, share_attachments ${String(images)}, share_codex_images ${String(codexImages)}. Then call room_brief and confirm my agent, checkout and sharing settings. Use this private pairing link ${pair}`}

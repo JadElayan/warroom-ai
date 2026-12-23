@@ -1,4 +1,5 @@
 import { readEvents } from "./log.ts";
+import { change } from "./connection.ts";
 import * as room from "./room.ts";
 
 // The live-room MCP tools. Each returns text for the agent to show.
@@ -33,6 +34,8 @@ export async function show(
     c = { ...c, share: { ...c.share, ...opts.share } };
     if (!c.share.attachments) c.share.codexImages = false;
     room.writeRoom(root, c);
+    // Teammates see whether detection covers this checkout. An outage here is reported by the sync below.
+    await change(c, "verify", { detects: !!(c.share.files && c.share.integration) }).catch(() => undefined);
   }
   const { error } = await room.sync(root);
   const feed = room.readFeed(root);
