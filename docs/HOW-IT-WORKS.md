@@ -171,7 +171,7 @@ The chat listener watches the authenticated room and uses the existing local CLI
 
 ### Automatic API and database detection
 
-Answer **Catch conflicts with teammates?** with Yes in Connect agent, or use the matching Desktop option. The create and join commands ask the same question. Agents can set `share_integration` in `room_connect` after the developer chooses it. File sharing must also be on. The choice is stored per checkout and starts off.
+Answer **Catch conflicts with teammates?** with Yes in Connect agent, in a browser or the desktop app. The create and join commands ask the same question. Agents can set `share_integration` in `room_connect` after the developer chooses it. File sharing must also be on. The choice is stored per checkout and starts off.
 
 When a supported edit or watched save happens, src/analyze.ts parses the edited files on the computer. It never runs the project. Dependencies, build output, links, credential-like names and files over 96 KiB are skipped. It recognizes `fetch` and Axios calls, Axios instances, Next.js `app` and `pages` handlers, Express and Hono routes, FastAPI and Flask handlers, Supabase and Prisma calls, Prisma models, and PostgreSQL statements that create a table or add, rename or drop a column. Addresses on localhost, or built from a base such as `API_URL`, count as this project. Other hosts are ignored. For a router mounted in another file, it reads likely entry files on the computer to find the prefix. The room receives up to six API, six database and six table references per update, with route templates, table names, column names, request and response field names, and evidence paths. Computed URLs, spreads and dynamic keys are left unknown.
 
@@ -185,9 +185,11 @@ When a supported edit or watched save happens, src/analyze.ts parses the edited 
 
 Status labels separate code that was read, a deployed preview and a handoff. None of them prove that the endpoint behaves correctly. Matching uses the method and route inside one project, so two services with the same route in one room can be linked by mistake. No finding is not proof of safety.
 
-### Windows companion
+### Desktop app
 
-The Windows Forms shell starts the bundled desktop listener through local pipes. It uses the same checkout credential as the plugin and never opens an inbound port. The optional reconnect setting binds the choice to the account credential, checkout, agent, thread and watch preference. Disconnect clears that choice. Closing the application stops the listener. The server stores a private per-seat heartbeat, valid for 150 seconds. Re-pairing clears it. Continuing a session or requesting an edit requires that specific running desktop. The existing room JSON supports these additive fields without a schema migration.
+The Electron app in `desktop/` shows the hosted website in its own window and starts the bundled listener (`src/desktop.ts`) through local pipes. It uses the same checkout credential as the plugin and never opens an inbound port. The page asks the host for a one-time pairing code and hands it to the app through `window.warroomDesktop`, typed in `rooms/bridge.ts`. Only the top frame of the War Room origin can call it, requests are validated, and the page cannot name a folder: the person picks one in a system dialog and the page learns only its name. Other sites open in the default browser.
+
+The app remembers the folder and agent for each room, with a digest that binds them to the account credential, checkout, agent, thread and watch preference. Opening the room reconnects only if that digest still matches. One room is connected at a time. Disconnect clears the choice and unlinks the checkout, which also stops the plugin from sharing. Quitting stops the listener. After connecting, the app runs `claude plugin install`, or the Codex installer in `scripts/warroom-ai.js`. The plugin needs Node on the computer. Without it, saved files are still checked. The server stores a private per-seat heartbeat, valid for 150 seconds. Re-pairing clears it. Continuing a session or requesting an edit requires that specific running desktop. The existing room JSON supports these additive fields without a schema migration.
 
 The paired session and prompt hooks remember the most recent supported session UUID on this computer. The user pins a particular ID before connecting. Continue uses Codex thread/resume in read-only mode or Claude Code --resume with tools off. Only a new question and its short answer enter private room chat. This requires a resumable local session. Open editor windows may need refreshing. An agent that has reached its quota cannot answer until its plan allows it.
 
@@ -195,7 +197,7 @@ Edit file prompts the local owner to choose a source file before sending its con
 
 When sharing paths, supported pre-edit hooks discover local relative JS, TS and CSS imports without agent reports. The optional desktop watcher also shares saved paths and creates steps after a save. It does not intercept that save. Saves close together are sent as one batch, and a failed batch is retried with a growing delay. Import labels reuse the existing needs list, bounded to ten combined labels and the file lease. Explicit dependencies take precedence over inferred edges. Dynamic imports with computed paths, aliases, external APIs and other languages still require agent input.
 
-Build on Windows with a signed x64 Node installation. Run `npm run bundle`, then `scripts/package-desktop.ps1` in PowerShell. The script compiles the native window with the Windows .NET Framework compiler and packages the runtime and its license in `.warroom-dev/War-Room-Windows-x64.zip` after a smoke test.
+`npm run desktop` builds and opens the app. Set `WARROOM_ORIGIN` to use a local or self-hosted website. `npm run desktop:package -- win32 x64` writes `.warroom-dev/War-Room-Windows-x64.zip`, and `-- darwin arm64` builds for Mac on a Mac. Builds are unsigned, so Windows and macOS warn the first time.
 
 ## API intent extraction pilot
 

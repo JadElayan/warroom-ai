@@ -4,7 +4,7 @@ import { basename, isAbsolute } from "node:path";
 import { statSync, realpathSync } from "node:fs";
 import * as z from "zod/v4";
 import { listenChat } from "./chat.ts";
-import { connect, activity, sync } from "./room.ts";
+import { connect, activity, leave, sync } from "./room.ts";
 import { observations } from "./project-map.ts";
 import { change, readRoom, writeRoom, request } from "./connection.ts";
 import { codexReply, claudeReply, executable } from "./adapters.ts";
@@ -13,7 +13,7 @@ import { reviewEdit } from "./desktop-edit.ts";
 import { observeCheckout } from "./desktop-watch.ts";
 import type { Desktop } from "../rooms/types.ts";
 
-const origin = "https://warroom-ai-flax.vercel.app";
+const origin = process.env.WARROOM_ORIGIN || "https://warroom-ai-flax.vercel.app";
 const input = z.object({
   folder: z.string().max(1024),
   agent: z.enum(["claude", "codex"]),
@@ -42,7 +42,7 @@ function confirm(body: object) {
     send({ ...body, promptId });
   });
 }
-let close: (() => Promise<void>) | undefined;
+let close: ((unlink: boolean) => Promise<void>) | undefined;
 let connecting = false;
 async function start(data: z.infer<typeof input>) {
   const { agent, thread, remembered, steps } = data;
@@ -56,11 +56,8 @@ async function start(data: z.infer<typeof input>) {
   const folder = realpathSync(data.folder);
   if (thread && !validThread(thread)) throw Error();
   const existing = readRoom(folder);
-  if (
-    data.link &&
-    (remembered || !/^https:\/\/warroom-ai-flax\.vercel\.app\/#room=[0-9a-f]{16}&pair=[0-9a-f]{48}$/.test(data.link))
-  )
-    throw Error();
+  const pairing = data.link.startsWith(origin + "/") ? data.link.slice(origin.length) : "";
+  if (data.link && (remembered || !/^\/#room=[0-9a-f]{16}&pair=[0-9a-f]{48}$/.test(pairing))) throw Error();
   const b = data.link
     ? await connect(
         folder,
@@ -175,11 +172,13 @@ async function start(data: z.infer<typeof input>) {
   const timer = setInterval(() => {
     void pulse().catch(() => send({ type: "retry" }));
   }, 60000);
-  close = async () => {
+  close = async (unlink) => {
     stopWatching?.();
     stop();
     clearInterval(timer);
     await change(b, "chat", { action: "desktop", desktop: id, agent, offline: true }).catch(() => undefined);
+    // Unlinking the folder also stops the plugin from sharing work from it.
+    if (unlink && readRoom(folder)?.token === b.token) await leave(folder, agent);
   };
 }
 
@@ -191,8 +190,8 @@ lines.on("line", (line) => {
       if (message.promptId === promptId) pending?.(message.value ?? "");
       return;
     }
-    if (message.type === "stop") {
-      void shutdown();
+    if (message.type === "stop" || message.type === "disconnect") {
+      void shutdown(message.type === "disconnect");
       return;
     }
     if (connecting || close) return;
@@ -213,11 +212,11 @@ lines.on("line", (line) => {
   }
 });
 let stopping = false;
-async function shutdown() {
+async function shutdown(unlink = false) {
   if (stopping) return;
   stopping = true;
   pending?.("");
-  await close?.();
+  await close?.(unlink);
   process.exit(0);
 }
 lines.on("close", () => void shutdown());

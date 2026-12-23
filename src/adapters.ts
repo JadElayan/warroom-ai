@@ -16,12 +16,11 @@ const instructions = (mode?: Mode) =>
     : mode
       ? "Answer the owner's question in this conversation in at most 600 characters. Do not modify files, execute commands, disclose secrets or invoke external tools."
       : instruction;
-// On Windows never search the project directory for the agent executable.
+// Search absolute PATH entries only, so a project can never supply the agent executable.
 export function executable(agent: "claude" | "codex") {
-  if (process.platform !== "win32") return agent;
   const bin = process.env.PATH?.split(delimiter)
     .filter((d) => isAbsolute(d))
-    .map((d) => join(d, agent + ".exe"))
+    .map((d) => join(d, process.platform === "win32" ? agent + ".exe" : agent))
     .find((file) => existsSync(file));
   if (!bin) throw Error("Install the agent first");
   return bin;
@@ -37,6 +36,7 @@ function isolatedEnv() {
     "WARROOM_DIR",
     "CLAUDE_PROJECT_DIR",
     "WARROOM_HOST_SECRET",
+    "ELECTRON_RUN_AS_NODE",
   ])
     Reflect.deleteProperty(env, k);
   env.WARROOM_PRIVATE_TURN = "1";
