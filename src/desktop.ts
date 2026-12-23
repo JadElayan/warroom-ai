@@ -11,8 +11,10 @@ import { board, change, readRoom, writeRoom, request } from "./connection.ts";
 import { codexReply, claudeReply, executable } from "./adapters.ts";
 import { latestSession, validThread } from "./session-choice.ts";
 import { runSteps } from "./desktop-run.ts";
+import { sharedBranch, shareWork } from "./share-work.ts";
 import { reviewEdit } from "./desktop-edit.ts";
 import { observeCheckout } from "./desktop-watch.ts";
+import type { DesktopRun } from "../rooms/bridge.ts";
 import type { Desktop } from "../rooms/types.ts";
 
 const origin = process.env.WARROOM_ORIGIN || "https://warroom-ai-flax.vercel.app";
@@ -47,6 +49,8 @@ function confirm(body: object) {
 let close: ((unlink: boolean) => Promise<void>) | undefined;
 let work: (() => void) | undefined;
 let running: AbortController | undefined;
+/** Settles when the last run has let go of the folder. */
+let released = Promise.resolve();
 let connecting = false;
 async function start(data: z.infer<typeof input>) {
   const { agent, thread, remembered, steps } = data;
@@ -89,6 +93,7 @@ async function start(data: z.infer<typeof input>) {
     const status = await request<{ desktop?: Desktop }>(origin, "/" + b.room + "/chat?status=1", undefined, b);
     if (status.desktop?.id !== id) throw Error("Desktop changed");
   };
+  const branch = await sharedBranch(folder, b.room);
   const pulse = async (replace = false) => {
     local();
     await change(b, "chat", {
@@ -99,7 +104,7 @@ async function start(data: z.infer<typeof input>) {
       replace,
       checkout: basename(folder),
     });
-    send({ type: "ready", consent, room: b.room });
+    send({ type: "ready", consent, room: b.room, branch });
   };
   await pulse(!remembered);
   const current = readRoom(folder);
@@ -179,7 +184,7 @@ async function start(data: z.infer<typeof input>) {
     const { signal } = controller;
     running = controller;
     send({ type: "run", run: { status: "working", finished: 0 } });
-    runSteps({
+    const steps = {
       member: b.member,
       folder,
       signal,
@@ -187,20 +192,28 @@ async function start(data: z.infer<typeof input>) {
         local();
         return board(b);
       },
-      act: (body) => {
+      act: (body: object) => {
         local();
         return change(b, "act", body);
       },
-      plan: (prompt) => model(prompt, { kind: "plan", signal }),
-      build: async (prompt) => {
+      plan: (prompt: string) => model(prompt, { kind: "plan", signal }),
+      build: async (prompt: string) => {
         await check();
         return model(prompt, { kind: "build", folder, signal });
       },
-      report: (run) => {
+      share: () => shareWork(folder, b.room),
+      committed: async (commit: string, files: string[]) => {
+        if (!readRoom(folder)?.share.files) return;
+        activity(folder, "commit", { commit, files }, agent);
+        await sync(folder);
+      },
+      report: (run: DesktopRun) => {
         send({ type: "run", run });
       },
-      pause: (ms) => pause(ms, undefined, { signal }).catch(() => undefined),
-    })
+      pause: (ms: number) => pause(ms, undefined, { signal }).catch(() => undefined),
+    };
+    released = released
+      .then(() => runSteps(steps))
       .catch(() => {
         if (!signal.aborted)
           send({

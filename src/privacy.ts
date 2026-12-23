@@ -17,6 +17,12 @@ const SECRETS: RegExp[] = [
   /\b[A-Za-z0-9+_-]{40,}={0,2}/g,
 ];
 
+const KEYS =
+  /-----BEGIN [A-Z ]*PRIVATE KEY-----|\b(sk|rk)[-_](?=[\w-]*\d)[\w-]{20,}|\bgh[pousr]_[A-Za-z0-9]{20,}|\bgithub_pat_\w{20,}|\bxox[abposr]-[A-Za-z0-9-]{10,}|\bAKIA[0-9A-Z]{16}\b|\bsb_secret_[\w-]{10,}/;
+
+/** True for text with a private key in a well-known format. Narrower than `scrub`, so ordinary code passes. */
+export const holdsKey = (text: string) => KEYS.test(text);
+
 /** Strip anything that looks like a secret. Applied to every line before it leaves this machine. */
 export function scrub(text: string): string {
   let out = text;

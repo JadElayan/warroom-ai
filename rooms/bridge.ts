@@ -17,6 +17,8 @@ export type DesktopState = {
   agent?: DesktopAgent;
   /** Folder name only. The page never learns the full path. */
   folder?: string;
+  /** The room's shared git branch. Unset when the folder has no git remote. */
+  branch?: string;
   message?: string;
   /** Set when the agent's War Room plugin could not be added. */
   plugin?: string;

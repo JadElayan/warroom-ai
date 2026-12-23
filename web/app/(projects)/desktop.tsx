@@ -29,6 +29,14 @@ export function useDesktop(room: string) {
 const here = (state: DesktopState, room: string) =>
   state.room === room && (state.status === "connected" || state.status === "retrying");
 
+/** What pressing Start does to the folder and to GitHub. */
+const effect = (branch?: string) =>
+  branch
+    ? "Start switches this folder to the " +
+      branch +
+      " branch and pushes finished steps there for teammates. Other branches aren’t touched."
+    : "Finished steps stay in this folder. To share them with teammates, open a folder cloned from GitHub.";
+
 /** What this computer's agent is doing, or would do after Start. */
 function describe(state: DesktopState, room: Board, me: string): [string, string?] {
   if (!here(state, room.id))
@@ -39,16 +47,22 @@ function describe(state: DesktopState, room: Board, me: string): [string, string
   const count = run?.finished ? " · " + String(run.finished) + " done" : "";
   if (run?.status === "working") return [(run.step ? "Building: " + run.step : "Getting started") + count, run.note];
   if (run?.status === "waiting") return ["Waiting for the next step" + count, run.note];
-  if (run) return ["Your agent is done for now" + count, run.note];
+  if (run)
+    return [
+      "Your agent is done for now" + count,
+      [run.note, run.finished && state.branch && "Finished work is on the " + state.branch + " branch."]
+        .filter(Boolean)
+        .join(" "),
+    ];
   const next = nextStep(room, me);
   return [
     label(state.agent) + " is connected in " + (state.folder ?? "your folder"),
     state.message ??
       state.plugin ??
       (next.kind === "work"
-        ? "Start with “" + next.order.title + "”, then keep going. Edits files in this folder, never commits or pushes."
+        ? "Start with “" + next.order.title + "”, then keep going. " + effect(state.branch)
         : !room.orders.length && room.goal
-          ? "Start splits the goal into steps and builds yours. Edits files in this folder, never commits or pushes."
+          ? "Your agent splits the goal into steps and builds yours. " + effect(state.branch)
           : next.kind === "wait"
             ? next.reason
             : "No steps for you yet."),
