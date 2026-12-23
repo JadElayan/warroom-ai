@@ -154,6 +154,14 @@ ipcMain.handle("desktop:connect", (event, request: unknown) => {
   trusted(event);
   return connect(requestSchema.parse(request));
 });
+ipcMain.handle("desktop:start", (event) => {
+  trusted(event);
+  return connection.work(true);
+});
+ipcMain.handle("desktop:stop", (event) => {
+  trusted(event);
+  return connection.work(false);
+});
 ipcMain.handle("desktop:disconnect", (event) => {
   trusted(event);
   return connection.disconnect();

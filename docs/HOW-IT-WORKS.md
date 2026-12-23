@@ -197,6 +197,10 @@ Edit file prompts the local owner to choose a source file before sending its con
 
 When sharing paths, supported pre-edit hooks discover local relative JS, TS and CSS imports without agent reports. The optional desktop watcher also shares saved paths and creates steps after a save. It does not intercept that save. Saves close together are sent as one batch, and a failed batch is retried with a growing delay. Import labels reuse the existing needs list, bounded to ten combined labels and the file lease. Explicit dependencies take precedence over inferred edges. Dynamic imports with computed paths, aliases, external APIs and other languages still require agent input.
 
+**Start** runs `src/desktop-run.ts` in the listener. `rooms/next.ts` picks the step, the same way the page previews it: your own open steps first, then the first ready step nobody else is named for. Claims go through the room, so two agents that reach for one step at the same time end up on different ones. An empty room with a goal is split into up to eight steps by a turn without tools, and the first plan wins. The agent must end with `DONE:` or `BLOCKED:`. Blocked steps stay open and are not retried until the next Start. A step that needs a preview link before recording also waits for its owner. Nothing resumes by itself after the app restarts.
+
+Build turns run in the chosen folder. Claude Code gets file reading and editing tools only, with no shell or web access. Codex uses its `workspace-write` sandbox. War Room hooks stay on for holds and conflict checks, but these turns are never shared as prompts. Pressing Start covers every step the agent may take in that room, including ones teammates add later, so only start in rooms with people you trust. Each step may run for up to 30 minutes and uses your plan.
+
 `npm run desktop` builds and opens the app. Set `WARROOM_ORIGIN` to use a local or self-hosted website. `npm run desktop:package -- win32 x64` writes `.warroom-dev/War-Room-Windows-x64.zip`, and `-- darwin arm64` builds for Mac on a Mac. Builds are unsigned, so Windows and macOS warn the first time.
 
 ## API intent extraction pilot

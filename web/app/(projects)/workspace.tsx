@@ -358,7 +358,8 @@ export function Workspace({ session, update }: { session: Session; update: (titl
       {desktop && (
         <DesktopBar
           state={desktop}
-          room={session.room}
+          room={room}
+          me={me}
           connect={() => {
             open("Connect agent");
           }}

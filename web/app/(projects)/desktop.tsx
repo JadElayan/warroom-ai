@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { DesktopAgent, DesktopBridge, DesktopState } from "../../../rooms/bridge.ts";
-import type { Session } from "../../../rooms/types.ts";
+import { nextStep } from "../../../rooms/next.ts";
+import type { Board, Session } from "../../../rooms/types.ts";
 import { DetectionChoice } from "./detection.tsx";
 import { api } from "./ui.tsx";
 
@@ -28,23 +29,65 @@ export function useDesktop(room: string) {
 const here = (state: DesktopState, room: string) =>
   state.room === room && (state.status === "connected" || state.status === "retrying");
 
-/** One line under the room title saying what this computer is doing. */
-export function DesktopBar({ state, room, connect }: { state: DesktopState; room: string; connect: () => void }) {
-  const mine = state.room === room;
-  const linked = here(state, room);
+/** What this computer's agent is doing, or would do after Start. */
+function describe(state: DesktopState, room: Board, me: string): [string, string?] {
+  if (!here(state, room.id))
+    return state.room === room.id && state.status === "connecting"
+      ? ["Connecting " + label(state.agent) + "…"]
+      : ["Your agent isn’t in this room yet", state.room === room.id ? state.message : undefined];
+  const { run } = state;
+  const count = run?.finished ? " · " + String(run.finished) + " done" : "";
+  if (run?.status === "working") return [(run.step ? "Building: " + run.step : "Getting started") + count, run.note];
+  if (run?.status === "waiting") return ["Waiting for the next step" + count, run.note];
+  if (run) return ["Your agent is done for now" + count, run.note];
+  const next = nextStep(room, me);
+  return [
+    label(state.agent) + " is connected in " + (state.folder ?? "your folder"),
+    state.message ??
+      state.plugin ??
+      (next.kind === "work"
+        ? "Start with “" + next.order.title + "”, then keep going. Edits files in this folder, never commits or pushes."
+        : !room.orders.length && room.goal
+          ? "Start splits the goal into steps and builds yours. Edits files in this folder, never commits or pushes."
+          : next.kind === "wait"
+            ? next.reason
+            : "No steps for you yet."),
+  ];
+}
+
+/** One line under the room title with the only buttons most people need. */
+export function DesktopBar({
+  state,
+  room,
+  me,
+  connect,
+}: {
+  state: DesktopState;
+  room: Board;
+  me: string;
+  connect: () => void;
+}) {
+  const mine = state.room === room.id;
+  const linked = here(state, room.id);
+  const active = linked && (state.run?.status === "working" || state.run?.status === "waiting");
+  const [title, note] = describe(state, room, me);
+  const bridge = window.warroomDesktop;
   return (
     <div className="desktop-bar" role="status">
-      <i className={mine ? state.status : ""} aria-hidden="true" />
+      <i className={mine ? (active ? "working" : state.status) : ""} aria-hidden="true" />
       <span>
-        {linked
-          ? label(state.agent) + " is connected in " + (state.folder ?? "your folder")
-          : mine && state.status === "connecting"
-            ? "Connecting " + label(state.agent) + "…"
-            : "Your agent isn’t in this room yet"}
-        {mine && (state.message || state.plugin) && <small>{state.message || state.plugin}</small>}
+        {title}
+        {note && <small>{note}</small>}
       </span>
-      {linked ? (
-        <button onClick={() => void window.warroomDesktop?.disconnect()}>Disconnect</button>
+      {active ? (
+        <button onClick={() => void bridge?.stop()}>Stop</button>
+      ) : linked ? (
+        <>
+          <button onClick={() => void bridge?.disconnect()}>Disconnect</button>
+          <button className="primary" onClick={() => void bridge?.start()}>
+            Start
+          </button>
+        </>
       ) : (
         !(mine && state.status === "connecting") && (
           <button className="primary" onClick={connect}>

@@ -70,8 +70,22 @@
   border-radius: 50%;
   background: var(--color-dim);
 }
-.desktop-bar i.connected {
+.desktop-bar i.connected,
+.desktop-bar i.working {
   background: #83dcaa;
+}
+.desktop-bar i.working {
+  animation: working 1.4s ease-in-out infinite alternate;
+}
+@keyframes working {
+  to {
+    opacity: 0.35;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .desktop-bar i.working {
+    animation: none;
+  }
 }
 .chat-head small.online::before {
   content: "";
