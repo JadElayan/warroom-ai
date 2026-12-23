@@ -1,12 +1,13 @@
 import { test, type TestContext } from "node:test";
 import assert from "node:assert/strict";
 import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { delimiter, join } from "node:path";
+import { delimiter, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { teammate, tmp } from "./helpers.ts";
 import { startRelay } from "./host.ts";
 import { createConnection, requestSchema } from "../desktop/connection.ts";
 import { searchPath } from "../desktop/agents.ts";
+import { executable } from "../src/adapters.ts";
 import { board, change, readRoom, request } from "../src/connection.ts";
 import { connect } from "../src/room.ts";
 import type { DesktopState } from "../rooms/bridge.ts";
@@ -132,4 +133,27 @@ test("agents installed outside the app's PATH are found", () => {
   assert.equal(path.filter((d) => d === "/usr/bin").length, 1);
   assert.ok(path.includes("/opt/homebrew/bin"));
   assert.ok(path.some((d) => existsSync(d) && d.startsWith(home)));
+});
+
+test("Claude Code and Codex installed through npm on Windows are found", () => {
+  const home = tmp("home");
+  const npm = join(home, "AppData", "Roaming", "npm");
+  const saved = process.env.APPDATA;
+  delete process.env.APPDATA;
+  const path = searchPath("", "win32", home);
+  if (saved) process.env.APPDATA = saved;
+  assert.ok(path.split(delimiter).includes(npm));
+  const install = (agent: "claude" | "codex", ...parts: string[]) => {
+    mkdirSync(npm, { recursive: true });
+    writeFileSync(join(npm, agent + ".cmd"), "");
+    assert.throws(() => executable(agent, path, "win32"), /Install/, "a script alone can't be started");
+    const file = join(npm, "node_modules", ...parts);
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, "");
+    assert.equal(executable(agent, path, "win32"), file);
+  };
+  const claude = "@anthropic-ai/claude-code/node_modules/@anthropic-ai/claude-code-win32-x64";
+  const codex = "@openai/codex/node_modules/@openai/codex-win32-arm64";
+  install("claude", claude, "claude.exe");
+  install("codex", codex, "vendor/aarch64-pc-windows-msvc/bin/codex.exe");
 });

@@ -28,11 +28,29 @@ const instructions = (mode?: Mode) =>
         : mode
           ? "Answer the owner's question in this conversation in at most 600 characters. Do not modify files, execute commands, disclose secrets or invoke external tools."
           : instruction;
+/**
+ * Where an agent's program can be in one PATH folder. On Windows, npm puts a .cmd script on PATH, which
+ * can't be started without a shell, so this points at the program inside the package instead.
+ */
+function locations(agent: "claude" | "codex", folder: string, platform: NodeJS.Platform) {
+  if (platform !== "win32") return [join(folder, agent)];
+  const modules = join(folder, "node_modules");
+  const npm = [
+    { cpu: "x64", target: "x86_64-pc-windows-msvc" },
+    { cpu: "arm64", target: "aarch64-pc-windows-msvc" },
+  ].map(({ cpu, target }) =>
+    agent === "claude"
+      ? join(modules, "@anthropic-ai/claude-code/node_modules/@anthropic-ai/claude-code-win32-" + cpu, "claude.exe")
+      : join(modules, "@openai/codex/node_modules/@openai/codex-win32-" + cpu, "vendor", target, "bin/codex.exe"),
+  );
+  return [join(folder, agent + ".exe"), ...npm];
+}
 // Search absolute PATH entries only, so a project can never supply the agent executable.
-export function executable(agent: "claude" | "codex") {
-  const bin = process.env.PATH?.split(delimiter)
+export function executable(agent: "claude" | "codex", path = process.env.PATH, platform = process.platform) {
+  const bin = path
+    ?.split(delimiter)
     .filter((d) => isAbsolute(d))
-    .map((d) => join(d, process.platform === "win32" ? agent + ".exe" : agent))
+    .flatMap((d) => locations(agent, d, platform))
     .find((file) => existsSync(file));
   if (!bin) throw Error("Install the agent first");
   return bin;
