@@ -8,6 +8,7 @@ import { board, change, type Connection } from "../src/connection.ts";
 import { connect } from "../src/room.ts";
 import { claudeReply } from "../src/adapters.ts";
 import { outcome, parsePlan, runSteps } from "../src/desktop-run.ts";
+import type { Sharing } from "../src/share-work.ts";
 import { nextStep } from "../rooms/next.ts";
 import type { DesktopRun } from "../rooms/bridge.ts";
 
@@ -19,7 +20,12 @@ const titled = async (c: Connection, title: string) => (await board(c)).orders.f
 function agent(
   c: Connection,
   build: (step: string) => Promise<string>,
-  { plan = "[]", pause = () => Promise.resolve() }: { plan?: string; pause?: () => Promise<void> } = {},
+  {
+    plan = "[]",
+    pause = () => Promise.resolve(),
+    share,
+    committed = () => undefined,
+  }: { plan?: string; pause?: () => Promise<void>; share?: Sharing; committed?: (files: string[]) => void } = {},
 ) {
   const seen: DesktopRun[] = [];
   const controller = new AbortController();
@@ -31,6 +37,11 @@ function agent(
     act: (body) => change(c, "act", body),
     plan: () => Promise.resolve(plan),
     build: (prompt) => build((JSON.parse(prompt) as { step: string }).step),
+    share: () => Promise.resolve(share),
+    committed: (_, files) => {
+      committed(files);
+      return Promise.resolve();
+    },
     report: (run) => seen.push(run),
     pause,
   });
@@ -177,4 +188,33 @@ test("a build turn never becomes a shared prompt or a new step", async (t) => {
   delete process.env.WARROOM_RUN;
   await runHook(dir, "UserPromptSubmit", { prompt: "Build the signup page and then write the footer" });
   assert.ok((await board(jad)).orders.length > 0);
+});
+
+test("a step is pushed before teammates see it as done, and git trouble ends the run with what to do", async (t) => {
+  const relay = await startRelay();
+  t.after(relay.close);
+  const jad = await connect(teammate("Jad"), { goal: "Ship", template: "empty" }, "Claude", relay.url);
+  await add(jad, "Write the footer");
+  await add(jad, "Write the header");
+  const log: string[] = [];
+  const share: Sharing = {
+    update: () => Promise.resolve(void log.push("update")),
+    begin: () => Promise.resolve(void log.push("begin")),
+    save: async (_, title) => {
+      assert.equal((await titled(jad, title)).done, false);
+      log.push("save");
+      if (title === "Write the header") throw Error("Check that git push works.");
+      return { commit: "a".repeat(40), files: ["footer.js"], withheld: [".env"] };
+    },
+  };
+  const run = agent(jad, () => Promise.resolve("DONE: Added."), {
+    share,
+    committed: (files) => log.push("commit " + files.join()),
+  });
+  await run.finished;
+  assert.deepEqual(log, ["update", "begin", "save", "commit footer.js", "update", "begin", "save"]);
+  assert.equal((await titled(jad, "Write the footer")).done, true);
+  assert.equal((await titled(jad, "Write the header")).done, false);
+  assert.equal(run.seen.at(-1)?.status, "ended");
+  assert.match(run.seen.at(-1)?.note ?? "", /git push works/);
 });

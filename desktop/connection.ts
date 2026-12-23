@@ -37,6 +37,7 @@ const workerMessage = z.object({
   type: z.string(),
   promptId: z.string().optional(),
   consent: z.string().optional(),
+  branch: z.string().optional(),
   value: z.string().optional(),
   message: z.string().optional(),
   path: z.string().optional(),
@@ -118,6 +119,7 @@ export function createConnection(options: Options) {
       folder: basename(folder),
       message: undefined,
       plugin: undefined,
+      branch: undefined,
       run: undefined,
     });
     await stop();
@@ -181,7 +183,7 @@ export function createConnection(options: Options) {
           case "ready":
             if (state.status !== "connected") {
               save(room, { folder, agent, thread, integration, consent: message.consent ?? "" });
-              update({ status: "connected", message: undefined });
+              update({ status: "connected", message: undefined, branch: message.branch });
               resolve(current());
             }
             break;
