@@ -12,7 +12,10 @@ const run = promisify(execFile);
 export function searchPath(path = "", platform: NodeJS.Platform = process.platform, home = homedir()) {
   const extra =
     platform === "win32"
-      ? [join(process.env.LOCALAPPDATA ?? join(home, "AppData", "Local"), "Programs", "OpenAI", "Codex", "bin")]
+      ? [
+          join(process.env.LOCALAPPDATA ?? join(home, "AppData", "Local"), "Programs", "OpenAI", "Codex", "bin"),
+          join(process.env.APPDATA ?? join(home, "AppData", "Roaming"), "npm"),
+        ]
       : ["/opt/homebrew/bin", "/usr/local/bin", join(home, ".npm-global", "bin")];
   return [...new Set([...path.split(delimiter), join(home, ".local", "bin"), ...extra])]
     .filter(Boolean)
