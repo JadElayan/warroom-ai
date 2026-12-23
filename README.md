@@ -58,13 +58,13 @@ In **Connect agent**, choose what this checkout shares before copying the pairin
 - **Local Codex** users can also select **Also share images from local Codex sessions**. This separate permission lets the hook read new records for the current turn only. On supported clients, attached images appear after a tool call or when the turn ends. Turning image sharing off clears the separate permission too. The [Codex hooks](https://developers.openai.com/codex/hooks/) session file is optional and its format can change. If an attachment is missing, use **Chat → Share an attachment with the room** or **Resources**.
 - With hooks enabled, agents get relevant decisions, reference IDs and possible overlaps when you send a request. A matching topic suggests coordination. An actual file hold can stop a supported edit. Committing a file releases it, and the next editor is told to pull first. An uncommitted edit stops holding a file when its 30-minute reservation ends. The dashboard can stay closed.
 
-## Pair once and ask your own agent
+## Desktop app
 
 **[Download War Room Desktop for Windows x64](https://github.com/JadElayan/warroom-ai/releases/download/v2.12.1/War-Room-Windows-x64.zip)** · Portable, unsigned build. The ZIP includes Node. You need a signed-in Claude Code or Codex executable on your PC. No separate API key is required.
 
-1. Extract the ZIP and open **War Room.exe**. Pick the project folder and your agent.
-2. In Projects, open your room and select **Connect agent → Generate pairing link**. Paste the private desktop link once. Leave it blank if this folder is already paired with your seat.
-3. Optionally select a local conversation by session ID or choose **Use recent** after the updated plugin has seen a session in this checkout. Check the ID, select your sharing preferences and connect. Minimize to the tray. Reconnect remembers this choice when the app is reopened.
+1. Extract the ZIP and open **War Room.exe**. Version 2.12.1 is the previous app, which asks for a pairing link from **Connect agent → Generate pairing link** in the browser. The steps below describe the new app in this repository. Until it is released, run it with `npm ci`, then `npm run desktop`.
+2. Create or join a room in the app, answer **Catch conflicts with teammates?** and choose **Choose folder and connect**. There is no link to copy. The app uses the Claude Code or Codex you are signed in to and adds the War Room plugin to it.
+3. The line under the room title shows the connection. Reopening the room reconnects it. Closing the window keeps it connected in the tray, and **Disconnect** unlinks the folder. Under **More options** you can let private chat continue your latest conversation in that folder.
 4. Keep the computer awake and online. On your phone, use Settings to restore your membership with your private recovery key. Open the same room and choose **Chat**. Ask starts a separate discussion, Continue follows up on the selected conversation, and Edit file requests a change that you review locally.
 
 Under **Team**, open a teammate’s shared result and choose **Request change**. Requests are visible to the room. The owner can review the draft in private chat and decide whether to send it. Other people’s private chats stay private.

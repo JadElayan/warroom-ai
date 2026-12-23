@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'" />
+    <title>Review the change</title>
+    <style>
+      body {
+        display: grid;
+        grid-template: auto minmax(0, 1fr) auto / 1fr 1fr;
+        gap: 14px;
+        height: 100vh;
+        box-sizing: border-box;
+        margin: 0;
+        padding: 20px;
+        background: #0d0e11;
+        color: #f6f6f8;
+        font:
+          14px/1.5 system-ui,
+          sans-serif;
+      }
+      h1 {
+        grid-column: 1 / -1;
+        margin: 0;
+        font-size: 18px;
+      }
+      section {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+      }
+      h2 {
+        margin: 0 0 6px;
+        font-size: 13px;
+        color: #a5a7b0;
+      }
+      pre {
+        flex: 1;
+        margin: 0;
+        padding: 14px;
+        overflow: auto;
+        border-radius: 10px;
+        background: #202228;
+        font:
+          13px/1.55 ui-monospace,
+          Consolas,
+          monospace;
+      }
+      footer {
+        grid-column: 1 / -1;
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+      }
+      button {
+        padding: 10px 18px;
+        border: 0;
+        border-radius: 8px;
+        background: #202228;
+        color: inherit;
+        font: inherit;
+      }
+      #apply {
+        background: #f6f6f8;
+        color: #0d0e11;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Review the change to <span id="path"></span></h1>
+    <section>
+      <h2>Current file</h2>
+      <pre id="before" tabindex="0"></pre>
+    </section>
+    <section>
+      <h2>Proposed file</h2>
+      <pre id="after" tabindex="0"></pre>
+    </section>
+    <footer>
+      <button id="decline" autofocus>Decline</button>
+      <button id="apply">Apply to file</button>
+    </footer>
+  </body>
+</html>

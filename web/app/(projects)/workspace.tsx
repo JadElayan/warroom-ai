@@ -6,6 +6,8 @@ import { activeSubagents } from "../../../rooms/subagents.ts";
 import { useEffect, useState, useCallback, useRef } from "react";
 import { Workflow } from "./workflow.tsx";
 import { DesktopLink } from "../../components/DesktopLink";
+import { DetectionChoice } from "./detection.tsx";
+import { DesktopBar, DesktopConnect, useDesktop } from "./desktop.tsx";
 import { RoomHeader } from "./room-header.tsx";
 import { RoomMemory } from "./memory.tsx";
 import { Copy, Form, Modal, api, Details } from "./ui.tsx";
@@ -83,6 +85,7 @@ export function Workspace({ session, update }: { session: Session; update: (titl
     [target, send] = useState(""),
     [prompt, ask] = useState(""),
     [history, log] = useState<string[]>([]);
+  const desktop = useDesktop(session.room);
   const path = "/" + session.room,
     me = session.member,
     token = session.token;
@@ -121,6 +124,10 @@ export function Workspace({ session, update }: { session: Session; update: (titl
       document.removeEventListener("visibilitychange", resume);
     };
   }, [refresh]);
+  const linked = desktop?.room === session.room && desktop.status === "connected";
+  useEffect(() => {
+    if (linked) void refresh();
+  }, [linked, refresh]);
   const { url, key, topic } = room?.realtime ?? {};
   useEffect(() => {
     if (url && key && topic) return subscribe({ url, key, topic }, () => void refresh());
@@ -321,14 +328,15 @@ export function Workspace({ session, update }: { session: Session; update: (titl
         tabs={["Workflow", "Memory", "Team", "Chat"]}
         actions={
           <>
-            {" "}
-            <button
-              onClick={() => {
-                open("Connect agent");
-              }}
-            >
-              Connect agent
-            </button>
+            {!desktop && (
+              <button
+                onClick={() => {
+                  open("Connect agent");
+                }}
+              >
+                Connect agent
+              </button>
+            )}
             <button
               className="primary"
               onClick={() => {
@@ -347,6 +355,15 @@ export function Workspace({ session, update }: { session: Session; update: (titl
           </>
         }
       />
+      {desktop && (
+        <DesktopBar
+          state={desktop}
+          room={session.room}
+          connect={() => {
+            open("Connect agent");
+          }}
+        />
+      )}
       {error && <p role="alert">Sync paused · {error}</p>}
       {tab === "Workflow" ? (
         <Workflow
@@ -434,7 +451,9 @@ export function Workspace({ session, update }: { session: Session; update: (titl
               ))}
             </nav>
           )}
-          {tab === "Chat" && <Chat key={me} draft={draft} room={room} session={session} refresh={refresh} />}
+          {tab === "Chat" && (
+            <Chat key={me} app={!!desktop} draft={draft} room={room} session={session} refresh={refresh} />
+          )}
           {tab === "Team" && (
             <>
               {owner && (
@@ -730,7 +749,8 @@ export function Workspace({ session, update }: { session: Session; update: (titl
               </details>
             </div>
           )}
-          {modal === "Connect agent" && (
+          {modal === "Connect agent" && desktop && <DesktopConnect state={desktop} session={session} done={close} />}
+          {modal === "Connect agent" && !desktop && (
             <div className="stack">
               <DesktopLink />
               <p>
@@ -754,37 +774,7 @@ export function Workspace({ session, update }: { session: Session; update: (titl
                 Paste in your agent chat. This private link expires in five minutes and replaces your previous pairing.
                 Do not join again.
               </p>
-              <fieldset className="stack rounded-lg border border-edge p-4">
-                <legend>Catch conflicts with teammates?</legend>
-                <label className="flex items-start gap-3">
-                  <input
-                    type="radio"
-                    name="detection"
-                    className="mt-1 !w-auto shrink-0"
-                    checked={integration === true}
-                    onChange={() => {
-                      setIntegration(true);
-                    }}
-                  />
-                  Yes, compare our APIs and tables · recommended
-                </label>
-                <small>
-                  Shares route, table and field names from files your agent edits, and starts a step for unclaimed
-                  edits. Source and values stay on your computer.
-                </small>
-                <label className="flex items-start gap-3">
-                  <input
-                    type="radio"
-                    name="detection"
-                    className="mt-1 !w-auto shrink-0"
-                    checked={integration === false}
-                    onChange={() => {
-                      setIntegration(false);
-                    }}
-                  />
-                  No, only warn about the same file
-                </label>
-              </fieldset>
+              <DetectionChoice value={integration} choose={setIntegration} />
               <details className="stack rounded-lg border border-edge p-4">
                 <summary className="cursor-pointer">
                   {coordinate || images ? "Also sharing prompts or images" : "Also share prompts or images · off"}

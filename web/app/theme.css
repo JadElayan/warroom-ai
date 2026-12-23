@@ -44,6 +44,35 @@
   background: #25272c;
   border-color: #757881;
 }
+.desktop-bar {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin: 16px 0 18px;
+  padding: 10px 12px 10px 15px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-panel);
+  background: var(--color-panel);
+  font-size: 14px;
+}
+.desktop-bar span {
+  flex: 1;
+  min-width: 0;
+}
+.desktop-bar small {
+  display: block;
+  color: var(--color-muted);
+}
+.desktop-bar i {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-dim);
+}
+.desktop-bar i.connected {
+  background: #83dcaa;
+}
 .chat-head small.online::before {
   content: "";
   display: inline-block;

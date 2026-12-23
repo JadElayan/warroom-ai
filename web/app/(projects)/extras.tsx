@@ -5,7 +5,7 @@ import { imageLimit, imageType } from "../../../rooms/images.ts";
 import { api, Copy, Form } from "./ui.tsx";
 import type { Board, Desktop, Question, Session } from "../../../rooms/types.ts";
 type Props = { room: Board; session: Session; refresh: () => Promise<void> };
-export function Chat({ room, session, refresh, draft = "" }: Props & { draft?: string }) {
+export function Chat({ room, session, refresh, draft = "", app = false }: Props & { draft?: string; app?: boolean }) {
   const [selected, choose] = useState(""),
     [mode, pick] = useState<"ask" | "continue" | "edit">("ask"),
     [desktop, device] = useState<Desktop>(),
@@ -97,15 +97,21 @@ export function Chat({ room, session, refresh, draft = "" }: Props & { draft?: s
       ) : (
         <div className="notice stack">
           <strong>Connect your computer</strong>
-          <p>
-            Extract the ZIP, open War Room and select your paired project and agent. Minimize the window to keep it
-            running.
-          </p>
-          <DesktopLink />
-          <details>
-            <summary>Terminal option · questions only</summary>
-            <Copy value={"npx -y github:JadElayan/warroom-ai chat " + agent} />
-          </details>
+          {app ? (
+            <p>Choose Connect at the top of this room. Your agent answers here once it’s connected.</p>
+          ) : (
+            <>
+              <p>
+                Extract the ZIP, open War Room and select your paired project and agent. Minimize the window to keep it
+                running.
+              </p>
+              <DesktopLink />
+              <details>
+                <summary>Terminal option · questions only</summary>
+                <Copy value={"npx -y github:JadElayan/warroom-ai chat " + agent} />
+              </details>
+            </>
+          )}
         </div>
       )}
       <small>Only your seat and its paired checkout see the last 12 exchanges. Your local account limits apply.</small>

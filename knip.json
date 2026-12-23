@@ -1,8 +1,13 @@
 {
   "workspaces": {
     ".": {
-      "entry": ["scripts/*.{js,ts}", "src/{server,hook,listen,desktop}.ts", "test/*.ts"],
-      "project": ["scripts/*.{js,ts}", "rooms/**/*.ts", "src/**/*.ts", "test/**/*.ts", "evals/*.ts"]
+      "entry": [
+        "scripts/*.{js,ts}",
+        "src/{server,hook,listen,desktop}.ts",
+        "desktop/{main,preload,review-preload}.ts",
+        "test/*.ts"
+      ],
+      "project": ["scripts/*.{js,ts}", "rooms/**/*.ts", "src/**/*.ts", "desktop/*.ts", "test/**/*.ts", "evals/*.ts"]
     },
     "web": {
       "project": ["**/*.{ts,tsx,css}"]
