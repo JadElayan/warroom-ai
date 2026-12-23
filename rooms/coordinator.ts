@@ -40,7 +40,7 @@ export function advise(room: Board, question: string, now = Date.now()) {
     );
   }
   for (const group of graph.integration.values())
-    for (const warning of group) if (notes.length < 4 && !notes.includes(warning)) notes.push(warning);
+    for (const { text } of group) if (notes.length < 4 && !notes.includes(text)) notes.push(text);
   for (const c of state.openConflicts) {
     const a = state.decisions.get(c.decision_a),
       b = state.decisions.get(c.decision_b);

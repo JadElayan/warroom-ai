@@ -72,7 +72,12 @@ export function registerRooms(server: McpServer, root: () => string) {
         stdio: ["ignore", "pipe", "ignore"],
       }).trim();
     } catch {}
-    return { agent: peerName(server.server) || "MCP client", checkout: basename(dir) + (branch ? " @ " + branch : "") };
+    const share = readRoom(dir)?.share;
+    return {
+      agent: peerName(server.server) || "MCP client",
+      checkout: basename(dir) + (branch ? " @ " + branch : ""),
+      detects: !!(share?.files && share.integration),
+    };
   }
   const pulse = setInterval(() => {
     const dir = root(),
@@ -150,6 +155,7 @@ export function registerRooms(server: McpServer, root: () => string) {
       const dir = root(),
         checkout = identity(dir);
       const b = await connect(dir, args, checkout.agent);
+      checkout.detects = !!(b.share.files && b.share.integration);
       await change(b, "verify", checkout);
       const state = await board(b);
       return response({
@@ -157,6 +163,9 @@ export function registerRooms(server: McpServer, root: () => string) {
         goal: state.goal,
         you: b.member,
         sharing: b.share,
+        conflictDetection: checkout.detects
+          ? "On. Teammates need it on too."
+          : "Off. Ask the developer whether to turn it on with the live tool and share_integration.",
         localOverview: b.share.integration ? checkoutMap(dir).slice(0, 5) : undefined,
         invite: state.invite,
         url: state.invite ? b.origin + "/#join=" + state.invite : undefined,

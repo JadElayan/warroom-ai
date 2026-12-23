@@ -4,7 +4,8 @@ import { typeAdvisories } from "./type-contracts.ts";
 import { contractAdvisories } from "./contracts.ts";
 import { workflow } from "./workflow.ts";
 import { recall } from "./memory.ts";
-import { schedule } from "./schedule.ts";
+import { schedule, type Note } from "./schedule.ts";
+import { holdsFile } from "./work.ts";
 import { act, requireValue, view } from "./model.ts";
 import { reservationFiles } from "./intent.ts";
 import type { Board, Order, PrivateMember, Room, Fields } from "./types.ts";
@@ -46,11 +47,28 @@ function describe(team: Team, checks: ReturnType<typeof compare>) {
   return [...notes];
 }
 
+const personal = (team: Team, notes: Note[]) =>
+  notes.map((n) => {
+    const name = team.members.find((m) => m.id === n.owner)?.name;
+    return n.text + (name ? " Talk to " + name + "." : "");
+  });
+/** Mismatches in this member's open work that a person should settle with a teammate now. */
+export function clashes(team: Team, member: string, now = Date.now()) {
+  const graph = schedule(team.orders, now);
+  return [
+    ...new Set(
+      team.orders
+        .filter((o) => !o.done && o.owner === member)
+        .flatMap((o) => personal(team, graph.integration.get(o.id)?.filter((n) => n.clash) ?? [])),
+    ),
+  ];
+}
+
 export function integrationNotes(team: Team, member: string, now = Date.now()) {
   const graph = schedule(team.orders, now);
   const automatic = team.orders
     .filter((o) => !o.done && o.owner === member)
-    .flatMap((o) => graph.integration.get(o.id) ?? []);
+    .flatMap((o) => personal(team, graph.integration.get(o.id) ?? []));
   const owned = team.orders.filter(
     (o) =>
       !o.done &&
@@ -94,7 +112,7 @@ export function preflight(room: Board, member: string, id: unknown, now = Date.n
     reason: item.reason,
     waitsFor: graph.pending(o),
     warnings,
-    integrationNotes: [...(graph.integration.get(o.id) ?? []), ...describe(room, checks)],
+    integrationNotes: [...personal(room, graph.integration.get(o.id) ?? []), ...describe(room, checks)],
     contractAdvisories: contracts.findings,
     contractAdvisoriesTruncated: contracts.truncated,
     typeAdvisories: types.findings,
@@ -114,16 +132,32 @@ export function preflight(room: Board, member: string, id: unknown, now = Date.n
   };
 }
 
+// A free file can still hold changes this checkout has not seen.
+export function staleFiles(room: Room, member: string, files: string[]) {
+  const mine = room.orders.filter((o) => o.owner === member);
+  return files.flatMap((file) => {
+    const notes = room.orders.flatMap((o) => {
+      if (!o.owner || o.owner === member || !o.work?.files.includes(file)) return [];
+      const saved = o.work.committed?.[file];
+      const seen = Math.max(0, ...mine.map((m) => m.work?.firstEdits[file] ?? 0));
+      if (seen > (saved?.seq ?? o.work.firstEdits[file] ?? 0)) return [];
+      const name = room.members.find((m) => m.id === o.owner)?.name ?? "A teammate";
+      return [
+        saved
+          ? name + " committed " + file + " in " + saved.commit.slice(0, 7) + ". Pull before editing it."
+          : name + " changed " + file + " and has not reported a commit. Check with them before editing it.",
+      ];
+    });
+    return notes.slice(-1);
+  });
+}
+
 export function checkEdit(room: Room, member: PrivateMember, body: Fields, now: number) {
   const parsed = reservationFiles.min(1).safeParse(body.files);
   requireValue(parsed.success, "Provide relative files.");
   const files = parsed.data;
   const conflict = room.orders.find(
-    (o) =>
-      !o.done &&
-      o.owner &&
-      o.owner !== member.id &&
-      files.some((f) => o.work?.files.includes(f) || (o.intent && o.intent.until > now && o.intent.files.includes(f))),
+    (o) => !o.done && o.owner && o.owner !== member.id && files.some((f) => holdsFile(o, f, now)),
   );
   if (conflict) {
     const name = room.members.find((m) => m.id === conflict.owner)?.name ?? "the other editor";
@@ -138,11 +172,12 @@ export function checkEdit(room: Room, member: PrivateMember, body: Fields, now: 
       reason: "Coordinate with " + name + " on " + conflict.title + " before editing shared files.",
     };
   }
+  const stale = staleFiles(room, member.id, files);
   const owned = room.orders.filter((o) => !o.done && !o.preview && o.owner === member.id);
   let target = owned.length === 1 ? owned[0] : owned.find((o) => o.focus);
   if (!target) {
     if (owned.length || body.capture !== true)
-      return { mayStart: true, warnings: ["Select your own order to reserve files."] };
+      return { mayStart: true, warnings: ["Select your own order to reserve files."], stale };
     act(
       room,
       member,
@@ -154,5 +189,5 @@ export function checkEdit(room: Room, member: PrivateMember, body: Fields, now: 
     act(room, member, { action: "claim", id: target.id }, now);
   }
   act(room, member, { action: "reserve", id: target.id, files, imports: body.imports, observed: body.observed }, now);
-  return preflight(view(room), member.id, target.id, now);
+  return { ...preflight(view(room), member.id, target.id, now), stale };
 }
