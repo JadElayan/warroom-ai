@@ -5,6 +5,8 @@ const call = (channel: string, value?: unknown) => ipcRenderer.invoke(channel, v
 const bridge: DesktopBridge = {
   open: (room) => call("desktop:open", room),
   connect: (request) => call("desktop:connect", request),
+  start: () => call("desktop:start"),
+  stop: () => call("desktop:stop"),
   disconnect: () => call("desktop:disconnect"),
   onChange(listener) {
     const forward = (_event: unknown, state: DesktopState) => {

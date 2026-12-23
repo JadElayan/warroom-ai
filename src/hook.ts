@@ -119,7 +119,10 @@ export async function run(event: string, input: Input): Promise<void> {
   const root = process.env.WARROOM_DIR || process.env.CLAUDE_PROJECT_DIR || repoRoot(input.cwd || process.cwd());
   const c = room.readRoom(root);
   if (!c || process.env.WARROOM_PRIVATE_TURN === "1") return;
-  if (c.paired && !input.agent_id && (event === "UserPromptSubmit" || event === "SessionStart"))
+  // The app's own build turns are not the person's prompts, so they never become steps or a chat to continue.
+  const started = process.env.WARROOM_RUN === "1";
+  if (started) c.share = { ...c.share, prompts: false, steps: false };
+  if (c.paired && !started && !input.agent_id && (event === "UserPromptSubmit" || event === "SessionStart"))
     noteSession(root, AGENT.toLowerCase(), input.session_id);
 
   if (event === "SubagentStart" || event === "SubagentStop") {

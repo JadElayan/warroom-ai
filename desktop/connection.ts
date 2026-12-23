@@ -26,7 +26,14 @@ const savedRoom = z.object({
 });
 type SavedRoom = z.infer<typeof savedRoom>;
 const savedRooms = z.record(z.string(), savedRoom);
+const runSchema = z.object({
+  status: z.enum(["working", "waiting", "ended"]),
+  finished: z.number(),
+  step: z.string().optional(),
+  note: z.string().optional(),
+});
 const workerMessage = z.object({
+  run: runSchema.optional(),
   type: z.string(),
   promptId: z.string().optional(),
   consent: z.string().optional(),
@@ -111,6 +118,7 @@ export function createConnection(options: Options) {
       folder: basename(folder),
       message: undefined,
       plugin: undefined,
+      run: undefined,
     });
     await stop();
     const child = spawn(options.command, options.args, {
@@ -140,7 +148,7 @@ export function createConnection(options: Options) {
     return new Promise<DesktopState>((resolve) => {
       const fail = (message: string) => {
         if (worker !== child) return;
-        update({ status: "error", message });
+        update({ status: "error", message, run: undefined });
         void stop();
         resolve(current());
       };
@@ -179,6 +187,9 @@ export function createConnection(options: Options) {
             break;
           case "retry":
             update({ status: "retrying", message: "Lost the room. Trying again every minute." });
+            break;
+          case "run":
+            update({ run: message.run });
             break;
           case "hold":
             options.hold();
@@ -234,6 +245,11 @@ export function createConnection(options: Options) {
     },
     plugin(message: string | undefined) {
       update({ plugin: message });
+    },
+    /** Starts or stops the agent. The listener reports back through `changed`. */
+    work(on: boolean) {
+      if (worker?.stdin?.writable) worker.stdin.write(JSON.stringify({ type: on ? "work" : "rest" }) + "\n");
+      return current();
     },
     /** Forgets the room on this computer and tells the listener to unlink the folder. */
     async disconnect(): Promise<DesktopState> {

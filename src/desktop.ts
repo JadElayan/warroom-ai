@@ -1,14 +1,16 @@
 import { createInterface } from "node:readline";
 import { randomBytes, createHash } from "node:crypto";
 import { basename, isAbsolute } from "node:path";
+import { setTimeout as pause } from "node:timers/promises";
 import { statSync, realpathSync } from "node:fs";
 import * as z from "zod/v4";
 import { listenChat } from "./chat.ts";
 import { connect, activity, leave, sync } from "./room.ts";
 import { observations } from "./project-map.ts";
-import { change, readRoom, writeRoom, request } from "./connection.ts";
+import { board, change, readRoom, writeRoom, request } from "./connection.ts";
 import { codexReply, claudeReply, executable } from "./adapters.ts";
 import { latestSession, validThread } from "./session-choice.ts";
+import { runSteps } from "./desktop-run.ts";
 import { reviewEdit } from "./desktop-edit.ts";
 import { observeCheckout } from "./desktop-watch.ts";
 import type { Desktop } from "../rooms/types.ts";
@@ -43,6 +45,8 @@ function confirm(body: object) {
   });
 }
 let close: ((unlink: boolean) => Promise<void>) | undefined;
+let work: (() => void) | undefined;
+let running: AbortController | undefined;
 let connecting = false;
 async function start(data: z.infer<typeof input>) {
   const { agent, thread, remembered, steps } = data;
@@ -169,10 +173,54 @@ async function start(data: z.infer<typeof input>) {
       },
     },
   );
+  work = () => {
+    if (running) return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    running = controller;
+    send({ type: "run", run: { status: "working", finished: 0 } });
+    runSteps({
+      member: b.member,
+      folder,
+      signal,
+      board: async () => {
+        local();
+        return board(b);
+      },
+      act: (body) => {
+        local();
+        return change(b, "act", body);
+      },
+      plan: (prompt) => model(prompt, { kind: "plan", signal }),
+      build: async (prompt) => {
+        await check();
+        return model(prompt, { kind: "build", folder, signal });
+      },
+      report: (run) => {
+        send({ type: "run", run });
+      },
+      pause: (ms) => pause(ms, undefined, { signal }).catch(() => undefined),
+    })
+      .catch(() => {
+        if (!signal.aborted)
+          send({
+            type: "run",
+            run: {
+              status: "ended",
+              finished: 0,
+              note: "Your agent stopped. Check that it is signed in and within its usage limit, then press Start.",
+            },
+          });
+      })
+      .finally(() => {
+        if (running === controller) running = undefined;
+      });
+  };
   const timer = setInterval(() => {
     void pulse().catch(() => send({ type: "retry" }));
   }, 60000);
   close = async (unlink) => {
+    running?.abort();
     stopWatching?.();
     stop();
     clearInterval(timer);
@@ -192,6 +240,16 @@ lines.on("line", (line) => {
     }
     if (message.type === "stop" || message.type === "disconnect") {
       void shutdown(message.type === "disconnect");
+      return;
+    }
+    if (message.type === "work") {
+      work?.();
+      return;
+    }
+    if (message.type === "rest") {
+      running?.abort();
+      running = undefined;
+      send({ type: "run" });
       return;
     }
     if (connecting || close) return;

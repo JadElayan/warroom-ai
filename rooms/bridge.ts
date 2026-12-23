@@ -1,6 +1,13 @@
 // What the room page and the desktop app say to each other. The app exposes this as window.warroomDesktop.
 export type DesktopAgent = "claude" | "codex";
 type DesktopStatus = "idle" | "connecting" | "connected" | "retrying" | "error";
+export type DesktopRun = {
+  /** "waiting" costs nothing: no agent runs until a step opens up. */
+  status: "working" | "waiting" | "ended";
+  finished: number;
+  step?: string;
+  note?: string;
+};
 export type DesktopState = {
   /** Agents installed on this computer. */
   agents: DesktopAgent[];
@@ -13,6 +20,8 @@ export type DesktopState = {
   message?: string;
   /** Set when the agent's War Room plugin could not be added. */
   plugin?: string;
+  /** Set after Start, until the person presses Stop. */
+  run?: DesktopRun;
 };
 export type DesktopRequest = {
   room: string;
@@ -30,6 +39,9 @@ export type DesktopBridge = {
   /** Reconnects this room if this computer was connected to it before. */
   open: (room: string) => Promise<DesktopState>;
   connect: (request: DesktopRequest) => Promise<DesktopState>;
+  /** Lets the agent work through this person's steps. */
+  start: () => Promise<DesktopState>;
+  stop: () => Promise<DesktopState>;
   disconnect: () => Promise<DesktopState>;
   onChange: (listener: (state: DesktopState) => void) => () => void;
 };
