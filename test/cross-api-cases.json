@@ -1,0 +1,180 @@
+{
+  "cases": [
+    { "id": "a01", "description": "removed response field", "expected": "inconclusive", "setup": {} },
+    {
+      "id": "a02",
+      "description": "response field type change",
+      "expected": "inconclusive",
+      "setup": { "impact": "unknown" }
+    },
+    { "id": "a03", "description": "field becomes optional", "expected": "inconclusive", "setup": {} },
+    { "id": "a04", "description": "field becomes nullable", "expected": "inconclusive", "setup": {} },
+    {
+      "id": "a05",
+      "description": "renamed wire field maps to old type property",
+      "expected": "inconclusive",
+      "setup": { "fields": ["profile.name", "profile.displayName"] }
+    },
+    {
+      "id": "a06",
+      "description": "nested provider parent overlaps mapped child",
+      "expected": "inconclusive",
+      "setup": { "fields": ["profile"] }
+    },
+    {
+      "id": "a07",
+      "description": "nested provider child overlaps mapped parent",
+      "expected": "inconclusive",
+      "setup": { "fields": ["profile.name.first"] }
+    },
+    {
+      "id": "a08",
+      "description": "transformed field still depends on response",
+      "expected": "inconclusive",
+      "setup": { "relation": "transformed" }
+    },
+    {
+      "id": "a09",
+      "description": "unknown field relationship requires review",
+      "expected": "inconclusive",
+      "setup": { "relation": "unknown" }
+    },
+    {
+      "id": "a10",
+      "description": "incomplete consumer use with disjoint fields",
+      "expected": "inconclusive",
+      "setup": { "fields": ["profile.age"], "useComplete": false }
+    },
+    {
+      "id": "a11",
+      "description": "incomplete provider change scope",
+      "expected": "inconclusive",
+      "setup": { "fields": ["profile.age"], "fieldsComplete": false }
+    },
+    {
+      "id": "a12",
+      "description": "incomplete mapping scope",
+      "expected": "inconclusive",
+      "setup": { "fields": ["profile.age"], "mappingComplete": false }
+    },
+    { "id": "a13", "description": "unknown provider fields", "expected": "inconclusive", "setup": { "fields": [] } },
+    {
+      "id": "a14",
+      "description": "type-level usage remains uncertain",
+      "expected": "inconclusive",
+      "setup": { "mode": "type-level", "properties": [], "fields": ["profile.age"] }
+    },
+    {
+      "id": "a15",
+      "description": "unknown usage remains uncertain",
+      "expected": "inconclusive",
+      "setup": { "mode": "unknown", "properties": [], "fields": ["profile.age"] }
+    },
+    {
+      "id": "a16",
+      "description": "additive overlapping field requires review",
+      "expected": "inconclusive",
+      "setup": { "impact": "additive" }
+    },
+    {
+      "id": "a17",
+      "description": "case-insensitive HTTP method",
+      "expected": "inconclusive",
+      "setup": { "providerMethod": "get" }
+    },
+    {
+      "id": "a18",
+      "description": "same-style parameter names normalize",
+      "expected": "inconclusive",
+      "setup": { "providerRoute": "/users/:userId" }
+    },
+    {
+      "id": "a19",
+      "description": "disjoint complete direct mapping",
+      "expected": "nonmatch",
+      "setup": { "fields": ["profile.age"] }
+    },
+    {
+      "id": "a20",
+      "description": "different HTTP method",
+      "expected": "nonmatch",
+      "setup": { "providerMethod": "POST" }
+    },
+    {
+      "id": "a21",
+      "description": "different static endpoint",
+      "expected": "nonmatch",
+      "setup": { "providerRoute": "/teams/:id" }
+    },
+    {
+      "id": "a22",
+      "description": "different response status",
+      "expected": "nonmatch",
+      "setup": { "providerStatus": 404 }
+    },
+    { "id": "a23", "description": "unchanged response", "expected": "nonmatch", "setup": { "impact": "unchanged" } },
+    {
+      "id": "a24",
+      "description": "unrelated type property with complete evidence",
+      "expected": "nonmatch",
+      "setup": { "properties": ["age"] }
+    },
+    {
+      "id": "a25",
+      "description": "additive disjoint field",
+      "expected": "nonmatch",
+      "setup": { "impact": "additive", "fields": ["profile.age"] }
+    },
+    { "id": "a26", "description": "absent mapping", "expected": "missing", "setup": { "noLink": true } },
+    {
+      "id": "a27",
+      "description": "absent provider revision",
+      "expected": "missing",
+      "setup": { "noProviderRevision": true }
+    },
+    {
+      "id": "a28",
+      "description": "mismatched provider revision",
+      "expected": "missing",
+      "setup": { "providerRevision": "abcdef2" }
+    },
+    { "id": "a29", "description": "absent type revision", "expected": "missing", "setup": { "noTypeRevision": true } },
+    { "id": "a30", "description": "unresolved type identity", "expected": "missing", "setup": { "unresolved": true } },
+    {
+      "id": "a31",
+      "description": "absent service identity",
+      "expected": "missing",
+      "setup": { "noProviderService": true }
+    },
+    {
+      "id": "a32",
+      "description": "different service aliases are ambiguous",
+      "expected": "missing",
+      "setup": { "providerService": "other" }
+    },
+    {
+      "id": "a33",
+      "description": "absent response status",
+      "expected": "missing",
+      "setup": { "noProviderStatus": true }
+    },
+    {
+      "id": "a34",
+      "description": "different route parameter syntax uncertain",
+      "expected": "missing",
+      "setup": { "providerRoute": "/users/{id}" }
+    },
+    {
+      "id": "a35",
+      "description": "mismatched mapping revision",
+      "expected": "missing",
+      "setup": { "linkRevision": "abcdef2" }
+    },
+    {
+      "id": "a36",
+      "description": "dynamic unknown route relation",
+      "expected": "missing",
+      "setup": { "providerRoute": "/users/current" }
+    }
+  ]
+}

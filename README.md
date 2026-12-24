@@ -127,3 +127,5 @@ Use a branch and a PR for main. CI also checks for stale committed bundles. The 
 Double-click [Claude-Duo.cmd](Claude-Duo.cmd) with Windows Terminal and Claude Code installed. Main uses your usual profile. Choose **Sign in** next to Second and check the account in the browser before approving. Choose **Open both** for two tabs in the selected folder. Use `/status` and `/usage` in each tab to check the account and limits. See [profile details](docs/HOW-IT-WORKS.md#claude-duo).
 
 [MIT license](LICENSE)
+
+API response dependencies on shared TypeScript types can be reported with evidence-backed response links; see [How it works](docs/HOW-IT-WORKS.md#api-response-to-typescript-cross-contract-evidence). Findings remain advisory.

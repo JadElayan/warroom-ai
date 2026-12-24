@@ -51,7 +51,12 @@
     "eval:jsx-heldout-replay": "node evals/jsx-heldout-replay.ts",
     "eval:cross-extraction": "node evals/cross-extraction-pilot.ts",
     "eval:cross-score": "node evals/cross-pilot-rescore.ts",
-    "eval:cross-blind-review": "node evals/cross-blind-review.ts"
+    "eval:cross-blind-review": "node evals/cross-blind-review.ts",
+    "eval:cross-api-pilot": "node evals/cross-api-pilot.ts",
+    "eval:cross-api-pilot-score": "node evals/cross-api-pilot-score.ts",
+    "eval:cross-api-heldout-review": "node evals/cross-api-heldout-review.ts",
+    "eval:cross-api-final-review": "node evals/cross-api-final-review.ts",
+    "eval:cross-api-final-attribution": "node evals/cross-api-final-attribution.ts"
   },
   "engines": {
     "node": ">=22.18"

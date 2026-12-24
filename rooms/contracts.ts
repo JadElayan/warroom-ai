@@ -23,7 +23,7 @@ export const evidencePath = z
         s,
       ),
   );
-const route = z
+export const route = z
   .string()
   .min(1)
   .max(100)
@@ -43,16 +43,21 @@ export const propertyPath = z
   .min(1)
   .max(100)
   .refine((s) => safe(s) && s.split(".").every((part) => identifier.test(part)));
+export const httpMethod = z.string().regex(/^(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)$/i);
+export const revision = z.string().regex(/^[a-f0-9]{7,64}$/);
+export const responseStatus = z.number().int().min(100).max(599);
+export const serviceIdentity = z
+  .string()
+  .min(1)
+  .max(64)
+  .refine((s) => safe(s) && identifier.test(s));
 const contractReference = z
   .strictObject({
-    method: z.string().regex(/^(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)$/i),
+    method: httpMethod,
     route,
-    service: z
-      .string()
-      .min(1)
-      .max(64)
-      .refine((s) => safe(s) && identifier.test(s))
-      .optional(),
+    service: serviceIdentity.optional(),
+    revision: revision.optional(),
+    responseStatus: responseStatus.optional(),
     role: z.enum(["consumer", "provider"]),
     impact: z.enum(["breaking", "additive", "unchanged", "unknown"]),
     fields: z.array(propertyPath).max(10),
@@ -81,7 +86,7 @@ export type ContractAdvisory = {
   impact: ContractReference["impact"];
   evidence: string[];
 };
-function routeRelation(a: string, b: string): "same" | "different" | "unknown" {
+export function routeRelation(a: string, b: string): "same" | "different" | "unknown" {
   const left = a.split("/"),
     right = b.split("/");
   if (left.length !== right.length) return "different";

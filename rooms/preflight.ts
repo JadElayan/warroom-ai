@@ -111,6 +111,7 @@ export function preflight(room: Board, member: string, id: unknown, now = Date.n
     componentAdvisoriesTruncated: components.truncated,
     crossContractAdvisories: crossContracts.findings,
     crossContractAdvisoriesTruncated: crossContracts.truncated,
+    crossContractApiEvidence: crossContracts.apiEvidence,
     alternatives: available,
     context: recall(room, [
       ...(o.intent?.topics ?? []),
