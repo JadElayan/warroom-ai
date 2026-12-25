@@ -34,18 +34,31 @@ jobs:
           hdiutil detach "/Volumes/War Room"
           codesign --verify --deep --strict "/Applications/War Room.app"
           lipo -archs "/Applications/War Room.app/Contents/MacOS/War Room"
-          open -a "War Room" --args --remote-debugging-port=9333
+          open "/Applications/War Room.app" --args --remote-debugging-port=9333
           curl --retry 30 --retry-delay 1 --retry-connrefused -fsS http://127.0.0.1:9333/json/version
           sleep 10
           curl -fsS http://127.0.0.1:9333/json/list | tee pages.json
           screencapture -x mac-app.png
           grep -q "warroom-ai-flax.vercel.app" pages.json
+      - name: See what a downloaded copy shows (temporary)
+        continue-on-error: true
+        run: |
+          osascript -e 'quit app "War Room"' || pkill -f "War Room.app"
+          sleep 4
+          cp -R "/Applications/War Room.app" "/Applications/War Room Downloaded.app"
+          xattr -r -w com.apple.quarantine "0083;$(printf %x "$(date +%s)");Safari;$(uuidgen)" "/Applications/War Room Downloaded.app"
+          spctl --status || true
+          spctl -a -vv "/Applications/War Room Downloaded.app" || true
+          open "/Applications/War Room Downloaded.app" & sleep 15
+          screencapture -x mac-blocked.png
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: mac-app
           path: |
             .warroom-dev/War-Room-Mac.dmg
             mac-app.png
+            mac-blocked.png
           include-hidden-files: true
           compression-level: 0
 
