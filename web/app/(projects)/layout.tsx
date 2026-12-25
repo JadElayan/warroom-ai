@@ -7,7 +7,7 @@ import "./memory.css";
 export const metadata = {
   title: "War Room · Projects",
   description: "Plan work, coordinate coding agents and hand off previews.",
-  icons: { icon: "/mark.svg" },
+  icons: { icon: "/icon.svg" },
 };
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
