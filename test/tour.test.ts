@@ -57,6 +57,7 @@ test("website pages lead back into the app, and nothing changes in a browser", (
   assert.deepEqual(visit("/about", true), ["/", true]);
   assert.deepEqual(visit("/demo", true), ["/", true]);
   assert.deepEqual(visit("/", true), [undefined, true]);
+  assert.deepEqual(visit("/privacy", true), [undefined, true]);
   assert.deepEqual(visit("/r/ABC234/join", true), ["/#join=ABC234", true]);
   assert.deepEqual(visit("/about", false), [undefined, false]);
 });

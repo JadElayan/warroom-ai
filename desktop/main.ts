@@ -238,7 +238,8 @@ else {
     });
   });
   void app.whenReady().then(() => {
-    app.setAppUserModelId("ai.warroom.desktop");
+    // The Store gives its package an identity of its own.
+    if (!process.windowsStore) app.setAppUserModelId("ai.warroom.desktop");
     // Mac shortcuts such as copy, paste and quit come from the menu bar.
     Menu.setApplicationMenu(
       mac
