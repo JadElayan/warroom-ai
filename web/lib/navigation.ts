@@ -8,7 +8,7 @@ export const destinations = [
 ] as const;
 
 export function currentSection(path: string, hash: string) {
-  if (path === "/about") return "Guide";
+  if (path === "/about" || path === "/mac") return "Guide";
   if (path === "/demo") return "Demo";
   if (path === "/" && hash === "#settings") return "Settings";
   return "Projects";

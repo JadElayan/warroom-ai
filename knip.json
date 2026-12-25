@@ -13,5 +13,5 @@
       "project": ["**/*.{ts,tsx,css}"]
     }
   },
-  "ignoreBinaries": ["codex"]
+  "ignoreBinaries": ["codex", "hdiutil"]
 }

@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { teammate, tmp } from "./helpers.ts";
 import { startRelay } from "./host.ts";
 import { createConnection, requestSchema } from "../desktop/connection.ts";
-import { accounts, addPlugin, searchPath, signIn } from "../desktop/agents.ts";
+import { accounts, addPlugin, searchPath, signIn, terminalPath } from "../desktop/agents.ts";
 import { executable } from "../src/adapters.ts";
 import { board, change, readRoom, request } from "../src/connection.ts";
 import { connect } from "../src/room.ts";
@@ -142,6 +142,24 @@ test("agents installed outside the app's PATH are found", () => {
   assert.equal(path.filter((d) => d === "/usr/bin").length, 1);
   assert.ok(path.includes("/opt/homebrew/bin"));
   assert.ok(path.some((d) => existsSync(d) && d.startsWith(home)));
+});
+
+test("a Mac app uses the folders the person's terminal adds, whatever else the shell prints", (t) => {
+  if (process.platform === "win32") {
+    t.skip("Mac and Linux shells only");
+    return;
+  }
+  const shell = join(tmp("shell"), "sh");
+  const script = (body: string) => {
+    writeFileSync(shell, "#!/bin/sh\n" + body);
+    chmodSync(shell, 0o755);
+  };
+  script('echo Welcome back\nexport PATH="/home/me/.nvm/bin:$PATH"\neval "$2"\necho bye\n');
+  assert.equal(terminalPath(shell).split(delimiter)[0], "/home/me/.nvm/bin");
+  assert.doesNotMatch(terminalPath(shell), /Welcome|bye/);
+  script("exit 1\n");
+  assert.equal(terminalPath(shell), "");
+  assert.equal(terminalPath(join(shell, "missing")), "");
 });
 
 test("Claude Code and Codex installed through npm on Windows are found", () => {

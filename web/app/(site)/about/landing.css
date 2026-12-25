@@ -175,20 +175,22 @@
   gap: 8px;
   white-space: nowrap;
 }
+.start-links .desktop-links {
+  flex-basis: 100%;
+}
 .start-links .desktop-link {
-  margin-left: auto;
   border-radius: var(--radius-control);
 }
 .start-links .desktop-link:hover {
   text-decoration: none;
 }
-.start-links a:first-child {
+.start-links > a:first-child {
   padding: 0 17px;
   background: #fafafa;
   color: var(--color-bg);
   border-radius: var(--radius-control);
 }
-.start-links a:first-child:hover {
+.start-links > a:first-child:hover {
   text-decoration: none;
   background: #ddd;
 }
@@ -197,7 +199,7 @@
     font-size: 13px;
     gap: 6px;
   }
-  .start-links a:first-child {
+  .start-links > a:first-child {
     padding-inline: 12px;
   }
   .start-links .desktop-link {
@@ -208,8 +210,10 @@
   }
 }
 @container (width < 484px) {
+  .start-links .desktop-links {
+    gap: 0 18px;
+  }
   .start-links .desktop-link {
-    flex-basis: 100%;
     color: #c5c8cf;
     min-height: 44px;
     padding: 0;
@@ -296,14 +300,14 @@
     justify-content: center;
     gap: 0 clamp(10px, 3.5vw, 18px);
   }
-  .introduction .start-links .desktop-link {
+  .introduction .start-links .desktop-links {
     justify-content: center;
   }
   @media (max-width: 360px) {
     .introduction .start-links a {
       font-size: 12px;
     }
-    .introduction .start-links a:first-child {
+    .introduction .start-links > a:first-child {
       padding-inline: 10px;
     }
     .introduction .start-links span {

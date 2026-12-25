@@ -4,7 +4,7 @@ One code connects a team’s coding agents to a shared project. War Room keeps t
 
 [War Room in one minute](WAR-ROOM-OVERVIEW.md) · [Full overview and roadmap](WAR-ROOM-README.md)
 
-Open the [Guide](https://warroom-ai-flax.vercel.app/about#install) to create a room, explore the demo or download War Room for Windows. Agent setup commands are just below those actions. Use **Projects** to join a room and **Settings** to update your name or restore projects. Inside a room, open **Workflow** for the timeline, **Memory → Resources** for files, **Team** for the coordinator, project settings and activity, or **Chat** to reach your paired agent.
+Open the [Guide](https://warroom-ai-flax.vercel.app/about#install) to create a room, explore the demo or download War Room for Windows or Mac. Agent setup commands are just below those actions. Use **Projects** to join a room and **Settings** to update your name or restore projects. Inside a room, open **Workflow** for the timeline, **Memory → Resources** for files, **Team** for the coordinator, project settings and activity, or **Chat** to reach your paired agent.
 
 Open [Demo](https://warroom-ai-flax.vercel.app/demo) to try a handoff. Select **Simulate Sam’s handoff**, then **Hand off the layout** to see when recording can start. Try the local signup preview without sending any data. **Replay** resets the sample. Demo uses the same workflow and memory map as a real project. It leaves your rooms untouched.
 
@@ -63,6 +63,8 @@ In **Connect agent**, choose what this checkout shares before copying the pairin
 ## Desktop app
 
 **[Download War Room Desktop for Windows x64](https://github.com/JadElayan/warroom-ai/releases/download/v2.12.1/War-Room-Windows-x64.zip)** · Portable, unsigned build. The ZIP includes Node. You need a signed-in Claude Code or Codex executable on your PC. No separate API key is required.
+
+**[Download War Room for Mac](https://warroom-ai-flax.vercel.app/mac)** · Works on Apple silicon and Intel. Drag it to Applications and open it. The first time, macOS blocks it: choose **Done**, not **Move to Trash**, then **Open Anyway** in System Settings → Privacy & Security.
 
 1. Extract the ZIP and open **War Room.exe**. Version 2.12.1 is the previous app, which asks for a pairing link from **Connect agent → Generate pairing link** in the browser. The steps below describe the new app in this repository. Until it is released, run it with `npm ci`, then `npm run desktop`.
 2. The first time it opens, the app asks you to sign in with Claude Code or Codex in your browser and to answer **Catch conflicts with teammates?** once. If you are already signed in, there is nothing to do. Later launches go straight to the room you had open. Change these choices under **Settings**.
