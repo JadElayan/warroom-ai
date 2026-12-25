@@ -75,8 +75,8 @@ export function cancelSignIn() {
 }
 
 /**
- * Adds the plugin that checks edits against teammates' work. Safe to repeat: both installers update in
- * place. Returns what the person still has to do, or undefined when nothing is left.
+ * Adds the plugin that checks edits against teammates' work. Safe to repeat: an older copy is
+ * updated. Returns what the person still has to do, or undefined when nothing is left.
  */
 export async function addPlugin(agent: DesktopAgent, installer: { command: string; script: string }) {
   const options = { timeout: 120000, windowsHide: true };
@@ -85,6 +85,8 @@ export async function addPlugin(agent: DesktopAgent, installer: { command: strin
       const claude = executable("claude");
       await run(claude, ["plugin", "marketplace", "add", "JadElayan/warroom-ai"], options);
       await run(claude, ["plugin", "install", "warroom@warroom-ai"], options);
+      // Install leaves an older copy as it is.
+      await run(claude, ["plugin", "update", "warroom@warroom-ai"], options);
       return undefined;
     }
     await run(installer.command, [installer.script, "codex"], {
