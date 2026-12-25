@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { teammate, tmp } from "./helpers.ts";
 import { startRelay } from "./host.ts";
 import { createConnection, requestSchema } from "../desktop/connection.ts";
-import { accounts, searchPath, signIn } from "../desktop/agents.ts";
+import { accounts, addPlugin, searchPath, signIn } from "../desktop/agents.ts";
 import { executable } from "../src/adapters.ts";
 import { board, change, readRoom, request } from "../src/connection.ts";
 import { connect } from "../src/room.ts";
@@ -204,3 +204,26 @@ esac
     assert.equal((await accounts())[0].status, "ready");
   },
 );
+
+test("connecting updates an older War Room plugin in Claude", { skip: process.platform === "win32" }, async (t) => {
+  const bin = tmp("bin");
+  const file = join(bin, "claude");
+  const version = join(bin, "version");
+  writeFileSync(version, "2.12.0");
+  // Like the real one: install keeps a plugin that is already there, and only update replaces it.
+  writeFileSync(
+    file,
+    `#!/bin/sh
+case "$*" in
+  "plugin update warroom@warroom-ai") [ -f "${version}" ] && printf new > "${version}";;
+  "plugin install warroom@warroom-ai") [ -f "${version}" ] || printf new > "${version}";;
+esac
+`,
+  );
+  chmodSync(file, 0o755);
+  const saved = process.env.PATH;
+  process.env.PATH = bin;
+  t.after(() => (process.env.PATH = saved));
+  assert.equal(await addPlugin("claude", { command: "", script: "" }), undefined);
+  assert.equal(readFileSync(version, "utf8"), "new");
+});
