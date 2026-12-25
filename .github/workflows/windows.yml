@@ -1,0 +1,71 @@
+name: Windows app
+
+# Builds the installer and the Microsoft Store package, installs both on a real Windows machine and lets a
+# stand-in agent build and push from each.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - desktop/**
+      - scripts/package-*.js
+      - src/adapters.ts
+      - src/desktop*.ts
+      - src/share-work.ts
+      - test/packaged-app.ts
+      - .github/workflows/windows.yml
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    env:
+      WARROOM_ORIGIN: http://127.0.0.1:7421
+      WARROOM_DATA: ${{ github.workspace }}\.warroom-dev\rooms
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run desktop:package -- win32 x64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: War-Room-Windows
+          path: |
+            .warroom-dev/windows/War-Room-Setup-x64.exe
+            .warroom-dev/windows/War-Room-Store-x64.appx
+          if-no-files-found: error
+      - name: Install Claude Code and Codex, signed out
+        run: npm install -g @anthropic-ai/claude-code @openai/codex
+      - name: Start War Room on this machine
+        run: |
+          Start-Process npm.cmd -ArgumentList "run","dev","-w","web","--","-H","127.0.0.1","-p","7421"
+          foreach ($i in 1..60) { try { Invoke-WebRequest http://127.0.0.1:7421/ -UseBasicParsing | Out-Null; break } catch { Start-Sleep 2 } }
+      - name: Try the installer
+        run: |
+          Start-Process .warroom-dev\windows\War-Room-Setup-x64.exe -ArgumentList "/S" -Wait
+          if (-not (Test-Path "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\War Room.lnk")) { throw "No Start menu entry" }
+          $app = (New-Object -ComObject WScript.Shell).CreateShortcut("$env:APPDATA\Microsoft\Windows\Start Menu\Programs\War Room.lnk").TargetPath
+          Write-Host "Installed at $app"
+          node test/packaged-app.ts $app
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Get-Process "War Room" -ErrorAction SilentlyContinue | Stop-Process -Force
+      - name: Try the Store package
+        # Microsoft signs the published one. A throwaway certificate stands in for it here.
+        run: |
+          $store = Get-Content desktop\store.json | ConvertFrom-Json
+          $package = "$env:RUNNER_TEMP\store.appx"
+          Copy-Item .warroom-dev\windows\War-Room-Store-x64.appx $package
+          $cert = New-SelfSignedCertificate -Type Custom -Subject $store.publisher -KeyUsage DigitalSignature -FriendlyName check -CertStoreLocation Cert:\CurrentUser\My -TextExtension @("2.5.29.37={text}1.3.6.1.5.5.7.3.3", "2.5.29.19={text}")
+          Export-Certificate -Cert $cert -FilePath "$env:RUNNER_TEMP\check.cer" | Out-Null
+          Import-Certificate "$env:RUNNER_TEMP\check.cer" -CertStoreLocation Cert:\LocalMachine\TrustedPeople | Out-Null
+          $signtool = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\signtool.exe" | Select-Object -Last 1
+          & $signtool.FullName sign /fd SHA256 /sha1 $cert.Thumbprint $package
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          powershell -NoProfile -Command "Add-AppxPackage '$package'; (Get-AppxPackage '$($store.identityName)').InstallLocation" | Tee-Object -Variable location
+          $app = Join-Path ($location | Select-Object -Last 1) "app\War Room.exe"
+          node test/packaged-app.ts $app

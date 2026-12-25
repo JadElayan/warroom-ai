@@ -237,7 +237,8 @@ else {
     });
   });
   void app.whenReady().then(() => {
-    app.setAppUserModelId("ai.warroom.desktop");
+    // The Store gives its package an identity of its own.
+    if (!process.windowsStore) app.setAppUserModelId("ai.warroom.desktop");
     if (process.platform !== "darwin") Menu.setApplicationMenu(null);
     tray = new Tray(icon.resize({ width: 18, height: 18 }));
     tray.setToolTip("War Room");

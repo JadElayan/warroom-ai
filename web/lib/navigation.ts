@@ -17,7 +17,7 @@ export function currentSection(path: string, hash: string) {
 /** In the desktop app, marks the page for the web-only and app-only styles and leaves the website's own pages. */
 export const appMode = `if (window.warroomDesktop) {
   document.documentElement.dataset.app = "";
-  if (location.pathname !== "/") {
+  if (location.pathname !== "/" && location.pathname !== "/privacy") {
     const code = /^\\/r\\/([a-z0-9]{6})(?:\\/|$)/i.exec(location.pathname);
     location.replace(code ? "/#join=" + code[1] : "/");
   }

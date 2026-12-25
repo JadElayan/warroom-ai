@@ -169,6 +169,8 @@ export function Projects({ sessions, open }: { sessions: Session[]; open: (dialo
       )}
       <footer className="row project-footer">
         <a href="#settings">Restore projects</a>
+        <a href="/privacy">Privacy and rules</a>
+        <a href="/privacy#report">Report a problem</a>
         <a className="web-only" href="/about#watch">
           Watch a public room ↗
         </a>
