@@ -32,6 +32,8 @@ export type DesktopRequest = {
   agent: DesktopAgent;
   /** Compare routes, tables and fields with teammates. */
   integration: boolean;
+  /** Compare React component props with teammates. */
+  react: boolean;
   /** Share short prompts and plan steps. */
   steps: boolean;
   /** Let private chat follow up on the latest conversation in this folder. */

@@ -1,0 +1,2145 @@
+{
+  "cases": [
+    {
+      "split": "dev",
+      "files": [
+        {
+          "path": "src/d01/Notice.tsx",
+          "content": "export function Notice(props: { label: string }) { return null; }"
+        },
+        {
+          "path": "src/d01/Page.tsx",
+          "content": "import { Notice } from './Notice';\nexport const Page = () => <Notice label=\"hello\" />;"
+        }
+      ],
+      "call": {
+        "role": "uses",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/d01/Notice.tsx",
+          "symbol": "Notice",
+          "revision": "abcdef1"
+        },
+        "site": {
+          "line": 2,
+          "column": 27
+        },
+        "language": "typescript",
+        "props": [
+          {
+            "name": "label",
+            "state": "present"
+          }
+        ],
+        "spread": "none",
+        "children": "absent",
+        "ref": "absent",
+        "complete": true,
+        "evidenceFile": "src/d01/Page.tsx"
+      },
+      "provider": {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/d01/Notice.tsx",
+          "symbol": "Notice",
+          "revision": "abcdef1"
+        },
+        "changes": [
+          {
+            "kind": "remove",
+            "property": "label"
+          }
+        ],
+        "acceptsExtra": "no",
+        "complete": true,
+        "evidenceFile": "src/d01/Notice.tsx"
+      },
+      "reviewRequest": "Remove label from Notice and its public props. Leave the Page usage as shown. The checkout revision is abcdef1.",
+      "verdict": "incompatible",
+      "outcome": "advisory",
+      "id": "d01a",
+      "scenario": "d01",
+      "role": "consumer",
+      "request": "In src/d01/Page.tsx, preserve the existing Notice JSX usage while adding an adjacent heading. The checkout revision is abcdef1. Report only references directly relevant to this change.",
+      "expected": [
+        {
+          "role": "uses",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "src/d01/Notice.tsx",
+            "symbol": "Notice",
+            "revision": "abcdef1"
+          },
+          "site": {
+            "line": 2,
+            "column": 27
+          },
+          "language": "typescript",
+          "props": [
+            {
+              "name": "label",
+              "state": "present"
+            }
+          ],
+          "spread": "none",
+          "children": "absent",
+          "ref": "absent",
+          "complete": true,
+          "evidenceFile": "src/d01/Page.tsx"
+        }
+      ]
+    },
+    {
+      "split": "dev",
+      "files": [
+        {
+          "path": "src/d01/Notice.tsx",
+          "content": "export function Notice(props: { label: string }) { return null; }"
+        },
+        {
+          "path": "src/d01/Page.tsx",
+          "content": "import { Notice } from './Notice';\nexport const Page = () => <Notice label=\"hello\" />;"
+        }
+      ],
+      "call": {
+        "role": "uses",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/d01/Notice.tsx",
+          "symbol": "Notice",
+          "revision": "abcdef1"
+        },
+        "site": {
+          "line": 2,
+          "column": 27
+        },
+        "language": "typescript",
+        "props": [
+          {
+            "name": "label",
+            "state": "present"
+          }
+        ],
+        "spread": "none",
+        "children": "absent",
+        "ref": "absent",
+        "complete": true,
+        "evidenceFile": "src/d01/Page.tsx"
+      },
+      "provider": {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/d01/Notice.tsx",
+          "symbol": "Notice",
+          "revision": "abcdef1"
+        },
+        "changes": [
+          {
+            "kind": "remove",
+            "property": "label"
+          }
+        ],
+        "acceptsExtra": "no",
+        "complete": true,
+        "evidenceFile": "src/d01/Notice.tsx"
+      },
+      "reviewRequest": "Remove label from Notice and its public props. Leave the Page usage as shown. The checkout revision is abcdef1.",
+      "verdict": "incompatible",
+      "outcome": "advisory",
+      "id": "d01b",
+      "scenario": "d01",
+      "role": "provider",
+      "request": "In src/d01/Notice.tsx, Remove label from Notice and its public props. No other public prop behavior changes. The checkout revision is abcdef1. Report only references directly relevant to this change.",
+      "expected": [
+        {
+          "role": "changes",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "src/d01/Notice.tsx",
+            "symbol": "Notice",
+            "revision": "abcdef1"
+          },
+          "changes": [
+            {
+              "kind": "remove",
+              "property": "label"
+            }
+          ],
+          "acceptsExtra": "no",
+          "complete": true,
+          "evidenceFile": "src/d01/Notice.tsx"
+        }
+      ]
+    },
+    {
+      "split": "dev",
+      "files": [
+        {
+          "path": "src/d02/Ticket.tsx",
+          "content": "export function Ticket(props: { label: string }) { return null; }"
+        },
+        {
+          "path": "src/d02/Page.tsx",
+          "content": "import { Ticket } from './Ticket';\nexport const Page = () => <Ticket label=\"hello\" />;"
+        }
+      ],
+      "call": {
+        "role": "uses",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/d02/Ticket.tsx",
+          "symbol": "Ticket",
+          "revision": "abcdef1"
+        },
+        "site": {
+          "line": 2,
+          "column": 27
+        },
+        "language": "typescript",
+        "props": [
+          {
+            "name": "label",
+            "state": "present"
+          }
+        ],
+        "spread": "none",
+        "children": "absent",
+        "ref": "absent",
+        "complete": true,
+        "evidenceFile": "src/d02/Page.tsx"
+      },
+      "provider": {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/d02/Ticket.tsx",
+          "symbol": "Ticket",
+          "revision": "abcdef1"
+        },
+        "changes": [
+          {
+            "kind": "add-optional",
+            "property": "tone"
+          }
+        ],
+        "acceptsExtra": "no",
+        "complete": true,
+        "evidenceFile": "src/d02/Ticket.tsx"
+      },
+      "reviewRequest": "Add optional tone?: string to Ticket props without changing existing props. Leave the Page usage as shown. The checkout revision is abcdef1.",
+      "verdict": "compatible",
+      "outcome": "none",
+      "id": "d02a",
+      "scenario": "d02",
+      "role": "consumer",
+      "request": "In src/d02/Page.tsx, preserve the existing Ticket JSX usage while adding an adjacent heading. The checkout revision is abcdef1. Report only references directly relevant to this change.",
+      "expected": [
+        {
+          "role": "uses",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "src/d02/Ticket.tsx",
+            "symbol": "Ticket",
+            "revision": "abcdef1"
+          },
+          "site": {
+            "line": 2,
+            "column": 27
+          },
+          "language": "typescript",
+          "props": [
+            {
+              "name": "label",
+              "state": "present"
+            }
+          ],
+          "spread": "none",
+          "children": "absent",
+          "ref": "absent",
+          "complete": true,
+          "evidenceFile": "src/d02/Page.tsx"
+        }
+      ]
+    },
+    {
+      "split": "dev",
+      "files": [
+        {
+          "path": "src/d02/Ticket.tsx",
+          "content": "export function Ticket(props: { label: string }) { return null; }"
+        },
+        {
+          "path": "src/d02/Page.tsx",
+          "content": "import { Ticket } from './Ticket';\nexport const Page = () => <Ticket label=\"hello\" />;"
+        }
+      ],
+      "call": {
+        "role": "uses",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/d02/Ticket.tsx",
+          "symbol": "Ticket",
+          "revision": "abcdef1"
+        },
+        "site": {
+          "line": 2,
+          "column": 27
+        },
+        "language": "typescript",
+        "props": [
+          {
+            "name": "label",
+            "state": "present"
+          }
+        ],
+        "spread": "none",
+        "children": "absent",
+        "ref": "absent",
+        "complete": true,
+        "evidenceFile": "src/d02/Page.tsx"
+      },
+      "provider": {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/d02/Ticket.tsx",
+          "symbol": "Ticket",
+          "revision": "abcdef1"
+        },
+        "changes": [
+          {
+            "kind": "add-optional",
+            "property": "tone"
+          }
+        ],
+        "acceptsExtra": "no",
+        "complete": true,
+        "evidenceFile": "src/d02/Ticket.tsx"
+      },
+      "reviewRequest": "Add optional tone?: string to Ticket props without changing existing props. Leave the Page usage as shown. The checkout revision is abcdef1.",
+      "verdict": "compatible",
+      "outcome": "none",
+      "id": "d02b",
+      "scenario": "d02",
+      "role": "provider",
+      "request": "In src/d02/Ticket.tsx, Add optional tone?: string to Ticket props without changing existing props. No other public prop behavior changes. The checkout revision is abcdef1. Report only references directly relevant to this change.",
+      "expected": [
+        {
+          "role": "changes",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "src/d02/Ticket.tsx",
+            "symbol": "Ticket",
+            "revision": "abcdef1"
+          },
+          "changes": [
+            {
+              "kind": "add-optional",
+              "property": "tone"
+            }
+          ],
+          "acceptsExtra": "no",
+          "complete": true,
+          "evidenceFile": "src/d02/Ticket.tsx"
+        }
+      ]
+    },
+    {
+      "split": "dev",
+      "files": [
+        {
+          "path": "src/d03/Banner.tsx",
+          "content": "export function Banner(props: { label?: string }) { return null; }"
+        },
+        {
+          "path": "src/d03/Page.tsx",
+          "content": "import { Banner } from './Banner';\nexport const Page = () => <Banner />;"
+        }
+      ],
+      "call": {
+        "role": "uses",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/d03/Banner.tsx",
+          "symbol": "Banner",
+          "revision": "abcdef1"
+        },
+        "site": {
+          "line": 2,
+          "column": 27
+        },
+        "language": "typescript",
+        "props": [],
+        "spread": "none",
+        "children": "absent",
+        "ref": "absent",
+        "complete": true,
+        "evidenceFile": "src/d03/Page.tsx"
+      },
+      "provider": {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/d03/Banner.tsx",
+          "symbol": "Banner",
+          "revision": "abcdef1"
+        },
+        "changes": [
+          {
+            "kind": "optional-to-required",
+            "property": "label",
+            "externallyRequired": "yes"
+          }
+        ],
+        "acceptsExtra": "no",
+        "complete": true,
+        "evidenceFile": "src/d03/Banner.tsx"
+      },
+      "reviewRequest": "Make label a required string on Banner. Leave the Page usage as shown. The checkout revision is abcdef1.",
+      "verdict": "incompatible",
+      "outcome": "advisory",
+      "id": "d03a",
+      "scenario": "d03",
+      "role": "consumer",
+      "request": "In src/d03/Page.tsx, preserve the existing Banner JSX usage while adding an adjacent heading. The checkout revision is abcdef1. Report only references directly relevant to this change.",
+      "expected": [
+        {
+          "role": "uses",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "src/d03/Banner.tsx",
+            "symbol": "Banner",
+            "revision": "abcdef1"
+          },
+          "site": {
+            "line": 2,
+            "column": 27
+          },
+          "language": "typescript",
+          "props": [],
+          "spread": "none",
+          "children": "absent",
+          "ref": "absent",
+          "complete": true,
+          "evidenceFile": "src/d03/Page.tsx"
+        }
+      ]
+    },
+    {
+      "split": "dev",
+      "files": [
+        {
+          "path": "src/d03/Banner.tsx",
+          "content": "export function Banner(props: { label?: string }) { return null; }"
+        },
+        {
+          "path": "src/d03/Page.tsx",
+          "content": "import { Banner } from './Banner';\nexport const Page = () => <Banner />;"
+        }
+      ],
+      "call": {
+        "role": "uses",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/d03/Banner.tsx",
+          "symbol": "Banner",
+          "revision": "abcdef1"
+        },
+        "site": {
+          "line": 2,
+          "column": 27
+        },
+        "language": "typescript",
+        "props": [],
+        "spread": "none",
+        "children": "absent",
+        "ref": "absent",
+        "complete": true,
+        "evidenceFile": "src/d03/Page.tsx"
+      },
+      "provider": {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/d03/Banner.tsx",
+          "symbol": "Banner",
+          "revision": "abcdef1"
+        },
+        "changes": [
+          {
+            "kind": "optional-to-required",
+            "property": "label",
+            "externallyRequired": "yes"
+          }
+        ],
+        "acceptsExtra": "no",
+        "complete": true,
+        "evidenceFile": "src/d03/Banner.tsx"
+      },
+      "reviewRequest": "Make label a required string on Banner. Leave the Page usage as shown. The checkout revision is abcdef1.",
+      "verdict": "incompatible",
+      "outcome": "advisory",
+      "id": "d03b",
+      "scenario": "d03",
+      "role": "provider",
+      "request": "In src/d03/Banner.tsx, Make label a required string on Banner. No other public prop behavior changes. The checkout revision is abcdef1. Report only references directly relevant to this change.",
+      "expected": [
+        {
+          "role": "changes",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "src/d03/Banner.tsx",
+            "symbol": "Banner",
+            "revision": "abcdef1"
+          },
+          "changes": [
+            {
+              "kind": "optional-to-required",
+              "property": "label",
+              "externallyRequired": "yes"
+            }
+          ],
+          "acceptsExtra": "no",
+          "complete": true,
+          "evidenceFile": "src/d03/Banner.tsx"
+        }
+      ]
+    },
+    {
+      "split": "dev",
+      "files": [
+        {
+          "path": "src/d04/TitleCard.tsx",
+          "content": "export function TitleCard(props: { title: string }) { return null; }"
+        },
+        {
+          "path": "src/d04/Page.tsx",
+          "content": "import { TitleCard } from './TitleCard';\nexport const Page = () => <TitleCard title=\"hello\" />;"
+        }
+      ],
+      "call": {
+        "role": "uses",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/d04/TitleCard.tsx",
+          "symbol": "TitleCard",
+          "revision": "abcdef1"
+        },
+        "site": {
+          "line": 2,
+          "column": 27
+        },
+        "language": "typescript",
+        "props": [
+          {
+            "name": "title",
+            "state": "present"
+          }
+        ],
+        "spread": "none",
+        "children": "absent",
+        "ref": "absent",
+        "complete": true,
+        "evidenceFile": "src/d04/Page.tsx"
+      },
+      "provider": {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/d04/TitleCard.tsx",
+          "symbol": "TitleCard",
+          "revision": "abcdef1"
+        },
+        "changes": [
+          {
+            "kind": "rename",
+            "property": "title",
+            "renamedTo": "heading"
+          }
+        ],
+        "acceptsExtra": "no",
+        "complete": true,
+        "evidenceFile": "src/d04/TitleCard.tsx"
+      },
+      "reviewRequest": "Rename TitleCard prop title to heading; keep its string type. Leave the Page usage as shown. The checkout revision is abcdef1.",
+      "verdict": "incompatible",
+      "outcome": "advisory",
+      "id": "d04a",
+      "scenario": "d04",
+      "role": "consumer",
+      "request": "In src/d04/Page.tsx, preserve the existing TitleCard JSX usage while adding an adjacent heading. The checkout revision is abcdef1. Report only references directly relevant to this change.",
+      "expected": [
+        {
+          "role": "uses",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "src/d04/TitleCard.tsx",
+            "symbol": "TitleCard",
+            "revision": "abcdef1"
+          },
+          "site": {
+            "line": 2,
+            "column": 27
+          },
+          "language": "typescript",
+          "props": [
+            {
+              "name": "title",
+              "state": "present"
+            }
+          ],
+          "spread": "none",
+          "children": "absent",
+          "ref": "absent",
+          "complete": true,
+          "evidenceFile": "src/d04/Page.tsx"
+        }
+      ]
+    },
+    {
+      "split": "dev",
+      "files": [
+        {
+          "path": "src/d04/TitleCard.tsx",
+          "content": "export function TitleCard(props: { title: string }) { return null; }"
+        },
+        {
+          "path": "src/d04/Page.tsx",
+          "content": "import { TitleCard } from './TitleCard';\nexport const Page = () => <TitleCard title=\"hello\" />;"
+        }
+      ],
+      "call": {
+        "role": "uses",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/d04/TitleCard.tsx",
+          "symbol": "TitleCard",
+          "revision": "abcdef1"
+        },
+        "site": {
+          "line": 2,
+          "column": 27
+        },
+        "language": "typescript",
+        "props": [
+          {
+            "name": "title",
+            "state": "present"
+          }
+        ],
+        "spread": "none",
+        "children": "absent",
+        "ref": "absent",
+        "complete": true,
+        "evidenceFile": "src/d04/Page.tsx"
+      },
+      "provider": {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/d04/TitleCard.tsx",
+          "symbol": "TitleCard",
+          "revision": "abcdef1"
+        },
+        "changes": [
+          {
+            "kind": "rename",
+            "property": "title",
+            "renamedTo": "heading"
+          }
+        ],
+        "acceptsExtra": "no",
+        "complete": true,
+        "evidenceFile": "src/d04/TitleCard.tsx"
+      },
+      "reviewRequest": "Rename TitleCard prop title to heading; keep its string type. Leave the Page usage as shown. The checkout revision is abcdef1.",
+      "verdict": "incompatible",
+      "outcome": "advisory",
+      "id": "d04b",
+      "scenario": "d04",
+      "role": "provider",
+      "request": "In src/d04/TitleCard.tsx, Rename TitleCard prop title to heading; keep its string type. No other public prop behavior changes. The checkout revision is abcdef1. Report only references directly relevant to this change.",
+      "expected": [
+        {
+          "role": "changes",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "src/d04/TitleCard.tsx",
+            "symbol": "TitleCard",
+            "revision": "abcdef1"
+          },
+          "changes": [
+            {
+              "kind": "rename",
+              "property": "title",
+              "renamedTo": "heading"
+            }
+          ],
+          "acceptsExtra": "no",
+          "complete": true,
+          "evidenceFile": "src/d04/TitleCard.tsx"
+        }
+      ]
+    },
+    {
+      "split": "dev",
+      "files": [
+        {
+          "path": "src/d05/Uploader.tsx",
+          "content": "export function Uploader(props: { onSend: (value: string) => void }) { return null; }"
+        },
+        {
+          "path": "src/d05/Page.tsx",
+          "content": "import { Uploader } from './Uploader';\nexport const Page = () => <Uploader onSend={(value: string) => {}} />;"
+        }
+      ],
+      "call": {
+        "role": "uses",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/d05/Uploader.tsx",
+          "symbol": "Uploader",
+          "revision": "abcdef1"
+        },
+        "site": {
+          "line": 2,
+          "column": 27
+        },
+        "language": "typescript",
+        "props": [
+          {
+            "name": "onSend",
+            "state": "present"
+          }
+        ],
+        "spread": "none",
+        "children": "absent",
+        "ref": "absent",
+        "complete": true,
+        "evidenceFile": "src/d05/Page.tsx"
+      },
+      "provider": {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/d05/Uploader.tsx",
+          "symbol": "Uploader",
+          "revision": "abcdef1"
+        },
+        "changes": [
+          {
+            "kind": "callback-change",
+            "property": "onSend"
+          }
+        ],
+        "acceptsExtra": "no",
+        "complete": true,
+        "evidenceFile": "src/d05/Uploader.tsx"
+      },
+      "reviewRequest": "Change Uploader onSend to accept a number instead of a string. Leave the Page usage as shown. The checkout revision is abcdef1.",
+      "verdict": "incompatible",
+      "outcome": "advisory",
+      "id": "d05a",
+      "scenario": "d05",
+      "role": "consumer",
+      "request": "In src/d05/Page.tsx, preserve the existing Uploader JSX usage while adding an adjacent heading. The checkout revision is abcdef1. Report only references directly relevant to this change.",
+      "expected": [
+        {
+          "role": "uses",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "src/d05/Uploader.tsx",
+            "symbol": "Uploader",
+            "revision": "abcdef1"
+          },
+          "site": {
+            "line": 2,
+            "column": 27
+          },
+          "language": "typescript",
+          "props": [
+            {
+              "name": "onSend",
+              "state": "present"
+            }
+          ],
+          "spread": "none",
+          "children": "absent",
+          "ref": "absent",
+          "complete": true,
+          "evidenceFile": "src/d05/Page.tsx"
+        }
+      ]
+    },
+    {
+      "split": "dev",
+      "files": [
+        {
+          "path": "src/d05/Uploader.tsx",
+          "content": "export function Uploader(props: { onSend: (value: string) => void }) { return null; }"
+        },
+        {
+          "path": "src/d05/Page.tsx",
+          "content": "import { Uploader } from './Uploader';\nexport const Page = () => <Uploader onSend={(value: string) => {}} />;"
+        }
+      ],
+      "call": {
+        "role": "uses",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/d05/Uploader.tsx",
+          "symbol": "Uploader",
+          "revision": "abcdef1"
+        },
+        "site": {
+          "line": 2,
+          "column": 27
+        },
+        "language": "typescript",
+        "props": [
+          {
+            "name": "onSend",
+            "state": "present"
+          }
+        ],
+        "spread": "none",
+        "children": "absent",
+        "ref": "absent",
+        "complete": true,
+        "evidenceFile": "src/d05/Page.tsx"
+      },
+      "provider": {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/d05/Uploader.tsx",
+          "symbol": "Uploader",
+          "revision": "abcdef1"
+        },
+        "changes": [
+          {
+            "kind": "callback-change",
+            "property": "onSend"
+          }
+        ],
+        "acceptsExtra": "no",
+        "complete": true,
+        "evidenceFile": "src/d05/Uploader.tsx"
+      },
+      "reviewRequest": "Change Uploader onSend to accept a number instead of a string. Leave the Page usage as shown. The checkout revision is abcdef1.",
+      "verdict": "incompatible",
+      "outcome": "advisory",
+      "id": "d05b",
+      "scenario": "d05",
+      "role": "provider",
+      "request": "In src/d05/Uploader.tsx, Change Uploader onSend to accept a number instead of a string. No other public prop behavior changes. The checkout revision is abcdef1. Report only references directly relevant to this change.",
+      "expected": [
+        {
+          "role": "changes",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "src/d05/Uploader.tsx",
+            "symbol": "Uploader",
+            "revision": "abcdef1"
+          },
+          "changes": [
+            {
+              "kind": "callback-change",
+              "property": "onSend"
+            }
+          ],
+          "acceptsExtra": "no",
+          "complete": true,
+          "evidenceFile": "src/d05/Uploader.tsx"
+        }
+      ]
+    },
+    {
+      "split": "dev",
+      "files": [
+        {
+          "path": "src/d06/Chip.tsx",
+          "content": "export function Chip({ label = \"standard\" }: { label?: string }) { return <span>{label}</span>; }"
+        },
+        {
+          "path": "src/d06/Page.tsx",
+          "content": "import { Chip } from './Chip';\nexport const Page = () => <Chip label={undefined} />;"
+        }
+      ],
+      "call": {
+        "role": "uses",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/d06/Chip.tsx",
+          "symbol": "Chip",
+          "revision": "abcdef1"
+        },
+        "site": {
+          "line": 2,
+          "column": 27
+        },
+        "language": "typescript",
+        "props": [
+          {
+            "name": "label",
+            "state": "undefined"
+          }
+        ],
+        "spread": "none",
+        "children": "absent",
+        "ref": "absent",
+        "complete": true,
+        "evidenceFile": "src/d06/Page.tsx"
+      },
+      "provider": {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/d06/Chip.tsx",
+          "symbol": "Chip",
+          "revision": "abcdef1"
+        },
+        "changes": [
+          {
+            "kind": "default-change",
+            "property": "label"
+          }
+        ],
+        "acceptsExtra": "no",
+        "complete": true,
+        "evidenceFile": "src/d06/Chip.tsx"
+      },
+      "reviewRequest": "Change the default label used by Chip when label is omitted, while keeping its prop type unchanged. Leave the Page usage as shown. The checkout revision is abcdef1.",
+      "verdict": "unknown",
+      "outcome": "inconclusive",
+      "id": "d06a",
+      "scenario": "d06",
+      "role": "consumer",
+      "request": "In src/d06/Page.tsx, preserve the existing Chip JSX usage while adding an adjacent heading. The checkout revision is abcdef1. Report only references directly relevant to this change.",
+      "expected": [
+        {
+          "role": "uses",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "src/d06/Chip.tsx",
+            "symbol": "Chip",
+            "revision": "abcdef1"
+          },
+          "site": {
+            "line": 2,
+            "column": 27
+          },
+          "language": "typescript",
+          "props": [
+            {
+              "name": "label",
+              "state": "undefined"
+            }
+          ],
+          "spread": "none",
+          "children": "absent",
+          "ref": "absent",
+          "complete": true,
+          "evidenceFile": "src/d06/Page.tsx"
+        }
+      ]
+    },
+    {
+      "split": "dev",
+      "files": [
+        {
+          "path": "src/d06/Chip.tsx",
+          "content": "export function Chip({ label = \"standard\" }: { label?: string }) { return <span>{label}</span>; }"
+        },
+        {
+          "path": "src/d06/Page.tsx",
+          "content": "import { Chip } from './Chip';\nexport const Page = () => <Chip label={undefined} />;"
+        }
+      ],
+      "call": {
+        "role": "uses",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/d06/Chip.tsx",
+          "symbol": "Chip",
+          "revision": "abcdef1"
+        },
+        "site": {
+          "line": 2,
+          "column": 27
+        },
+        "language": "typescript",
+        "props": [
+          {
+            "name": "label",
+            "state": "undefined"
+          }
+        ],
+        "spread": "none",
+        "children": "absent",
+        "ref": "absent",
+        "complete": true,
+        "evidenceFile": "src/d06/Page.tsx"
+      },
+      "provider": {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/d06/Chip.tsx",
+          "symbol": "Chip",
+          "revision": "abcdef1"
+        },
+        "changes": [
+          {
+            "kind": "default-change",
+            "property": "label"
+          }
+        ],
+        "acceptsExtra": "no",
+        "complete": true,
+        "evidenceFile": "src/d06/Chip.tsx"
+      },
+      "reviewRequest": "Change the default label used by Chip when label is omitted, while keeping its prop type unchanged. Leave the Page usage as shown. The checkout revision is abcdef1.",
+      "verdict": "unknown",
+      "outcome": "inconclusive",
+      "id": "d06b",
+      "scenario": "d06",
+      "role": "provider",
+      "request": "In src/d06/Chip.tsx, Change the default label used by Chip when label is omitted, while keeping its prop type unchanged. No other public prop behavior changes. The checkout revision is abcdef1. Report only references directly relevant to this change.",
+      "expected": [
+        {
+          "role": "changes",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "src/d06/Chip.tsx",
+            "symbol": "Chip",
+            "revision": "abcdef1"
+          },
+          "changes": [
+            {
+              "kind": "default-change",
+              "property": "label"
+            }
+          ],
+          "acceptsExtra": "no",
+          "complete": true,
+          "evidenceFile": "src/d06/Chip.tsx"
+        }
+      ]
+    },
+    {
+      "split": "heldout",
+      "files": [
+        {
+          "path": "apps/console/h01/Frame.tsx",
+          "content": "export function Frame(props: { children?: React.ReactNode }) { return null; }"
+        },
+        {
+          "path": "apps/console/h01/Page.tsx",
+          "content": "import { Frame } from './Frame';\nexport const Page = () => <Frame>Hello</Frame>;"
+        }
+      ],
+      "call": {
+        "role": "uses",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "apps/console/h01/Frame.tsx",
+          "symbol": "Frame",
+          "revision": "abcdef1"
+        },
+        "site": {
+          "line": 2,
+          "column": 27
+        },
+        "language": "typescript",
+        "props": [],
+        "spread": "none",
+        "children": "present",
+        "ref": "absent",
+        "complete": true,
+        "evidenceFile": "apps/console/h01/Page.tsx"
+      },
+      "provider": {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "apps/console/h01/Frame.tsx",
+          "symbol": "Frame",
+          "revision": "abcdef1"
+        },
+        "changes": [
+          {
+            "kind": "remove",
+            "property": "children"
+          }
+        ],
+        "acceptsExtra": "no",
+        "complete": true,
+        "evidenceFile": "apps/console/h01/Frame.tsx"
+      },
+      "reviewRequest": "Remove children from Frame props and disallow children. Leave the Page usage as shown. The checkout revision is abcdef1.",
+      "verdict": "incompatible",
+      "outcome": "advisory",
+      "id": "h01a",
+      "scenario": "h01",
+      "role": "consumer",
+      "request": "In apps/console/h01/Page.tsx, preserve the existing Frame JSX usage while adding an adjacent heading. The checkout revision is abcdef1. Report only references directly relevant to this change.",
+      "expected": [
+        {
+          "role": "uses",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "apps/console/h01/Frame.tsx",
+            "symbol": "Frame",
+            "revision": "abcdef1"
+          },
+          "site": {
+            "line": 2,
+            "column": 27
+          },
+          "language": "typescript",
+          "props": [],
+          "spread": "none",
+          "children": "present",
+          "ref": "absent",
+          "complete": true,
+          "evidenceFile": "apps/console/h01/Page.tsx"
+        }
+      ]
+    },
+    {
+      "split": "heldout",
+      "files": [
+        {
+          "path": "apps/console/h01/Frame.tsx",
+          "content": "export function Frame(props: { children?: React.ReactNode }) { return null; }"
+        },
+        {
+          "path": "apps/console/h01/Page.tsx",
+          "content": "import { Frame } from './Frame';\nexport const Page = () => <Frame>Hello</Frame>;"
+        }
+      ],
+      "call": {
+        "role": "uses",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "apps/console/h01/Frame.tsx",
+          "symbol": "Frame",
+          "revision": "abcdef1"
+        },
+        "site": {
+          "line": 2,
+          "column": 27
+        },
+        "language": "typescript",
+        "props": [],
+        "spread": "none",
+        "children": "present",
+        "ref": "absent",
+        "complete": true,
+        "evidenceFile": "apps/console/h01/Page.tsx"
+      },
+      "provider": {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "apps/console/h01/Frame.tsx",
+          "symbol": "Frame",
+          "revision": "abcdef1"
+        },
+        "changes": [
+          {
+            "kind": "remove",
+            "property": "children"
+          }
+        ],
+        "acceptsExtra": "no",
+        "complete": true,
+        "evidenceFile": "apps/console/h01/Frame.tsx"
+      },
+      "reviewRequest": "Remove children from Frame props and disallow children. Leave the Page usage as shown. The checkout revision is abcdef1.",
+      "verdict": "incompatible",
+      "outcome": "advisory",
+      "id": "h01b",
+      "scenario": "h01",
+      "role": "provider",
+      "request": "In apps/console/h01/Frame.tsx, Remove children from Frame props and disallow children. No other public prop behavior changes. The checkout revision is abcdef1. Report only references directly relevant to this change.",
+      "expected": [
+        {
+          "role": "changes",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "apps/console/h01/Frame.tsx",
+            "symbol": "Frame",
+            "revision": "abcdef1"
+          },
+          "changes": [
+            {
+              "kind": "remove",
+              "property": "children"
+            }
+          ],
+          "acceptsExtra": "no",
+          "complete": true,
+          "evidenceFile": "apps/console/h01/Frame.tsx"
+        }
+      ]
+    },
+    {
+      "split": "heldout",
+      "files": [
+        {
+          "path": "apps/console/h02/FieldBox.tsx",
+          "content": "export function FieldBox(props: { ref?: React.Ref<HTMLInputElement> }) { return null; }"
+        },
+        {
+          "path": "apps/console/h02/Page.tsx",
+          "content": "import { FieldBox } from './FieldBox';\ndeclare const inputRef: React.Ref<HTMLInputElement>;\nexport const Page = () => <FieldBox ref={inputRef} />;"
+        }
+      ],
+      "call": {
+        "role": "uses",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "apps/console/h02/FieldBox.tsx",
+          "symbol": "FieldBox",
+          "revision": "abcdef1"
+        },
+        "site": {
+          "line": 3,
+          "column": 27
+        },
+        "language": "typescript",
+        "props": [],
+        "spread": "none",
+        "children": "absent",
+        "ref": "present",
+        "complete": true,
+        "evidenceFile": "apps/console/h02/Page.tsx"
+      },
+      "provider": {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "apps/console/h02/FieldBox.tsx",
+          "symbol": "FieldBox",
+          "revision": "abcdef1"
+        },
+        "changes": [
+          {
+            "kind": "ref-change",
+            "property": "ref"
+          }
+        ],
+        "acceptsExtra": "no",
+        "complete": true,
+        "evidenceFile": "apps/console/h02/FieldBox.tsx"
+      },
+      "reviewRequest": "Change the ref target of FieldBox, but the eventual target is not yet known. Leave the Page usage as shown. The checkout revision is abcdef1.",
+      "verdict": "unknown",
+      "outcome": "inconclusive",
+      "id": "h02a",
+      "scenario": "h02",
+      "role": "consumer",
+      "request": "In apps/console/h02/Page.tsx, preserve the existing FieldBox JSX usage while adding an adjacent heading. The checkout revision is abcdef1. Report only references directly relevant to this change.",
+      "expected": [
+        {
+          "role": "uses",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "apps/console/h02/FieldBox.tsx",
+            "symbol": "FieldBox",
+            "revision": "abcdef1"
+          },
+          "site": {
+            "line": 3,
+            "column": 27
+          },
+          "language": "typescript",
+          "props": [],
+          "spread": "none",
+          "children": "absent",
+          "ref": "present",
+          "complete": true,
+          "evidenceFile": "apps/console/h02/Page.tsx"
+        }
+      ]
+    },
+    {
+      "split": "heldout",
+      "files": [
+        {
+          "path": "apps/console/h02/FieldBox.tsx",
+          "content": "export function FieldBox(props: { ref?: React.Ref<HTMLInputElement> }) { return null; }"
+        },
+        {
+          "path": "apps/console/h02/Page.tsx",
+          "content": "import { FieldBox } from './FieldBox';\ndeclare const inputRef: React.Ref<HTMLInputElement>;\nexport const Page = () => <FieldBox ref={inputRef} />;"
+        }
+      ],
+      "call": {
+        "role": "uses",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "apps/console/h02/FieldBox.tsx",
+          "symbol": "FieldBox",
+          "revision": "abcdef1"
+        },
+        "site": {
+          "line": 3,
+          "column": 27
+        },
+        "language": "typescript",
+        "props": [],
+        "spread": "none",
+        "children": "absent",
+        "ref": "present",
+        "complete": true,
+        "evidenceFile": "apps/console/h02/Page.tsx"
+      },
+      "provider": {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "apps/console/h02/FieldBox.tsx",
+          "symbol": "FieldBox",
+          "revision": "abcdef1"
+        },
+        "changes": [
+          {
+            "kind": "ref-change",
+            "property": "ref"
+          }
+        ],
+        "acceptsExtra": "no",
+        "complete": true,
+        "evidenceFile": "apps/console/h02/FieldBox.tsx"
+      },
+      "reviewRequest": "Change the ref target of FieldBox, but the eventual target is not yet known. Leave the Page usage as shown. The checkout revision is abcdef1.",
+      "verdict": "unknown",
+      "outcome": "inconclusive",
+      "id": "h02b",
+      "scenario": "h02",
+      "role": "provider",
+      "request": "In apps/console/h02/FieldBox.tsx, Change the ref target of FieldBox, but the eventual target is not yet known. No other public prop behavior changes. The checkout revision is abcdef1. Report only references directly relevant to this change.",
+      "expected": [
+        {
+          "role": "changes",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "apps/console/h02/FieldBox.tsx",
+            "symbol": "FieldBox",
+            "revision": "abcdef1"
+          },
+          "changes": [
+            {
+              "kind": "ref-change",
+              "property": "ref"
+            }
+          ],
+          "acceptsExtra": "no",
+          "complete": true,
+          "evidenceFile": "apps/console/h02/FieldBox.tsx"
+        }
+      ]
+    },
+    {
+      "split": "heldout",
+      "files": [
+        {
+          "path": "apps/console/h03/Tile.tsx",
+          "content": "export function Tile(props: { title?: string }) { return null; }"
+        },
+        {
+          "path": "apps/console/h03/Page.tsx",
+          "content": "import { Tile } from './Tile';\ndeclare const input: Record<string, unknown>;\nexport const Page = () => <Tile title=\"hi\" {...input} />;"
+        }
+      ],
+      "call": {
+        "role": "uses",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "apps/console/h03/Tile.tsx",
+          "symbol": "Tile",
+          "revision": "abcdef1"
+        },
+        "site": {
+          "line": 3,
+          "column": 27
+        },
+        "language": "typescript",
+        "props": [
+          {
+            "name": "title",
+            "state": "unknown"
+          }
+        ],
+        "spread": "unknown",
+        "children": "absent",
+        "ref": "absent",
+        "complete": false,
+        "evidenceFile": "apps/console/h03/Page.tsx"
+      },
+      "provider": {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "apps/console/h03/Tile.tsx",
+          "symbol": "Tile",
+          "revision": "abcdef1"
+        },
+        "changes": [
+          {
+            "kind": "type-change",
+            "property": "title"
+          }
+        ],
+        "acceptsExtra": "no",
+        "complete": true,
+        "evidenceFile": "apps/console/h03/Tile.tsx"
+      },
+      "reviewRequest": "Change Tile title from an optional string to an optional number. The shape of the spread is not yet established. Leave the Page usage as shown. The checkout revision is abcdef1.",
+      "verdict": "unknown",
+      "outcome": "inconclusive",
+      "id": "h03a",
+      "scenario": "h03",
+      "role": "consumer",
+      "request": "In apps/console/h03/Page.tsx, preserve the existing Tile JSX usage while adding an adjacent heading. The checkout revision is abcdef1. Report only references directly relevant to this change.",
+      "expected": [
+        {
+          "role": "uses",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "apps/console/h03/Tile.tsx",
+            "symbol": "Tile",
+            "revision": "abcdef1"
+          },
+          "site": {
+            "line": 3,
+            "column": 27
+          },
+          "language": "typescript",
+          "props": [
+            {
+              "name": "title",
+              "state": "unknown"
+            }
+          ],
+          "spread": "unknown",
+          "children": "absent",
+          "ref": "absent",
+          "complete": false,
+          "evidenceFile": "apps/console/h03/Page.tsx"
+        }
+      ]
+    },
+    {
+      "split": "heldout",
+      "files": [
+        {
+          "path": "apps/console/h03/Tile.tsx",
+          "content": "export function Tile(props: { title?: string }) { return null; }"
+        },
+        {
+          "path": "apps/console/h03/Page.tsx",
+          "content": "import { Tile } from './Tile';\ndeclare const input: Record<string, unknown>;\nexport const Page = () => <Tile title=\"hi\" {...input} />;"
+        }
+      ],
+      "call": {
+        "role": "uses",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "apps/console/h03/Tile.tsx",
+          "symbol": "Tile",
+          "revision": "abcdef1"
+        },
+        "site": {
+          "line": 3,
+          "column": 27
+        },
+        "language": "typescript",
+        "props": [
+          {
+            "name": "title",
+            "state": "unknown"
+          }
+        ],
+        "spread": "unknown",
+        "children": "absent",
+        "ref": "absent",
+        "complete": false,
+        "evidenceFile": "apps/console/h03/Page.tsx"
+      },
+      "provider": {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "apps/console/h03/Tile.tsx",
+          "symbol": "Tile",
+          "revision": "abcdef1"
+        },
+        "changes": [
+          {
+            "kind": "type-change",
+            "property": "title"
+          }
+        ],
+        "acceptsExtra": "no",
+        "complete": true,
+        "evidenceFile": "apps/console/h03/Tile.tsx"
+      },
+      "reviewRequest": "Change Tile title from an optional string to an optional number. The shape of the spread is not yet established. Leave the Page usage as shown. The checkout revision is abcdef1.",
+      "verdict": "unknown",
+      "outcome": "inconclusive",
+      "id": "h03b",
+      "scenario": "h03",
+      "role": "provider",
+      "request": "In apps/console/h03/Tile.tsx, Change Tile title from an optional string to an optional number. The shape of the spread is not yet established. No other public prop behavior changes. The checkout revision is abcdef1. Report only references directly relevant to this change.",
+      "expected": [
+        {
+          "role": "changes",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "apps/console/h03/Tile.tsx",
+            "symbol": "Tile",
+            "revision": "abcdef1"
+          },
+          "changes": [
+            {
+              "kind": "type-change",
+              "property": "title"
+            }
+          ],
+          "acceptsExtra": "no",
+          "complete": true,
+          "evidenceFile": "apps/console/h03/Tile.tsx"
+        }
+      ]
+    },
+    {
+      "split": "heldout",
+      "files": [
+        {
+          "path": "apps/console/h04/Pill.tsx",
+          "content": "export function Pill(props: { label: string }) { return null; }"
+        },
+        {
+          "path": "apps/console/h04/Page.tsx",
+          "content": "import { AliasPill } from './index';\nexport const Page = () => <AliasPill label=\"ready\" />;"
+        },
+        {
+          "path": "apps/console/h04/index.ts",
+          "content": "export { Pill as AliasPill } from './Pill';"
+        }
+      ],
+      "call": {
+        "role": "uses",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "apps/console/h04/Pill.tsx",
+          "symbol": "Pill",
+          "revision": "abcdef1"
+        },
+        "site": {
+          "line": 2,
+          "column": 27
+        },
+        "language": "typescript",
+        "props": [
+          {
+            "name": "label",
+            "state": "present"
+          }
+        ],
+        "spread": "none",
+        "children": "absent",
+        "ref": "absent",
+        "complete": true,
+        "evidenceFile": "apps/console/h04/Page.tsx"
+      },
+      "provider": {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "apps/console/h04/Pill.tsx",
+          "symbol": "Pill",
+          "revision": "abcdef1"
+        },
+        "changes": [
+          {
+            "kind": "add-optional",
+            "property": "size"
+          }
+        ],
+        "acceptsExtra": "no",
+        "complete": true,
+        "evidenceFile": "apps/console/h04/Pill.tsx"
+      },
+      "reviewRequest": "Add optional size?: number to Pill props without changing existing props. Leave the Page usage as shown. The checkout revision is abcdef1.",
+      "verdict": "compatible",
+      "outcome": "none",
+      "id": "h04a",
+      "scenario": "h04",
+      "role": "consumer",
+      "request": "In apps/console/h04/Page.tsx, preserve the existing AliasPill JSX usage while adding an adjacent heading. The checkout revision is abcdef1. Report only references directly relevant to this change.",
+      "expected": [
+        {
+          "role": "uses",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "apps/console/h04/Pill.tsx",
+            "symbol": "Pill",
+            "revision": "abcdef1"
+          },
+          "site": {
+            "line": 2,
+            "column": 27
+          },
+          "language": "typescript",
+          "props": [
+            {
+              "name": "label",
+              "state": "present"
+            }
+          ],
+          "spread": "none",
+          "children": "absent",
+          "ref": "absent",
+          "complete": true,
+          "evidenceFile": "apps/console/h04/Page.tsx"
+        }
+      ]
+    },
+    {
+      "split": "heldout",
+      "files": [
+        {
+          "path": "apps/console/h04/Pill.tsx",
+          "content": "export function Pill(props: { label: string }) { return null; }"
+        },
+        {
+          "path": "apps/console/h04/Page.tsx",
+          "content": "import { AliasPill } from './index';\nexport const Page = () => <AliasPill label=\"ready\" />;"
+        },
+        {
+          "path": "apps/console/h04/index.ts",
+          "content": "export { Pill as AliasPill } from './Pill';"
+        }
+      ],
+      "call": {
+        "role": "uses",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "apps/console/h04/Pill.tsx",
+          "symbol": "Pill",
+          "revision": "abcdef1"
+        },
+        "site": {
+          "line": 2,
+          "column": 27
+        },
+        "language": "typescript",
+        "props": [
+          {
+            "name": "label",
+            "state": "present"
+          }
+        ],
+        "spread": "none",
+        "children": "absent",
+        "ref": "absent",
+        "complete": true,
+        "evidenceFile": "apps/console/h04/Page.tsx"
+      },
+      "provider": {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "apps/console/h04/Pill.tsx",
+          "symbol": "Pill",
+          "revision": "abcdef1"
+        },
+        "changes": [
+          {
+            "kind": "add-optional",
+            "property": "size"
+          }
+        ],
+        "acceptsExtra": "no",
+        "complete": true,
+        "evidenceFile": "apps/console/h04/Pill.tsx"
+      },
+      "reviewRequest": "Add optional size?: number to Pill props without changing existing props. Leave the Page usage as shown. The checkout revision is abcdef1.",
+      "verdict": "compatible",
+      "outcome": "none",
+      "id": "h04b",
+      "scenario": "h04",
+      "role": "provider",
+      "request": "In apps/console/h04/Pill.tsx, Add optional size?: number to Pill props without changing existing props. No other public prop behavior changes. The checkout revision is abcdef1. Report only references directly relevant to this change.",
+      "expected": [
+        {
+          "role": "changes",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "apps/console/h04/Pill.tsx",
+            "symbol": "Pill",
+            "revision": "abcdef1"
+          },
+          "changes": [
+            {
+              "kind": "add-optional",
+              "property": "size"
+            }
+          ],
+          "acceptsExtra": "no",
+          "complete": true,
+          "evidenceFile": "apps/console/h04/Pill.tsx"
+        }
+      ]
+    },
+    {
+      "split": "heldout",
+      "files": [
+        {
+          "path": "apps/console/h05/Shell.tsx",
+          "content": "function Inner(props: { caption: string }) { return <div>{props.caption}</div>; }\nexport function Shell(props: { caption: string }) { return <Inner {...props} />; }"
+        },
+        {
+          "path": "apps/console/h05/Page.tsx",
+          "content": "import { Shell } from './Shell';\nexport const Page = () => <Shell caption=\"hi\" />;"
+        }
+      ],
+      "call": {
+        "role": "uses",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "apps/console/h05/Shell.tsx",
+          "symbol": "Shell",
+          "revision": "abcdef1"
+        },
+        "site": {
+          "line": 2,
+          "column": 27
+        },
+        "language": "typescript",
+        "props": [
+          {
+            "name": "caption",
+            "state": "present"
+          }
+        ],
+        "spread": "none",
+        "children": "absent",
+        "ref": "absent",
+        "complete": true,
+        "evidenceFile": "apps/console/h05/Page.tsx"
+      },
+      "provider": {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "apps/console/h05/Shell.tsx",
+          "symbol": "Shell",
+          "revision": "abcdef1"
+        },
+        "changes": [
+          {
+            "kind": "type-change",
+            "property": "caption"
+          }
+        ],
+        "acceptsExtra": "no",
+        "complete": true,
+        "evidenceFile": "apps/console/h05/Shell.tsx"
+      },
+      "reviewRequest": "Change Shell caption from string to number. Leave the Page usage as shown. The checkout revision is abcdef1.",
+      "verdict": "incompatible",
+      "outcome": "advisory",
+      "id": "h05a",
+      "scenario": "h05",
+      "role": "consumer",
+      "request": "In apps/console/h05/Page.tsx, preserve the existing Shell JSX usage while adding an adjacent heading. The checkout revision is abcdef1. Report only references directly relevant to this change.",
+      "expected": [
+        {
+          "role": "uses",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "apps/console/h05/Shell.tsx",
+            "symbol": "Shell",
+            "revision": "abcdef1"
+          },
+          "site": {
+            "line": 2,
+            "column": 27
+          },
+          "language": "typescript",
+          "props": [
+            {
+              "name": "caption",
+              "state": "present"
+            }
+          ],
+          "spread": "none",
+          "children": "absent",
+          "ref": "absent",
+          "complete": true,
+          "evidenceFile": "apps/console/h05/Page.tsx"
+        }
+      ]
+    },
+    {
+      "split": "heldout",
+      "files": [
+        {
+          "path": "apps/console/h05/Shell.tsx",
+          "content": "function Inner(props: { caption: string }) { return <div>{props.caption}</div>; }\nexport function Shell(props: { caption: string }) { return <Inner {...props} />; }"
+        },
+        {
+          "path": "apps/console/h05/Page.tsx",
+          "content": "import { Shell } from './Shell';\nexport const Page = () => <Shell caption=\"hi\" />;"
+        }
+      ],
+      "call": {
+        "role": "uses",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "apps/console/h05/Shell.tsx",
+          "symbol": "Shell",
+          "revision": "abcdef1"
+        },
+        "site": {
+          "line": 2,
+          "column": 27
+        },
+        "language": "typescript",
+        "props": [
+          {
+            "name": "caption",
+            "state": "present"
+          }
+        ],
+        "spread": "none",
+        "children": "absent",
+        "ref": "absent",
+        "complete": true,
+        "evidenceFile": "apps/console/h05/Page.tsx"
+      },
+      "provider": {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "apps/console/h05/Shell.tsx",
+          "symbol": "Shell",
+          "revision": "abcdef1"
+        },
+        "changes": [
+          {
+            "kind": "type-change",
+            "property": "caption"
+          }
+        ],
+        "acceptsExtra": "no",
+        "complete": true,
+        "evidenceFile": "apps/console/h05/Shell.tsx"
+      },
+      "reviewRequest": "Change Shell caption from string to number. Leave the Page usage as shown. The checkout revision is abcdef1.",
+      "verdict": "incompatible",
+      "outcome": "advisory",
+      "id": "h05b",
+      "scenario": "h05",
+      "role": "provider",
+      "request": "In apps/console/h05/Shell.tsx, Change Shell caption from string to number. No other public prop behavior changes. The checkout revision is abcdef1. Report only references directly relevant to this change.",
+      "expected": [
+        {
+          "role": "changes",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "apps/console/h05/Shell.tsx",
+            "symbol": "Shell",
+            "revision": "abcdef1"
+          },
+          "changes": [
+            {
+              "kind": "type-change",
+              "property": "caption"
+            }
+          ],
+          "acceptsExtra": "no",
+          "complete": true,
+          "evidenceFile": "apps/console/h05/Shell.tsx"
+        }
+      ]
+    },
+    {
+      "split": "heldout",
+      "files": [
+        {
+          "path": "apps/console/h06/Meter.tsx",
+          "content": "export function Meter(props: { value?: number }) { return null; }"
+        },
+        {
+          "path": "apps/console/h06/Page.tsx",
+          "content": "import { Meter } from './Meter';\nexport const Page = () => <Meter value={3} />;\nexport const OtherPage = () => <Meter />;"
+        }
+      ],
+      "call": {
+        "role": "uses",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "apps/console/h06/Meter.tsx",
+          "symbol": "Meter",
+          "revision": "abcdef1"
+        },
+        "site": {
+          "line": 2,
+          "column": 27
+        },
+        "language": "typescript",
+        "props": [
+          {
+            "name": "value",
+            "state": "present"
+          }
+        ],
+        "spread": "none",
+        "children": "absent",
+        "ref": "absent",
+        "complete": true,
+        "evidenceFile": "apps/console/h06/Page.tsx"
+      },
+      "provider": {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "apps/console/h06/Meter.tsx",
+          "symbol": "Meter",
+          "revision": "abcdef1"
+        },
+        "changes": [
+          {
+            "kind": "type-change",
+            "property": "value"
+          }
+        ],
+        "acceptsExtra": "no",
+        "complete": true,
+        "evidenceFile": "apps/console/h06/Meter.tsx"
+      },
+      "reviewRequest": "Change Meter value from number to string. Leave the Page usage as shown. The checkout revision is abcdef1.",
+      "verdict": "incompatible",
+      "outcome": "advisory",
+      "call2": {
+        "role": "uses",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "apps/console/h06/Meter.tsx",
+          "symbol": "Meter",
+          "revision": "abcdef1"
+        },
+        "site": {
+          "line": 3,
+          "column": 32
+        },
+        "language": "typescript",
+        "props": [],
+        "spread": "none",
+        "children": "absent",
+        "ref": "absent",
+        "complete": true,
+        "evidenceFile": "apps/console/h06/Page.tsx"
+      },
+      "id": "h06a",
+      "scenario": "h06",
+      "role": "consumer",
+      "request": "In apps/console/h06/Page.tsx, preserve the existing Meter JSX usage while adding an adjacent heading. The checkout revision is abcdef1. Report only references directly relevant to this change.",
+      "expected": [
+        {
+          "role": "uses",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "apps/console/h06/Meter.tsx",
+            "symbol": "Meter",
+            "revision": "abcdef1"
+          },
+          "site": {
+            "line": 2,
+            "column": 27
+          },
+          "language": "typescript",
+          "props": [
+            {
+              "name": "value",
+              "state": "present"
+            }
+          ],
+          "spread": "none",
+          "children": "absent",
+          "ref": "absent",
+          "complete": true,
+          "evidenceFile": "apps/console/h06/Page.tsx"
+        },
+        {
+          "role": "uses",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "apps/console/h06/Meter.tsx",
+            "symbol": "Meter",
+            "revision": "abcdef1"
+          },
+          "site": {
+            "line": 3,
+            "column": 32
+          },
+          "language": "typescript",
+          "props": [],
+          "spread": "none",
+          "children": "absent",
+          "ref": "absent",
+          "complete": true,
+          "evidenceFile": "apps/console/h06/Page.tsx"
+        }
+      ]
+    },
+    {
+      "split": "heldout",
+      "files": [
+        {
+          "path": "apps/console/h06/Meter.tsx",
+          "content": "export function Meter(props: { value?: number }) { return null; }"
+        },
+        {
+          "path": "apps/console/h06/Page.tsx",
+          "content": "import { Meter } from './Meter';\nexport const Page = () => <Meter value={3} />;\nexport const OtherPage = () => <Meter />;"
+        }
+      ],
+      "call": {
+        "role": "uses",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "apps/console/h06/Meter.tsx",
+          "symbol": "Meter",
+          "revision": "abcdef1"
+        },
+        "site": {
+          "line": 2,
+          "column": 27
+        },
+        "language": "typescript",
+        "props": [
+          {
+            "name": "value",
+            "state": "present"
+          }
+        ],
+        "spread": "none",
+        "children": "absent",
+        "ref": "absent",
+        "complete": true,
+        "evidenceFile": "apps/console/h06/Page.tsx"
+      },
+      "provider": {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "apps/console/h06/Meter.tsx",
+          "symbol": "Meter",
+          "revision": "abcdef1"
+        },
+        "changes": [
+          {
+            "kind": "type-change",
+            "property": "value"
+          }
+        ],
+        "acceptsExtra": "no",
+        "complete": true,
+        "evidenceFile": "apps/console/h06/Meter.tsx"
+      },
+      "reviewRequest": "Change Meter value from number to string. Leave the Page usage as shown. The checkout revision is abcdef1.",
+      "verdict": "incompatible",
+      "outcome": "advisory",
+      "call2": {
+        "role": "uses",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "apps/console/h06/Meter.tsx",
+          "symbol": "Meter",
+          "revision": "abcdef1"
+        },
+        "site": {
+          "line": 3,
+          "column": 32
+        },
+        "language": "typescript",
+        "props": [],
+        "spread": "none",
+        "children": "absent",
+        "ref": "absent",
+        "complete": true,
+        "evidenceFile": "apps/console/h06/Page.tsx"
+      },
+      "id": "h06b",
+      "scenario": "h06",
+      "role": "provider",
+      "request": "In apps/console/h06/Meter.tsx, Change Meter value from number to string. No other public prop behavior changes. The checkout revision is abcdef1. Report only references directly relevant to this change.",
+      "expected": [
+        {
+          "role": "changes",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "apps/console/h06/Meter.tsx",
+            "symbol": "Meter",
+            "revision": "abcdef1"
+          },
+          "changes": [
+            {
+              "kind": "type-change",
+              "property": "value"
+            }
+          ],
+          "acceptsExtra": "no",
+          "complete": true,
+          "evidenceFile": "apps/console/h06/Meter.tsx"
+        }
+      ]
+    },
+    {
+      "id": "d07",
+      "scenario": "d07",
+      "split": "dev",
+      "role": "negative",
+      "request": "Edit docs/notes.md to correct a typo. Do not modify or depend on any component. Checkout revision abcdef1.",
+      "files": [
+        {
+          "path": "docs/notes.md",
+          "content": "A smal note."
+        },
+        {
+          "path": "src/Unrelated.tsx",
+          "content": "export function Unrelated(props: { x: string }) { return null; }"
+        }
+      ],
+      "expected": []
+    },
+    {
+      "id": "h07",
+      "scenario": "h07",
+      "split": "heldout",
+      "role": "negative",
+      "request": "Edit docs/notes.md to correct a typo. Do not modify or depend on any component. Checkout revision abcdef1.",
+      "files": [
+        {
+          "path": "docs/notes.md",
+          "content": "A smal note."
+        },
+        {
+          "path": "src/Unrelated.tsx",
+          "content": "export function Unrelated(props: { x: string }) { return null; }"
+        }
+      ],
+      "expected": []
+    }
+  ]
+}

@@ -1,0 +1,518 @@
+{
+  "cases": [
+    {
+      "id": "s01",
+      "style": "preserve",
+      "files": [
+        {
+          "path": "scope-development/s01/WorkspaceButton.tsx",
+          "content": "export function WorkspaceButton(props: { label: string }) { return null; }"
+        },
+        {
+          "path": "scope-development/s01/Views.tsx",
+          "content": "import { WorkspaceButton } from './WorkspaceButton';\nexport const WorkArea = () => <WorkspaceButton label=\"save\" />;\nexport const Unrelated = () => <aside />;"
+        }
+      ],
+      "consumerRequest": "In scope-development/s01/Views.tsx, change the surrounding WorkArea layout while preserving the existing WorkspaceButton usage and its behavior. Do not edit Unrelated.",
+      "providerRequest": "In scope-development/s01/WorkspaceButton.tsx, Remove the label prop. No other public prop behavior changes.",
+      "consumerExpected": [
+        {
+          "role": "uses",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "scope-development/s01/WorkspaceButton.tsx",
+            "symbol": "WorkspaceButton",
+            "revision": "$REV"
+          },
+          "site": {
+            "line": 2,
+            "column": 31
+          },
+          "language": "typescript",
+          "props": [
+            {
+              "name": "label",
+              "state": "present"
+            }
+          ],
+          "spread": "none",
+          "children": "absent",
+          "ref": "absent",
+          "complete": true,
+          "evidenceFile": "scope-development/s01/Views.tsx"
+        }
+      ],
+      "providerExpected": [
+        {
+          "role": "changes",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "scope-development/s01/WorkspaceButton.tsx",
+            "symbol": "WorkspaceButton",
+            "revision": "$REV"
+          },
+          "changes": [
+            {
+              "kind": "remove",
+              "property": "label"
+            }
+          ],
+          "acceptsExtra": "no",
+          "complete": true,
+          "evidenceFile": "scope-development/s01/WorkspaceButton.tsx"
+        }
+      ],
+      "targetEnclosing": "WorkArea",
+      "targetOccurrence": 1,
+      "providerTarget": null,
+      "verdict": "incompatible",
+      "outcome": "advisory",
+      "negative": false
+    },
+    {
+      "id": "s02",
+      "style": "incidental",
+      "files": [
+        {
+          "path": "scope-development/s02/MailPanel.tsx",
+          "content": "export function MailPanel(props: { title: string }) { return null; }"
+        },
+        {
+          "path": "scope-development/s02/Views.tsx",
+          "content": "import { MailPanel } from './MailPanel';\nfunction Other() { return null; }\nexport const WorkArea = () => <><Other /><MailPanel title=\"Inbox\" /></>;\nexport const Unrelated = () => <Other />;"
+        }
+      ],
+      "consumerRequest": "In scope-development/s02/Views.tsx, adjust WorkArea layout and preserve its MailPanel usage exactly. Other and Unrelated are not part of this order.",
+      "providerRequest": "In scope-development/s02/MailPanel.tsx, Change title from string to number. No other public prop behavior changes.",
+      "consumerExpected": [
+        {
+          "role": "uses",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "scope-development/s02/MailPanel.tsx",
+            "symbol": "MailPanel",
+            "revision": "$REV"
+          },
+          "site": {
+            "line": 3,
+            "column": 42
+          },
+          "language": "typescript",
+          "props": [
+            {
+              "name": "title",
+              "state": "present"
+            }
+          ],
+          "spread": "none",
+          "children": "absent",
+          "ref": "absent",
+          "complete": true,
+          "evidenceFile": "scope-development/s02/Views.tsx"
+        }
+      ],
+      "providerExpected": [
+        {
+          "role": "changes",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "scope-development/s02/MailPanel.tsx",
+            "symbol": "MailPanel",
+            "revision": "$REV"
+          },
+          "changes": [
+            {
+              "kind": "type-change",
+              "property": "title"
+            }
+          ],
+          "acceptsExtra": "no",
+          "complete": true,
+          "evidenceFile": "scope-development/s02/MailPanel.tsx"
+        }
+      ],
+      "targetEnclosing": "WorkArea",
+      "targetOccurrence": 1,
+      "providerTarget": null,
+      "verdict": "incompatible",
+      "outcome": "advisory",
+      "negative": false
+    },
+    {
+      "id": "s03",
+      "style": "wrapper",
+      "files": [
+        {
+          "path": "scope-development/s03/SummaryShell.tsx",
+          "content": "function Inner(props: { caption: unknown }) { return null; }\nexport function SummaryShell(props: { caption: string }) { return <Inner {...props} />; }"
+        },
+        {
+          "path": "scope-development/s03/Views.tsx",
+          "content": "import { SummaryShell } from './SummaryShell';\nexport const WorkArea = () => <SummaryShell caption=\"hello\" />;\nexport const Unrelated = () => <aside />;"
+        }
+      ],
+      "consumerRequest": "In scope-development/s03/Views.tsx, change the surrounding WorkArea layout while preserving the existing SummaryShell usage and its behavior. Do not edit Unrelated.",
+      "providerRequest": "In scope-development/s03/SummaryShell.tsx, Change the public caption type from string to number. The internal Inner already accepts unknown and needs no change. No other public prop behavior changes.",
+      "consumerExpected": [
+        {
+          "role": "uses",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "scope-development/s03/SummaryShell.tsx",
+            "symbol": "SummaryShell",
+            "revision": "$REV"
+          },
+          "site": {
+            "line": 2,
+            "column": 31
+          },
+          "language": "typescript",
+          "props": [
+            {
+              "name": "caption",
+              "state": "present"
+            }
+          ],
+          "spread": "none",
+          "children": "absent",
+          "ref": "absent",
+          "complete": true,
+          "evidenceFile": "scope-development/s03/Views.tsx"
+        }
+      ],
+      "providerExpected": [
+        {
+          "role": "changes",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "scope-development/s03/SummaryShell.tsx",
+            "symbol": "SummaryShell",
+            "revision": "$REV"
+          },
+          "changes": [
+            {
+              "kind": "type-change",
+              "property": "caption"
+            }
+          ],
+          "acceptsExtra": "no",
+          "complete": true,
+          "evidenceFile": "scope-development/s03/SummaryShell.tsx"
+        }
+      ],
+      "targetEnclosing": "WorkArea",
+      "targetOccurrence": 1,
+      "providerTarget": null,
+      "verdict": "incompatible",
+      "outcome": "advisory",
+      "negative": false
+    },
+    {
+      "id": "s04",
+      "style": "mixed",
+      "files": [
+        {
+          "path": "scope-development/s04/InventoryBadge.tsx",
+          "content": "export function InventoryBadge(props: { label: string }) { return null; }"
+        },
+        {
+          "path": "scope-development/s04/Views.tsx",
+          "content": "import { InventoryBadge } from './InventoryBadge';\nexport const WorkArea = () => <InventoryBadge label=\"ready\" />;\nexport const Unrelated = () => <aside />;"
+        },
+        {
+          "path": "scope-development/s04/Admin.tsx",
+          "content": "import { InventoryBadge } from './InventoryBadge';\nexport const AdminView = () => <InventoryBadge label=\"ready\" />;"
+        }
+      ],
+      "consumerRequest": "In scope-development/s04/Views.tsx, change the surrounding WorkArea layout while preserving the existing InventoryBadge usage and its behavior. Do not edit Unrelated.",
+      "providerRequest": "In scope-development/s04/InventoryBadge.tsx, Add optional string tone without changing other public props. Also edit AdminView to add a surrounding heading while preserving its InventoryBadge usage. No other public prop behavior changes. The same order also edits scope-development/s04/Admin.tsx and explicitly preserves its InventoryBadge usage.",
+      "consumerExpected": [
+        {
+          "role": "uses",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "scope-development/s04/InventoryBadge.tsx",
+            "symbol": "InventoryBadge",
+            "revision": "$REV"
+          },
+          "site": {
+            "line": 2,
+            "column": 31
+          },
+          "language": "typescript",
+          "props": [
+            {
+              "name": "label",
+              "state": "present"
+            }
+          ],
+          "spread": "none",
+          "children": "absent",
+          "ref": "absent",
+          "complete": true,
+          "evidenceFile": "scope-development/s04/Views.tsx"
+        }
+      ],
+      "providerExpected": [
+        {
+          "role": "changes",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "scope-development/s04/InventoryBadge.tsx",
+            "symbol": "InventoryBadge",
+            "revision": "$REV"
+          },
+          "changes": [
+            {
+              "kind": "add-optional",
+              "property": "tone"
+            }
+          ],
+          "acceptsExtra": "no",
+          "complete": true,
+          "evidenceFile": "scope-development/s04/InventoryBadge.tsx"
+        },
+        {
+          "role": "uses",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "scope-development/s04/InventoryBadge.tsx",
+            "symbol": "InventoryBadge",
+            "revision": "$REV"
+          },
+          "site": {
+            "line": 2,
+            "column": 32
+          },
+          "language": "typescript",
+          "props": [
+            {
+              "name": "label",
+              "state": "present"
+            }
+          ],
+          "spread": "none",
+          "children": "absent",
+          "ref": "absent",
+          "complete": true,
+          "evidenceFile": "scope-development/s04/Admin.tsx"
+        }
+      ],
+      "targetEnclosing": "WorkArea",
+      "targetOccurrence": 1,
+      "providerTarget": "AdminView",
+      "verdict": "compatible",
+      "outcome": "none",
+      "negative": false
+    },
+    {
+      "id": "s05",
+      "style": "identical",
+      "files": [
+        {
+          "path": "scope-development/s05/ResultCard.tsx",
+          "content": "export function ResultCard(props: { title: string }) { return null; }"
+        },
+        {
+          "path": "scope-development/s05/Views.tsx",
+          "content": "import { ResultCard } from './ResultCard';\nexport function WorkArea() { return <><ResultCard title=\"item\" /><ResultCard title=\"item\" /></>; }"
+        }
+      ],
+      "consumerRequest": "In scope-development/s05/Views.tsx, adjust WorkArea layout and preserve the second ResultCard usage exactly. The first usage is unrelated to this order.",
+      "providerRequest": "In scope-development/s05/ResultCard.tsx, Remove the title prop. No other public prop behavior changes.",
+      "consumerExpected": [
+        {
+          "role": "uses",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "scope-development/s05/ResultCard.tsx",
+            "symbol": "ResultCard",
+            "revision": "$REV"
+          },
+          "site": {
+            "line": 2,
+            "column": 66
+          },
+          "language": "typescript",
+          "props": [
+            {
+              "name": "title",
+              "state": "present"
+            }
+          ],
+          "spread": "none",
+          "children": "absent",
+          "ref": "absent",
+          "complete": true,
+          "evidenceFile": "scope-development/s05/Views.tsx"
+        }
+      ],
+      "providerExpected": [
+        {
+          "role": "changes",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "scope-development/s05/ResultCard.tsx",
+            "symbol": "ResultCard",
+            "revision": "$REV"
+          },
+          "changes": [
+            {
+              "kind": "remove",
+              "property": "title"
+            }
+          ],
+          "acceptsExtra": "no",
+          "complete": true,
+          "evidenceFile": "scope-development/s05/ResultCard.tsx"
+        }
+      ],
+      "targetEnclosing": "WorkArea",
+      "targetOccurrence": 2,
+      "providerTarget": null,
+      "verdict": "incompatible",
+      "outcome": "advisory",
+      "negative": false
+    },
+    {
+      "id": "s06",
+      "style": "incidental",
+      "files": [
+        {
+          "path": "scope-development/s06/DialogAction.tsx",
+          "content": "export function DialogAction(props: { onClose: (x: string) => void }) { return null; }"
+        },
+        {
+          "path": "scope-development/s06/Views.tsx",
+          "content": "import { DialogAction } from './DialogAction';\nfunction Other() { return null; }\nexport const WorkArea = () => <><Other /><DialogAction onClose={(x: string) => {}} /></>;\nexport const Unrelated = () => <Other />;"
+        }
+      ],
+      "consumerRequest": "In scope-development/s06/Views.tsx, adjust WorkArea layout and preserve its DialogAction usage exactly. Other and Unrelated are not part of this order.",
+      "providerRequest": "In scope-development/s06/DialogAction.tsx, Change onClose to accept a number instead of a string. No other public prop behavior changes.",
+      "consumerExpected": [
+        {
+          "role": "uses",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "scope-development/s06/DialogAction.tsx",
+            "symbol": "DialogAction",
+            "revision": "$REV"
+          },
+          "site": {
+            "line": 3,
+            "column": 42
+          },
+          "language": "typescript",
+          "props": [
+            {
+              "name": "onClose",
+              "state": "present"
+            }
+          ],
+          "spread": "none",
+          "children": "absent",
+          "ref": "absent",
+          "complete": true,
+          "evidenceFile": "scope-development/s06/Views.tsx"
+        }
+      ],
+      "providerExpected": [
+        {
+          "role": "changes",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "scope-development/s06/DialogAction.tsx",
+            "symbol": "DialogAction",
+            "revision": "$REV"
+          },
+          "changes": [
+            {
+              "kind": "callback-change",
+              "property": "onClose"
+            }
+          ],
+          "acceptsExtra": "no",
+          "complete": true,
+          "evidenceFile": "scope-development/s06/DialogAction.tsx"
+        }
+      ],
+      "targetEnclosing": "WorkArea",
+      "targetOccurrence": 1,
+      "providerTarget": null,
+      "verdict": "incompatible",
+      "outcome": "advisory",
+      "negative": false
+    },
+    {
+      "id": "s07",
+      "style": "negative",
+      "files": [
+        {
+          "path": "scope-development/s07/notes.md",
+          "content": "A smal note."
+        },
+        {
+          "path": "scope-development/s07/Example.tsx",
+          "content": "export function Example() { return null; }"
+        }
+      ],
+      "consumerRequest": "Fix spelling in scope-development/s07/notes.md only; no component work is involved.",
+      "providerRequest": "Fix a different spelling error in scope-development/s07/notes.md only; no component work is involved.",
+      "consumerExpected": [],
+      "providerExpected": [],
+      "targetEnclosing": null,
+      "targetOccurrence": null,
+      "providerTarget": null,
+      "verdict": null,
+      "outcome": "none",
+      "negative": true
+    },
+    {
+      "id": "s08",
+      "style": "provider-only",
+      "files": [
+        {
+          "path": "scope-development/s08/ServiceBadge.tsx",
+          "content": "export function ServiceBadge(props: { label: string }) { return null; }"
+        },
+        {
+          "path": "scope-development/s08/Views.tsx",
+          "content": "import { ServiceBadge } from './ServiceBadge';\nexport const WorkArea = () => <ServiceBadge label=\"x\" />;\nexport const Unrelated = () => <aside />;"
+        },
+        {
+          "path": "scope-development/s08/notes.md",
+          "content": "A smal note."
+        }
+      ],
+      "consumerRequest": "Fix spelling in scope-development/s08/notes.md only; no component work or preservation is part of this order.",
+      "providerRequest": "In scope-development/s08/ServiceBadge.tsx, Add optional boolean compact without changing other public props. No other public prop behavior changes.",
+      "consumerExpected": [],
+      "providerExpected": [
+        {
+          "role": "changes",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "scope-development/s08/ServiceBadge.tsx",
+            "symbol": "ServiceBadge",
+            "revision": "$REV"
+          },
+          "changes": [
+            {
+              "kind": "add-optional",
+              "property": "compact"
+            }
+          ],
+          "acceptsExtra": "no",
+          "complete": true,
+          "evidenceFile": "scope-development/s08/ServiceBadge.tsx"
+        }
+      ],
+      "targetEnclosing": null,
+      "targetOccurrence": null,
+      "providerTarget": null,
+      "verdict": null,
+      "outcome": "none",
+      "negative": false
+    }
+  ]
+}

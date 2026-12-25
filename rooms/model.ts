@@ -10,6 +10,7 @@ import type { Room, Store, PrivateMember as Person, Fields, Session } from "./ty
 import { sendMessage } from "./updates.ts";
 import { guestName } from "./guest.ts";
 import { recordFunctionAssessment } from "./function-review.ts";
+import { recordComponentAssessment } from "./component-review.ts";
 
 const key = () => randomBytes(24).toString("hex");
 export const hash = (value: unknown) => createHash("sha256").update(String(value)).digest("hex");
@@ -221,6 +222,14 @@ export function redeemPairing(room: Room, code: unknown) {
   return { member: member.id, room: room.id, token: pair(member) };
 }
 export function act(room: Room, member: Person, body: Fields, now = Date.now()) {
+  if (body.action === "component-assess") {
+    requireValue(
+      Object.keys(body).every((key) => ["action", "candidate", "verdict"].includes(key)),
+      "Submit only the candidate and verdict.",
+    );
+    recordComponentAssessment(room, member, body.candidate, body.verdict);
+    return;
+  }
   if (body.action === "function-assess") {
     requireValue(
       Object.keys(body).every((key) => ["action", "candidate", "verdict"].includes(key)),
@@ -352,6 +361,19 @@ export function act(room: Room, member: Person, body: Fields, now = Date.now()) 
     if (body.action === "intent" || body.action === "release" || body.action === "override") {
       requireValue(!order.done && !order.preview && order.owner === member.id, "Choose your own open order.", 403);
       if (body.action === "intent") {
+        if (body.expectedComponentRevision !== undefined) {
+          requireValue(
+            typeof body.expectedComponentRevision === "number" &&
+              Number.isSafeInteger(body.expectedComponentRevision) &&
+              body.expectedComponentRevision >= 0,
+            "Invalid component plan revision.",
+          );
+          requireValue(
+            body.expectedComponentRevision === (order.intent?.componentRevision ?? 0),
+            "Component plan changed; rediscover the sites.",
+            409,
+          );
+        }
         const planned = updatePlan(room.orders, order, body, now);
         Object.assign(order, planned);
         const current = keepSignals(order.observed, (r) => !!order.intent?.files.includes(r.evidenceFile));

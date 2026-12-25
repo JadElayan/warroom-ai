@@ -213,6 +213,154 @@ test("hosted handler stores rooms through secret-gated RPCs", async () => {
       ),
     );
     assert.deepEqual(competing.map((result) => result.status).sort(), [200, 400]);
+    const componentIdentity = {
+      resolution: "resolved",
+      declaration: "src/Button.tsx",
+      symbol: "Button",
+      revision: "abcdef1",
+    };
+    const componentUse = {
+      role: "uses",
+      identity: componentIdentity,
+      site: { line: 1, column: 1 },
+      language: "typescript",
+      props: [{ name: "label", state: "present" }],
+      spread: "none",
+      children: "absent",
+      ref: "absent",
+      complete: true,
+      evidenceFile: "src/caller.tsx",
+    };
+    const componentChange = {
+      role: "changes",
+      identity: componentIdentity,
+      changes: [{ kind: "type-change", property: "label" }],
+      acceptsExtra: "no",
+      complete: true,
+      evidenceFile: "src/Button.tsx",
+    };
+    for (const order of [callerA, callerB])
+      assert.equal(
+        (await call(id + "/act", { action: "intent", id: order, componentContracts: [componentUse] }, owner)).status,
+        200,
+      );
+    assert.equal(
+      (
+        await call(
+          id + "/act",
+          { action: "intent", id: provider, componentContracts: [componentChange] },
+          ben.data.token,
+        )
+      ).status,
+      200,
+    );
+    const componentReview = await call(id + "/act", { action: "component-review" }, ben.data.token);
+    const componentCandidates = z
+      .object({ candidates: z.array(z.object({ id: z.string(), caller: z.string() })) })
+      .parse(componentReview.data).candidates;
+    assert.equal(componentCandidates.length, 2);
+    const componentResults = await Promise.all(
+      componentCandidates.map((candidate, i) =>
+        call(
+          id + "/act",
+          { action: "component-assess", candidate: candidate.id, verdict: i ? "incompatible" : "compatible" },
+          ben.data.token,
+        ),
+      ),
+    );
+    assert.ok(
+      componentResults.every((result) => result.status === 200),
+      JSON.stringify(componentResults),
+    );
+    const savedComponent = (await call(id, undefined, owner)).data.orders.find((order) => order.id === provider);
+    const componentData = z
+      .object({
+        intent: z.object({
+          componentContracts: z.array(z.object({ changes: z.array(z.object({ assessments: z.array(z.unknown()) })) })),
+        }),
+      })
+      .parse(savedComponent);
+    assert.equal(componentData.intent.componentContracts[0]?.changes[0]?.assessments.length, 2);
+    const componentFresh = z
+      .object({ candidates: z.array(z.object({ id: z.string(), caller: z.string() })) })
+      .parse((await call(id + "/act", { action: "component-review" }, ben.data.token)).data)
+      .candidates.find((candidate) => candidate.caller === callerA);
+    assert.ok(componentFresh);
+    assert.equal(
+      (
+        await call(
+          id + "/act",
+          { action: "component-assess", candidate: componentFresh.id, verdict: "unknown" },
+          ben.data.token,
+        )
+      ).status,
+      200,
+    );
+    const componentRetry = z
+      .object({ candidates: z.array(z.object({ id: z.string(), caller: z.string() })) })
+      .parse((await call(id + "/act", { action: "component-review" }, ben.data.token)).data)
+      .candidates.find((candidate) => candidate.caller === callerA);
+    assert.ok(componentRetry);
+    const componentCompeting = await Promise.all(
+      ["compatible", "incompatible"].map((verdict) =>
+        call(id + "/act", { action: "component-assess", candidate: componentRetry.id, verdict }, ben.data.token),
+      ),
+    );
+    assert.deepEqual(componentCompeting.map((result) => result.status).sort(), [200, 400]);
+    const currentComponent = (await call(id, undefined, owner)).data.orders.find((order) => order.id === provider);
+    const observedRevision = z.object({ intent: z.object({ componentRevision: z.number() }) }).parse(currentComponent)
+      .intent.componentRevision;
+    const concurrentIntents = await Promise.all(
+      [componentChange, componentChange].map((ref) =>
+        call(
+          id + "/act",
+          {
+            action: "intent",
+            id: provider,
+            componentContracts: [ref],
+            expectedComponentRevision: observedRevision,
+          },
+          ben.data.token,
+        ),
+      ),
+    );
+    assert.deepEqual(concurrentIntents.map((result) => result.status).sort(), [200, 409]);
+    assert.equal((await call(id + "/act", { action: "component-site-context", id: provider }, owner)).status, 403);
+    const siteContext = z
+      .object({ roomRevision: z.number(), componentRevision: z.number() })
+      .parse((await call(id + "/act", { action: "component-site-context", id: provider }, ben.data.token)).data);
+    assert.equal((await call(id + "/act", { action: "note", message: "another room update" }, owner)).status, 200);
+    const staleSiteWrite = await call(
+      id + "/act",
+      {
+        action: "intent",
+        id: provider,
+        componentContracts: [componentChange],
+        expectedRoomRevision: siteContext.roomRevision,
+        expectedComponentRevision: siteContext.componentRevision,
+      },
+      ben.data.token,
+    );
+    assert.equal(staleSiteWrite.status, 409);
+    const freshSiteContext = z
+      .object({ roomRevision: z.number(), componentRevision: z.number() })
+      .parse((await call(id + "/act", { action: "component-site-context", id: provider }, ben.data.token)).data);
+    const guardedWrites = await Promise.all(
+      [1, 2].map(() =>
+        call(
+          id + "/act",
+          {
+            action: "intent",
+            id: provider,
+            componentContracts: [componentChange],
+            expectedRoomRevision: freshSiteContext.roomRevision,
+            expectedComponentRevision: freshSiteContext.componentRevision,
+          },
+          ben.data.token,
+        ),
+      ),
+    );
+    assert.deepEqual(guardedWrites.map((result) => result.status).sort(), [200, 409]);
     process.env.WARROOM_HOST_SECRET = "wrong".repeat(10);
     assert.equal((await call("/" + created.data.room, undefined, created.data.token)).status, 503);
   } finally {

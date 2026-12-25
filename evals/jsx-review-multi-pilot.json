@@ -1,0 +1,77 @@
+{
+  "cases": [
+    {
+      "id": "p01",
+      "style": "multi-change",
+      "files": [
+        {
+          "path": "review-multi-pilot/p01/WorkspaceButton.tsx",
+          "content": "export function WorkspaceButton(props: { label: string }) { return null; }"
+        },
+        {
+          "path": "review-multi-pilot/p01/Views.tsx",
+          "content": "import { WorkspaceButton } from './WorkspaceButton';\nexport const WorkArea = () => <WorkspaceButton label=\"save\" />;\nexport const Unrelated = () => <aside />;"
+        }
+      ],
+      "consumerRequest": "In review-multi-pilot/p01/Views.tsx, change the surrounding WorkArea layout while preserving the existing WorkspaceButton usage and its behavior. Do not edit Unrelated.",
+      "providerRequest": "In review-multi-pilot/p01/WorkspaceButton.tsx, remove label from the closed public props and add an optional tone: string prop. No other public behavior changes.",
+      "consumerExpected": [
+        {
+          "role": "uses",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "review-multi-pilot/p01/WorkspaceButton.tsx",
+            "symbol": "WorkspaceButton",
+            "revision": "$REV"
+          },
+          "site": {
+            "line": 2,
+            "column": 31
+          },
+          "language": "typescript",
+          "props": [
+            {
+              "name": "label",
+              "state": "present"
+            }
+          ],
+          "spread": "none",
+          "children": "absent",
+          "ref": "absent",
+          "complete": true,
+          "evidenceFile": "review-multi-pilot/p01/Views.tsx"
+        }
+      ],
+      "providerExpected": [
+        {
+          "role": "changes",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "review-multi-pilot/p01/WorkspaceButton.tsx",
+            "symbol": "WorkspaceButton",
+            "revision": "$REV"
+          },
+          "changes": [
+            {
+              "kind": "remove",
+              "property": "label"
+            },
+            {
+              "kind": "add-optional",
+              "property": "tone"
+            }
+          ],
+          "acceptsExtra": "no",
+          "complete": true,
+          "evidenceFile": "review-multi-pilot/p01/WorkspaceButton.tsx"
+        }
+      ],
+      "targetEnclosing": "WorkArea",
+      "targetOccurrence": 1,
+      "providerTarget": null,
+      "verdict": "incompatible",
+      "outcome": "advisory",
+      "negative": false
+    }
+  ]
+}

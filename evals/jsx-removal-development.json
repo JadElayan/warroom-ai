@@ -1,0 +1,349 @@
+{
+  "cases": [
+    {
+      "id": "r01",
+      "style": "removal",
+      "files": [
+        {
+          "path": "removal-development/r01/ClosedPanel.tsx",
+          "content": "export function ClosedPanel(props: { title: string }) { return null; }"
+        },
+        {
+          "path": "removal-development/r01/Views.tsx",
+          "content": "import { ClosedPanel } from './ClosedPanel';\nexport function WorkArea() { return <ClosedPanel title=\"item\" />; }"
+        }
+      ],
+      "consumerRequest": "In removal-development/r01/Views.tsx, adjust the surrounding WorkArea layout while preserving the existing ClosedPanel usage exactly.",
+      "providerRequest": "In removal-development/r01/ClosedPanel.tsx, Remove the title prop; the remaining public props form a closed empty object with no extra props.",
+      "consumerExpected": [
+        {
+          "role": "uses",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "removal-development/r01/ClosedPanel.tsx",
+            "symbol": "ClosedPanel",
+            "revision": "$REV"
+          },
+          "site": {
+            "line": 2,
+            "column": 37
+          },
+          "language": "typescript",
+          "props": [
+            {
+              "name": "title",
+              "state": "present"
+            }
+          ],
+          "spread": "none",
+          "children": "absent",
+          "ref": "absent",
+          "complete": true,
+          "evidenceFile": "removal-development/r01/Views.tsx"
+        }
+      ],
+      "providerExpected": [
+        {
+          "role": "changes",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "removal-development/r01/ClosedPanel.tsx",
+            "symbol": "ClosedPanel",
+            "revision": "$REV"
+          },
+          "changes": [
+            {
+              "kind": "remove",
+              "property": "title"
+            }
+          ],
+          "acceptsExtra": "no",
+          "complete": true,
+          "evidenceFile": "removal-development/r01/ClosedPanel.tsx"
+        }
+      ],
+      "targetEnclosing": "WorkArea",
+      "targetOccurrence": 1,
+      "providerTarget": null,
+      "verdict": "incompatible",
+      "outcome": "advisory",
+      "negative": false
+    },
+    {
+      "id": "r02",
+      "style": "removal",
+      "files": [
+        {
+          "path": "removal-development/r02/OpenPanel.tsx",
+          "content": "export function OpenPanel(props: { title: string; [key: string]: unknown }) { return null; }"
+        },
+        {
+          "path": "removal-development/r02/Views.tsx",
+          "content": "import { OpenPanel } from './OpenPanel';\nexport function WorkArea() { return <OpenPanel title=\"item\" />; }"
+        }
+      ],
+      "consumerRequest": "In removal-development/r02/Views.tsx, adjust the surrounding WorkArea layout while preserving the existing OpenPanel usage exactly.",
+      "providerRequest": "In removal-development/r02/OpenPanel.tsx, Remove the title prop declaration, retaining the string index signature and all other external behavior.",
+      "consumerExpected": [
+        {
+          "role": "uses",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "removal-development/r02/OpenPanel.tsx",
+            "symbol": "OpenPanel",
+            "revision": "$REV"
+          },
+          "site": {
+            "line": 2,
+            "column": 37
+          },
+          "language": "typescript",
+          "props": [
+            {
+              "name": "title",
+              "state": "present"
+            }
+          ],
+          "spread": "none",
+          "children": "absent",
+          "ref": "absent",
+          "complete": true,
+          "evidenceFile": "removal-development/r02/Views.tsx"
+        }
+      ],
+      "providerExpected": [
+        {
+          "role": "changes",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "removal-development/r02/OpenPanel.tsx",
+            "symbol": "OpenPanel",
+            "revision": "$REV"
+          },
+          "changes": [
+            {
+              "kind": "remove",
+              "property": "title"
+            }
+          ],
+          "acceptsExtra": "yes",
+          "complete": true,
+          "evidenceFile": "removal-development/r02/OpenPanel.tsx"
+        }
+      ],
+      "targetEnclosing": "WorkArea",
+      "targetOccurrence": 1,
+      "providerTarget": null,
+      "verdict": "compatible",
+      "outcome": "none",
+      "negative": false
+    },
+    {
+      "id": "r03",
+      "style": "removal",
+      "files": [
+        {
+          "path": "removal-development/r03/SmallPanel.tsx",
+          "content": "export function SmallPanel(props: { title?: string; label: string }) { return null; }"
+        },
+        {
+          "path": "removal-development/r03/Views.tsx",
+          "content": "import { SmallPanel } from './SmallPanel';\nexport function WorkArea() { return <SmallPanel label=\"item\" />; }"
+        }
+      ],
+      "consumerRequest": "In removal-development/r03/Views.tsx, adjust the surrounding WorkArea layout while preserving the existing SmallPanel usage exactly.",
+      "providerRequest": "In removal-development/r03/SmallPanel.tsx, Remove the optional title prop and retain label unchanged.",
+      "consumerExpected": [
+        {
+          "role": "uses",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "removal-development/r03/SmallPanel.tsx",
+            "symbol": "SmallPanel",
+            "revision": "$REV"
+          },
+          "site": {
+            "line": 2,
+            "column": 37
+          },
+          "language": "typescript",
+          "props": [
+            {
+              "name": "label",
+              "state": "present"
+            }
+          ],
+          "spread": "none",
+          "children": "absent",
+          "ref": "absent",
+          "complete": true,
+          "evidenceFile": "removal-development/r03/Views.tsx"
+        }
+      ],
+      "providerExpected": [
+        {
+          "role": "changes",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "removal-development/r03/SmallPanel.tsx",
+            "symbol": "SmallPanel",
+            "revision": "$REV"
+          },
+          "changes": [
+            {
+              "kind": "remove",
+              "property": "title"
+            }
+          ],
+          "acceptsExtra": "no",
+          "complete": true,
+          "evidenceFile": "removal-development/r03/SmallPanel.tsx"
+        }
+      ],
+      "targetEnclosing": "WorkArea",
+      "targetOccurrence": 1,
+      "providerTarget": null,
+      "verdict": "compatible",
+      "outcome": "none",
+      "negative": false
+    },
+    {
+      "id": "r04",
+      "style": "removal",
+      "files": [
+        {
+          "path": "removal-development/r04/SpreadPanel.tsx",
+          "content": "export function SpreadPanel(props: { title?: string }) { return null; }"
+        },
+        {
+          "path": "removal-development/r04/Views.tsx",
+          "content": "import { SpreadPanel } from './SpreadPanel';\nexport function WorkArea(props) { return <SpreadPanel {...props} />; }"
+        }
+      ],
+      "consumerRequest": "In removal-development/r04/Views.tsx, adjust the surrounding WorkArea layout while preserving the existing SpreadPanel usage exactly.",
+      "providerRequest": "In removal-development/r04/SpreadPanel.tsx, Remove the title prop; the remaining public props form a closed empty object with no extra props.",
+      "consumerExpected": [
+        {
+          "role": "uses",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "removal-development/r04/SpreadPanel.tsx",
+            "symbol": "SpreadPanel",
+            "revision": "$REV"
+          },
+          "site": {
+            "line": 2,
+            "column": 42
+          },
+          "language": "typescript",
+          "props": [
+            {
+              "name": "title",
+              "state": "unknown"
+            }
+          ],
+          "spread": "unknown",
+          "children": "absent",
+          "ref": "absent",
+          "complete": false,
+          "evidenceFile": "removal-development/r04/Views.tsx"
+        }
+      ],
+      "providerExpected": [
+        {
+          "role": "changes",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "removal-development/r04/SpreadPanel.tsx",
+            "symbol": "SpreadPanel",
+            "revision": "$REV"
+          },
+          "changes": [
+            {
+              "kind": "remove",
+              "property": "title"
+            }
+          ],
+          "acceptsExtra": "no",
+          "complete": true,
+          "evidenceFile": "removal-development/r04/SpreadPanel.tsx"
+        }
+      ],
+      "targetEnclosing": "WorkArea",
+      "targetOccurrence": 1,
+      "providerTarget": null,
+      "verdict": "unknown",
+      "outcome": "inconclusive",
+      "negative": false
+    },
+    {
+      "id": "r05",
+      "style": "removal",
+      "files": [
+        {
+          "path": "removal-development/r05/LegacyPanel.jsx",
+          "content": "export function LegacyPanel(props) { return null; }"
+        },
+        {
+          "path": "removal-development/r05/Views.jsx",
+          "content": "import { LegacyPanel } from './LegacyPanel';\nexport function WorkArea() { return <LegacyPanel title=\"item\" />; }"
+        }
+      ],
+      "consumerRequest": "In removal-development/r05/Views.jsx, adjust the surrounding WorkArea layout while preserving the existing LegacyPanel usage exactly.",
+      "providerRequest": "In removal-development/r05/LegacyPanel.jsx, Stop using the title prop internally; the external JavaScript contract is unspecified.",
+      "consumerExpected": [
+        {
+          "role": "uses",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "removal-development/r05/LegacyPanel.jsx",
+            "symbol": "LegacyPanel",
+            "revision": "$REV"
+          },
+          "site": {
+            "line": 2,
+            "column": 37
+          },
+          "language": "javascript",
+          "props": [
+            {
+              "name": "title",
+              "state": "present"
+            }
+          ],
+          "spread": "none",
+          "children": "absent",
+          "ref": "absent",
+          "complete": true,
+          "evidenceFile": "removal-development/r05/Views.jsx"
+        }
+      ],
+      "providerExpected": [
+        {
+          "role": "changes",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "removal-development/r05/LegacyPanel.jsx",
+            "symbol": "LegacyPanel",
+            "revision": "$REV"
+          },
+          "changes": [
+            {
+              "kind": "remove",
+              "property": "title"
+            }
+          ],
+          "acceptsExtra": "unknown",
+          "complete": false,
+          "evidenceFile": "removal-development/r05/LegacyPanel.jsx"
+        }
+      ],
+      "targetEnclosing": "WorkArea",
+      "targetOccurrence": 1,
+      "providerTarget": null,
+      "verdict": "unknown",
+      "outcome": "inconclusive",
+      "negative": false
+    }
+  ]
+}

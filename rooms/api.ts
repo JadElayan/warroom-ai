@@ -4,6 +4,7 @@ import { fileRequest, type storage } from "./files.ts";
 import { activeDesktop, chat } from "./chat.ts";
 import { checkEdit, integrationNotes, preflight, staleFiles } from "./preflight.ts";
 import { visibleFunctionReviewCandidates } from "./function-review.ts";
+import { visibleComponentReviewCandidates } from "./component-review.ts";
 import { handleAgent } from "./agent.ts";
 import type { Store } from "./types.ts";
 import { ingest, remember } from "./updates.ts";
@@ -156,11 +157,37 @@ export async function roomApi(
     else if (action === "sync") {
       requireValue(!body.importHistory || !agent, "Member access required.", 403);
       ingest(room, member, body);
-    } else if (action === "act" && body.action === "function-review")
+    } else if (action === "act" && body.action === "component-site-context") {
+      const order = room.orders.find((item) => item.id === body.id);
+      requireValue(
+        order && order.owner === member.id && !order.done && !order.preview,
+        "Choose your own open order.",
+        403,
+      );
+      const revision = db.revision?.(id);
+      requireValue(
+        typeof revision === "number" && Number.isSafeInteger(revision) && revision > 0,
+        "Room revision is unavailable.",
+        409,
+      );
+      return json({ roomRevision: revision, componentRevision: order.intent?.componentRevision ?? 0 });
+    } else if (action === "act" && body.action === "component-review")
+      return json(visibleComponentReviewCandidates(room, member));
+    else if (action === "act" && body.action === "function-review")
       return json(visibleFunctionReviewCandidates(room, member));
     else if (action === "act" && body.action === "remember") remember(room, member, body);
     else if (action === "act") {
       requireValue(!agent || body.action !== "override", "Use the dashboard to override.", 403);
+      if (body.expectedRoomRevision !== undefined) {
+        requireValue(
+          body.action === "intent" &&
+            typeof body.expectedRoomRevision === "number" &&
+            Number.isSafeInteger(body.expectedRoomRevision) &&
+            body.expectedRoomRevision > 0,
+          "Invalid room revision.",
+        );
+        requireValue(db.revision?.(id) === body.expectedRoomRevision, "Room changed; rediscover the sites.", 409);
+      }
       if (body.action === "precheck") {
         const result = checkEdit(room, member, body, Date.now());
         if (!("order" in result)) return json(result);
