@@ -1,3 +1,4 @@
+import { walk } from "./syntax.ts";
 import { parse } from "@babel/parser";
 import type { Node, CallExpression } from "@babel/types";
 import { signals, type Signals, type TableReference } from "../rooms/integration.ts";
@@ -13,18 +14,6 @@ const alone: Neighbors = { read: () => undefined, mount: () => "" };
 const identifier = /^[a-zA-Z_][a-zA-Z0-9_]{0,48}$/;
 const safe = (name: string) =>
   identifier.test(name) && !/password|secret|credential|token|api_?key|^__|^constructor$|^prototype$/i.test(name);
-const skipped = new Set(["loc", "extra", "errors", "comments", "leadingComments", "trailingComments", "innerComments"]);
-const isNode = (value: unknown): value is Node =>
-  typeof value === "object" && value !== null && "type" in value && typeof value.type === "string";
-// A small walker keeps the syntax-tree library out of the bundle every hook loads.
-function walk(node: Node, visit: (n: Node) => void) {
-  visit(node);
-  for (const [key, value] of Object.entries(node) as [string, unknown][]) {
-    if (skipped.has(key)) continue;
-    const children: unknown[] = Array.isArray(value) ? value : [value];
-    for (const child of children) if (isNode(child)) walk(child, visit);
-  }
-}
 function literal(n: Node | undefined) {
   return n?.type === "StringLiteral" ? n.value : "";
 }

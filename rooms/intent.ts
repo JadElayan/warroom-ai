@@ -1,6 +1,7 @@
 import * as z from "zod/v4";
 import { contractReferences } from "./contracts.ts";
 import { functionReferences } from "./function-contracts.ts";
+import { componentReferences } from "./component-contracts.ts";
 import { databaseReferences } from "./database-contracts.ts";
 import { typeReferences } from "./type-contracts.ts";
 import { scrub } from "../src/privacy.ts";
@@ -22,6 +23,7 @@ export const planningFields = {
   typeContracts: typeReferences,
   databaseContracts: databaseReferences,
   functionContracts: functionReferences,
+  componentContracts: componentReferences,
   minutes: z.number().int().min(1).max(43200).optional(),
   additional: z.array(z.string().min(1).max(64)).max(32).optional(),
 };
@@ -42,6 +44,12 @@ export function updatePlan(orders: Order[], o: Order, body: Fields, now: number)
   if (!parsed.success) throw Error("Use short, non-sensitive labels, relative paths and positive whole minutes.");
   const data = parsed.data,
     next = { ...o };
+  if (
+    data.componentContracts?.some(
+      (ref) => ref.role === "changes" && ref.changes.some((change) => change.assessments?.length),
+    )
+  )
+    throw Error("Component assessments must be submitted through component review.");
   if (data.minutes) next.minutes = data.minutes;
   if (body.action === "intent") {
     if (
@@ -49,7 +57,8 @@ export function updatePlan(orders: Order[], o: Order, body: Fields, now: number)
       (data.contracts?.length === 0 ||
         data.typeContracts !== undefined ||
         data.databaseContracts !== undefined ||
-        data.functionContracts !== undefined) &&
+        data.functionContracts !== undefined ||
+        data.componentContracts !== undefined) &&
       data.files === undefined &&
       data.topics === undefined &&
       data.needs === undefined &&
@@ -64,6 +73,8 @@ export function updatePlan(orders: Order[], o: Order, body: Fields, now: number)
         ...(data.databaseContracts ? { databaseContracts: data.databaseContracts } : {}),
         ...(data.functionContracts ? { functionContracts: data.functionContracts } : {}),
         ...(data.functionContracts !== undefined ? { functionRevision: (o.intent.functionRevision ?? 0) + 1 } : {}),
+        ...(data.componentContracts ? { componentContracts: data.componentContracts } : {}),
+        ...(data.componentContracts !== undefined ? { componentRevision: (o.intent.componentRevision ?? 0) + 1 } : {}),
       };
       return next;
     }
@@ -78,6 +89,7 @@ export function updatePlan(orders: Order[], o: Order, body: Fields, now: number)
         data.typeContracts,
         data.databaseContracts,
         data.functionContracts,
+        data.componentContracts,
       ].some((list) => list?.length)
     )
       throw Error("Declare planned files, topics or interfaces.");
@@ -101,6 +113,12 @@ export function updatePlan(orders: Order[], o: Order, body: Fields, now: number)
         : {}),
       ...(data.functionContracts !== undefined || o.intent?.functionRevision !== undefined
         ? { functionRevision: (o.intent?.functionRevision ?? 0) + (data.functionContracts !== undefined ? 1 : 0) }
+        : {}),
+      ...((data.componentContracts ?? o.intent?.componentContracts)
+        ? { componentContracts: data.componentContracts ?? o.intent?.componentContracts }
+        : {}),
+      ...(data.componentContracts !== undefined || o.intent?.componentRevision !== undefined
+        ? { componentRevision: (o.intent?.componentRevision ?? 0) + (data.componentContracts !== undefined ? 1 : 0) }
         : {}),
       until: now + 30 * 60000,
       priority: Object.fromEntries(

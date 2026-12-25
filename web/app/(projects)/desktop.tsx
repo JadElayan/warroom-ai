@@ -116,6 +116,7 @@ export function DesktopBar({
 export function DesktopConnect({ state, session, done }: { state: DesktopState; session: Session; done: () => void }) {
   const [picked, pick] = useState<DesktopAgent>(),
     [integration, detect] = useState<boolean>(),
+    [react, detectReact] = useState(false),
     [steps, share] = useState(false),
     [resume, follow] = useState(false),
     [busy, wait] = useState(false),
@@ -150,6 +151,7 @@ export function DesktopConnect({ state, session, done }: { state: DesktopState; 
         code,
         agent: using,
         integration: detection,
+        react,
         steps,
         resume,
       });
@@ -186,7 +188,7 @@ export function DesktopConnect({ state, session, done }: { state: DesktopState; 
       ) : (
         <p>Uses the {label(agent)} on this computer and the plan you’re signed in to.</p>
       )}
-      <DetectionChoice value={integration} choose={detect} />
+      <DetectionChoice value={integration} choose={detect} react={react} chooseReact={detectReact} />
       <details className="rounded-lg border border-edge p-4">
         <summary className="cursor-pointer">More options</summary>
         <div className="stack mt-4">

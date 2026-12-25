@@ -13,6 +13,7 @@ export const requestSchema = z.strictObject({
   code: z.string().regex(/^[0-9a-f]{48}$/),
   agent: agentName,
   integration: z.boolean(),
+  react: z.boolean().default(false),
   steps: z.boolean(),
   resume: z.boolean(),
 });
@@ -21,6 +22,7 @@ const savedRoom = z.object({
   agent: agentName,
   thread: z.string(),
   integration: z.boolean(),
+  react: z.boolean().default(false),
   /** Digest from the listener: reconnecting only works for exactly the choices the person made. */
   consent: z.string(),
 });
@@ -59,7 +61,7 @@ type Options = {
   hold: () => void;
   changed: (state: DesktopState) => void;
 };
-type Start = Pick<SavedRoom, "folder" | "agent" | "thread" | "integration"> & {
+type Start = Pick<SavedRoom, "folder" | "agent" | "thread" | "integration" | "react"> & {
   room: string;
   link: string;
   remembered: string;
@@ -110,7 +112,7 @@ export function createConnection(options: Options) {
   }
 
   async function start(data: Start): Promise<DesktopState> {
-    const { room, folder, agent, integration } = data;
+    const { room, folder, agent, integration, react } = data;
     let thread = data.thread;
     update({
       status: "connecting",
@@ -144,7 +146,8 @@ export function createConnection(options: Options) {
         remembered: data.remembered,
         steps: data.steps,
         integration,
-        watch: integration,
+        react,
+        watch: integration || react,
       });
     };
     return new Promise<DesktopState>((resolve) => {
@@ -182,7 +185,7 @@ export function createConnection(options: Options) {
             break;
           case "ready":
             if (state.status !== "connected") {
-              save(room, { folder, agent, thread, integration, consent: message.consent ?? "" });
+              save(room, { folder, agent, thread, integration, react, consent: message.consent ?? "" });
               update({ status: "connected", message: undefined, branch: message.branch });
               resolve(current());
             }

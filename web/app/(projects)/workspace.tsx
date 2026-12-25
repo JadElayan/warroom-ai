@@ -79,6 +79,7 @@ export function Workspace({ session, update }: { session: Session; update: (titl
     [pair, link] = useState(""),
     [coordinate, setCoordinate] = useState(false),
     [integration, setIntegration] = useState<boolean>(),
+    [react, setReact] = useState(false),
     [images, setImages] = useState(false),
     [codexImages, setCodexImages] = useState(false),
     [draft, draftRequest] = useState(""),
@@ -775,7 +776,7 @@ export function Workspace({ session, update }: { session: Session; update: (titl
                 Paste in your agent chat. This private link expires in five minutes and replaces your previous pairing.
                 Do not join again.
               </p>
-              <DetectionChoice value={integration} choose={setIntegration} />
+              <DetectionChoice value={integration} choose={setIntegration} react={react} chooseReact={setReact} />
               <details className="stack rounded-lg border border-edge p-4">
                 <summary className="cursor-pointer">
                   {coordinate || images ? "Also sharing prompts or images" : "Also share prompts or images · off"}
@@ -837,7 +838,9 @@ export function Workspace({ session, update }: { session: Session; update: (titl
                 <details>
                   <summary className="cursor-pointer text-sm">Already paired? Apply these choices</summary>
                   <Copy
-                    key={String(coordinate) + String(integration) + String(images) + String(codexImages)}
+                    key={
+                      String(coordinate) + String(integration) + String(react) + String(images) + String(codexImages)
+                    }
                     value={[
                       "In my current checkout use the War Room live tool with expected_room",
                       session.room,
@@ -847,6 +850,8 @@ export function Workspace({ session, update }: { session: Session; update: (titl
                       String(coordinate),
                       "share_integration",
                       String(integration),
+                      "share_react",
+                      String(react),
                       "share_attachments",
                       String(images),
                       "and share_codex_images",
@@ -866,8 +871,8 @@ export function Workspace({ session, update }: { session: Session; update: (titl
                 <p>Choose above whether to catch conflicts. Then you can pair.</p>
               ) : pair ? (
                 <Copy
-                  key={String(coordinate) + String(integration) + String(images) + String(codexImages)}
-                  value={`Pair my checkout using room_connect with share_prompts ${String(coordinate)}, share_steps ${String(coordinate)}, share_integration ${String(integration)}, share_attachments ${String(images)}, share_codex_images ${String(codexImages)}. Then call room_brief and confirm my agent, checkout and sharing settings. Use this private pairing link ${pair}`}
+                  key={String(coordinate) + String(integration) + String(react) + String(images) + String(codexImages)}
+                  value={`Pair my checkout using room_connect with share_prompts ${String(coordinate)}, share_steps ${String(coordinate)}, share_integration ${String(integration)}, share_react ${String(react)}, share_attachments ${String(images)}, share_codex_images ${String(codexImages)}. Then call room_brief and confirm my agent, checkout and sharing settings. Use this private pairing link ${pair}`}
                 />
               ) : (
                 <Form

@@ -1,5 +1,6 @@
 import * as z from "zod/v4";
 import { contractReferences, evidencePath, pathsOverlap, type ContractReference } from "./contracts.ts";
+import { reactObservation } from "./react-observations.ts";
 import { databaseReferences, type DatabaseReference } from "./database-contracts.ts";
 import type { Order } from "./types.ts";
 
@@ -22,6 +23,7 @@ export const signals = z
     api: contractReferences.unwrap().max(6),
     db: databaseReferences.unwrap().max(6),
     tables: z.array(tableReference).max(6).optional(),
+    react: z.array(reactObservation).max(8).optional(),
   })
   .refine(
     ({ api, db }) =>
@@ -50,21 +52,26 @@ type Evidence = { evidenceFile: string };
 export function keepSignals(s: Signals | undefined, keep: (r: Evidence) => boolean): Signals | undefined {
   const api = s?.api.filter(keep) ?? [],
     db = s?.db.filter(keep) ?? [],
-    tables = s?.tables?.filter(keep) ?? [];
-  return api.length || db.length || tables.length ? { api, db, ...(tables.length ? { tables } : {}) } : undefined;
+    tables = s?.tables?.filter(keep) ?? [],
+    react = s?.react?.filter(keep) ?? [];
+  return api.length || db.length || tables.length || react.length
+    ? { api, db, ...(tables.length ? { tables } : {}), ...(react.length ? { react } : {}) }
+    : undefined;
 }
 /** Newer references first, within the per-order limit. */
 export function mergeSignals(next: Signals, previous: Signals | undefined): Signals | undefined {
   const tables = [...(next.tables ?? []), ...(previous?.tables ?? [])].slice(0, 6);
+  const react = [...(next.react ?? []), ...(previous?.react ?? [])].slice(0, 8);
   const merged = {
     api: [...next.api, ...(previous?.api ?? [])].slice(0, 6),
     db: [...next.db, ...(previous?.db ?? [])].slice(0, 6),
     ...(tables.length ? { tables } : {}),
+    ...(react.length ? { react } : {}),
   };
   return keepSignals(merged, () => true);
 }
 export function evidenceOf(s: Signals | undefined): Evidence[] {
-  return [...(s?.api ?? []), ...(s?.db ?? []), ...(s?.tables ?? [])];
+  return [...(s?.api ?? []), ...(s?.db ?? []), ...(s?.tables ?? []), ...(s?.react ?? [])];
 }
 
 export function apiName(a: ContractReference) {

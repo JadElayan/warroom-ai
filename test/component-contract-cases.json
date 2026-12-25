@@ -1,0 +1,1962 @@
+{
+  "cases": [
+    {
+      "id": "remove-used",
+      "description": "A closed JSX site supplies the removed prop.",
+      "expected": "advisory",
+      "caller": {
+        "role": "uses",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/components/Button.tsx",
+          "symbol": "Button",
+          "revision": "abcdef1"
+        },
+        "site": {
+          "line": 1,
+          "column": 1
+        },
+        "language": "typescript",
+        "props": [
+          {
+            "name": "label",
+            "state": "present"
+          }
+        ],
+        "spread": "none",
+        "children": "absent",
+        "ref": "absent",
+        "complete": true,
+        "evidenceFile": "src/pages/Home.tsx"
+      },
+      "provider": {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/components/Button.tsx",
+          "symbol": "Button",
+          "revision": "abcdef1"
+        },
+        "changes": [
+          {
+            "kind": "remove",
+            "property": "label"
+          }
+        ],
+        "complete": true,
+        "evidenceFile": "src/components/Button.tsx",
+        "acceptsExtra": "no"
+      },
+      "labels": true
+    },
+    {
+      "id": "remove-unrelated",
+      "description": "Complete site does not supply the removed prop.",
+      "expected": "none",
+      "caller": {
+        "role": "uses",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/components/Button.tsx",
+          "symbol": "Button",
+          "revision": "abcdef1"
+        },
+        "site": {
+          "line": 1,
+          "column": 1
+        },
+        "language": "typescript",
+        "props": [
+          {
+            "name": "label",
+            "state": "present"
+          }
+        ],
+        "spread": "none",
+        "children": "absent",
+        "ref": "absent",
+        "complete": true,
+        "evidenceFile": "src/pages/Home.tsx"
+      },
+      "provider": {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/components/Button.tsx",
+          "symbol": "Button",
+          "revision": "abcdef1"
+        },
+        "changes": [
+          {
+            "kind": "remove",
+            "property": "title"
+          }
+        ],
+        "complete": true,
+        "evidenceFile": "src/components/Button.tsx",
+        "acceptsExtra": "no"
+      },
+      "labels": false
+    },
+    {
+      "id": "rename-old",
+      "description": "The consumer supplies the old prop.",
+      "expected": "advisory",
+      "caller": {
+        "role": "uses",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/components/Button.tsx",
+          "symbol": "Button",
+          "revision": "abcdef1"
+        },
+        "site": {
+          "line": 1,
+          "column": 1
+        },
+        "language": "typescript",
+        "props": [
+          {
+            "name": "label",
+            "state": "present"
+          }
+        ],
+        "spread": "none",
+        "children": "absent",
+        "ref": "absent",
+        "complete": true,
+        "evidenceFile": "src/pages/Home.tsx"
+      },
+      "provider": {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/components/Button.tsx",
+          "symbol": "Button",
+          "revision": "abcdef1"
+        },
+        "changes": [
+          {
+            "kind": "rename",
+            "property": "label",
+            "renamedTo": "caption"
+          }
+        ],
+        "complete": true,
+        "evidenceFile": "src/components/Button.tsx",
+        "acceptsExtra": "no"
+      },
+      "labels": false
+    },
+    {
+      "id": "rename-destination",
+      "description": "The consumer plans to use the renamed destination.",
+      "expected": "inconclusive",
+      "caller": {
+        "role": "uses",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/components/Button.tsx",
+          "symbol": "Button",
+          "revision": "abcdef1"
+        },
+        "site": {
+          "line": 1,
+          "column": 1
+        },
+        "language": "typescript",
+        "props": [
+          {
+            "name": "caption",
+            "state": "present"
+          }
+        ],
+        "spread": "none",
+        "children": "absent",
+        "ref": "absent",
+        "complete": true,
+        "evidenceFile": "src/pages/Home.tsx"
+      },
+      "provider": {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/components/Button.tsx",
+          "symbol": "Button",
+          "revision": "abcdef1"
+        },
+        "changes": [
+          {
+            "kind": "rename",
+            "property": "label",
+            "renamedTo": "caption"
+          }
+        ],
+        "complete": true,
+        "evidenceFile": "src/components/Button.tsx",
+        "acceptsExtra": "no"
+      },
+      "labels": false
+    },
+    {
+      "id": "rename-unrelated",
+      "description": "The rename is disjoint from the complete site.",
+      "expected": "none",
+      "caller": {
+        "role": "uses",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/components/Button.tsx",
+          "symbol": "Button",
+          "revision": "abcdef1"
+        },
+        "site": {
+          "line": 1,
+          "column": 1
+        },
+        "language": "typescript",
+        "props": [
+          {
+            "name": "label",
+            "state": "present"
+          }
+        ],
+        "spread": "none",
+        "children": "absent",
+        "ref": "absent",
+        "complete": true,
+        "evidenceFile": "src/pages/Home.tsx"
+      },
+      "provider": {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/components/Button.tsx",
+          "symbol": "Button",
+          "revision": "abcdef1"
+        },
+        "changes": [
+          {
+            "kind": "rename",
+            "property": "title",
+            "renamedTo": "heading"
+          }
+        ],
+        "complete": true,
+        "evidenceFile": "src/components/Button.tsx",
+        "acceptsExtra": "no"
+      },
+      "labels": false
+    },
+    {
+      "id": "type-unknown",
+      "description": "A prop type change has no compatibility assessment.",
+      "expected": "inconclusive",
+      "caller": {
+        "role": "uses",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/components/Button.tsx",
+          "symbol": "Button",
+          "revision": "abcdef1"
+        },
+        "site": {
+          "line": 1,
+          "column": 1
+        },
+        "language": "typescript",
+        "props": [
+          {
+            "name": "label",
+            "state": "present"
+          }
+        ],
+        "spread": "none",
+        "children": "absent",
+        "ref": "absent",
+        "complete": true,
+        "evidenceFile": "src/pages/Home.tsx"
+      },
+      "provider": {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/components/Button.tsx",
+          "symbol": "Button",
+          "revision": "abcdef1"
+        },
+        "changes": [
+          {
+            "kind": "type-change",
+            "property": "label"
+          }
+        ],
+        "complete": true,
+        "evidenceFile": "src/components/Button.tsx",
+        "acceptsExtra": "no"
+      },
+      "labels": false
+    },
+    {
+      "id": "type-compatible",
+      "description": "A type change is assessed compatible for the exact site.",
+      "expected": "none",
+      "caller": {
+        "role": "uses",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/components/Button.tsx",
+          "symbol": "Button",
+          "revision": "abcdef1"
+        },
+        "site": {
+          "line": 1,
+          "column": 1
+        },
+        "language": "typescript",
+        "props": [
+          {
+            "name": "label",
+            "state": "present"
+          }
+        ],
+        "spread": "none",
+        "children": "absent",
+        "ref": "absent",
+        "complete": true,
+        "evidenceFile": "src/pages/Home.tsx"
+      },
+      "provider": {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/components/Button.tsx",
+          "symbol": "Button",
+          "revision": "abcdef1"
+        },
+        "changes": [
+          {
+            "kind": "type-change",
+            "property": "label",
+            "compatibility": "compatible"
+          }
+        ],
+        "complete": true,
+        "evidenceFile": "src/components/Button.tsx",
+        "acceptsExtra": "no"
+      },
+      "labels": false
+    },
+    {
+      "id": "type-incompatible",
+      "description": "A type change is assessed incompatible for the exact site.",
+      "expected": "advisory",
+      "caller": {
+        "role": "uses",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/components/Button.tsx",
+          "symbol": "Button",
+          "revision": "abcdef1"
+        },
+        "site": {
+          "line": 1,
+          "column": 1
+        },
+        "language": "typescript",
+        "props": [
+          {
+            "name": "label",
+            "state": "present"
+          }
+        ],
+        "spread": "none",
+        "children": "absent",
+        "ref": "absent",
+        "complete": true,
+        "evidenceFile": "src/pages/Home.tsx"
+      },
+      "provider": {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/components/Button.tsx",
+          "symbol": "Button",
+          "revision": "abcdef1"
+        },
+        "changes": [
+          {
+            "kind": "type-change",
+            "property": "label",
+            "compatibility": "incompatible"
+          }
+        ],
+        "complete": true,
+        "evidenceFile": "src/components/Button.tsx",
+        "acceptsExtra": "no"
+      },
+      "labels": false
+    },
+    {
+      "id": "add-required-absent",
+      "description": "A complete TypeScript site omits the new required prop.",
+      "expected": "advisory",
+      "caller": {
+        "role": "uses",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/components/Button.tsx",
+          "symbol": "Button",
+          "revision": "abcdef1"
+        },
+        "site": {
+          "line": 1,
+          "column": 1
+        },
+        "language": "typescript",
+        "props": [
+          {
+            "name": "label",
+            "state": "present"
+          }
+        ],
+        "spread": "none",
+        "children": "absent",
+        "ref": "absent",
+        "complete": true,
+        "evidenceFile": "src/pages/Home.tsx"
+      },
+      "provider": {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/components/Button.tsx",
+          "symbol": "Button",
+          "revision": "abcdef1"
+        },
+        "changes": [
+          {
+            "kind": "add-required",
+            "property": "title",
+            "externallyRequired": "yes"
+          }
+        ],
+        "complete": true,
+        "evidenceFile": "src/components/Button.tsx",
+        "acceptsExtra": "no"
+      },
+      "labels": false
+    },
+    {
+      "id": "add-required-present",
+      "description": "A site supplies the new required prop but compatibility is unassessed.",
+      "expected": "inconclusive",
+      "caller": {
+        "role": "uses",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/components/Button.tsx",
+          "symbol": "Button",
+          "revision": "abcdef1"
+        },
+        "site": {
+          "line": 1,
+          "column": 1
+        },
+        "language": "typescript",
+        "props": [
+          {
+            "name": "label",
+            "state": "present"
+          },
+          {
+            "name": "title",
+            "state": "present"
+          }
+        ],
+        "spread": "none",
+        "children": "absent",
+        "ref": "absent",
+        "complete": true,
+        "evidenceFile": "src/pages/Home.tsx"
+      },
+      "provider": {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/components/Button.tsx",
+          "symbol": "Button",
+          "revision": "abcdef1"
+        },
+        "changes": [
+          {
+            "kind": "add-required",
+            "property": "title",
+            "externallyRequired": "yes"
+          }
+        ],
+        "complete": true,
+        "evidenceFile": "src/components/Button.tsx",
+        "acceptsExtra": "no"
+      },
+      "labels": false
+    },
+    {
+      "id": "add-required-present-compatible",
+      "description": "A site supplies the new prop with a scoped compatible assessment.",
+      "expected": "none",
+      "caller": {
+        "role": "uses",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/components/Button.tsx",
+          "symbol": "Button",
+          "revision": "abcdef1"
+        },
+        "site": {
+          "line": 1,
+          "column": 1
+        },
+        "language": "typescript",
+        "props": [
+          {
+            "name": "title",
+            "state": "present"
+          }
+        ],
+        "spread": "none",
+        "children": "absent",
+        "ref": "absent",
+        "complete": true,
+        "evidenceFile": "src/pages/Home.tsx"
+      },
+      "provider": {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/components/Button.tsx",
+          "symbol": "Button",
+          "revision": "abcdef1"
+        },
+        "changes": [
+          {
+            "kind": "add-required",
+            "property": "title",
+            "compatibility": "compatible",
+            "externallyRequired": "yes"
+          }
+        ],
+        "complete": true,
+        "evidenceFile": "src/components/Button.tsx",
+        "acceptsExtra": "no"
+      },
+      "labels": false
+    },
+    {
+      "id": "optional-added",
+      "description": "An unrelated optional prop is added with complete evidence.",
+      "expected": "none",
+      "caller": {
+        "role": "uses",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/components/Button.tsx",
+          "symbol": "Button",
+          "revision": "abcdef1"
+        },
+        "site": {
+          "line": 1,
+          "column": 1
+        },
+        "language": "typescript",
+        "props": [
+          {
+            "name": "label",
+            "state": "present"
+          }
+        ],
+        "spread": "none",
+        "children": "absent",
+        "ref": "absent",
+        "complete": true,
+        "evidenceFile": "src/pages/Home.tsx"
+      },
+      "provider": {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/components/Button.tsx",
+          "symbol": "Button",
+          "revision": "abcdef1"
+        },
+        "changes": [
+          {
+            "kind": "add-optional",
+            "property": "title"
+          }
+        ],
+        "complete": true,
+        "evidenceFile": "src/components/Button.tsx",
+        "acceptsExtra": "no"
+      },
+      "labels": false
+    },
+    {
+      "id": "optional-now-required",
+      "description": "A complete site omits a prop made required.",
+      "expected": "advisory",
+      "caller": {
+        "role": "uses",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/components/Button.tsx",
+          "symbol": "Button",
+          "revision": "abcdef1"
+        },
+        "site": {
+          "line": 1,
+          "column": 1
+        },
+        "language": "typescript",
+        "props": [
+          {
+            "name": "label",
+            "state": "present"
+          }
+        ],
+        "spread": "none",
+        "children": "absent",
+        "ref": "absent",
+        "complete": true,
+        "evidenceFile": "src/pages/Home.tsx"
+      },
+      "provider": {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/components/Button.tsx",
+          "symbol": "Button",
+          "revision": "abcdef1"
+        },
+        "changes": [
+          {
+            "kind": "optional-to-required",
+            "property": "title",
+            "externallyRequired": "yes"
+          }
+        ],
+        "complete": true,
+        "evidenceFile": "src/components/Button.tsx",
+        "acceptsExtra": "no"
+      },
+      "labels": false
+    },
+    {
+      "id": "required-now-optional",
+      "description": "Relaxing requiredness preserves the existing site.",
+      "expected": "none",
+      "caller": {
+        "role": "uses",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/components/Button.tsx",
+          "symbol": "Button",
+          "revision": "abcdef1"
+        },
+        "site": {
+          "line": 1,
+          "column": 1
+        },
+        "language": "typescript",
+        "props": [
+          {
+            "name": "label",
+            "state": "present"
+          }
+        ],
+        "spread": "none",
+        "children": "absent",
+        "ref": "absent",
+        "complete": true,
+        "evidenceFile": "src/pages/Home.tsx"
+      },
+      "provider": {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/components/Button.tsx",
+          "symbol": "Button",
+          "revision": "abcdef1"
+        },
+        "changes": [
+          {
+            "kind": "required-to-optional",
+            "property": "label"
+          }
+        ],
+        "complete": true,
+        "evidenceFile": "src/components/Button.tsx",
+        "acceptsExtra": "no"
+      },
+      "labels": false
+    },
+    {
+      "id": "unknown-spread",
+      "description": "A spread can supply or override the required prop.",
+      "expected": "inconclusive",
+      "caller": {
+        "role": "uses",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/components/Button.tsx",
+          "symbol": "Button",
+          "revision": "abcdef1"
+        },
+        "site": {
+          "line": 1,
+          "column": 1
+        },
+        "language": "typescript",
+        "props": [
+          {
+            "name": "label",
+            "state": "present"
+          }
+        ],
+        "spread": "unknown",
+        "children": "absent",
+        "ref": "absent",
+        "complete": false,
+        "evidenceFile": "src/pages/Home.tsx"
+      },
+      "provider": {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/components/Button.tsx",
+          "symbol": "Button",
+          "revision": "abcdef1"
+        },
+        "changes": [
+          {
+            "kind": "add-required",
+            "property": "title",
+            "externallyRequired": "yes"
+          }
+        ],
+        "complete": true,
+        "evidenceFile": "src/components/Button.tsx",
+        "acceptsExtra": "no"
+      },
+      "labels": false
+    },
+    {
+      "id": "resolved-spread",
+      "description": "Resolved spread contents show the removed prop is supplied.",
+      "expected": "inconclusive",
+      "caller": {
+        "role": "uses",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/components/Button.tsx",
+          "symbol": "Button",
+          "revision": "abcdef1"
+        },
+        "site": {
+          "line": 1,
+          "column": 1
+        },
+        "language": "typescript",
+        "props": [
+          {
+            "name": "label",
+            "state": "present"
+          }
+        ],
+        "spread": "resolved",
+        "children": "absent",
+        "ref": "absent",
+        "complete": true,
+        "evidenceFile": "src/pages/Home.tsx"
+      },
+      "provider": {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/components/Button.tsx",
+          "symbol": "Button",
+          "revision": "abcdef1"
+        },
+        "changes": [
+          {
+            "kind": "remove",
+            "property": "label"
+          }
+        ],
+        "complete": true,
+        "evidenceFile": "src/components/Button.tsx",
+        "acceptsExtra": "no"
+      },
+      "labels": false
+    },
+    {
+      "id": "partial-spread",
+      "description": "A partially resolved spread makes absence uncertain.",
+      "expected": "inconclusive",
+      "caller": {
+        "role": "uses",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/components/Button.tsx",
+          "symbol": "Button",
+          "revision": "abcdef1"
+        },
+        "site": {
+          "line": 1,
+          "column": 1
+        },
+        "language": "typescript",
+        "props": [
+          {
+            "name": "label",
+            "state": "present"
+          }
+        ],
+        "spread": "partial",
+        "children": "absent",
+        "ref": "absent",
+        "complete": false,
+        "evidenceFile": "src/pages/Home.tsx"
+      },
+      "provider": {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/components/Button.tsx",
+          "symbol": "Button",
+          "revision": "abcdef1"
+        },
+        "changes": [
+          {
+            "kind": "remove",
+            "property": "title"
+          }
+        ],
+        "complete": true,
+        "evidenceFile": "src/components/Button.tsx",
+        "acceptsExtra": "no"
+      },
+      "labels": false
+    },
+    {
+      "id": "default-omitted",
+      "description": "Changed default may alter an omitted prop.",
+      "expected": "inconclusive",
+      "caller": {
+        "role": "uses",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/components/Button.tsx",
+          "symbol": "Button",
+          "revision": "abcdef1"
+        },
+        "site": {
+          "line": 1,
+          "column": 1
+        },
+        "language": "typescript",
+        "props": [],
+        "spread": "none",
+        "children": "absent",
+        "ref": "absent",
+        "complete": true,
+        "evidenceFile": "src/pages/Home.tsx"
+      },
+      "provider": {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/components/Button.tsx",
+          "symbol": "Button",
+          "revision": "abcdef1"
+        },
+        "changes": [
+          {
+            "kind": "default-change",
+            "property": "label"
+          }
+        ],
+        "complete": true,
+        "evidenceFile": "src/components/Button.tsx",
+        "acceptsExtra": "no"
+      },
+      "labels": false
+    },
+    {
+      "id": "default-undefined",
+      "description": "Explicit undefined may invoke the changed default.",
+      "expected": "inconclusive",
+      "caller": {
+        "role": "uses",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/components/Button.tsx",
+          "symbol": "Button",
+          "revision": "abcdef1"
+        },
+        "site": {
+          "line": 1,
+          "column": 1
+        },
+        "language": "typescript",
+        "props": [
+          {
+            "name": "label",
+            "state": "undefined"
+          }
+        ],
+        "spread": "none",
+        "children": "absent",
+        "ref": "absent",
+        "complete": true,
+        "evidenceFile": "src/pages/Home.tsx"
+      },
+      "provider": {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/components/Button.tsx",
+          "symbol": "Button",
+          "revision": "abcdef1"
+        },
+        "changes": [
+          {
+            "kind": "default-change",
+            "property": "label"
+          }
+        ],
+        "complete": true,
+        "evidenceFile": "src/components/Button.tsx",
+        "acceptsExtra": "no"
+      },
+      "labels": false
+    },
+    {
+      "id": "default-explicit",
+      "description": "An explicit prop has a scoped compatible default assessment.",
+      "expected": "none",
+      "caller": {
+        "role": "uses",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/components/Button.tsx",
+          "symbol": "Button",
+          "revision": "abcdef1"
+        },
+        "site": {
+          "line": 1,
+          "column": 1
+        },
+        "language": "typescript",
+        "props": [
+          {
+            "name": "label",
+            "state": "present"
+          }
+        ],
+        "spread": "none",
+        "children": "absent",
+        "ref": "absent",
+        "complete": true,
+        "evidenceFile": "src/pages/Home.tsx"
+      },
+      "provider": {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/components/Button.tsx",
+          "symbol": "Button",
+          "revision": "abcdef1"
+        },
+        "changes": [
+          {
+            "kind": "default-change",
+            "property": "label",
+            "compatibility": "compatible"
+          }
+        ],
+        "complete": true,
+        "evidenceFile": "src/components/Button.tsx",
+        "acceptsExtra": "no"
+      },
+      "labels": false
+    },
+    {
+      "id": "callback-unknown",
+      "description": "The callback signature is changed without site assessment.",
+      "expected": "inconclusive",
+      "caller": {
+        "role": "uses",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/components/Button.tsx",
+          "symbol": "Button",
+          "revision": "abcdef1"
+        },
+        "site": {
+          "line": 1,
+          "column": 1
+        },
+        "language": "typescript",
+        "props": [
+          {
+            "name": "onSave",
+            "state": "present"
+          }
+        ],
+        "spread": "none",
+        "children": "absent",
+        "ref": "absent",
+        "complete": true,
+        "evidenceFile": "src/pages/Home.tsx"
+      },
+      "provider": {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/components/Button.tsx",
+          "symbol": "Button",
+          "revision": "abcdef1"
+        },
+        "changes": [
+          {
+            "kind": "callback-change",
+            "property": "onSave"
+          }
+        ],
+        "complete": true,
+        "evidenceFile": "src/components/Button.tsx",
+        "acceptsExtra": "no"
+      },
+      "labels": false
+    },
+    {
+      "id": "callback-compatible",
+      "description": "Callback compatibility is assessed for this site.",
+      "expected": "none",
+      "caller": {
+        "role": "uses",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/components/Button.tsx",
+          "symbol": "Button",
+          "revision": "abcdef1"
+        },
+        "site": {
+          "line": 1,
+          "column": 1
+        },
+        "language": "typescript",
+        "props": [
+          {
+            "name": "onSave",
+            "state": "present"
+          }
+        ],
+        "spread": "none",
+        "children": "absent",
+        "ref": "absent",
+        "complete": true,
+        "evidenceFile": "src/pages/Home.tsx"
+      },
+      "provider": {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/components/Button.tsx",
+          "symbol": "Button",
+          "revision": "abcdef1"
+        },
+        "changes": [
+          {
+            "kind": "callback-change",
+            "property": "onSave",
+            "compatibility": "compatible"
+          }
+        ],
+        "complete": true,
+        "evidenceFile": "src/components/Button.tsx",
+        "acceptsExtra": "no"
+      },
+      "labels": false
+    },
+    {
+      "id": "callback-incompatible",
+      "description": "Callback incompatibility is assessed for this site.",
+      "expected": "advisory",
+      "caller": {
+        "role": "uses",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/components/Button.tsx",
+          "symbol": "Button",
+          "revision": "abcdef1"
+        },
+        "site": {
+          "line": 1,
+          "column": 1
+        },
+        "language": "typescript",
+        "props": [
+          {
+            "name": "onSave",
+            "state": "present"
+          }
+        ],
+        "spread": "none",
+        "children": "absent",
+        "ref": "absent",
+        "complete": true,
+        "evidenceFile": "src/pages/Home.tsx"
+      },
+      "provider": {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/components/Button.tsx",
+          "symbol": "Button",
+          "revision": "abcdef1"
+        },
+        "changes": [
+          {
+            "kind": "callback-change",
+            "property": "onSave",
+            "compatibility": "incompatible"
+          }
+        ],
+        "complete": true,
+        "evidenceFile": "src/components/Button.tsx",
+        "acceptsExtra": "no"
+      },
+      "labels": false
+    },
+    {
+      "id": "children-removed",
+      "description": "The caller supplies JSX children that are removed.",
+      "expected": "advisory",
+      "caller": {
+        "role": "uses",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/components/Button.tsx",
+          "symbol": "Button",
+          "revision": "abcdef1"
+        },
+        "site": {
+          "line": 1,
+          "column": 1
+        },
+        "language": "typescript",
+        "props": [
+          {
+            "name": "label",
+            "state": "present"
+          }
+        ],
+        "spread": "none",
+        "children": "present",
+        "ref": "absent",
+        "complete": true,
+        "evidenceFile": "src/pages/Home.tsx"
+      },
+      "provider": {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/components/Button.tsx",
+          "symbol": "Button",
+          "revision": "abcdef1"
+        },
+        "changes": [
+          {
+            "kind": "remove",
+            "property": "children"
+          }
+        ],
+        "complete": true,
+        "evidenceFile": "src/components/Button.tsx",
+        "acceptsExtra": "no"
+      },
+      "labels": false
+    },
+    {
+      "id": "children-unknown",
+      "description": "Unknown children cannot establish absence.",
+      "expected": "inconclusive",
+      "caller": {
+        "role": "uses",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/components/Button.tsx",
+          "symbol": "Button",
+          "revision": "abcdef1"
+        },
+        "site": {
+          "line": 1,
+          "column": 1
+        },
+        "language": "typescript",
+        "props": [
+          {
+            "name": "label",
+            "state": "present"
+          }
+        ],
+        "spread": "none",
+        "children": "unknown",
+        "ref": "absent",
+        "complete": false,
+        "evidenceFile": "src/pages/Home.tsx"
+      },
+      "provider": {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/components/Button.tsx",
+          "symbol": "Button",
+          "revision": "abcdef1"
+        },
+        "changes": [
+          {
+            "kind": "remove",
+            "property": "children"
+          }
+        ],
+        "complete": true,
+        "evidenceFile": "src/components/Button.tsx",
+        "acceptsExtra": "no"
+      },
+      "labels": false
+    },
+    {
+      "id": "ref-removed",
+      "description": "A proven incompatible ref removal affects this site.",
+      "expected": "advisory",
+      "caller": {
+        "role": "uses",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/components/Button.tsx",
+          "symbol": "Button",
+          "revision": "abcdef1"
+        },
+        "site": {
+          "line": 1,
+          "column": 1
+        },
+        "language": "typescript",
+        "props": [
+          {
+            "name": "label",
+            "state": "present"
+          }
+        ],
+        "spread": "none",
+        "children": "absent",
+        "ref": "present",
+        "complete": true,
+        "evidenceFile": "src/pages/Home.tsx"
+      },
+      "provider": {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/components/Button.tsx",
+          "symbol": "Button",
+          "revision": "abcdef1"
+        },
+        "changes": [
+          {
+            "kind": "ref-change",
+            "property": "ref",
+            "compatibility": "incompatible"
+          }
+        ],
+        "complete": true,
+        "evidenceFile": "src/components/Button.tsx",
+        "acceptsExtra": "no"
+      },
+      "labels": false
+    },
+    {
+      "id": "ref-unknown",
+      "description": "React version and ref forwarding are unknown.",
+      "expected": "inconclusive",
+      "caller": {
+        "role": "uses",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/components/Button.tsx",
+          "symbol": "Button",
+          "revision": "abcdef1"
+        },
+        "site": {
+          "line": 1,
+          "column": 1
+        },
+        "language": "typescript",
+        "props": [
+          {
+            "name": "label",
+            "state": "present"
+          }
+        ],
+        "spread": "none",
+        "children": "absent",
+        "ref": "present",
+        "complete": true,
+        "evidenceFile": "src/pages/Home.tsx"
+      },
+      "provider": {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/components/Button.tsx",
+          "symbol": "Button",
+          "revision": "abcdef1"
+        },
+        "changes": [
+          {
+            "kind": "ref-change",
+            "property": "ref"
+          }
+        ],
+        "complete": true,
+        "evidenceFile": "src/components/Button.tsx",
+        "acceptsExtra": "no"
+      },
+      "labels": false
+    },
+    {
+      "id": "alias-resolved",
+      "description": "An import alias resolves to the same declaration.",
+      "expected": "advisory",
+      "caller": {
+        "role": "uses",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/components/Button.tsx",
+          "symbol": "Button",
+          "revision": "abcdef1"
+        },
+        "site": {
+          "line": 1,
+          "column": 1
+        },
+        "language": "typescript",
+        "props": [
+          {
+            "name": "label",
+            "state": "present"
+          }
+        ],
+        "spread": "none",
+        "children": "absent",
+        "ref": "absent",
+        "complete": true,
+        "evidenceFile": "src/pages/Home.tsx"
+      },
+      "provider": {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/components/Button.tsx",
+          "symbol": "Button",
+          "revision": "abcdef1"
+        },
+        "changes": [
+          {
+            "kind": "remove",
+            "property": "label"
+          }
+        ],
+        "complete": true,
+        "evidenceFile": "src/components/Button.tsx",
+        "acceptsExtra": "no"
+      },
+      "labels": false,
+      "source": "import-alias"
+    },
+    {
+      "id": "reexport-resolved",
+      "description": "A barrel export resolves to the same declaration.",
+      "expected": "advisory",
+      "caller": {
+        "role": "uses",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/components/Button.tsx",
+          "symbol": "Button",
+          "revision": "abcdef1"
+        },
+        "site": {
+          "line": 1,
+          "column": 1
+        },
+        "language": "typescript",
+        "props": [
+          {
+            "name": "label",
+            "state": "present"
+          }
+        ],
+        "spread": "none",
+        "children": "absent",
+        "ref": "absent",
+        "complete": true,
+        "evidenceFile": "src/pages/Home.tsx"
+      },
+      "provider": {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/components/Button.tsx",
+          "symbol": "Button",
+          "revision": "abcdef1"
+        },
+        "changes": [
+          {
+            "kind": "remove",
+            "property": "label"
+          }
+        ],
+        "complete": true,
+        "evidenceFile": "src/components/Button.tsx",
+        "acceptsExtra": "no"
+      },
+      "labels": false,
+      "source": "re-export"
+    },
+    {
+      "id": "wrapper-unresolved",
+      "description": "A wrapper cannot be resolved to its target.",
+      "expected": "inconclusive",
+      "caller": {
+        "role": "uses",
+        "identity": {
+          "resolution": "unresolved",
+          "symbol": "Button"
+        },
+        "site": {
+          "line": 1,
+          "column": 1
+        },
+        "language": "typescript",
+        "props": [
+          {
+            "name": "label",
+            "state": "present"
+          }
+        ],
+        "spread": "none",
+        "children": "absent",
+        "ref": "absent",
+        "complete": true,
+        "evidenceFile": "src/pages/Home.tsx"
+      },
+      "provider": {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/components/Button.tsx",
+          "symbol": "Button",
+          "revision": "abcdef1"
+        },
+        "changes": [
+          {
+            "kind": "remove",
+            "property": "label"
+          }
+        ],
+        "complete": true,
+        "evidenceFile": "src/components/Button.tsx",
+        "acceptsExtra": "no"
+      },
+      "labels": false,
+      "source": "wrapper"
+    },
+    {
+      "id": "same-name-other-module",
+      "description": "Same spelling in another declaration does not match.",
+      "expected": "none",
+      "caller": {
+        "role": "uses",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/other/Button.tsx",
+          "symbol": "Button",
+          "revision": "abcdef1"
+        },
+        "site": {
+          "line": 1,
+          "column": 1
+        },
+        "language": "typescript",
+        "props": [
+          {
+            "name": "label",
+            "state": "present"
+          }
+        ],
+        "spread": "none",
+        "children": "absent",
+        "ref": "absent",
+        "complete": true,
+        "evidenceFile": "src/pages/Home.tsx"
+      },
+      "provider": {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/components/Button.tsx",
+          "symbol": "Button",
+          "revision": "abcdef1"
+        },
+        "changes": [
+          {
+            "kind": "remove",
+            "property": "label"
+          }
+        ],
+        "complete": true,
+        "evidenceFile": "src/components/Button.tsx",
+        "acceptsExtra": "no"
+      },
+      "labels": false
+    },
+    {
+      "id": "revision-mismatch",
+      "description": "Different revisions do not prove the same contract.",
+      "expected": "inconclusive",
+      "caller": {
+        "role": "uses",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/components/Button.tsx",
+          "symbol": "Button",
+          "revision": "abcdef2"
+        },
+        "site": {
+          "line": 1,
+          "column": 1
+        },
+        "language": "typescript",
+        "props": [
+          {
+            "name": "label",
+            "state": "present"
+          }
+        ],
+        "spread": "none",
+        "children": "absent",
+        "ref": "absent",
+        "complete": true,
+        "evidenceFile": "src/pages/Home.tsx"
+      },
+      "provider": {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/components/Button.tsx",
+          "symbol": "Button",
+          "revision": "abcdef1"
+        },
+        "changes": [
+          {
+            "kind": "remove",
+            "property": "label"
+          }
+        ],
+        "complete": true,
+        "evidenceFile": "src/components/Button.tsx",
+        "acceptsExtra": "no"
+      },
+      "labels": false
+    },
+    {
+      "id": "incomplete-props",
+      "description": "Incomplete props do not establish a disjoint contract.",
+      "expected": "inconclusive",
+      "caller": {
+        "role": "uses",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/components/Button.tsx",
+          "symbol": "Button",
+          "revision": "abcdef1"
+        },
+        "site": {
+          "line": 1,
+          "column": 1
+        },
+        "language": "typescript",
+        "props": [
+          {
+            "name": "label",
+            "state": "present"
+          }
+        ],
+        "spread": "none",
+        "children": "absent",
+        "ref": "absent",
+        "complete": false,
+        "evidenceFile": "src/pages/Home.tsx"
+      },
+      "provider": {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/components/Button.tsx",
+          "symbol": "Button",
+          "revision": "abcdef1"
+        },
+        "changes": [
+          {
+            "kind": "remove",
+            "property": "title"
+          }
+        ],
+        "complete": true,
+        "evidenceFile": "src/components/Button.tsx",
+        "acceptsExtra": "no"
+      },
+      "labels": false
+    },
+    {
+      "id": "different-site",
+      "description": "A scoped assessment for another site cannot apply.",
+      "expected": "inconclusive",
+      "caller": {
+        "role": "uses",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/components/Button.tsx",
+          "symbol": "Button",
+          "revision": "abcdef1"
+        },
+        "site": {
+          "line": 1,
+          "column": 1
+        },
+        "language": "typescript",
+        "props": [
+          {
+            "name": "label",
+            "state": "present"
+          }
+        ],
+        "spread": "none",
+        "children": "absent",
+        "ref": "absent",
+        "complete": true,
+        "evidenceFile": "src/pages/Home.tsx"
+      },
+      "provider": {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/components/Button.tsx",
+          "symbol": "Button",
+          "revision": "abcdef1"
+        },
+        "changes": [
+          {
+            "kind": "type-change",
+            "property": "label",
+            "compatibility": "incompatible"
+          }
+        ],
+        "complete": true,
+        "evidenceFile": "src/components/Button.tsx",
+        "acceptsExtra": "no"
+      },
+      "labels": false,
+      "assessmentSite": "other"
+    },
+    {
+      "id": "multiple-consumers",
+      "description": "One of two independent JSX sites is affected.",
+      "expected": "advisory",
+      "caller": {
+        "role": "uses",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/components/Button.tsx",
+          "symbol": "Button",
+          "revision": "abcdef1"
+        },
+        "site": {
+          "line": 1,
+          "column": 1
+        },
+        "language": "typescript",
+        "props": [
+          {
+            "name": "label",
+            "state": "present"
+          }
+        ],
+        "spread": "none",
+        "children": "absent",
+        "ref": "absent",
+        "complete": true,
+        "evidenceFile": "src/pages/Home.tsx"
+      },
+      "provider": {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/components/Button.tsx",
+          "symbol": "Button",
+          "revision": "abcdef1"
+        },
+        "changes": [
+          {
+            "kind": "remove",
+            "property": "label"
+          }
+        ],
+        "complete": true,
+        "evidenceFile": "src/components/Button.tsx",
+        "acceptsExtra": "no"
+      },
+      "labels": false,
+      "multiple": true
+    },
+    {
+      "id": "missing-evidence",
+      "description": "A plan does not report a component reference.",
+      "expected": "missing",
+      "caller": {},
+      "provider": {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/components/Button.tsx",
+          "symbol": "Button",
+          "revision": "abcdef1"
+        },
+        "changes": [
+          {
+            "kind": "remove",
+            "property": "label"
+          }
+        ],
+        "complete": true,
+        "evidenceFile": "src/components/Button.tsx",
+        "acceptsExtra": "no"
+      },
+      "labels": false
+    },
+    {
+      "id": "cleared",
+      "description": "A cleared provider reference yields no finding.",
+      "expected": "none",
+      "caller": {
+        "role": "uses",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/components/Button.tsx",
+          "symbol": "Button",
+          "revision": "abcdef1"
+        },
+        "site": {
+          "line": 1,
+          "column": 1
+        },
+        "language": "typescript",
+        "props": [
+          {
+            "name": "label",
+            "state": "present"
+          }
+        ],
+        "spread": "none",
+        "children": "absent",
+        "ref": "absent",
+        "complete": true,
+        "evidenceFile": "src/pages/Home.tsx"
+      },
+      "provider": {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/components/Button.tsx",
+          "symbol": "Button",
+          "revision": "abcdef1"
+        },
+        "changes": [
+          {
+            "kind": "remove",
+            "property": "label"
+          }
+        ],
+        "complete": true,
+        "evidenceFile": "src/components/Button.tsx",
+        "acceptsExtra": "no"
+      },
+      "labels": false,
+      "state": "cleared"
+    },
+    {
+      "id": "completed",
+      "description": "A completed order yields no active finding.",
+      "expected": "none",
+      "caller": {
+        "role": "uses",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/components/Button.tsx",
+          "symbol": "Button",
+          "revision": "abcdef1"
+        },
+        "site": {
+          "line": 1,
+          "column": 1
+        },
+        "language": "typescript",
+        "props": [
+          {
+            "name": "label",
+            "state": "present"
+          }
+        ],
+        "spread": "none",
+        "children": "absent",
+        "ref": "absent",
+        "complete": true,
+        "evidenceFile": "src/pages/Home.tsx"
+      },
+      "provider": {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/components/Button.tsx",
+          "symbol": "Button",
+          "revision": "abcdef1"
+        },
+        "changes": [
+          {
+            "kind": "remove",
+            "property": "label"
+          }
+        ],
+        "complete": true,
+        "evidenceFile": "src/components/Button.tsx",
+        "acceptsExtra": "no"
+      },
+      "labels": false,
+      "state": "completed"
+    },
+    {
+      "id": "type-duplicate",
+      "description": "A proven equivalent props-type finding should coalesce.",
+      "expected": "advisory",
+      "caller": {
+        "role": "uses",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/components/Button.tsx",
+          "symbol": "Button",
+          "revision": "abcdef1"
+        },
+        "site": {
+          "line": 1,
+          "column": 1
+        },
+        "language": "typescript",
+        "props": [
+          {
+            "name": "label",
+            "state": "present"
+          }
+        ],
+        "spread": "none",
+        "children": "absent",
+        "ref": "absent",
+        "complete": true,
+        "evidenceFile": "src/pages/Home.tsx"
+      },
+      "provider": {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/components/Button.tsx",
+          "symbol": "Button",
+          "revision": "abcdef1"
+        },
+        "changes": [
+          {
+            "kind": "remove",
+            "property": "label"
+          }
+        ],
+        "complete": true,
+        "evidenceFile": "src/components/Button.tsx",
+        "acceptsExtra": "no"
+      },
+      "labels": false,
+      "control": "type-duplicate"
+    },
+    {
+      "id": "function-distinct",
+      "description": "A callback function finding at another site is not a duplicate.",
+      "expected": "advisory",
+      "caller": {
+        "role": "uses",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/components/Button.tsx",
+          "symbol": "Button",
+          "revision": "abcdef1"
+        },
+        "site": {
+          "line": 1,
+          "column": 1
+        },
+        "language": "typescript",
+        "props": [
+          {
+            "name": "label",
+            "state": "present"
+          }
+        ],
+        "spread": "none",
+        "children": "absent",
+        "ref": "absent",
+        "complete": true,
+        "evidenceFile": "src/pages/Home.tsx"
+      },
+      "provider": {
+        "role": "changes",
+        "identity": {
+          "resolution": "resolved",
+          "declaration": "src/components/Button.tsx",
+          "symbol": "Button",
+          "revision": "abcdef1"
+        },
+        "changes": [
+          {
+            "kind": "remove",
+            "property": "label"
+          }
+        ],
+        "complete": true,
+        "evidenceFile": "src/components/Button.tsx",
+        "acceptsExtra": "no"
+      },
+      "labels": false,
+      "control": "function-distinct"
+    }
+  ]
+}

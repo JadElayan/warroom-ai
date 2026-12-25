@@ -63,7 +63,7 @@ export function shareablePrompt(prompt: string) {
   return text &&
     !/^[\s\d-]+$/.test(text) &&
     !text.startsWith("/") &&
-    !/room_connect|share_(prompts|attachments|steps|codex_images|integration)|[#&](pair|join|invite)=/i.test(text)
+    !/room_connect|share_(prompts|attachments|steps|codex_images|integration|react)|[#&](pair|join|invite)=/i.test(text)
     ? safeSummary(text)
     : "";
 }

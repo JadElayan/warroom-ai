@@ -45,7 +45,15 @@ async function computer(t: TestContext, agents: ("claude" | "codex")[] = ["claud
   const browser = await connect(teammate("Jad"), { goal: "Ship" }, undefined, relay.url);
   const pairing = async () => {
     const { code } = await request<{ code: string }>(relay.url, "/" + browser.room + "/link", {}, browser);
-    return { room: browser.room, code, agent: "claude" as const, integration: true, steps: false, resume: false };
+    return {
+      room: browser.room,
+      code,
+      agent: "claude" as const,
+      integration: true,
+      react: true,
+      steps: false,
+      resume: false,
+    };
   };
   return { relay, launch, browser, pairing, file, seen };
 }
@@ -65,6 +73,7 @@ test("one Connect links the folder to the browser seat, then reopening the room 
   assert.ok(linked);
   assert.equal(linked.member, browser.member);
   assert.equal(linked.share.integration, true);
+  assert.equal(linked.share.react, true);
   assert.equal(linked.share.prompts, false);
   assert.equal((await board(browser)).members.length, 1, "connecting never adds a second seat");
   await app.stop();

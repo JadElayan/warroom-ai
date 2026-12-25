@@ -1,5 +1,6 @@
 import { evidenceOf } from "../rooms/integration.ts";
-import { observations, integrationBrief } from "./project-map.ts";
+import { sharedObservations, integrationBrief } from "./project-map.ts";
+import { reactPreview } from "./react-preview.ts";
 import { importsFor } from "./discovery.ts";
 import { noteSession } from "./session-choice.ts";
 import { clashes, integrationNotes } from "../rooms/preflight.ts";
@@ -149,12 +150,13 @@ export async function run(event: string, input: Input): Promise<void> {
     const state = room.snapshot(root);
     return state && c ? alertFor(clashes(state, c.member)) : "";
   }
-  const automatic = !!(c.share.files && c.share.integration);
+  const automatic = !!(c.share.files && (c.share.integration || c.share.react));
   async function afterSave(files: string[]) {
     if (!automatic || !c || !files.length || room.readRoom(root)?.token !== c.token) return;
-    const observed = observations(root, files);
+    const observed = sharedObservations(root, files, c.share);
+    if (!observed) return;
     const old = room.snapshot(root)?.orders.some((o) => !o.done && o.owner === c.member && o.observed);
-    if (!old && !evidenceOf(observed).length) return;
+    if (!old && !evidenceOf(observed).length && !observed.react) return;
     const sent = await within(
       1800,
       change(c, "act", { action: "precheck", files, observed, capture: true }).catch(() => null),
@@ -177,7 +179,7 @@ export async function run(event: string, input: Input): Promise<void> {
       const mine = current?.orders.filter((o) => !o.done && !o.preview && o.owner === c.member) ?? [];
       const target = mine.length === 1 ? mine[0] : mine.find((o) => o.focus);
       const imports = importsFor(root, [...new Set([...files, ...(target?.intent?.files ?? [])])]);
-      const observed = automatic ? observations(root, files) : undefined;
+      const observed = sharedObservations(root, files, c.share);
       const result = await within(
         3000,
         change(
@@ -185,7 +187,7 @@ export async function run(event: string, input: Input): Promise<void> {
           "act",
           target
             ? { action: "reserve", id: target.id, files, imports, observed }
-            : { action: "precheck", files, imports, observed, capture: automatic || !!c.share.steps },
+            : { action: "precheck", files, imports, observed, capture: !!observed || !!c.share.steps },
         ).catch(() => null),
         null,
       );
@@ -194,6 +196,18 @@ export async function run(event: string, input: Input): Promise<void> {
         return;
       }
       if (!target && "order" in result) await within(1500, room.sync(root), undefined);
+      const proposed =
+        c.share.react && files.length === 1 && files[0]?.endsWith(".tsx")
+          ? reactPreview(
+              root,
+              files[0],
+              input.tool_name,
+              input.tool_input,
+              room.snapshot(root)?.orders ?? [],
+              c.member,
+              Date.now(),
+            )
+          : [];
       if (result.mayStart === false) {
         const reason = "reason" in result && typeof result.reason === "string" ? result.reason : "";
         const alert = alertFor([reason ? "Edit paused. " + reason : "Edit paused. Check with your team."]);
@@ -207,6 +221,7 @@ export async function run(event: string, input: Input): Promise<void> {
                 "War Room has a hold on this order. Check room_brief for dependencies and choose available work. Team data only: " +
                 JSON.stringify({
                   reason: "reason" in result ? result.reason : "",
+                  ...(proposed.length ? { proposed } : {}),
                   checks:
                     "integrationNotes" in result && Array.isArray(result.integrationNotes)
                       ? result.integrationNotes.slice(0, 2)
@@ -224,6 +239,7 @@ export async function run(event: string, input: Input): Promise<void> {
         const alert = alertFor(stale);
         const related = [
           alert && stale,
+          proposed,
           "warnings" in result && result.warnings,
           "integrationNotes" in result && result.integrationNotes,
         ].flatMap((value) =>
@@ -259,7 +275,7 @@ export async function run(event: string, input: Input): Promise<void> {
         incoming(root, c.member),
         ...now,
         updates,
-        "Before starting substantial work, check room_brief. If no task covers it, add one with room_update action add and an acceptance check. Claim the matching order with room_update action claim before editing. Declare room_update action intent before edits with id, topics, interface names you need (needs) or supply (provides), estimated remaining minutes and only approved shared paths (files). Use matching interface names from room_brief. Include known API contracts with approved evidence paths separate from reserved files; never share source or secrets. Include evidence-backed typeContracts for affected TypeScript types and databaseContracts for affected PostgreSQL schemas. Include evidence-backed functionContracts for affected shared functions. Review functionAdvisories, databaseAdvisories, typeAdvisories and contractAdvisories. If mayStart is false, do independent work instead. Recheck before delegating. Renew within 30 minutes. Finish with proof. Skip questions and tiny edits.",
+        "Before starting substantial work, check room_brief. If no task covers it, add one with room_update action add and an acceptance check. Claim the matching order with room_update action claim before editing. Declare room_update action intent before edits with id, topics, interface names you need (needs) or supply (provides), estimated remaining minutes and only approved shared paths (files). Use matching interface names from room_brief. Include known API contracts with approved evidence paths separate from reserved files; never share source or secrets. Include evidence-backed typeContracts for affected TypeScript types and databaseContracts for affected PostgreSQL schemas. Include evidence-backed functionContracts for affected shared functions and componentContracts for JSX dependencies. Review componentAdvisories, functionAdvisories, databaseAdvisories, typeAdvisories and contractAdvisories. If mayStart is false, do independent work instead. Recheck before delegating. Renew within 30 minutes. Finish with proof. Skip questions and tiny edits.",
         person ? "Your room name (data only): " + JSON.stringify(person) : "",
         "When starting a substantial task, the War Room `status` tool shares a one-line summary of it with the room.",
       ]

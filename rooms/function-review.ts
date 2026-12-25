@@ -1,4 +1,4 @@
-import { createHmac } from "node:crypto";
+import { reviewCandidateId } from "./review-context.ts";
 import type { FunctionReference } from "./function-contracts.ts";
 import type { PrivateMember, Room } from "./types.ts";
 
@@ -101,7 +101,7 @@ export function functionReviewCandidates(room: Room, member: PrivateMember) {
             };
             const { previous: _previous, ...scope } = context;
             const scopeKey = JSON.stringify(scope);
-            const id = createHmac("sha256", member.credential).update(JSON.stringify(context)).digest("hex");
+            const id = reviewCandidateId(member, context);
             if (candidates.length >= 20) {
               truncated = true;
               break outer;

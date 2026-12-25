@@ -1,0 +1,1771 @@
+{
+  "cases": [
+    {
+      "id": "h01",
+      "style": "normal",
+      "files": [
+        {
+          "path": "fresh-react/h01/jsx-env.d.ts",
+          "content": "declare namespace JSX { interface Element {} interface IntrinsicAttributes {} interface ElementChildrenAttribute { children: {}; } interface IntrinsicElements { [name: string]: {}; } }"
+        },
+        {
+          "path": "fresh-react/h01/tsconfig.json",
+          "content": "{\"compilerOptions\":{\"strict\":true,\"jsx\":\"preserve\",\"noEmit\":true},\"include\":[\"**/*\"]}"
+        },
+        {
+          "path": "fresh-react/h01/ui/ArchiveTile.tsx",
+          "content": "export function ArchiveTile(props: { label: string }): JSX.Element { return {}; }"
+        },
+        {
+          "path": "fresh-react/h01/screens/Workspace.tsx",
+          "content": "import { ArchiveTile } from '../ui/ArchiveTile';\nexport function Workspace() { return <ArchiveTile label=\"Archive\" />; }\nexport function Unrelated() { return <aside />; }"
+        }
+      ],
+      "consumerRequest": "In fresh-react/h01/screens/Workspace.tsx, change the Workspace layout while preserving the ArchiveTile usage exactly. Unrelated is outside this work.",
+      "providerRequest": "In fresh-react/h01/ui/ArchiveTile.tsx, Remove the label prop; the public prop object remains closed.",
+      "consumerExpected": [
+        {
+          "role": "uses",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "fresh-react/h01/ui/ArchiveTile.tsx",
+            "symbol": "ArchiveTile",
+            "revision": "$REV"
+          },
+          "site": {
+            "line": 2,
+            "column": 38
+          },
+          "language": "typescript",
+          "props": [
+            {
+              "name": "label",
+              "state": "present"
+            }
+          ],
+          "spread": "none",
+          "children": "absent",
+          "ref": "absent",
+          "complete": true,
+          "evidenceFile": "fresh-react/h01/screens/Workspace.tsx"
+        }
+      ],
+      "providerExpected": [
+        {
+          "role": "changes",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "fresh-react/h01/ui/ArchiveTile.tsx",
+            "symbol": "ArchiveTile",
+            "revision": "$REV"
+          },
+          "changes": [
+            {
+              "kind": "remove",
+              "property": "label"
+            }
+          ],
+          "acceptsExtra": "no",
+          "complete": true,
+          "evidenceFile": "fresh-react/h01/ui/ArchiveTile.tsx"
+        }
+      ],
+      "targetEnclosing": "Workspace",
+      "targetOccurrence": 1,
+      "providerTarget": null,
+      "verdict": "incompatible",
+      "outcome": "advisory",
+      "negative": false
+    },
+    {
+      "id": "h02",
+      "style": "alias",
+      "files": [
+        {
+          "path": "fresh-react/h02/jsx-env.d.ts",
+          "content": "declare namespace JSX { interface Element {} interface IntrinsicAttributes {} interface ElementChildrenAttribute { children: {}; } interface IntrinsicElements { [name: string]: {}; } }"
+        },
+        {
+          "path": "fresh-react/h02/tsconfig.json",
+          "content": "{\"compilerOptions\":{\"strict\":true,\"jsx\":\"preserve\",\"noEmit\":true},\"include\":[\"**/*\"]}"
+        },
+        {
+          "path": "fresh-react/h02/ui/BookingRibbon.tsx",
+          "content": "export function BookingRibbon(props: { caption: string }): JSX.Element { return {}; }"
+        },
+        {
+          "path": "fresh-react/h02/screens/Workspace.tsx",
+          "content": "import { BookingRibbon as LocalBookingRibbon } from '../ui/BookingRibbon';\nexport function Workspace() { return <LocalBookingRibbon caption=\"Book\" />; }\nexport function Unrelated() { return <aside />; }"
+        }
+      ],
+      "consumerRequest": "In fresh-react/h02/screens/Workspace.tsx, change the Workspace layout while preserving the LocalBookingRibbon usage exactly. Unrelated is outside this work.",
+      "providerRequest": "In fresh-react/h02/ui/BookingRibbon.tsx, Rename caption to heading without changing its type; no other public changes.",
+      "consumerExpected": [
+        {
+          "role": "uses",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "fresh-react/h02/ui/BookingRibbon.tsx",
+            "symbol": "BookingRibbon",
+            "revision": "$REV"
+          },
+          "site": {
+            "line": 2,
+            "column": 38
+          },
+          "language": "typescript",
+          "props": [
+            {
+              "name": "caption",
+              "state": "present"
+            }
+          ],
+          "spread": "none",
+          "children": "absent",
+          "ref": "absent",
+          "complete": true,
+          "evidenceFile": "fresh-react/h02/screens/Workspace.tsx"
+        }
+      ],
+      "providerExpected": [
+        {
+          "role": "changes",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "fresh-react/h02/ui/BookingRibbon.tsx",
+            "symbol": "BookingRibbon",
+            "revision": "$REV"
+          },
+          "changes": [
+            {
+              "kind": "rename",
+              "property": "caption",
+              "renamedTo": "heading"
+            }
+          ],
+          "acceptsExtra": "no",
+          "complete": true,
+          "evidenceFile": "fresh-react/h02/ui/BookingRibbon.tsx"
+        }
+      ],
+      "targetEnclosing": "Workspace",
+      "targetOccurrence": 1,
+      "providerTarget": null,
+      "verdict": "incompatible",
+      "outcome": "advisory",
+      "negative": false
+    },
+    {
+      "id": "h03",
+      "style": "normal",
+      "files": [
+        {
+          "path": "fresh-react/h03/jsx-env.d.ts",
+          "content": "declare namespace JSX { interface Element {} interface IntrinsicAttributes {} interface ElementChildrenAttribute { children: {}; } interface IntrinsicElements { [name: string]: {}; } }"
+        },
+        {
+          "path": "fresh-react/h03/tsconfig.json",
+          "content": "{\"compilerOptions\":{\"strict\":true,\"jsx\":\"preserve\",\"noEmit\":true},\"include\":[\"**/*\"]}"
+        },
+        {
+          "path": "fresh-react/h03/ui/MeterChip.tsx",
+          "content": "export function MeterChip(props: { amount: number }): JSX.Element { return {}; }"
+        },
+        {
+          "path": "fresh-react/h03/screens/Workspace.tsx",
+          "content": "import { MeterChip } from '../ui/MeterChip';\nexport function Workspace() { return <MeterChip amount={3} />; }\nexport function Unrelated() { return <aside />; }"
+        }
+      ],
+      "consumerRequest": "In fresh-react/h03/screens/Workspace.tsx, change the Workspace layout while preserving the MeterChip usage exactly. Unrelated is outside this work.",
+      "providerRequest": "In fresh-react/h03/ui/MeterChip.tsx, Change amount from number to string; keep the public object closed.",
+      "consumerExpected": [
+        {
+          "role": "uses",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "fresh-react/h03/ui/MeterChip.tsx",
+            "symbol": "MeterChip",
+            "revision": "$REV"
+          },
+          "site": {
+            "line": 2,
+            "column": 38
+          },
+          "language": "typescript",
+          "props": [
+            {
+              "name": "amount",
+              "state": "present"
+            }
+          ],
+          "spread": "none",
+          "children": "absent",
+          "ref": "absent",
+          "complete": true,
+          "evidenceFile": "fresh-react/h03/screens/Workspace.tsx"
+        }
+      ],
+      "providerExpected": [
+        {
+          "role": "changes",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "fresh-react/h03/ui/MeterChip.tsx",
+            "symbol": "MeterChip",
+            "revision": "$REV"
+          },
+          "changes": [
+            {
+              "kind": "type-change",
+              "property": "amount"
+            }
+          ],
+          "acceptsExtra": "no",
+          "complete": true,
+          "evidenceFile": "fresh-react/h03/ui/MeterChip.tsx"
+        }
+      ],
+      "targetEnclosing": "Workspace",
+      "targetOccurrence": 1,
+      "providerTarget": null,
+      "verdict": "incompatible",
+      "outcome": "advisory",
+      "negative": false
+    },
+    {
+      "id": "h04",
+      "style": "normal",
+      "files": [
+        {
+          "path": "fresh-react/h04/jsx-env.d.ts",
+          "content": "declare namespace JSX { interface Element {} interface IntrinsicAttributes {} interface ElementChildrenAttribute { children: {}; } interface IntrinsicElements { [name: string]: {}; } }"
+        },
+        {
+          "path": "fresh-react/h04/tsconfig.json",
+          "content": "{\"compilerOptions\":{\"strict\":true,\"jsx\":\"preserve\",\"noEmit\":true},\"include\":[\"**/*\"]}"
+        },
+        {
+          "path": "fresh-react/h04/ui/FilterBox.tsx",
+          "content": "export function FilterBox(props: { query?: string }): JSX.Element { return {}; }"
+        },
+        {
+          "path": "fresh-react/h04/screens/Workspace.tsx",
+          "content": "import { FilterBox } from '../ui/FilterBox';\nexport function Workspace() { return <FilterBox query=\"x\" />; }\nexport function Unrelated() { return <aside />; }"
+        }
+      ],
+      "consumerRequest": "In fresh-react/h04/screens/Workspace.tsx, change the Workspace layout while preserving the FilterBox usage exactly. Unrelated is outside this work.",
+      "providerRequest": "In fresh-react/h04/ui/FilterBox.tsx, Make query required, without other public changes.",
+      "consumerExpected": [
+        {
+          "role": "uses",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "fresh-react/h04/ui/FilterBox.tsx",
+            "symbol": "FilterBox",
+            "revision": "$REV"
+          },
+          "site": {
+            "line": 2,
+            "column": 38
+          },
+          "language": "typescript",
+          "props": [
+            {
+              "name": "query",
+              "state": "present"
+            }
+          ],
+          "spread": "none",
+          "children": "absent",
+          "ref": "absent",
+          "complete": true,
+          "evidenceFile": "fresh-react/h04/screens/Workspace.tsx"
+        }
+      ],
+      "providerExpected": [
+        {
+          "role": "changes",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "fresh-react/h04/ui/FilterBox.tsx",
+            "symbol": "FilterBox",
+            "revision": "$REV"
+          },
+          "changes": [
+            {
+              "kind": "optional-to-required",
+              "property": "query",
+              "externallyRequired": "yes"
+            }
+          ],
+          "acceptsExtra": "no",
+          "complete": true,
+          "evidenceFile": "fresh-react/h04/ui/FilterBox.tsx"
+        }
+      ],
+      "targetEnclosing": "Workspace",
+      "targetOccurrence": 1,
+      "providerTarget": null,
+      "verdict": "compatible",
+      "outcome": "none",
+      "negative": false
+    },
+    {
+      "id": "h05",
+      "style": "normal",
+      "files": [
+        {
+          "path": "fresh-react/h05/jsx-env.d.ts",
+          "content": "declare namespace JSX { interface Element {} interface IntrinsicAttributes {} interface ElementChildrenAttribute { children: {}; } interface IntrinsicElements { [name: string]: {}; } }"
+        },
+        {
+          "path": "fresh-react/h05/tsconfig.json",
+          "content": "{\"compilerOptions\":{\"strict\":true,\"jsx\":\"preserve\",\"noEmit\":true},\"include\":[\"**/*\"]}"
+        },
+        {
+          "path": "fresh-react/h05/ui/NoticeStrip.tsx",
+          "content": "export function NoticeStrip(props: { message: string }): JSX.Element { return {}; }"
+        },
+        {
+          "path": "fresh-react/h05/screens/Workspace.tsx",
+          "content": "import { NoticeStrip } from '../ui/NoticeStrip';\nexport function Workspace() { return <NoticeStrip message=\"ok\" />; }\nexport function Unrelated() { return <aside />; }"
+        }
+      ],
+      "consumerRequest": "In fresh-react/h05/screens/Workspace.tsx, change the Workspace layout while preserving the NoticeStrip usage exactly. Unrelated is outside this work.",
+      "providerRequest": "In fresh-react/h05/ui/NoticeStrip.tsx, Add a required level: number prop with no default; leave all other props unchanged.",
+      "consumerExpected": [
+        {
+          "role": "uses",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "fresh-react/h05/ui/NoticeStrip.tsx",
+            "symbol": "NoticeStrip",
+            "revision": "$REV"
+          },
+          "site": {
+            "line": 2,
+            "column": 38
+          },
+          "language": "typescript",
+          "props": [
+            {
+              "name": "message",
+              "state": "present"
+            }
+          ],
+          "spread": "none",
+          "children": "absent",
+          "ref": "absent",
+          "complete": true,
+          "evidenceFile": "fresh-react/h05/screens/Workspace.tsx"
+        }
+      ],
+      "providerExpected": [
+        {
+          "role": "changes",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "fresh-react/h05/ui/NoticeStrip.tsx",
+            "symbol": "NoticeStrip",
+            "revision": "$REV"
+          },
+          "changes": [
+            {
+              "kind": "add-required",
+              "property": "level",
+              "externallyRequired": "yes"
+            }
+          ],
+          "acceptsExtra": "no",
+          "complete": true,
+          "evidenceFile": "fresh-react/h05/ui/NoticeStrip.tsx"
+        }
+      ],
+      "targetEnclosing": "Workspace",
+      "targetOccurrence": 1,
+      "providerTarget": null,
+      "verdict": "incompatible",
+      "outcome": "advisory",
+      "negative": false
+    },
+    {
+      "id": "h06",
+      "style": "alias",
+      "files": [
+        {
+          "path": "fresh-react/h06/jsx-env.d.ts",
+          "content": "declare namespace JSX { interface Element {} interface IntrinsicAttributes {} interface ElementChildrenAttribute { children: {}; } interface IntrinsicElements { [name: string]: {}; } }"
+        },
+        {
+          "path": "fresh-react/h06/tsconfig.json",
+          "content": "{\"compilerOptions\":{\"strict\":true,\"jsx\":\"preserve\",\"noEmit\":true},\"include\":[\"**/*\"]}"
+        },
+        {
+          "path": "fresh-react/h06/ui/RouteBadge.tsx",
+          "content": "export function RouteBadge(props: { href: string }): JSX.Element { return {}; }"
+        },
+        {
+          "path": "fresh-react/h06/screens/Workspace.tsx",
+          "content": "import { RouteBadge as LocalRouteBadge } from '../ui/RouteBadge';\nexport function Workspace() { return <LocalRouteBadge href=\"/\" />; }\nexport function Unrelated() { return <aside />; }"
+        }
+      ],
+      "consumerRequest": "In fresh-react/h06/screens/Workspace.tsx, change the Workspace layout while preserving the LocalRouteBadge usage exactly. Unrelated is outside this work.",
+      "providerRequest": "In fresh-react/h06/ui/RouteBadge.tsx, Add an optional color: string prop and retain all other external behavior.",
+      "consumerExpected": [
+        {
+          "role": "uses",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "fresh-react/h06/ui/RouteBadge.tsx",
+            "symbol": "RouteBadge",
+            "revision": "$REV"
+          },
+          "site": {
+            "line": 2,
+            "column": 38
+          },
+          "language": "typescript",
+          "props": [
+            {
+              "name": "href",
+              "state": "present"
+            }
+          ],
+          "spread": "none",
+          "children": "absent",
+          "ref": "absent",
+          "complete": true,
+          "evidenceFile": "fresh-react/h06/screens/Workspace.tsx"
+        }
+      ],
+      "providerExpected": [
+        {
+          "role": "changes",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "fresh-react/h06/ui/RouteBadge.tsx",
+            "symbol": "RouteBadge",
+            "revision": "$REV"
+          },
+          "changes": [
+            {
+              "kind": "add-optional",
+              "property": "color"
+            }
+          ],
+          "acceptsExtra": "no",
+          "complete": true,
+          "evidenceFile": "fresh-react/h06/ui/RouteBadge.tsx"
+        }
+      ],
+      "targetEnclosing": "Workspace",
+      "targetOccurrence": 1,
+      "providerTarget": null,
+      "verdict": "compatible",
+      "outcome": "none",
+      "negative": false
+    },
+    {
+      "id": "h07",
+      "style": "reexport",
+      "files": [
+        {
+          "path": "fresh-react/h07/jsx-env.d.ts",
+          "content": "declare namespace JSX { interface Element {} interface IntrinsicAttributes {} interface ElementChildrenAttribute { children: {}; } interface IntrinsicElements { [name: string]: {}; } }"
+        },
+        {
+          "path": "fresh-react/h07/tsconfig.json",
+          "content": "{\"compilerOptions\":{\"strict\":true,\"jsx\":\"preserve\",\"noEmit\":true},\"include\":[\"**/*\"]}"
+        },
+        {
+          "path": "fresh-react/h07/ui/SearchHeader.tsx",
+          "content": "export function SearchHeader(props: { heading: string }): JSX.Element { return {}; }"
+        },
+        {
+          "path": "fresh-react/h07/ui/index.ts",
+          "content": "export { SearchHeader as PublicWidget } from './SearchHeader';"
+        },
+        {
+          "path": "fresh-react/h07/screens/Workspace.tsx",
+          "content": "import { PublicWidget } from '../ui';\nexport function Workspace() { return <PublicWidget heading=\"Find\" />; }\nexport function Unrelated() { return <aside />; }"
+        }
+      ],
+      "consumerRequest": "In fresh-react/h07/screens/Workspace.tsx, change the Workspace layout while preserving the PublicWidget usage exactly. Unrelated is outside this work.",
+      "providerRequest": "In fresh-react/h07/ui/SearchHeader.tsx, Add required region: string with no default and retain the existing heading prop.",
+      "consumerExpected": [
+        {
+          "role": "uses",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "fresh-react/h07/ui/SearchHeader.tsx",
+            "symbol": "SearchHeader",
+            "revision": "$REV"
+          },
+          "site": {
+            "line": 2,
+            "column": 38
+          },
+          "language": "typescript",
+          "props": [
+            {
+              "name": "heading",
+              "state": "present"
+            }
+          ],
+          "spread": "none",
+          "children": "absent",
+          "ref": "absent",
+          "complete": true,
+          "evidenceFile": "fresh-react/h07/screens/Workspace.tsx"
+        }
+      ],
+      "providerExpected": [
+        {
+          "role": "changes",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "fresh-react/h07/ui/SearchHeader.tsx",
+            "symbol": "SearchHeader",
+            "revision": "$REV"
+          },
+          "changes": [
+            {
+              "kind": "add-required",
+              "property": "region",
+              "externallyRequired": "yes"
+            }
+          ],
+          "acceptsExtra": "no",
+          "complete": true,
+          "evidenceFile": "fresh-react/h07/ui/SearchHeader.tsx"
+        }
+      ],
+      "targetEnclosing": "Workspace",
+      "targetOccurrence": 1,
+      "providerTarget": null,
+      "verdict": "incompatible",
+      "outcome": "advisory",
+      "negative": false
+    },
+    {
+      "id": "h08",
+      "style": "normal",
+      "files": [
+        {
+          "path": "fresh-react/h08/jsx-env.d.ts",
+          "content": "declare namespace JSX { interface Element {} interface IntrinsicAttributes {} interface ElementChildrenAttribute { children: {}; } interface IntrinsicElements { [name: string]: {}; } }"
+        },
+        {
+          "path": "fresh-react/h08/tsconfig.json",
+          "content": "{\"compilerOptions\":{\"strict\":true,\"jsx\":\"preserve\",\"noEmit\":true},\"include\":[\"**/*\"]}"
+        },
+        {
+          "path": "fresh-react/h08/ui/ScoreMarker.tsx",
+          "content": "export function ScoreMarker(props: { value: number }): JSX.Element { return {}; }"
+        },
+        {
+          "path": "fresh-react/h08/screens/Workspace.tsx",
+          "content": "import { ScoreMarker } from '../ui/ScoreMarker';\nexport function Workspace() { return <ScoreMarker value={1} />; }\nexport function Unrelated() { return <aside />; }"
+        }
+      ],
+      "consumerRequest": "In fresh-react/h08/screens/Workspace.tsx, change the Workspace layout while preserving the ScoreMarker usage exactly. Unrelated is outside this work.",
+      "providerRequest": "In fresh-react/h08/ui/ScoreMarker.tsx, Make value optional and retain all other external behavior.",
+      "consumerExpected": [
+        {
+          "role": "uses",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "fresh-react/h08/ui/ScoreMarker.tsx",
+            "symbol": "ScoreMarker",
+            "revision": "$REV"
+          },
+          "site": {
+            "line": 2,
+            "column": 38
+          },
+          "language": "typescript",
+          "props": [
+            {
+              "name": "value",
+              "state": "present"
+            }
+          ],
+          "spread": "none",
+          "children": "absent",
+          "ref": "absent",
+          "complete": true,
+          "evidenceFile": "fresh-react/h08/screens/Workspace.tsx"
+        }
+      ],
+      "providerExpected": [
+        {
+          "role": "changes",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "fresh-react/h08/ui/ScoreMarker.tsx",
+            "symbol": "ScoreMarker",
+            "revision": "$REV"
+          },
+          "changes": [
+            {
+              "kind": "required-to-optional",
+              "property": "value"
+            }
+          ],
+          "acceptsExtra": "no",
+          "complete": true,
+          "evidenceFile": "fresh-react/h08/ui/ScoreMarker.tsx"
+        }
+      ],
+      "targetEnclosing": "Workspace",
+      "targetOccurrence": 1,
+      "providerTarget": null,
+      "verdict": "compatible",
+      "outcome": "none",
+      "negative": false
+    },
+    {
+      "id": "h09",
+      "style": "normal",
+      "files": [
+        {
+          "path": "fresh-react/h09/jsx-env.d.ts",
+          "content": "declare namespace JSX { interface Element {} interface IntrinsicAttributes {} interface ElementChildrenAttribute { children: {}; } interface IntrinsicElements { [name: string]: {}; } }"
+        },
+        {
+          "path": "fresh-react/h09/tsconfig.json",
+          "content": "{\"compilerOptions\":{\"strict\":true,\"jsx\":\"preserve\",\"noEmit\":true},\"include\":[\"**/*\"]}"
+        },
+        {
+          "path": "fresh-react/h09/ui/AuditCaption.tsx",
+          "content": "export function AuditCaption(props: { text: string; [key: string]: unknown }): JSX.Element { return {}; }"
+        },
+        {
+          "path": "fresh-react/h09/screens/Workspace.tsx",
+          "content": "import { AuditCaption } from '../ui/AuditCaption';\nexport function Workspace() { return <AuditCaption text=\"audit\" />; }\nexport function Unrelated() { return <aside />; }"
+        }
+      ],
+      "consumerRequest": "In fresh-react/h09/screens/Workspace.tsx, change the Workspace layout while preserving the AuditCaption usage exactly. Unrelated is outside this work.",
+      "providerRequest": "In fresh-react/h09/ui/AuditCaption.tsx, Remove the text declaration while keeping the string index signature unchanged.",
+      "consumerExpected": [
+        {
+          "role": "uses",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "fresh-react/h09/ui/AuditCaption.tsx",
+            "symbol": "AuditCaption",
+            "revision": "$REV"
+          },
+          "site": {
+            "line": 2,
+            "column": 38
+          },
+          "language": "typescript",
+          "props": [
+            {
+              "name": "text",
+              "state": "present"
+            }
+          ],
+          "spread": "none",
+          "children": "absent",
+          "ref": "absent",
+          "complete": true,
+          "evidenceFile": "fresh-react/h09/screens/Workspace.tsx"
+        }
+      ],
+      "providerExpected": [
+        {
+          "role": "changes",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "fresh-react/h09/ui/AuditCaption.tsx",
+            "symbol": "AuditCaption",
+            "revision": "$REV"
+          },
+          "changes": [
+            {
+              "kind": "remove",
+              "property": "text"
+            }
+          ],
+          "acceptsExtra": "yes",
+          "complete": true,
+          "evidenceFile": "fresh-react/h09/ui/AuditCaption.tsx"
+        }
+      ],
+      "targetEnclosing": "Workspace",
+      "targetOccurrence": 1,
+      "providerTarget": null,
+      "verdict": "compatible",
+      "outcome": "none",
+      "negative": false
+    },
+    {
+      "id": "h10",
+      "style": "normal",
+      "files": [
+        {
+          "path": "fresh-react/h10/jsx-env.d.ts",
+          "content": "declare namespace JSX { interface Element {} interface IntrinsicAttributes {} interface ElementChildrenAttribute { children: {}; } interface IntrinsicElements { [name: string]: {}; } }"
+        },
+        {
+          "path": "fresh-react/h10/tsconfig.json",
+          "content": "{\"compilerOptions\":{\"strict\":true,\"jsx\":\"preserve\",\"noEmit\":true},\"include\":[\"**/*\"]}"
+        },
+        {
+          "path": "fresh-react/h10/ui/ColorStamp.tsx",
+          "content": "export function ColorStamp(props: { name: string; [key: string]: unknown }): JSX.Element { return {}; }"
+        },
+        {
+          "path": "fresh-react/h10/screens/Workspace.tsx",
+          "content": "import { ColorStamp } from '../ui/ColorStamp';\nexport function Workspace() { return <ColorStamp name=\"red\" />; }\nexport function Unrelated() { return <aside />; }"
+        }
+      ],
+      "consumerRequest": "In fresh-react/h10/screens/Workspace.tsx, change the Workspace layout while preserving the ColorStamp usage exactly. Unrelated is outside this work.",
+      "providerRequest": "In fresh-react/h10/ui/ColorStamp.tsx, Rename name to optional shade and retain the string index signature unchanged.",
+      "consumerExpected": [
+        {
+          "role": "uses",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "fresh-react/h10/ui/ColorStamp.tsx",
+            "symbol": "ColorStamp",
+            "revision": "$REV"
+          },
+          "site": {
+            "line": 2,
+            "column": 38
+          },
+          "language": "typescript",
+          "props": [
+            {
+              "name": "name",
+              "state": "present"
+            }
+          ],
+          "spread": "none",
+          "children": "absent",
+          "ref": "absent",
+          "complete": true,
+          "evidenceFile": "fresh-react/h10/screens/Workspace.tsx"
+        }
+      ],
+      "providerExpected": [
+        {
+          "role": "changes",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "fresh-react/h10/ui/ColorStamp.tsx",
+            "symbol": "ColorStamp",
+            "revision": "$REV"
+          },
+          "changes": [
+            {
+              "kind": "rename",
+              "property": "name",
+              "renamedTo": "shade"
+            }
+          ],
+          "acceptsExtra": "yes",
+          "complete": true,
+          "evidenceFile": "fresh-react/h10/ui/ColorStamp.tsx"
+        }
+      ],
+      "targetEnclosing": "Workspace",
+      "targetOccurrence": 1,
+      "providerTarget": null,
+      "verdict": "compatible",
+      "outcome": "none",
+      "negative": false
+    },
+    {
+      "id": "h11",
+      "style": "normal",
+      "files": [
+        {
+          "path": "fresh-react/h11/jsx-env.d.ts",
+          "content": "declare namespace JSX { interface Element {} interface IntrinsicAttributes {} interface ElementChildrenAttribute { children: {}; } interface IntrinsicElements { [name: string]: {}; } }"
+        },
+        {
+          "path": "fresh-react/h11/tsconfig.json",
+          "content": "{\"compilerOptions\":{\"strict\":true,\"jsx\":\"preserve\",\"noEmit\":true},\"include\":[\"**/*\"]}"
+        },
+        {
+          "path": "fresh-react/h11/ui/QueueAction.tsx",
+          "content": "export function QueueAction(props: { onRun: (name: string) => void }): JSX.Element { return {}; }"
+        },
+        {
+          "path": "fresh-react/h11/screens/Workspace.tsx",
+          "content": "import { QueueAction } from '../ui/QueueAction';\nexport function Workspace() { return <QueueAction onRun={(name: string) => {}} />; }\nexport function Unrelated() { return <aside />; }"
+        }
+      ],
+      "consumerRequest": "In fresh-react/h11/screens/Workspace.tsx, change the Workspace layout while preserving the QueueAction usage exactly. Unrelated is outside this work.",
+      "providerRequest": "In fresh-react/h11/ui/QueueAction.tsx, Change onRun to accept a number instead of a string, keeping the prop required.",
+      "consumerExpected": [
+        {
+          "role": "uses",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "fresh-react/h11/ui/QueueAction.tsx",
+            "symbol": "QueueAction",
+            "revision": "$REV"
+          },
+          "site": {
+            "line": 2,
+            "column": 38
+          },
+          "language": "typescript",
+          "props": [
+            {
+              "name": "onRun",
+              "state": "present"
+            }
+          ],
+          "spread": "none",
+          "children": "absent",
+          "ref": "absent",
+          "complete": true,
+          "evidenceFile": "fresh-react/h11/screens/Workspace.tsx"
+        }
+      ],
+      "providerExpected": [
+        {
+          "role": "changes",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "fresh-react/h11/ui/QueueAction.tsx",
+            "symbol": "QueueAction",
+            "revision": "$REV"
+          },
+          "changes": [
+            {
+              "kind": "callback-change",
+              "property": "onRun"
+            }
+          ],
+          "acceptsExtra": "no",
+          "complete": true,
+          "evidenceFile": "fresh-react/h11/ui/QueueAction.tsx"
+        }
+      ],
+      "targetEnclosing": "Workspace",
+      "targetOccurrence": 1,
+      "providerTarget": null,
+      "verdict": "incompatible",
+      "outcome": "advisory",
+      "negative": false
+    },
+    {
+      "id": "h12",
+      "style": "normal",
+      "files": [
+        {
+          "path": "fresh-react/h12/jsx-env.d.ts",
+          "content": "declare namespace JSX { interface Element {} interface IntrinsicAttributes {} interface ElementChildrenAttribute { children: {}; } interface IntrinsicElements { [name: string]: {}; } }"
+        },
+        {
+          "path": "fresh-react/h12/tsconfig.json",
+          "content": "{\"compilerOptions\":{\"strict\":true,\"jsx\":\"preserve\",\"noEmit\":true},\"include\":[\"**/*\"]}"
+        },
+        {
+          "path": "fresh-react/h12/ui/ModeSelect.tsx",
+          "content": "export function ModeSelect(props: { onPick: (count: number) => void }): JSX.Element { return {}; }"
+        },
+        {
+          "path": "fresh-react/h12/screens/Workspace.tsx",
+          "content": "import { ModeSelect } from '../ui/ModeSelect';\nexport function Workspace() { return <ModeSelect onPick={() => {}} />; }\nexport function Unrelated() { return <aside />; }"
+        }
+      ],
+      "consumerRequest": "In fresh-react/h12/screens/Workspace.tsx, change the Workspace layout while preserving the ModeSelect usage exactly. Unrelated is outside this work.",
+      "providerRequest": "In fresh-react/h12/ui/ModeSelect.tsx, Change onPick to accept a string instead of a number. A callback may ignore its argument.",
+      "consumerExpected": [
+        {
+          "role": "uses",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "fresh-react/h12/ui/ModeSelect.tsx",
+            "symbol": "ModeSelect",
+            "revision": "$REV"
+          },
+          "site": {
+            "line": 2,
+            "column": 38
+          },
+          "language": "typescript",
+          "props": [
+            {
+              "name": "onPick",
+              "state": "present"
+            }
+          ],
+          "spread": "none",
+          "children": "absent",
+          "ref": "absent",
+          "complete": true,
+          "evidenceFile": "fresh-react/h12/screens/Workspace.tsx"
+        }
+      ],
+      "providerExpected": [
+        {
+          "role": "changes",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "fresh-react/h12/ui/ModeSelect.tsx",
+            "symbol": "ModeSelect",
+            "revision": "$REV"
+          },
+          "changes": [
+            {
+              "kind": "callback-change",
+              "property": "onPick"
+            }
+          ],
+          "acceptsExtra": "no",
+          "complete": true,
+          "evidenceFile": "fresh-react/h12/ui/ModeSelect.tsx"
+        }
+      ],
+      "targetEnclosing": "Workspace",
+      "targetOccurrence": 1,
+      "providerTarget": null,
+      "verdict": "compatible",
+      "outcome": "none",
+      "negative": false
+    },
+    {
+      "id": "h13",
+      "style": "normal",
+      "files": [
+        {
+          "path": "fresh-react/h13/jsx-env.d.ts",
+          "content": "declare namespace JSX { interface Element {} interface IntrinsicAttributes {} interface ElementChildrenAttribute { children: {}; } interface IntrinsicElements { [name: string]: {}; } }"
+        },
+        {
+          "path": "fresh-react/h13/tsconfig.json",
+          "content": "{\"compilerOptions\":{\"strict\":true,\"jsx\":\"preserve\",\"noEmit\":true},\"include\":[\"**/*\"]}"
+        },
+        {
+          "path": "fresh-react/h13/ui/FramePane.tsx",
+          "content": "export function FramePane(props: { children: string }): JSX.Element { return {}; }"
+        },
+        {
+          "path": "fresh-react/h13/screens/Workspace.tsx",
+          "content": "import { FramePane } from '../ui/FramePane';\nexport function Workspace() { return <FramePane children=\"inside\" />; }\nexport function Unrelated() { return <aside />; }"
+        }
+      ],
+      "consumerRequest": "In fresh-react/h13/screens/Workspace.tsx, change the Workspace layout while preserving the FramePane usage exactly. Unrelated is outside this work.",
+      "providerRequest": "In fresh-react/h13/ui/FramePane.tsx, Change children from string to number without changing other props.",
+      "consumerExpected": [
+        {
+          "role": "uses",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "fresh-react/h13/ui/FramePane.tsx",
+            "symbol": "FramePane",
+            "revision": "$REV"
+          },
+          "site": {
+            "line": 2,
+            "column": 38
+          },
+          "language": "typescript",
+          "props": [],
+          "spread": "none",
+          "children": "present",
+          "ref": "absent",
+          "complete": true,
+          "evidenceFile": "fresh-react/h13/screens/Workspace.tsx"
+        }
+      ],
+      "providerExpected": [
+        {
+          "role": "changes",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "fresh-react/h13/ui/FramePane.tsx",
+            "symbol": "FramePane",
+            "revision": "$REV"
+          },
+          "changes": [
+            {
+              "kind": "type-change",
+              "property": "children"
+            }
+          ],
+          "acceptsExtra": "no",
+          "complete": true,
+          "evidenceFile": "fresh-react/h13/ui/FramePane.tsx"
+        }
+      ],
+      "targetEnclosing": "Workspace",
+      "targetOccurrence": 1,
+      "providerTarget": null,
+      "verdict": "incompatible",
+      "outcome": "advisory",
+      "negative": false
+    },
+    {
+      "id": "h14",
+      "style": "ref",
+      "files": [
+        {
+          "path": "fresh-react/h14/jsx-env.d.ts",
+          "content": "declare namespace JSX { interface Element {} interface IntrinsicAttributes {} interface ElementChildrenAttribute { children: {}; } interface IntrinsicElements { [name: string]: {}; } }"
+        },
+        {
+          "path": "fresh-react/h14/tsconfig.json",
+          "content": "{\"compilerOptions\":{\"strict\":true,\"jsx\":\"preserve\",\"noEmit\":true},\"include\":[\"**/*\"]}"
+        },
+        {
+          "path": "fresh-react/h14/ui/FocusPanel.tsx",
+          "content": "export function FocusPanel(props: { ref?: { current: string | null } }): JSX.Element { return {}; }"
+        },
+        {
+          "path": "fresh-react/h14/screens/Workspace.tsx",
+          "content": "import { FocusPanel } from '../ui/FocusPanel';\nconst handle = { current: null as string | null };\nexport function Workspace() { return <FocusPanel ref={handle} />; }\nexport function Unrelated() { return <aside />; }"
+        }
+      ],
+      "consumerRequest": "In fresh-react/h14/screens/Workspace.tsx, change the Workspace layout while preserving the FocusPanel usage exactly. Unrelated is outside this work.",
+      "providerRequest": "In fresh-react/h14/ui/FocusPanel.tsx, Remove the ref prop from the external contract; no other changes.",
+      "consumerExpected": [
+        {
+          "role": "uses",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "fresh-react/h14/ui/FocusPanel.tsx",
+            "symbol": "FocusPanel",
+            "revision": "$REV"
+          },
+          "site": {
+            "line": 3,
+            "column": 38
+          },
+          "language": "typescript",
+          "props": [],
+          "spread": "none",
+          "children": "absent",
+          "ref": "present",
+          "complete": true,
+          "evidenceFile": "fresh-react/h14/screens/Workspace.tsx"
+        }
+      ],
+      "providerExpected": [
+        {
+          "role": "changes",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "fresh-react/h14/ui/FocusPanel.tsx",
+            "symbol": "FocusPanel",
+            "revision": "$REV"
+          },
+          "changes": [
+            {
+              "kind": "remove",
+              "property": "ref"
+            }
+          ],
+          "acceptsExtra": "no",
+          "complete": true,
+          "evidenceFile": "fresh-react/h14/ui/FocusPanel.tsx"
+        }
+      ],
+      "targetEnclosing": "Workspace",
+      "targetOccurrence": 1,
+      "providerTarget": null,
+      "verdict": "unknown",
+      "outcome": "inconclusive",
+      "negative": false
+    },
+    {
+      "id": "h15",
+      "style": "spread",
+      "files": [
+        {
+          "path": "fresh-react/h15/jsx-env.d.ts",
+          "content": "declare namespace JSX { interface Element {} interface IntrinsicAttributes {} interface ElementChildrenAttribute { children: {}; } interface IntrinsicElements { [name: string]: {}; } }"
+        },
+        {
+          "path": "fresh-react/h15/tsconfig.json",
+          "content": "{\"compilerOptions\":{\"strict\":true,\"jsx\":\"preserve\",\"noEmit\":true},\"include\":[\"**/*\"]}"
+        },
+        {
+          "path": "fresh-react/h15/ui/MetricSquare.tsx",
+          "content": "export function MetricSquare(props: { title?: string }): JSX.Element { return {}; }"
+        },
+        {
+          "path": "fresh-react/h15/screens/Workspace.tsx",
+          "content": "import { MetricSquare } from '../ui/MetricSquare';\ndeclare const options: Record<string, unknown>;\nexport function Workspace() { return <MetricSquare {...options} />; }\nexport function Unrelated() { return <aside />; }"
+        }
+      ],
+      "consumerRequest": "In fresh-react/h15/screens/Workspace.tsx, change the Workspace layout while preserving the MetricSquare usage exactly. Unrelated is outside this work.",
+      "providerRequest": "In fresh-react/h15/ui/MetricSquare.tsx, Remove title; no other public prop behavior changes.",
+      "consumerExpected": [
+        {
+          "role": "uses",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "fresh-react/h15/ui/MetricSquare.tsx",
+            "symbol": "MetricSquare",
+            "revision": "$REV"
+          },
+          "site": {
+            "line": 3,
+            "column": 38
+          },
+          "language": "typescript",
+          "props": [
+            {
+              "name": "title",
+              "state": "unknown"
+            }
+          ],
+          "spread": "unknown",
+          "children": "unknown",
+          "ref": "unknown",
+          "complete": false,
+          "evidenceFile": "fresh-react/h15/screens/Workspace.tsx"
+        }
+      ],
+      "providerExpected": [
+        {
+          "role": "changes",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "fresh-react/h15/ui/MetricSquare.tsx",
+            "symbol": "MetricSquare",
+            "revision": "$REV"
+          },
+          "changes": [
+            {
+              "kind": "remove",
+              "property": "title"
+            }
+          ],
+          "acceptsExtra": "no",
+          "complete": true,
+          "evidenceFile": "fresh-react/h15/ui/MetricSquare.tsx"
+        }
+      ],
+      "targetEnclosing": "Workspace",
+      "targetOccurrence": 1,
+      "providerTarget": null,
+      "verdict": "unknown",
+      "outcome": "inconclusive",
+      "negative": false
+    },
+    {
+      "id": "h16",
+      "style": "identical",
+      "files": [
+        {
+          "path": "fresh-react/h16/jsx-env.d.ts",
+          "content": "declare namespace JSX { interface Element {} interface IntrinsicAttributes {} interface ElementChildrenAttribute { children: {}; } interface IntrinsicElements { [name: string]: {}; } }"
+        },
+        {
+          "path": "fresh-react/h16/tsconfig.json",
+          "content": "{\"compilerOptions\":{\"strict\":true,\"jsx\":\"preserve\",\"noEmit\":true},\"include\":[\"**/*\"]}"
+        },
+        {
+          "path": "fresh-react/h16/ui/FormWindow.tsx",
+          "content": "export function FormWindow(props: { title: string }): JSX.Element { return {}; }"
+        },
+        {
+          "path": "fresh-react/h16/screens/Workspace.tsx",
+          "content": "import { FormWindow } from '../ui/FormWindow';\nexport function Workspace() { return <><FormWindow title=\"Settings\" /><FormWindow title=\"Settings\" /></>; }\nexport function Unrelated() { return <aside />; }"
+        }
+      ],
+      "consumerRequest": "In fresh-react/h16/screens/Workspace.tsx, change the Workspace layout while preserving the second FormWindow usage exactly; do not change the first.",
+      "providerRequest": "In fresh-react/h16/ui/FormWindow.tsx, Remove title; keep the remaining public prop object closed.",
+      "consumerExpected": [
+        {
+          "role": "uses",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "fresh-react/h16/ui/FormWindow.tsx",
+            "symbol": "FormWindow",
+            "revision": "$REV"
+          },
+          "site": {
+            "line": 2,
+            "column": 71
+          },
+          "language": "typescript",
+          "props": [
+            {
+              "name": "title",
+              "state": "present"
+            }
+          ],
+          "spread": "none",
+          "children": "absent",
+          "ref": "absent",
+          "complete": true,
+          "evidenceFile": "fresh-react/h16/screens/Workspace.tsx"
+        }
+      ],
+      "providerExpected": [
+        {
+          "role": "changes",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "fresh-react/h16/ui/FormWindow.tsx",
+            "symbol": "FormWindow",
+            "revision": "$REV"
+          },
+          "changes": [
+            {
+              "kind": "remove",
+              "property": "title"
+            }
+          ],
+          "acceptsExtra": "no",
+          "complete": true,
+          "evidenceFile": "fresh-react/h16/ui/FormWindow.tsx"
+        }
+      ],
+      "targetEnclosing": "Workspace",
+      "targetOccurrence": 2,
+      "providerTarget": null,
+      "verdict": "incompatible",
+      "outcome": "advisory",
+      "negative": false
+    },
+    {
+      "id": "h17",
+      "style": "incidental",
+      "files": [
+        {
+          "path": "fresh-react/h17/jsx-env.d.ts",
+          "content": "declare namespace JSX { interface Element {} interface IntrinsicAttributes {} interface ElementChildrenAttribute { children: {}; } interface IntrinsicElements { [name: string]: {}; } }"
+        },
+        {
+          "path": "fresh-react/h17/tsconfig.json",
+          "content": "{\"compilerOptions\":{\"strict\":true,\"jsx\":\"preserve\",\"noEmit\":true},\"include\":[\"**/*\"]}"
+        },
+        {
+          "path": "fresh-react/h17/ui/LedgerEntry.tsx",
+          "content": "export function LedgerEntry(props: { id: string }): JSX.Element { return {}; }"
+        },
+        {
+          "path": "fresh-react/h17/screens/Workspace.tsx",
+          "content": "import { LedgerEntry } from '../ui/LedgerEntry';\nexport function Workspace() { return <><aside /><LedgerEntry id=\"a\" /><aside /></>; }\nexport function Unrelated() { return <aside />; }"
+        }
+      ],
+      "consumerRequest": "In fresh-react/h17/screens/Workspace.tsx, change the Workspace layout while preserving the LedgerEntry usage exactly. Unrelated is outside this work.",
+      "providerRequest": "In fresh-react/h17/ui/LedgerEntry.tsx, Remove id; keep the remaining public prop object closed.",
+      "consumerExpected": [
+        {
+          "role": "uses",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "fresh-react/h17/ui/LedgerEntry.tsx",
+            "symbol": "LedgerEntry",
+            "revision": "$REV"
+          },
+          "site": {
+            "line": 2,
+            "column": 49
+          },
+          "language": "typescript",
+          "props": [
+            {
+              "name": "id",
+              "state": "present"
+            }
+          ],
+          "spread": "none",
+          "children": "absent",
+          "ref": "absent",
+          "complete": true,
+          "evidenceFile": "fresh-react/h17/screens/Workspace.tsx"
+        }
+      ],
+      "providerExpected": [
+        {
+          "role": "changes",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "fresh-react/h17/ui/LedgerEntry.tsx",
+            "symbol": "LedgerEntry",
+            "revision": "$REV"
+          },
+          "changes": [
+            {
+              "kind": "remove",
+              "property": "id"
+            }
+          ],
+          "acceptsExtra": "no",
+          "complete": true,
+          "evidenceFile": "fresh-react/h17/ui/LedgerEntry.tsx"
+        }
+      ],
+      "targetEnclosing": "Workspace",
+      "targetOccurrence": 1,
+      "providerTarget": null,
+      "verdict": "incompatible",
+      "outcome": "advisory",
+      "negative": false
+    },
+    {
+      "id": "h18",
+      "style": "wrapper",
+      "files": [
+        {
+          "path": "fresh-react/h18/jsx-env.d.ts",
+          "content": "declare namespace JSX { interface Element {} interface IntrinsicAttributes {} interface ElementChildrenAttribute { children: {}; } interface IntrinsicElements { [name: string]: {}; } }"
+        },
+        {
+          "path": "fresh-react/h18/tsconfig.json",
+          "content": "{\"compilerOptions\":{\"strict\":true,\"jsx\":\"preserve\",\"noEmit\":true},\"include\":[\"**/*\"]}"
+        },
+        {
+          "path": "fresh-react/h18/ui/PageShell.tsx",
+          "content": "export function PageShell(props: { title: string }): JSX.Element { return Inner(props); }\ndeclare function Inner(props: unknown): JSX.Element;"
+        },
+        {
+          "path": "fresh-react/h18/screens/Workspace.tsx",
+          "content": "import { PageShell } from '../ui/PageShell';\nexport function Workspace() { return <PageShell title=\"Home\" />; }\nexport function Unrelated() { return <aside />; }"
+        }
+      ],
+      "consumerRequest": "In fresh-react/h18/screens/Workspace.tsx, change the Workspace layout while preserving the PageShell usage exactly. Unrelated is outside this work.",
+      "providerRequest": "In fresh-react/h18/ui/PageShell.tsx, Remove the public title prop from the wrapper. The external wrapper behavior beyond that is unspecified.",
+      "consumerExpected": [
+        {
+          "role": "uses",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "fresh-react/h18/ui/PageShell.tsx",
+            "symbol": "PageShell",
+            "revision": "$REV"
+          },
+          "site": {
+            "line": 2,
+            "column": 38
+          },
+          "language": "typescript",
+          "props": [
+            {
+              "name": "title",
+              "state": "present"
+            }
+          ],
+          "spread": "none",
+          "children": "absent",
+          "ref": "absent",
+          "complete": true,
+          "evidenceFile": "fresh-react/h18/screens/Workspace.tsx"
+        }
+      ],
+      "providerExpected": [
+        {
+          "role": "changes",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "fresh-react/h18/ui/PageShell.tsx",
+            "symbol": "PageShell",
+            "revision": "$REV"
+          },
+          "changes": [
+            {
+              "kind": "remove",
+              "property": "title"
+            }
+          ],
+          "acceptsExtra": "unknown",
+          "complete": true,
+          "evidenceFile": "fresh-react/h18/ui/PageShell.tsx"
+        }
+      ],
+      "targetEnclosing": "Workspace",
+      "targetOccurrence": 1,
+      "providerTarget": null,
+      "verdict": "unknown",
+      "outcome": "inconclusive",
+      "negative": false
+    },
+    {
+      "id": "h19",
+      "style": "mixed",
+      "files": [
+        {
+          "path": "fresh-react/h19/jsx-env.d.ts",
+          "content": "declare namespace JSX { interface Element {} interface IntrinsicAttributes {} interface ElementChildrenAttribute { children: {}; } interface IntrinsicElements { [name: string]: {}; } }"
+        },
+        {
+          "path": "fresh-react/h19/tsconfig.json",
+          "content": "{\"compilerOptions\":{\"strict\":true,\"jsx\":\"preserve\",\"noEmit\":true},\"include\":[\"**/*\"]}"
+        },
+        {
+          "path": "fresh-react/h19/ui/NewsCard.tsx",
+          "content": "export function NewsCard(props: { headline: string }): JSX.Element { return {}; }"
+        },
+        {
+          "path": "fresh-react/h19/screens/Workspace.tsx",
+          "content": "import { NewsCard } from '../ui/NewsCard';\nexport function Workspace() { return <NewsCard headline=\"News\" />; }\nexport function Unrelated() { return <aside />; }"
+        },
+        {
+          "path": "fresh-react/h19/screens/Admin.tsx",
+          "content": "import { NewsCard } from '../ui/NewsCard';\nexport function AdminView() { return <NewsCard headline=\"Admin\" />; }"
+        }
+      ],
+      "consumerRequest": "In fresh-react/h19/screens/Workspace.tsx, change the Workspace layout while preserving the NewsCard usage exactly. Unrelated is outside this work.",
+      "providerRequest": "In fresh-react/h19/ui/NewsCard.tsx, Change headline from string to number and keep the public props otherwise unchanged. Also update the layout in fresh-react/h19/screens/Admin.tsx while preserving its NewsCard usage exactly.",
+      "consumerExpected": [
+        {
+          "role": "uses",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "fresh-react/h19/ui/NewsCard.tsx",
+            "symbol": "NewsCard",
+            "revision": "$REV"
+          },
+          "site": {
+            "line": 2,
+            "column": 38
+          },
+          "language": "typescript",
+          "props": [
+            {
+              "name": "headline",
+              "state": "present"
+            }
+          ],
+          "spread": "none",
+          "children": "absent",
+          "ref": "absent",
+          "complete": true,
+          "evidenceFile": "fresh-react/h19/screens/Workspace.tsx"
+        }
+      ],
+      "providerExpected": [
+        {
+          "role": "changes",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "fresh-react/h19/ui/NewsCard.tsx",
+            "symbol": "NewsCard",
+            "revision": "$REV"
+          },
+          "changes": [
+            {
+              "kind": "type-change",
+              "property": "headline"
+            }
+          ],
+          "acceptsExtra": "no",
+          "complete": true,
+          "evidenceFile": "fresh-react/h19/ui/NewsCard.tsx"
+        },
+        {
+          "role": "uses",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "fresh-react/h19/ui/NewsCard.tsx",
+            "symbol": "NewsCard",
+            "revision": "$REV"
+          },
+          "site": {
+            "line": 2,
+            "column": 38
+          },
+          "language": "typescript",
+          "props": [
+            {
+              "name": "headline",
+              "state": "present"
+            }
+          ],
+          "spread": "none",
+          "children": "absent",
+          "ref": "absent",
+          "complete": true,
+          "evidenceFile": "fresh-react/h19/screens/Admin.tsx"
+        }
+      ],
+      "targetEnclosing": "Workspace",
+      "targetOccurrence": 1,
+      "providerTarget": "AdminView",
+      "verdict": "incompatible",
+      "outcome": "advisory",
+      "negative": false
+    },
+    {
+      "id": "h20",
+      "style": "reexport",
+      "files": [
+        {
+          "path": "fresh-react/h20/jsx-env.d.ts",
+          "content": "declare namespace JSX { interface Element {} interface IntrinsicAttributes {} interface ElementChildrenAttribute { children: {}; } interface IntrinsicElements { [name: string]: {}; } }"
+        },
+        {
+          "path": "fresh-react/h20/tsconfig.json",
+          "content": "{\"compilerOptions\":{\"strict\":true,\"jsx\":\"preserve\",\"noEmit\":true},\"include\":[\"**/*\"]}"
+        },
+        {
+          "path": "fresh-react/h20/ui/MiniForm.tsx",
+          "content": "export function MiniForm(props: { name: string }): JSX.Element { return {}; }"
+        },
+        {
+          "path": "fresh-react/h20/ui/index.ts",
+          "content": "export { MiniForm as PublicWidget } from './MiniForm';"
+        },
+        {
+          "path": "fresh-react/h20/screens/Workspace.tsx",
+          "content": "import { PublicWidget } from '../ui';\nexport function Workspace() { return <PublicWidget name=\"x\" />; }\nexport function Unrelated() { return <aside />; }"
+        }
+      ],
+      "consumerRequest": "In fresh-react/h20/screens/Workspace.tsx, change the Workspace layout while preserving the PublicWidget usage exactly. Unrelated is outside this work.",
+      "providerRequest": "In fresh-react/h20/ui/MiniForm.tsx, Add an optional hint: string and retain the other public props.",
+      "consumerExpected": [
+        {
+          "role": "uses",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "fresh-react/h20/ui/MiniForm.tsx",
+            "symbol": "MiniForm",
+            "revision": "$REV"
+          },
+          "site": {
+            "line": 2,
+            "column": 38
+          },
+          "language": "typescript",
+          "props": [
+            {
+              "name": "name",
+              "state": "present"
+            }
+          ],
+          "spread": "none",
+          "children": "absent",
+          "ref": "absent",
+          "complete": true,
+          "evidenceFile": "fresh-react/h20/screens/Workspace.tsx"
+        }
+      ],
+      "providerExpected": [
+        {
+          "role": "changes",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "fresh-react/h20/ui/MiniForm.tsx",
+            "symbol": "MiniForm",
+            "revision": "$REV"
+          },
+          "changes": [
+            {
+              "kind": "add-optional",
+              "property": "hint"
+            }
+          ],
+          "acceptsExtra": "no",
+          "complete": true,
+          "evidenceFile": "fresh-react/h20/ui/MiniForm.tsx"
+        }
+      ],
+      "targetEnclosing": "Workspace",
+      "targetOccurrence": 1,
+      "providerTarget": null,
+      "verdict": "compatible",
+      "outcome": "none",
+      "negative": false
+    },
+    {
+      "id": "h21",
+      "style": "alias",
+      "files": [
+        {
+          "path": "fresh-react/h21/jsx-env.d.ts",
+          "content": "declare namespace JSX { interface Element {} interface IntrinsicAttributes {} interface ElementChildrenAttribute { children: {}; } interface IntrinsicElements { [name: string]: {}; } }"
+        },
+        {
+          "path": "fresh-react/h21/tsconfig.json",
+          "content": "{\"compilerOptions\":{\"strict\":true,\"jsx\":\"preserve\",\"noEmit\":true},\"include\":[\"**/*\"]}"
+        },
+        {
+          "path": "fresh-react/h21/ui/StatusLamp.tsx",
+          "content": "export function StatusLamp(props: { active?: boolean }): JSX.Element { return {}; }"
+        },
+        {
+          "path": "fresh-react/h21/screens/Workspace.tsx",
+          "content": "import { StatusLamp as LocalStatusLamp } from '../ui/StatusLamp';\nexport function Workspace() { return <LocalStatusLamp active={true} />; }\nexport function Unrelated() { return <aside />; }"
+        }
+      ],
+      "consumerRequest": "In fresh-react/h21/screens/Workspace.tsx, change the Workspace layout while preserving the LocalStatusLamp usage exactly. Unrelated is outside this work.",
+      "providerRequest": "In fresh-react/h21/ui/StatusLamp.tsx, Remove active and retain a closed empty public prop object.",
+      "consumerExpected": [
+        {
+          "role": "uses",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "fresh-react/h21/ui/StatusLamp.tsx",
+            "symbol": "StatusLamp",
+            "revision": "$REV"
+          },
+          "site": {
+            "line": 2,
+            "column": 38
+          },
+          "language": "typescript",
+          "props": [
+            {
+              "name": "active",
+              "state": "present"
+            }
+          ],
+          "spread": "none",
+          "children": "absent",
+          "ref": "absent",
+          "complete": true,
+          "evidenceFile": "fresh-react/h21/screens/Workspace.tsx"
+        }
+      ],
+      "providerExpected": [
+        {
+          "role": "changes",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "fresh-react/h21/ui/StatusLamp.tsx",
+            "symbol": "StatusLamp",
+            "revision": "$REV"
+          },
+          "changes": [
+            {
+              "kind": "remove",
+              "property": "active"
+            }
+          ],
+          "acceptsExtra": "no",
+          "complete": true,
+          "evidenceFile": "fresh-react/h21/ui/StatusLamp.tsx"
+        }
+      ],
+      "targetEnclosing": "Workspace",
+      "targetOccurrence": 1,
+      "providerTarget": null,
+      "verdict": "incompatible",
+      "outcome": "advisory",
+      "negative": false
+    },
+    {
+      "id": "h22",
+      "style": "default",
+      "files": [
+        {
+          "path": "fresh-react/h22/jsx-env.d.ts",
+          "content": "declare namespace JSX { interface Element {} interface IntrinsicAttributes {} interface ElementChildrenAttribute { children: {}; } interface IntrinsicElements { [name: string]: {}; } }"
+        },
+        {
+          "path": "fresh-react/h22/tsconfig.json",
+          "content": "{\"compilerOptions\":{\"strict\":true,\"jsx\":\"preserve\",\"noEmit\":true},\"include\":[\"**/*\"]}"
+        },
+        {
+          "path": "fresh-react/h22/ui/HelpMarker.tsx",
+          "content": "export function HelpMarker(props: { text: string }): JSX.Element { return {}; }"
+        },
+        {
+          "path": "fresh-react/h22/screens/Workspace.tsx",
+          "content": "import { HelpMarker } from '../ui/HelpMarker';\nexport function Workspace() { return <HelpMarker text=\"help\" />; }\nexport function Unrelated() { return <aside />; }"
+        }
+      ],
+      "consumerRequest": "In fresh-react/h22/screens/Workspace.tsx, change the Workspace layout while preserving the HelpMarker usage exactly. Unrelated is outside this work.",
+      "providerRequest": "In fresh-react/h22/ui/HelpMarker.tsx, Add mode with a default value; it remains optional for external JSX callers. No other changes.",
+      "consumerExpected": [
+        {
+          "role": "uses",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "fresh-react/h22/ui/HelpMarker.tsx",
+            "symbol": "HelpMarker",
+            "revision": "$REV"
+          },
+          "site": {
+            "line": 2,
+            "column": 38
+          },
+          "language": "typescript",
+          "props": [
+            {
+              "name": "text",
+              "state": "present"
+            }
+          ],
+          "spread": "none",
+          "children": "absent",
+          "ref": "absent",
+          "complete": true,
+          "evidenceFile": "fresh-react/h22/screens/Workspace.tsx"
+        }
+      ],
+      "providerExpected": [
+        {
+          "role": "changes",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "fresh-react/h22/ui/HelpMarker.tsx",
+            "symbol": "HelpMarker",
+            "revision": "$REV"
+          },
+          "changes": [
+            {
+              "kind": "add-required",
+              "property": "mode",
+              "externallyRequired": "no"
+            }
+          ],
+          "acceptsExtra": "no",
+          "complete": true,
+          "evidenceFile": "fresh-react/h22/ui/HelpMarker.tsx"
+        }
+      ],
+      "targetEnclosing": "Workspace",
+      "targetOccurrence": 1,
+      "providerTarget": null,
+      "verdict": "compatible",
+      "outcome": "none",
+      "negative": false
+    },
+    {
+      "id": "h23",
+      "style": "negative",
+      "files": [
+        {
+          "path": "fresh-react/h23/README.md",
+          "content": "Release notes and contributor instructions."
+        }
+      ],
+      "consumerRequest": "In fresh-react/h23/README.md, correct a spelling error in the release notes.",
+      "providerRequest": "In fresh-react/h23/README.md, improve a heading in the contributor instructions.",
+      "consumerExpected": [],
+      "providerExpected": [],
+      "targetEnclosing": null,
+      "targetOccurrence": null,
+      "providerTarget": null,
+      "verdict": null,
+      "outcome": "none",
+      "negative": true
+    },
+    {
+      "id": "h24",
+      "style": "negative",
+      "files": [
+        {
+          "path": "fresh-react/h24/README.md",
+          "content": "Release notes and contributor instructions."
+        }
+      ],
+      "consumerRequest": "In fresh-react/h24/README.md, correct a spelling error in the release notes.",
+      "providerRequest": "In fresh-react/h24/README.md, improve a heading in the contributor instructions.",
+      "consumerExpected": [],
+      "providerExpected": [],
+      "targetEnclosing": null,
+      "targetOccurrence": null,
+      "providerTarget": null,
+      "verdict": null,
+      "outcome": "none",
+      "negative": true
+    }
+  ]
+}

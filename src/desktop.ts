@@ -6,7 +6,7 @@ import { statSync, realpathSync } from "node:fs";
 import * as z from "zod/v4";
 import { listenChat } from "./chat.ts";
 import { connect, activity, leave, sync } from "./room.ts";
-import { observations } from "./project-map.ts";
+import { sharedObservations } from "./project-map.ts";
 import { board, change, readRoom, writeRoom, request } from "./connection.ts";
 import { codexReply, claudeReply, executable } from "./adapters.ts";
 import { latestSession, validThread } from "./session-choice.ts";
@@ -26,6 +26,7 @@ const input = z.object({
   remembered: z.string().max(64),
   steps: z.boolean(),
   integration: z.boolean().optional(),
+  react: z.boolean().optional(),
   watch: z.boolean().default(false),
 });
 const send = (body: object) => process.stdout.write(JSON.stringify(body) + "\n");
@@ -75,13 +76,24 @@ async function start(data: z.infer<typeof input>) {
           share_steps: steps,
           share_prompts: steps,
           share_integration: data.integration,
+          share_react: data.react,
         },
         agent,
       )
     : existing;
   if (!b?.paired || b.origin !== origin) throw Error();
   const consent = createHash("sha256")
-    .update(JSON.stringify([b.token, agent, folder, thread, data.watch, ...(data.integration ? [true] : [])]))
+    .update(
+      JSON.stringify([
+        b.token,
+        agent,
+        folder,
+        thread,
+        data.watch,
+        ...(data.integration ? [true] : []),
+        ...(data.react ? ["react"] : []),
+      ]),
+    )
     .digest("hex");
   if (remembered && remembered !== consent) throw Error();
   const id = randomBytes(16).toString("hex");
@@ -110,11 +122,12 @@ async function start(data: z.infer<typeof input>) {
   const current = readRoom(folder);
   if (
     !remembered &&
-    data.integration !== undefined &&
     current?.token === b.token &&
-    current.share.integration !== data.integration
+    ((data.integration !== undefined && current.share.integration !== data.integration) ||
+      (data.react !== undefined && current.share.react !== data.react))
   ) {
-    current.share.integration = data.integration;
+    if (data.integration !== undefined) current.share.integration = data.integration;
+    if (data.react !== undefined) current.share.react = data.react;
     writeRoom(folder, current);
   }
   const warn = () => send({ type: "hold" });
@@ -161,8 +174,11 @@ async function start(data: z.infer<typeof input>) {
               action: "precheck",
               files: [file],
               imports,
-              observed: current.share.integration ? observations(folder, [file]) : undefined,
-              capture: current.share.steps === true || !!current.share.integration,
+              observed: sharedObservations(folder, [file], current.share),
+              capture:
+                current.share.steps === true ||
+                !!current.share.integration ||
+                (!!current.share.react && file.endsWith(".tsx")),
             });
             return typeof result === "object" && result !== null && "mayStart" in result && result.mayStart === true;
           },

@@ -6,6 +6,7 @@ import {
   routeHint,
   sharedEndpoints,
 } from "./integration.ts";
+import { reactHints } from "./react-observations.ts";
 import { holdsFile } from "./work.ts";
 import type { Order } from "./types.ts";
 
@@ -124,6 +125,10 @@ export function schedule(orders: Order[], now: number) {
   for (const { order: consumer, signals: reads } of active)
     for (const { order: provider, signals: writes } of active) {
       if (provider.owner === consumer.owner || (provider.done && consumer.done)) continue;
+      for (const hint of reactHints(reads.react, writes.react)) {
+        if (!consumer.done) note(consumer, hint + " Check the props against " + provider.title + ".", provider, true);
+        if (!provider.done) note(provider, hint + " Check the caller in " + consumer.title + ".", consumer, true);
+      }
       for (const pair of sharedEndpoints(reads, writes)) {
         const hint = routeHint(pair);
         const clash = !!(pair.missing.length || pair.renamed);

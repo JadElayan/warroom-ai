@@ -1,4 +1,4 @@
-import { observations } from "./project-map.ts";
+import { sharedObservations } from "./project-map.ts";
 import { watch } from "node:fs";
 import { change, readRoom, type Connection } from "./connection.ts";
 import { activity, sync, snapshot } from "./room.ts";
@@ -45,7 +45,7 @@ export function observeCheckout(
         action: "precheck",
         files,
         imports: importsFor(folder, related),
-        observed: current.share.integration ? observations(folder, files) : undefined,
+        observed: sharedObservations(folder, files, current.share),
         capture: true,
       });
       if (isStopped() || readRoom(folder)?.token !== b.token) return;

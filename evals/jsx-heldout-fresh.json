@@ -1,0 +1,1625 @@
+{
+  "cases": [
+    {
+      "id": "v01",
+      "style": "plain",
+      "files": [
+        {
+          "path": "projects/v01/MessageCard.tsx",
+          "content": "export function MessageCard(props: { title: string }) { return null; }"
+        },
+        {
+          "path": "projects/v01/Views.tsx",
+          "content": "import { MessageCard } from './MessageCard';\nexport const MainArea = () => <MessageCard title=\"hello\" />;\nexport const SecondaryArea = () => <MessageCard title=\"hello\" />;"
+        }
+      ],
+      "consumerRequest": "In projects/v01/Views.tsx, update the surrounding layout of MainArea while preserving its MessageCard usage. Do not change SecondaryArea. Only report dependencies directly affected by this order.",
+      "providerRequest": "In projects/v01/MessageCard.tsx, Remove title from the public props. No other public prop behavior changes. Report only work directly changed by this order.",
+      "consumerExpected": [
+        {
+          "role": "uses",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "projects/v01/MessageCard.tsx",
+            "symbol": "MessageCard",
+            "revision": "$REV"
+          },
+          "site": {
+            "line": 2,
+            "column": 31
+          },
+          "language": "typescript",
+          "props": [
+            {
+              "name": "title",
+              "state": "present"
+            }
+          ],
+          "spread": "none",
+          "children": "absent",
+          "ref": "absent",
+          "complete": true,
+          "evidenceFile": "projects/v01/Views.tsx"
+        }
+      ],
+      "providerExpected": [
+        {
+          "role": "changes",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "projects/v01/MessageCard.tsx",
+            "symbol": "MessageCard",
+            "revision": "$REV"
+          },
+          "changes": [
+            {
+              "kind": "remove",
+              "property": "title"
+            }
+          ],
+          "acceptsExtra": "no",
+          "complete": true,
+          "evidenceFile": "projects/v01/MessageCard.tsx"
+        }
+      ],
+      "targetEnclosing": "MainArea",
+      "targetOccurrence": 1,
+      "providerTarget": null,
+      "verdict": "incompatible",
+      "outcome": "advisory",
+      "negative": false
+    },
+    {
+      "id": "v02",
+      "style": "alias",
+      "files": [
+        {
+          "path": "projects/v02/ProfileTile.tsx",
+          "content": "export function ProfileTile(props: { name: string }) { return null; }"
+        },
+        {
+          "path": "projects/v02/Views.tsx",
+          "content": "import { ProfileTile as LocalProfileTile } from './ProfileTile';\nexport const MainArea = () => <LocalProfileTile name=\"Ada\" />;\nexport const SecondaryArea = () => <LocalProfileTile name=\"Ada\" />;"
+        }
+      ],
+      "consumerRequest": "In projects/v02/Views.tsx, update the surrounding layout of MainArea while preserving its LocalProfileTile usage. Do not change SecondaryArea. Only report dependencies directly affected by this order.",
+      "providerRequest": "In projects/v02/ProfileTile.tsx, Rename the name prop to displayName, keeping its string type. No other public prop behavior changes. Report only work directly changed by this order.",
+      "consumerExpected": [
+        {
+          "role": "uses",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "projects/v02/ProfileTile.tsx",
+            "symbol": "ProfileTile",
+            "revision": "$REV"
+          },
+          "site": {
+            "line": 2,
+            "column": 31
+          },
+          "language": "typescript",
+          "props": [
+            {
+              "name": "name",
+              "state": "present"
+            }
+          ],
+          "spread": "none",
+          "children": "absent",
+          "ref": "absent",
+          "complete": true,
+          "evidenceFile": "projects/v02/Views.tsx"
+        }
+      ],
+      "providerExpected": [
+        {
+          "role": "changes",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "projects/v02/ProfileTile.tsx",
+            "symbol": "ProfileTile",
+            "revision": "$REV"
+          },
+          "changes": [
+            {
+              "kind": "rename",
+              "property": "name",
+              "renamedTo": "displayName"
+            }
+          ],
+          "acceptsExtra": "no",
+          "complete": true,
+          "evidenceFile": "projects/v02/ProfileTile.tsx"
+        }
+      ],
+      "targetEnclosing": "MainArea",
+      "targetOccurrence": 1,
+      "providerTarget": null,
+      "verdict": "incompatible",
+      "outcome": "advisory",
+      "negative": false
+    },
+    {
+      "id": "v03",
+      "style": "plain",
+      "files": [
+        {
+          "path": "projects/v03/MeterPanel.tsx",
+          "content": "export function MeterPanel(props: { value: number }) { return null; }"
+        },
+        {
+          "path": "projects/v03/Views.tsx",
+          "content": "import { MeterPanel } from './MeterPanel';\nexport const MainArea = () => <MeterPanel value={3} />;\nexport const SecondaryArea = () => <MeterPanel value={3} />;"
+        }
+      ],
+      "consumerRequest": "In projects/v03/Views.tsx, update the surrounding layout of MainArea while preserving its MeterPanel usage. Do not change SecondaryArea. Only report dependencies directly affected by this order.",
+      "providerRequest": "In projects/v03/MeterPanel.tsx, Change value from number to string. No other public prop behavior changes. Report only work directly changed by this order.",
+      "consumerExpected": [
+        {
+          "role": "uses",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "projects/v03/MeterPanel.tsx",
+            "symbol": "MeterPanel",
+            "revision": "$REV"
+          },
+          "site": {
+            "line": 2,
+            "column": 31
+          },
+          "language": "typescript",
+          "props": [
+            {
+              "name": "value",
+              "state": "present"
+            }
+          ],
+          "spread": "none",
+          "children": "absent",
+          "ref": "absent",
+          "complete": true,
+          "evidenceFile": "projects/v03/Views.tsx"
+        }
+      ],
+      "providerExpected": [
+        {
+          "role": "changes",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "projects/v03/MeterPanel.tsx",
+            "symbol": "MeterPanel",
+            "revision": "$REV"
+          },
+          "changes": [
+            {
+              "kind": "type-change",
+              "property": "value"
+            }
+          ],
+          "acceptsExtra": "no",
+          "complete": true,
+          "evidenceFile": "projects/v03/MeterPanel.tsx"
+        }
+      ],
+      "targetEnclosing": "MainArea",
+      "targetOccurrence": 1,
+      "providerTarget": null,
+      "verdict": "incompatible",
+      "outcome": "advisory",
+      "negative": false
+    },
+    {
+      "id": "v04",
+      "style": "plain",
+      "files": [
+        {
+          "path": "projects/v04/StatusChip.tsx",
+          "content": "export function StatusChip(props: { label: string }) { return null; }"
+        },
+        {
+          "path": "projects/v04/Views.tsx",
+          "content": "import { StatusChip } from './StatusChip';\nexport const MainArea = () => <StatusChip label=\"new\" />;\nexport const SecondaryArea = () => <StatusChip label=\"new\" />;"
+        }
+      ],
+      "consumerRequest": "In projects/v04/Views.tsx, update the surrounding layout of MainArea while preserving its StatusChip usage. Do not change SecondaryArea. Only report dependencies directly affected by this order.",
+      "providerRequest": "In projects/v04/StatusChip.tsx, Add color as an optional string prop; keep all existing prop behavior unchanged. No other public prop behavior changes. Report only work directly changed by this order.",
+      "consumerExpected": [
+        {
+          "role": "uses",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "projects/v04/StatusChip.tsx",
+            "symbol": "StatusChip",
+            "revision": "$REV"
+          },
+          "site": {
+            "line": 2,
+            "column": 31
+          },
+          "language": "typescript",
+          "props": [
+            {
+              "name": "label",
+              "state": "present"
+            }
+          ],
+          "spread": "none",
+          "children": "absent",
+          "ref": "absent",
+          "complete": true,
+          "evidenceFile": "projects/v04/Views.tsx"
+        }
+      ],
+      "providerExpected": [
+        {
+          "role": "changes",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "projects/v04/StatusChip.tsx",
+            "symbol": "StatusChip",
+            "revision": "$REV"
+          },
+          "changes": [
+            {
+              "kind": "add-optional",
+              "property": "color"
+            }
+          ],
+          "acceptsExtra": "no",
+          "complete": true,
+          "evidenceFile": "projects/v04/StatusChip.tsx"
+        }
+      ],
+      "targetEnclosing": "MainArea",
+      "targetOccurrence": 1,
+      "providerTarget": null,
+      "verdict": "compatible",
+      "outcome": "none",
+      "negative": false
+    },
+    {
+      "id": "v05",
+      "style": "plain",
+      "files": [
+        {
+          "path": "projects/v05/SearchBar.tsx",
+          "content": "export function SearchBar(props: { placeholder?: string }) { return null; }"
+        },
+        {
+          "path": "projects/v05/Views.tsx",
+          "content": "import { SearchBar } from './SearchBar';\nexport const MainArea = () => <SearchBar />;\nexport const SecondaryArea = () => <SearchBar />;"
+        }
+      ],
+      "consumerRequest": "In projects/v05/Views.tsx, update the surrounding layout of MainArea while preserving its SearchBar usage. Do not change SecondaryArea. Only report dependencies directly affected by this order.",
+      "providerRequest": "In projects/v05/SearchBar.tsx, Make placeholder a required string with no default. No other public prop behavior changes. Report only work directly changed by this order.",
+      "consumerExpected": [
+        {
+          "role": "uses",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "projects/v05/SearchBar.tsx",
+            "symbol": "SearchBar",
+            "revision": "$REV"
+          },
+          "site": {
+            "line": 2,
+            "column": 31
+          },
+          "language": "typescript",
+          "props": [],
+          "spread": "none",
+          "children": "absent",
+          "ref": "absent",
+          "complete": true,
+          "evidenceFile": "projects/v05/Views.tsx"
+        }
+      ],
+      "providerExpected": [
+        {
+          "role": "changes",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "projects/v05/SearchBar.tsx",
+            "symbol": "SearchBar",
+            "revision": "$REV"
+          },
+          "changes": [
+            {
+              "kind": "optional-to-required",
+              "property": "placeholder",
+              "externallyRequired": "yes"
+            }
+          ],
+          "acceptsExtra": "no",
+          "complete": true,
+          "evidenceFile": "projects/v05/SearchBar.tsx"
+        }
+      ],
+      "targetEnclosing": "MainArea",
+      "targetOccurrence": 1,
+      "providerTarget": null,
+      "verdict": "incompatible",
+      "outcome": "advisory",
+      "negative": false
+    },
+    {
+      "id": "v06",
+      "style": "plain",
+      "files": [
+        {
+          "path": "projects/v06/ReportBadge.tsx",
+          "content": "export function ReportBadge(props: { label: string }) { return null; }"
+        },
+        {
+          "path": "projects/v06/Views.tsx",
+          "content": "import { ReportBadge } from './ReportBadge';\nexport const MainArea = () => <ReportBadge label=\"ok\" />;\nexport const SecondaryArea = () => <ReportBadge label=\"ok\" />;"
+        }
+      ],
+      "consumerRequest": "In projects/v06/Views.tsx, update the surrounding layout of MainArea while preserving its ReportBadge usage. Do not change SecondaryArea. Only report dependencies directly affected by this order.",
+      "providerRequest": "In projects/v06/ReportBadge.tsx, Add a required numeric level prop without a default. No other public prop behavior changes. Report only work directly changed by this order.",
+      "consumerExpected": [
+        {
+          "role": "uses",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "projects/v06/ReportBadge.tsx",
+            "symbol": "ReportBadge",
+            "revision": "$REV"
+          },
+          "site": {
+            "line": 2,
+            "column": 31
+          },
+          "language": "typescript",
+          "props": [
+            {
+              "name": "label",
+              "state": "present"
+            }
+          ],
+          "spread": "none",
+          "children": "absent",
+          "ref": "absent",
+          "complete": true,
+          "evidenceFile": "projects/v06/Views.tsx"
+        }
+      ],
+      "providerExpected": [
+        {
+          "role": "changes",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "projects/v06/ReportBadge.tsx",
+            "symbol": "ReportBadge",
+            "revision": "$REV"
+          },
+          "changes": [
+            {
+              "kind": "add-required",
+              "property": "level",
+              "externallyRequired": "yes"
+            }
+          ],
+          "acceptsExtra": "no",
+          "complete": true,
+          "evidenceFile": "projects/v06/ReportBadge.tsx"
+        }
+      ],
+      "targetEnclosing": "MainArea",
+      "targetOccurrence": 1,
+      "providerTarget": null,
+      "verdict": "incompatible",
+      "outcome": "advisory",
+      "negative": false
+    },
+    {
+      "id": "v07",
+      "style": "plain",
+      "files": [
+        {
+          "path": "projects/v07/PickerControl.tsx",
+          "content": "export function PickerControl(props: { onPick: (x: string) => void }) { return null; }"
+        },
+        {
+          "path": "projects/v07/Views.tsx",
+          "content": "import { PickerControl } from './PickerControl';\nexport const MainArea = () => <PickerControl onPick={(x: string) => {}} />;\nexport const SecondaryArea = () => <PickerControl onPick={(x: string) => {}} />;"
+        }
+      ],
+      "consumerRequest": "In projects/v07/Views.tsx, update the surrounding layout of MainArea while preserving its PickerControl usage. Do not change SecondaryArea. Only report dependencies directly affected by this order.",
+      "providerRequest": "In projects/v07/PickerControl.tsx, Change onPick to accept a number instead of a string. No other public prop behavior changes. Report only work directly changed by this order.",
+      "consumerExpected": [
+        {
+          "role": "uses",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "projects/v07/PickerControl.tsx",
+            "symbol": "PickerControl",
+            "revision": "$REV"
+          },
+          "site": {
+            "line": 2,
+            "column": 31
+          },
+          "language": "typescript",
+          "props": [
+            {
+              "name": "onPick",
+              "state": "present"
+            }
+          ],
+          "spread": "none",
+          "children": "absent",
+          "ref": "absent",
+          "complete": true,
+          "evidenceFile": "projects/v07/Views.tsx"
+        }
+      ],
+      "providerExpected": [
+        {
+          "role": "changes",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "projects/v07/PickerControl.tsx",
+            "symbol": "PickerControl",
+            "revision": "$REV"
+          },
+          "changes": [
+            {
+              "kind": "callback-change",
+              "property": "onPick"
+            }
+          ],
+          "acceptsExtra": "no",
+          "complete": true,
+          "evidenceFile": "projects/v07/PickerControl.tsx"
+        }
+      ],
+      "targetEnclosing": "MainArea",
+      "targetOccurrence": 1,
+      "providerTarget": null,
+      "verdict": "incompatible",
+      "outcome": "advisory",
+      "negative": false
+    },
+    {
+      "id": "v08",
+      "style": "children",
+      "files": [
+        {
+          "path": "projects/v08/NoticeFrame.tsx",
+          "content": "export function NoticeFrame(props: { children?: React.ReactNode }) { return null; }"
+        },
+        {
+          "path": "projects/v08/Views.tsx",
+          "content": "import { NoticeFrame } from './NoticeFrame';\nexport const MainArea = () => <NoticeFrame>Hello</NoticeFrame>;\nexport const SecondaryArea = () => <NoticeFrame>Hello</NoticeFrame>;"
+        }
+      ],
+      "consumerRequest": "In projects/v08/Views.tsx, update the surrounding layout of MainArea while preserving its NoticeFrame usage. Do not change SecondaryArea. Only report dependencies directly affected by this order.",
+      "providerRequest": "In projects/v08/NoticeFrame.tsx, Remove the children prop and disallow JSX children. No other public prop behavior changes. Report only work directly changed by this order.",
+      "consumerExpected": [
+        {
+          "role": "uses",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "projects/v08/NoticeFrame.tsx",
+            "symbol": "NoticeFrame",
+            "revision": "$REV"
+          },
+          "site": {
+            "line": 2,
+            "column": 31
+          },
+          "language": "typescript",
+          "props": [],
+          "spread": "none",
+          "children": "present",
+          "ref": "absent",
+          "complete": true,
+          "evidenceFile": "projects/v08/Views.tsx"
+        }
+      ],
+      "providerExpected": [
+        {
+          "role": "changes",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "projects/v08/NoticeFrame.tsx",
+            "symbol": "NoticeFrame",
+            "revision": "$REV"
+          },
+          "changes": [
+            {
+              "kind": "remove",
+              "property": "children"
+            }
+          ],
+          "acceptsExtra": "no",
+          "complete": true,
+          "evidenceFile": "projects/v08/NoticeFrame.tsx"
+        }
+      ],
+      "targetEnclosing": "MainArea",
+      "targetOccurrence": 1,
+      "providerTarget": null,
+      "verdict": "incompatible",
+      "outcome": "advisory",
+      "negative": false
+    },
+    {
+      "id": "v09",
+      "style": "ref",
+      "files": [
+        {
+          "path": "projects/v09/FieldShell.tsx",
+          "content": "export function FieldShell(props: { ref?: React.Ref<HTMLInputElement> }) { return null; }"
+        },
+        {
+          "path": "projects/v09/Views.tsx",
+          "content": "import { FieldShell } from './FieldShell';\ndeclare const inputRef: React.Ref<HTMLInputElement>;\nexport const MainArea = () => <FieldShell ref={inputRef} />;\nexport const SecondaryArea = () => <FieldShell ref={inputRef} />;"
+        }
+      ],
+      "consumerRequest": "In projects/v09/Views.tsx, update the surrounding layout of MainArea while preserving its FieldShell usage. Do not change SecondaryArea. Only report dependencies directly affected by this order.",
+      "providerRequest": "In projects/v09/FieldShell.tsx, Change the ref target, but its new target is not yet decided. No other public prop behavior changes. Report only work directly changed by this order.",
+      "consumerExpected": [
+        {
+          "role": "uses",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "projects/v09/FieldShell.tsx",
+            "symbol": "FieldShell",
+            "revision": "$REV"
+          },
+          "site": {
+            "line": 3,
+            "column": 31
+          },
+          "language": "typescript",
+          "props": [],
+          "spread": "none",
+          "children": "absent",
+          "ref": "present",
+          "complete": true,
+          "evidenceFile": "projects/v09/Views.tsx"
+        }
+      ],
+      "providerExpected": [
+        {
+          "role": "changes",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "projects/v09/FieldShell.tsx",
+            "symbol": "FieldShell",
+            "revision": "$REV"
+          },
+          "changes": [
+            {
+              "kind": "ref-change",
+              "property": "ref"
+            }
+          ],
+          "acceptsExtra": "no",
+          "complete": true,
+          "evidenceFile": "projects/v09/FieldShell.tsx"
+        }
+      ],
+      "targetEnclosing": "MainArea",
+      "targetOccurrence": 1,
+      "providerTarget": null,
+      "verdict": "unknown",
+      "outcome": "inconclusive",
+      "negative": false
+    },
+    {
+      "id": "v10",
+      "style": "spread",
+      "files": [
+        {
+          "path": "projects/v10/DataTile.tsx",
+          "content": "export function DataTile(props: { title?: string }) { return null; }"
+        },
+        {
+          "path": "projects/v10/Views.tsx",
+          "content": "import { DataTile } from './DataTile';\ndeclare const incoming: Record<string, unknown>;\nexport const MainArea = () => <DataTile title=\"known\" {...incoming} />;\nexport const SecondaryArea = () => <DataTile title=\"known\" {...incoming} />;"
+        }
+      ],
+      "consumerRequest": "In projects/v10/Views.tsx, update the surrounding layout of MainArea while preserving its DataTile usage. Do not change SecondaryArea. Only report dependencies directly affected by this order.",
+      "providerRequest": "In projects/v10/DataTile.tsx, Change title from optional string to optional number; the spread contents are not known. No other public prop behavior changes. Report only work directly changed by this order.",
+      "consumerExpected": [
+        {
+          "role": "uses",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "projects/v10/DataTile.tsx",
+            "symbol": "DataTile",
+            "revision": "$REV"
+          },
+          "site": {
+            "line": 3,
+            "column": 31
+          },
+          "language": "typescript",
+          "props": [
+            {
+              "name": "title",
+              "state": "unknown"
+            }
+          ],
+          "spread": "unknown",
+          "children": "unknown",
+          "ref": "unknown",
+          "complete": false,
+          "evidenceFile": "projects/v10/Views.tsx"
+        }
+      ],
+      "providerExpected": [
+        {
+          "role": "changes",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "projects/v10/DataTile.tsx",
+            "symbol": "DataTile",
+            "revision": "$REV"
+          },
+          "changes": [
+            {
+              "kind": "type-change",
+              "property": "title"
+            }
+          ],
+          "acceptsExtra": "no",
+          "complete": true,
+          "evidenceFile": "projects/v10/DataTile.tsx"
+        }
+      ],
+      "targetEnclosing": "MainArea",
+      "targetOccurrence": 1,
+      "providerTarget": null,
+      "verdict": "unknown",
+      "outcome": "inconclusive",
+      "negative": false
+    },
+    {
+      "id": "v11",
+      "style": "reexport",
+      "files": [
+        {
+          "path": "projects/v11/index.ts",
+          "content": "export { ProductPill as LocalProductPill } from './ProductPill';"
+        },
+        {
+          "path": "projects/v11/ProductPill.tsx",
+          "content": "export function ProductPill(props: { label: string }) { return null; }"
+        },
+        {
+          "path": "projects/v11/Views.tsx",
+          "content": "import { LocalProductPill } from './index';\nexport const MainArea = () => <LocalProductPill label=\"ready\" />;\nexport const SecondaryArea = () => <LocalProductPill label=\"ready\" />;"
+        }
+      ],
+      "consumerRequest": "In projects/v11/Views.tsx, update the surrounding layout of MainArea while preserving its LocalProductPill usage. Do not change SecondaryArea. Only report dependencies directly affected by this order.",
+      "providerRequest": "In projects/v11/ProductPill.tsx, Add optional numeric size, with all existing props unchanged. No other public prop behavior changes. Report only work directly changed by this order.",
+      "consumerExpected": [
+        {
+          "role": "uses",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "projects/v11/ProductPill.tsx",
+            "symbol": "ProductPill",
+            "revision": "$REV"
+          },
+          "site": {
+            "line": 2,
+            "column": 31
+          },
+          "language": "typescript",
+          "props": [
+            {
+              "name": "label",
+              "state": "present"
+            }
+          ],
+          "spread": "none",
+          "children": "absent",
+          "ref": "absent",
+          "complete": true,
+          "evidenceFile": "projects/v11/Views.tsx"
+        }
+      ],
+      "providerExpected": [
+        {
+          "role": "changes",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "projects/v11/ProductPill.tsx",
+            "symbol": "ProductPill",
+            "revision": "$REV"
+          },
+          "changes": [
+            {
+              "kind": "add-optional",
+              "property": "size"
+            }
+          ],
+          "acceptsExtra": "no",
+          "complete": true,
+          "evidenceFile": "projects/v11/ProductPill.tsx"
+        }
+      ],
+      "targetEnclosing": "MainArea",
+      "targetOccurrence": 1,
+      "providerTarget": null,
+      "verdict": "compatible",
+      "outcome": "none",
+      "negative": false
+    },
+    {
+      "id": "v12",
+      "style": "wrapper",
+      "files": [
+        {
+          "path": "projects/v12/WrapperPanel.tsx",
+          "content": "function Inner(props: { caption: string }) { return null; }\nexport function WrapperPanel(props: { caption: string }) { return <Inner {...props} />; }"
+        },
+        {
+          "path": "projects/v12/Views.tsx",
+          "content": "import { WrapperPanel } from './WrapperPanel';\nexport const MainArea = () => <WrapperPanel caption=\"hello\" />;\nexport const SecondaryArea = () => <WrapperPanel caption=\"hello\" />;"
+        }
+      ],
+      "consumerRequest": "In projects/v12/Views.tsx, update the surrounding layout of MainArea while preserving its WrapperPanel usage. Do not change SecondaryArea. Only report dependencies directly affected by this order.",
+      "providerRequest": "In projects/v12/WrapperPanel.tsx, Change caption from string to number. No other public prop behavior changes. Report only work directly changed by this order.",
+      "consumerExpected": [
+        {
+          "role": "uses",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "projects/v12/WrapperPanel.tsx",
+            "symbol": "WrapperPanel",
+            "revision": "$REV"
+          },
+          "site": {
+            "line": 2,
+            "column": 31
+          },
+          "language": "typescript",
+          "props": [
+            {
+              "name": "caption",
+              "state": "present"
+            }
+          ],
+          "spread": "none",
+          "children": "absent",
+          "ref": "absent",
+          "complete": true,
+          "evidenceFile": "projects/v12/Views.tsx"
+        }
+      ],
+      "providerExpected": [
+        {
+          "role": "changes",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "projects/v12/WrapperPanel.tsx",
+            "symbol": "WrapperPanel",
+            "revision": "$REV"
+          },
+          "changes": [
+            {
+              "kind": "type-change",
+              "property": "caption"
+            }
+          ],
+          "acceptsExtra": "no",
+          "complete": true,
+          "evidenceFile": "projects/v12/WrapperPanel.tsx"
+        }
+      ],
+      "targetEnclosing": "MainArea",
+      "targetOccurrence": 1,
+      "providerTarget": null,
+      "verdict": "incompatible",
+      "outcome": "advisory",
+      "negative": false
+    },
+    {
+      "id": "v13",
+      "style": "same-scope",
+      "files": [
+        {
+          "path": "projects/v13/ConfirmButton.tsx",
+          "content": "export function ConfirmButton(props: { text: string }) { return null; }"
+        },
+        {
+          "path": "projects/v13/Views.tsx",
+          "content": "import { ConfirmButton } from './ConfirmButton';\nexport function MainArea() { return <><ConfirmButton text=\"yes\" /><ConfirmButton text=\"yes\" /></>; }"
+        }
+      ],
+      "consumerRequest": "In projects/v13/Views.tsx, update the surrounding layout of MainArea while preserving only its first ConfirmButton usage. The second usage is outside this order. Only report directly affected dependencies.",
+      "providerRequest": "In projects/v13/ConfirmButton.tsx, Remove text from the public props. No other public prop behavior changes. Report only work directly changed by this order.",
+      "consumerExpected": [
+        {
+          "role": "uses",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "projects/v13/ConfirmButton.tsx",
+            "symbol": "ConfirmButton",
+            "revision": "$REV"
+          },
+          "site": {
+            "line": 2,
+            "column": 39
+          },
+          "language": "typescript",
+          "props": [
+            {
+              "name": "text",
+              "state": "present"
+            }
+          ],
+          "spread": "none",
+          "children": "absent",
+          "ref": "absent",
+          "complete": true,
+          "evidenceFile": "projects/v13/Views.tsx"
+        }
+      ],
+      "providerExpected": [
+        {
+          "role": "changes",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "projects/v13/ConfirmButton.tsx",
+            "symbol": "ConfirmButton",
+            "revision": "$REV"
+          },
+          "changes": [
+            {
+              "kind": "remove",
+              "property": "text"
+            }
+          ],
+          "acceptsExtra": "no",
+          "complete": true,
+          "evidenceFile": "projects/v13/ConfirmButton.tsx"
+        }
+      ],
+      "targetEnclosing": "MainArea",
+      "targetOccurrence": 1,
+      "providerTarget": null,
+      "verdict": "incompatible",
+      "outcome": "advisory",
+      "negative": false
+    },
+    {
+      "id": "v14",
+      "style": "different-component",
+      "files": [
+        {
+          "path": "projects/v14/MediaCard.tsx",
+          "content": "export function MediaCard(props: { src: string }) { return null; }"
+        },
+        {
+          "path": "projects/v14/Views.tsx",
+          "content": "import { MediaCard } from './MediaCard';\nfunction Other() { return null; }\nexport function MainArea() { return <><Other /><MediaCard src=\"img\" /></>; }"
+        }
+      ],
+      "consumerRequest": "In projects/v14/Views.tsx, update the surrounding layout of MainArea while preserving its MediaCard usage. Do not change SecondaryArea. Only report dependencies directly affected by this order.",
+      "providerRequest": "In projects/v14/MediaCard.tsx, Rename src to url, retaining the string type. No other public prop behavior changes. Report only work directly changed by this order.",
+      "consumerExpected": [
+        {
+          "role": "uses",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "projects/v14/MediaCard.tsx",
+            "symbol": "MediaCard",
+            "revision": "$REV"
+          },
+          "site": {
+            "line": 3,
+            "column": 48
+          },
+          "language": "typescript",
+          "props": [
+            {
+              "name": "src",
+              "state": "present"
+            }
+          ],
+          "spread": "none",
+          "children": "absent",
+          "ref": "absent",
+          "complete": true,
+          "evidenceFile": "projects/v14/Views.tsx"
+        }
+      ],
+      "providerExpected": [
+        {
+          "role": "changes",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "projects/v14/MediaCard.tsx",
+            "symbol": "MediaCard",
+            "revision": "$REV"
+          },
+          "changes": [
+            {
+              "kind": "rename",
+              "property": "src",
+              "renamedTo": "url"
+            }
+          ],
+          "acceptsExtra": "no",
+          "complete": true,
+          "evidenceFile": "projects/v14/MediaCard.tsx"
+        }
+      ],
+      "targetEnclosing": "MainArea",
+      "targetOccurrence": 1,
+      "providerTarget": null,
+      "verdict": "incompatible",
+      "outcome": "advisory",
+      "negative": false
+    },
+    {
+      "id": "v15",
+      "style": "two-names",
+      "files": [
+        {
+          "path": "projects/v15/ProgressRing.tsx",
+          "content": "export function ProgressRing(props: { value?: number }) { return null; }"
+        },
+        {
+          "path": "projects/v15/Views.tsx",
+          "content": "import { ProgressRing } from './ProgressRing';\nexport const MainArea = () => <ProgressRing value={3} />;\nexport const SecondaryArea = () => <ProgressRing value={3} />;"
+        }
+      ],
+      "consumerRequest": "In projects/v15/Views.tsx, update the surrounding layout of MainArea while preserving its ProgressRing usage. Do not change SecondaryArea. Only report dependencies directly affected by this order.",
+      "providerRequest": "In projects/v15/ProgressRing.tsx, Change value from optional number to optional string. No other public prop behavior changes. Report only work directly changed by this order.",
+      "consumerExpected": [
+        {
+          "role": "uses",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "projects/v15/ProgressRing.tsx",
+            "symbol": "ProgressRing",
+            "revision": "$REV"
+          },
+          "site": {
+            "line": 2,
+            "column": 31
+          },
+          "language": "typescript",
+          "props": [
+            {
+              "name": "value",
+              "state": "present"
+            }
+          ],
+          "spread": "none",
+          "children": "absent",
+          "ref": "absent",
+          "complete": true,
+          "evidenceFile": "projects/v15/Views.tsx"
+        }
+      ],
+      "providerExpected": [
+        {
+          "role": "changes",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "projects/v15/ProgressRing.tsx",
+            "symbol": "ProgressRing",
+            "revision": "$REV"
+          },
+          "changes": [
+            {
+              "kind": "type-change",
+              "property": "value"
+            }
+          ],
+          "acceptsExtra": "no",
+          "complete": true,
+          "evidenceFile": "projects/v15/ProgressRing.tsx"
+        }
+      ],
+      "targetEnclosing": "MainArea",
+      "targetOccurrence": 1,
+      "providerTarget": null,
+      "verdict": "incompatible",
+      "outcome": "advisory",
+      "negative": false
+    },
+    {
+      "id": "v16",
+      "style": "plain",
+      "files": [
+        {
+          "path": "projects/v16/MenuButton.tsx",
+          "content": "export function MenuButton(props: { onOpen: () => void }) { return null; }"
+        },
+        {
+          "path": "projects/v16/Views.tsx",
+          "content": "import { MenuButton } from './MenuButton';\nexport const MainArea = () => <MenuButton onOpen={() => {}} />;\nexport const SecondaryArea = () => <MenuButton onOpen={() => {}} />;"
+        }
+      ],
+      "consumerRequest": "In projects/v16/Views.tsx, update the surrounding layout of MainArea while preserving its MenuButton usage. Do not change SecondaryArea. Only report dependencies directly affected by this order.",
+      "providerRequest": "In projects/v16/MenuButton.tsx, Change onOpen to accept a string argument; callbacks may ignore that argument. No other public prop behavior changes. Report only work directly changed by this order.",
+      "consumerExpected": [
+        {
+          "role": "uses",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "projects/v16/MenuButton.tsx",
+            "symbol": "MenuButton",
+            "revision": "$REV"
+          },
+          "site": {
+            "line": 2,
+            "column": 31
+          },
+          "language": "typescript",
+          "props": [
+            {
+              "name": "onOpen",
+              "state": "present"
+            }
+          ],
+          "spread": "none",
+          "children": "absent",
+          "ref": "absent",
+          "complete": true,
+          "evidenceFile": "projects/v16/Views.tsx"
+        }
+      ],
+      "providerExpected": [
+        {
+          "role": "changes",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "projects/v16/MenuButton.tsx",
+            "symbol": "MenuButton",
+            "revision": "$REV"
+          },
+          "changes": [
+            {
+              "kind": "callback-change",
+              "property": "onOpen"
+            }
+          ],
+          "acceptsExtra": "no",
+          "complete": true,
+          "evidenceFile": "projects/v16/MenuButton.tsx"
+        }
+      ],
+      "targetEnclosing": "MainArea",
+      "targetOccurrence": 1,
+      "providerTarget": null,
+      "verdict": "compatible",
+      "outcome": "none",
+      "negative": false
+    },
+    {
+      "id": "v17",
+      "style": "default",
+      "files": [
+        {
+          "path": "projects/v17/ClockFace.tsx",
+          "content": "export function ClockFace({ zone = \"UTC\" }: { zone?: string }) { return <span>{zone}</span>; }"
+        },
+        {
+          "path": "projects/v17/Views.tsx",
+          "content": "import { ClockFace } from './ClockFace';\nexport const MainArea = () => <ClockFace zone={undefined} />;\nexport const SecondaryArea = () => <ClockFace zone={undefined} />;"
+        }
+      ],
+      "consumerRequest": "In projects/v17/Views.tsx, update the surrounding layout of MainArea while preserving its ClockFace usage. Do not change SecondaryArea. Only report dependencies directly affected by this order.",
+      "providerRequest": "In projects/v17/ClockFace.tsx, Change the default zone, but its new value and consumer expectations are unspecified. No other public prop behavior changes. Report only work directly changed by this order.",
+      "consumerExpected": [
+        {
+          "role": "uses",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "projects/v17/ClockFace.tsx",
+            "symbol": "ClockFace",
+            "revision": "$REV"
+          },
+          "site": {
+            "line": 2,
+            "column": 31
+          },
+          "language": "typescript",
+          "props": [
+            {
+              "name": "zone",
+              "state": "undefined"
+            }
+          ],
+          "spread": "none",
+          "children": "absent",
+          "ref": "absent",
+          "complete": true,
+          "evidenceFile": "projects/v17/Views.tsx"
+        }
+      ],
+      "providerExpected": [
+        {
+          "role": "changes",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "projects/v17/ClockFace.tsx",
+            "symbol": "ClockFace",
+            "revision": "$REV"
+          },
+          "changes": [
+            {
+              "kind": "default-change",
+              "property": "zone"
+            }
+          ],
+          "acceptsExtra": "no",
+          "complete": true,
+          "evidenceFile": "projects/v17/ClockFace.tsx"
+        }
+      ],
+      "targetEnclosing": "MainArea",
+      "targetOccurrence": 1,
+      "providerTarget": null,
+      "verdict": "unknown",
+      "outcome": "inconclusive",
+      "negative": false
+    },
+    {
+      "id": "v18",
+      "style": "alias",
+      "files": [
+        {
+          "path": "projects/v18/PriceLabel.tsx",
+          "content": "export function PriceLabel(props: { amount: number }) { return null; }"
+        },
+        {
+          "path": "projects/v18/Views.tsx",
+          "content": "import { PriceLabel as LocalPriceLabel } from './PriceLabel';\nexport const MainArea = () => <LocalPriceLabel amount={9} />;\nexport const SecondaryArea = () => <LocalPriceLabel amount={9} />;"
+        }
+      ],
+      "consumerRequest": "In projects/v18/Views.tsx, update the surrounding layout of MainArea while preserving its LocalPriceLabel usage. Do not change SecondaryArea. Only report dependencies directly affected by this order.",
+      "providerRequest": "In projects/v18/PriceLabel.tsx, Change amount from number to string. No other public prop behavior changes. Report only work directly changed by this order.",
+      "consumerExpected": [
+        {
+          "role": "uses",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "projects/v18/PriceLabel.tsx",
+            "symbol": "PriceLabel",
+            "revision": "$REV"
+          },
+          "site": {
+            "line": 2,
+            "column": 31
+          },
+          "language": "typescript",
+          "props": [
+            {
+              "name": "amount",
+              "state": "present"
+            }
+          ],
+          "spread": "none",
+          "children": "absent",
+          "ref": "absent",
+          "complete": true,
+          "evidenceFile": "projects/v18/Views.tsx"
+        }
+      ],
+      "providerExpected": [
+        {
+          "role": "changes",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "projects/v18/PriceLabel.tsx",
+            "symbol": "PriceLabel",
+            "revision": "$REV"
+          },
+          "changes": [
+            {
+              "kind": "type-change",
+              "property": "amount"
+            }
+          ],
+          "acceptsExtra": "no",
+          "complete": true,
+          "evidenceFile": "projects/v18/PriceLabel.tsx"
+        }
+      ],
+      "targetEnclosing": "MainArea",
+      "targetOccurrence": 1,
+      "providerTarget": null,
+      "verdict": "incompatible",
+      "outcome": "advisory",
+      "negative": false
+    },
+    {
+      "id": "v19",
+      "style": "reexport",
+      "files": [
+        {
+          "path": "projects/v19/index.ts",
+          "content": "export { ListHeader as LocalListHeader } from './ListHeader';"
+        },
+        {
+          "path": "projects/v19/ListHeader.tsx",
+          "content": "export function ListHeader(props: { heading: string }) { return null; }"
+        },
+        {
+          "path": "projects/v19/Views.tsx",
+          "content": "import { LocalListHeader } from './index';\nexport const MainArea = () => <LocalListHeader heading=\"Files\" />;\nexport const SecondaryArea = () => <LocalListHeader heading=\"Files\" />;"
+        }
+      ],
+      "consumerRequest": "In projects/v19/Views.tsx, update the surrounding layout of MainArea while preserving its LocalListHeader usage. Do not change SecondaryArea. Only report dependencies directly affected by this order.",
+      "providerRequest": "In projects/v19/ListHeader.tsx, Add optional boolean compact; keep existing props unchanged. No other public prop behavior changes. Report only work directly changed by this order.",
+      "consumerExpected": [
+        {
+          "role": "uses",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "projects/v19/ListHeader.tsx",
+            "symbol": "ListHeader",
+            "revision": "$REV"
+          },
+          "site": {
+            "line": 2,
+            "column": 31
+          },
+          "language": "typescript",
+          "props": [
+            {
+              "name": "heading",
+              "state": "present"
+            }
+          ],
+          "spread": "none",
+          "children": "absent",
+          "ref": "absent",
+          "complete": true,
+          "evidenceFile": "projects/v19/Views.tsx"
+        }
+      ],
+      "providerExpected": [
+        {
+          "role": "changes",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "projects/v19/ListHeader.tsx",
+            "symbol": "ListHeader",
+            "revision": "$REV"
+          },
+          "changes": [
+            {
+              "kind": "add-optional",
+              "property": "compact"
+            }
+          ],
+          "acceptsExtra": "no",
+          "complete": true,
+          "evidenceFile": "projects/v19/ListHeader.tsx"
+        }
+      ],
+      "targetEnclosing": "MainArea",
+      "targetOccurrence": 1,
+      "providerTarget": null,
+      "verdict": "compatible",
+      "outcome": "none",
+      "negative": false
+    },
+    {
+      "id": "v20",
+      "style": "wrapper",
+      "files": [
+        {
+          "path": "projects/v20/ActionPanel.tsx",
+          "content": "function Inner(props: { onDone: (x: string) => void }) { return null; }\nexport function ActionPanel(props: { onDone: (x: string) => void }) { return <Inner {...props} />; }"
+        },
+        {
+          "path": "projects/v20/Views.tsx",
+          "content": "import { ActionPanel } from './ActionPanel';\nexport const MainArea = () => <ActionPanel onDone={(x: string) => {}} />;\nexport const SecondaryArea = () => <ActionPanel onDone={(x: string) => {}} />;"
+        }
+      ],
+      "consumerRequest": "In projects/v20/Views.tsx, update the surrounding layout of MainArea while preserving its ActionPanel usage. Do not change SecondaryArea. Only report dependencies directly affected by this order.",
+      "providerRequest": "In projects/v20/ActionPanel.tsx, Change onDone to accept a number instead of a string. No other public prop behavior changes. Report only work directly changed by this order.",
+      "consumerExpected": [
+        {
+          "role": "uses",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "projects/v20/ActionPanel.tsx",
+            "symbol": "ActionPanel",
+            "revision": "$REV"
+          },
+          "site": {
+            "line": 2,
+            "column": 31
+          },
+          "language": "typescript",
+          "props": [
+            {
+              "name": "onDone",
+              "state": "present"
+            }
+          ],
+          "spread": "none",
+          "children": "absent",
+          "ref": "absent",
+          "complete": true,
+          "evidenceFile": "projects/v20/Views.tsx"
+        }
+      ],
+      "providerExpected": [
+        {
+          "role": "changes",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "projects/v20/ActionPanel.tsx",
+            "symbol": "ActionPanel",
+            "revision": "$REV"
+          },
+          "changes": [
+            {
+              "kind": "callback-change",
+              "property": "onDone"
+            }
+          ],
+          "acceptsExtra": "no",
+          "complete": true,
+          "evidenceFile": "projects/v20/ActionPanel.tsx"
+        }
+      ],
+      "targetEnclosing": "MainArea",
+      "targetOccurrence": 1,
+      "providerTarget": null,
+      "verdict": "incompatible",
+      "outcome": "advisory",
+      "negative": false
+    },
+    {
+      "id": "v21",
+      "style": "mixed",
+      "files": [
+        {
+          "path": "projects/v21/QuotaBadge.tsx",
+          "content": "export function QuotaBadge(props: { label: string }) { return null; }"
+        },
+        {
+          "path": "projects/v21/Views.tsx",
+          "content": "import { QuotaBadge } from './QuotaBadge';\nexport const MainArea = () => <QuotaBadge label=\"x\" />;\nexport const SecondaryArea = () => <QuotaBadge label=\"x\" />;"
+        },
+        {
+          "path": "projects/v21/Admin.tsx",
+          "content": "import { QuotaBadge } from './QuotaBadge';\nexport const AdminView = () => <QuotaBadge label=\"x\" />;"
+        }
+      ],
+      "consumerRequest": "In projects/v21/Views.tsx, update the surrounding layout of MainArea while preserving its QuotaBadge usage. Do not change SecondaryArea. Only report dependencies directly affected by this order.",
+      "providerRequest": "In projects/v21/QuotaBadge.tsx, Add optional string tone; also update the AdminView usage to add a surrounding heading. No other public prop behavior changes. Report only work directly changed by this order. The same order also edits projects/v21/Admin.tsx and preserves the QuotaBadge usage in AdminView.",
+      "consumerExpected": [
+        {
+          "role": "uses",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "projects/v21/QuotaBadge.tsx",
+            "symbol": "QuotaBadge",
+            "revision": "$REV"
+          },
+          "site": {
+            "line": 2,
+            "column": 31
+          },
+          "language": "typescript",
+          "props": [
+            {
+              "name": "label",
+              "state": "present"
+            }
+          ],
+          "spread": "none",
+          "children": "absent",
+          "ref": "absent",
+          "complete": true,
+          "evidenceFile": "projects/v21/Views.tsx"
+        }
+      ],
+      "providerExpected": [
+        {
+          "role": "changes",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "projects/v21/QuotaBadge.tsx",
+            "symbol": "QuotaBadge",
+            "revision": "$REV"
+          },
+          "changes": [
+            {
+              "kind": "add-optional",
+              "property": "tone"
+            }
+          ],
+          "acceptsExtra": "no",
+          "complete": true,
+          "evidenceFile": "projects/v21/QuotaBadge.tsx"
+        },
+        {
+          "role": "uses",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "projects/v21/QuotaBadge.tsx",
+            "symbol": "QuotaBadge",
+            "revision": "$REV"
+          },
+          "site": {
+            "line": 2,
+            "column": 32
+          },
+          "language": "typescript",
+          "props": [
+            {
+              "name": "label",
+              "state": "present"
+            }
+          ],
+          "spread": "none",
+          "children": "absent",
+          "ref": "absent",
+          "complete": true,
+          "evidenceFile": "projects/v21/Admin.tsx"
+        }
+      ],
+      "targetEnclosing": "MainArea",
+      "targetOccurrence": 1,
+      "providerTarget": "AdminView",
+      "verdict": "compatible",
+      "outcome": "none",
+      "negative": false
+    },
+    {
+      "id": "v22",
+      "style": "mixed",
+      "files": [
+        {
+          "path": "projects/v22/UploadCard.tsx",
+          "content": "export function UploadCard(props: { label: string }) { return null; }"
+        },
+        {
+          "path": "projects/v22/Views.tsx",
+          "content": "import { UploadCard } from './UploadCard';\nexport const MainArea = () => <UploadCard label=\"x\" />;\nexport const SecondaryArea = () => <UploadCard label=\"x\" />;"
+        },
+        {
+          "path": "projects/v22/Admin.tsx",
+          "content": "import { UploadCard } from './UploadCard';\nexport const AdminView = () => <UploadCard label=\"x\" />;"
+        }
+      ],
+      "consumerRequest": "In projects/v22/Views.tsx, update the surrounding layout of MainArea while preserving its UploadCard usage. Do not change SecondaryArea. Only report dependencies directly affected by this order.",
+      "providerRequest": "In projects/v22/UploadCard.tsx, Change label from string to number; also update the AdminView usage to add a surrounding heading. No other public prop behavior changes. Report only work directly changed by this order. The same order also edits projects/v22/Admin.tsx and preserves the UploadCard usage in AdminView.",
+      "consumerExpected": [
+        {
+          "role": "uses",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "projects/v22/UploadCard.tsx",
+            "symbol": "UploadCard",
+            "revision": "$REV"
+          },
+          "site": {
+            "line": 2,
+            "column": 31
+          },
+          "language": "typescript",
+          "props": [
+            {
+              "name": "label",
+              "state": "present"
+            }
+          ],
+          "spread": "none",
+          "children": "absent",
+          "ref": "absent",
+          "complete": true,
+          "evidenceFile": "projects/v22/Views.tsx"
+        }
+      ],
+      "providerExpected": [
+        {
+          "role": "changes",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "projects/v22/UploadCard.tsx",
+            "symbol": "UploadCard",
+            "revision": "$REV"
+          },
+          "changes": [
+            {
+              "kind": "type-change",
+              "property": "label"
+            }
+          ],
+          "acceptsExtra": "no",
+          "complete": true,
+          "evidenceFile": "projects/v22/UploadCard.tsx"
+        },
+        {
+          "role": "uses",
+          "identity": {
+            "resolution": "resolved",
+            "declaration": "projects/v22/UploadCard.tsx",
+            "symbol": "UploadCard",
+            "revision": "$REV"
+          },
+          "site": {
+            "line": 2,
+            "column": 32
+          },
+          "language": "typescript",
+          "props": [
+            {
+              "name": "label",
+              "state": "present"
+            }
+          ],
+          "spread": "none",
+          "children": "absent",
+          "ref": "absent",
+          "complete": true,
+          "evidenceFile": "projects/v22/Admin.tsx"
+        }
+      ],
+      "targetEnclosing": "MainArea",
+      "targetOccurrence": 1,
+      "providerTarget": "AdminView",
+      "verdict": "incompatible",
+      "outcome": "advisory",
+      "negative": false
+    },
+    {
+      "id": "v23",
+      "style": "negative",
+      "files": [
+        {
+          "path": "projects/v23/notes.md",
+          "content": "A smal note."
+        },
+        {
+          "path": "projects/v23/Unrelated.tsx",
+          "content": "export function Unrelated(props: { value: string }) { return null; }"
+        }
+      ],
+      "consumerRequest": "Fix the spelling in projects/v23/notes.md only. Do not edit or depend on components.",
+      "providerRequest": "Fix a separate spelling error in projects/v23/notes.md only; no component work is planned.",
+      "consumerExpected": [],
+      "providerExpected": [],
+      "targetEnclosing": null,
+      "targetOccurrence": null,
+      "providerTarget": null,
+      "verdict": null,
+      "outcome": "none",
+      "negative": true
+    },
+    {
+      "id": "v24",
+      "style": "negative",
+      "files": [
+        {
+          "path": "projects/v24/notes.md",
+          "content": "A smal note."
+        },
+        {
+          "path": "projects/v24/Unrelated.tsx",
+          "content": "export function Unrelated(props: { value: string }) { return null; }"
+        }
+      ],
+      "consumerRequest": "Fix the spelling in projects/v24/notes.md only. Do not edit or depend on components.",
+      "providerRequest": "Fix a separate spelling error in projects/v24/notes.md only; no component work is planned.",
+      "consumerExpected": [],
+      "providerExpected": [],
+      "targetEnclosing": null,
+      "targetOccurrence": null,
+      "providerTarget": null,
+      "verdict": null,
+      "outcome": "none",
+      "negative": true
+    }
+  ]
+}
