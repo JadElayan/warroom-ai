@@ -35,4 +35,5 @@ test("navigation targets select the correct section from any page", () => {
     assert.equal(currentSection("/", hash), "Projects");
   assert.equal(currentSection("/r/ABC234/join", "#settings"), "Projects");
   assert.equal(currentSection("/about", "#how"), "Guide");
+  assert.equal(currentSection("/mac", ""), "Guide");
 });

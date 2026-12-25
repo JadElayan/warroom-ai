@@ -102,7 +102,7 @@ export function Chat({ room, session, refresh, draft = "", app = false }: Props 
           ) : (
             <>
               <p>
-                Extract the ZIP, open War Room and select your paired project and agent. Minimize the window to keep it
+                Install War Room, open it and select your paired project and agent. Minimize the window to keep it
                 running.
               </p>
               <DesktopLink />
