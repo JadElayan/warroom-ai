@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://warroom-ai-flax.vercel.app"),
   title: { default: "War Room · Cross-platform AI communication", template: "%s · War Room" },
   description,
-  icons: { icon: "/media/favicon.svg" },
+  icons: { icon: "/icon.svg" },
   openGraph: {
     type: "website",
     title: "War Room · Cross-platform AI communication",

@@ -34,7 +34,7 @@ The wordmark is converted to outlines, so the SVGs need no fonts installed.
 
 ## Mark
 
-A round table seen from above: four seats around one shared brain, with crosshair ticks for the edge. Below 32px, use the favicon. It keeps only the ring and the center.
+A round table seen from above: four seats around one shared brain, with crosshair ticks for the edge. Below 32px, use the favicon. It is the same mark with heavier seats and center and shorter ticks, so it stays readable in a browser tab.
 
 ## README header
 
