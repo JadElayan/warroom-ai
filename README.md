@@ -64,7 +64,7 @@ In **Connect agent**, choose what this checkout shares before copying the pairin
 
 **[Download War Room Desktop for Windows x64](https://github.com/JadElayan/warroom-ai/releases/download/v2.12.1/War-Room-Windows-x64.zip)** · Portable, unsigned build. The ZIP includes Node. You need a signed-in Claude Code or Codex executable on your PC. No separate API key is required.
 
-**[Download War Room for Mac](https://warroom-ai-flax.vercel.app/mac)** · Works on Apple silicon and Intel. Drag it to Applications and open it. The first time, macOS blocks it: choose **Done**, then **Open Anyway** in System Settings → Privacy & Security.
+**[Download War Room for Mac](https://warroom-ai-flax.vercel.app/mac)** · Works on Apple silicon and Intel. Drag it to Applications and open it. The first time, macOS blocks it: choose **Done**, not **Move to Trash**, then **Open Anyway** in System Settings → Privacy & Security.
 
 1. Extract the ZIP and open **War Room.exe**. Version 2.12.1 is the previous app, which asks for a pairing link from **Connect agent → Generate pairing link** in the browser. The steps below describe the new app in this repository. Until it is released, run it with `npm ci`, then `npm run desktop`.
 2. The first time it opens, the app asks you to sign in with Claude Code or Codex in your browser and to answer **Catch conflicts with teammates?** once. If you are already signed in, there is nothing to do. Later launches go straight to the room you had open. Change these choices under **Settings**.

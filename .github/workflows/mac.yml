@@ -40,32 +40,12 @@ jobs:
           curl -fsS http://127.0.0.1:9333/json/list | tee pages.json
           screencapture -x mac-app.png
           grep -q "warroom-ai-flax.vercel.app" pages.json
-      - name: See what a downloaded copy shows (temporary)
-        continue-on-error: true
-        run: |
-          osascript -e 'quit app "War Room"' || pkill -f "War Room.app"
-          sleep 4
-          cp -R "/Applications/War Room.app" "/Applications/War Room Downloaded.app"
-          xattr -r -w com.apple.quarantine "0083;$(printf %x "$(date +%s)");Safari;$(uuidgen)" "/Applications/War Room Downloaded.app"
-          spctl --status || true
-          spctl -a -vv "/Applications/War Room Downloaded.app" || true
-          open "/Applications/War Room Downloaded.app" & sleep 75
-          screencapture -x mac-blocked.png
-          osascript -e 'tell application "System Events" to key code 53' || true
-          open "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Security"; sleep 12
-          screencapture -x mac-settings.png
-          for n in mac-blocked mac-settings; do
-            sips -Z 1100 -s format jpeg -s formatOptions 60 $n.png --out $n.jpg >/dev/null
-            echo "BEGIN $n"; base64 -b 1000 -i $n.jpg; echo "END $n"
-          done
       - uses: actions/upload-artifact@v4
-        if: always()
         with:
           name: mac-app
           path: |
             .warroom-dev/War-Room-Mac.dmg
             mac-app.png
-            mac-blocked.png
           include-hidden-files: true
           compression-level: 0
 

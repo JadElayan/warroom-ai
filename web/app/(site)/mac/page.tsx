@@ -9,7 +9,10 @@ export const metadata: Metadata = {
 
 const steps = [
   ["Install it", "Open War-Room-Mac.dmg and drag War Room onto Applications."],
-  ["Open it once", "Open War Room from Applications. Your Mac says it was not opened. Choose Done."],
+  [
+    "Open it once",
+    "Open War Room from Applications. Your Mac says Apple could not check it. Choose Done, not Move to Trash.",
+  ],
   [
     "Allow it",
     "Open System Settings → Privacy & Security, scroll down to War Room and choose Open Anyway. Enter your Mac password if asked.",
