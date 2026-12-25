@@ -69,3 +69,24 @@ jobs:
           powershell -NoProfile -Command "Add-AppxPackage '$package'; (Get-AppxPackage '$($store.identityName)').InstallLocation" | Tee-Object -Variable location
           $app = Join-Path ($location | Select-Object -Last 1) "app\War Room.exe"
           node test/packaged-app.ts $app
+
+  # Run by hand from main: puts the two tested files on a draft release, which only people who can edit the repository see.
+  draft:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: War-Room-Windows
+          path: windows
+      - run: |
+          version="v$(node -p "require('./package.json').version")"
+          gh release view "$version" >/dev/null 2>&1 || gh release create "$version" --draft --target "$GITHUB_SHA" --title "War Room $version" --generate-notes
+          gh release upload "$version" windows/* --clobber
