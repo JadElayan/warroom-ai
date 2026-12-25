@@ -4,7 +4,10 @@ import { app, BrowserWindow, dialog, ipcMain, Menu, nativeImage, Notification, s
 import type { IpcMainInvokeEvent } from "electron";
 import { existsSync } from "node:fs";
 import { basename, delimiter, join } from "node:path";
+import * as z from "zod/v4";
 import type { DesktopRequest } from "../rooms/bridge.ts";
+import { parsePlan } from "../rooms/plan.ts";
+import { claudeReply, codexReply } from "../src/adapters.ts";
 import { readRoom } from "../src/connection.ts";
 import { accounts, addPlugin, cancelSignIn, installedAgents, searchPath, signIn, terminalPath } from "./agents.ts";
 import { createConnection, requestSchema, type Edit } from "./connection.ts";
@@ -157,6 +160,16 @@ ipcMain.handle("desktop:sign-in", async (event, agent: unknown) => {
   show();
   return result;
 });
+let planning: AbortController | undefined;
+ipcMain.handle("desktop:plan", async (event, agent: unknown, goal: unknown) => {
+  trusted(event);
+  const using = requestSchema.shape.agent.parse(agent);
+  const prompt = JSON.stringify({ goal: z.string().trim().min(1).max(600).parse(goal) });
+  planning?.abort();
+  planning = new AbortController();
+  const mode = { kind: "plan" as const, signal: planning.signal };
+  return parsePlan(await (using === "codex" ? codexReply(prompt, mode) : claudeReply(prompt, mode)));
+});
 ipcMain.handle("desktop:open", (event, room: unknown) => {
   trusted(event);
   return connection.open(requestSchema.shape.room.parse(room));
@@ -233,6 +246,7 @@ else {
     quitting = true;
     event.preventDefault();
     cancelSignIn();
+    planning?.abort();
     void connection.stop().finally(() => {
       app.quit();
     });

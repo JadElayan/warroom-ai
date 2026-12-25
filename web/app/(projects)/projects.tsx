@@ -3,6 +3,7 @@ import { TableScene } from "../../components/TableScene";
 import { since } from "../../lib/seats";
 import { type ProjectSummary } from "../../../rooms/project-summary.ts";
 import type { Session } from "../../../rooms/types.ts";
+import { AgentSetup, canSetUp } from "./agent-setup.tsx";
 import { api } from "./ui.tsx";
 
 function ProjectRow({ session }: { session: Session }) {
@@ -108,7 +109,18 @@ function ProjectRow({ session }: { session: Session }) {
   );
 }
 
-export function Projects({ sessions, open }: { sessions: Session[]; open: (dialog: string) => void }) {
+export function Projects({
+  sessions,
+  open,
+  recovery,
+  enter,
+}: {
+  sessions: Session[];
+  open: (dialog: string) => void;
+  recovery: () => string;
+  enter: (session: Session) => Promise<void>;
+}) {
+  const helped = canSetUp();
   return (
     <>
       <section className="project-intro">
@@ -119,9 +131,10 @@ export function Projects({ sessions, open }: { sessions: Session[]; open: (dialo
               ? "Pick up where your team left off."
               : "Start a project or join your team with an invite."}
           </p>
+          {helped && <AgentSetup recovery={recovery} enter={enter} />}
           <div className="row">
             <button
-              className="primary"
+              className={helped ? "text-action" : "primary"}
               onClick={() => {
                 open("New War Room");
               }}

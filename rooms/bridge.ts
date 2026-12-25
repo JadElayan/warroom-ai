@@ -1,4 +1,5 @@
 // What the room page and the desktop app say to each other. The app exposes this as window.warroomDesktop.
+import type { Plan } from "./plan.ts";
 export type DesktopAgent = "claude" | "codex";
 export type DesktopAccount = { agent: DesktopAgent; status: "ready" | "signed-out" | "missing" };
 type DesktopStatus = "idle" | "connecting" | "connected" | "retrying" | "error";
@@ -41,6 +42,8 @@ export type DesktopRequest = {
   resume: boolean;
 };
 export type DesktopBridge = {
+  /** The agent names the project and splits the goal into steps. It has no tools. Apps before 2.19 don't have this. */
+  plan?: (agent: DesktopAgent, goal: string) => Promise<Plan>;
   /** Which agents are installed and signed in. Apps before 2.18 don't have this. */
   accounts?: () => Promise<DesktopAccount[]>;
   /** Opens the agent's own sign-in page in the browser and resolves when it is finished or abandoned. */

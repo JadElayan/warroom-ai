@@ -12,7 +12,17 @@ export async function api<T>(path: string, body?: object, token?: string, signal
   if (!res.ok) throw Error((value as { error?: string }).error || "Please retry.");
   return value as T;
 }
-export function Form({ children, submit, label }: { children?: React.ReactNode; submit: Submit; label: string }) {
+export function Form({
+  children,
+  submit,
+  label,
+  busyLabel = "Working…",
+}: {
+  children?: React.ReactNode;
+  submit: Submit;
+  label: string;
+  busyLabel?: string;
+}) {
   const [busy, setBusy] = useState(false),
     [error, setError] = useState("");
   return (
@@ -42,7 +52,7 @@ export function Form({ children, submit, label }: { children?: React.ReactNode; 
         </p>
       )}
       <button disabled={busy} className="primary">
-        {busy ? "Working…" : label}
+        {busy ? busyLabel : label}
       </button>
     </form>
   );
