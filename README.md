@@ -4,7 +4,7 @@ One code connects a team’s coding agents to a shared project. War Room keeps t
 
 [War Room in one minute](WAR-ROOM-OVERVIEW.md) · [Full overview and roadmap](WAR-ROOM-README.md)
 
-Use **Guide** to install War Room, **Demo** to try a sample workflow, **Projects** to create or join a room, and **Settings** to update your name or restore projects. Inside a room, open **Workflow** for the timeline, **Memory → Resources** for files, **Team** for the coordinator, project settings and activity, or **Chat** to reach your paired agent.
+Open the [Guide](https://warroom-ai-flax.vercel.app/about#install) to create a room, explore the demo or download War Room for Windows. Agent setup commands are just below those actions. Use **Projects** to join a room and **Settings** to update your name or restore projects. Inside a room, open **Workflow** for the timeline, **Memory → Resources** for files, **Team** for the coordinator, project settings and activity, or **Chat** to reach your paired agent.
 
 Open [Demo](https://warroom-ai-flax.vercel.app/demo) to try a handoff. Select **Simulate Sam’s handoff**, then **Hand off the layout** to see when recording can start. Try the local signup preview without sending any data. **Replay** resets the sample. Demo uses the same workflow and memory map as a real project. It leaves your rooms untouched.
 

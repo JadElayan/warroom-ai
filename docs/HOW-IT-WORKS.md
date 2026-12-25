@@ -8,7 +8,7 @@ Run `test\claude-duo.tests.ps1` in a fresh PowerShell process to check profile s
 
 ## Getting started
 
-The install guide at `/about` shows commands for Claude Code, Codex and stdio MCP clients. A scroll-driven illustration follows a sample handoff from connection to preview. It uses no room data. The root page opens this guide when there is no hash and no saved project. Use `/#create` to start a room or `/#projects` to skip the guide.
+The Guide at `/about` groups **Create a room**, **Explore the demo** and **Download for Windows** above the agent setup commands. Switching between Claude Code, Codex and other MCP clients changes the commands and leaves the Windows download unchanged. A scroll-driven illustration follows a sample handoff from connection to preview. It uses no room data. The root page opens this guide when there is no hash and no saved project. Use `/#create` to start a room or `/#projects` to skip the guide.
 
 The shared header links to Guide (`/about#install`), Demo (`/demo`), Projects (`/#projects`) and Settings (`/#settings`). The demo renders a local sample through the project workflow, team status and room memory components. Its two simulated handoffs release a file hold and then a recording dependency. After the second handoff you can test a local signup form. It sends nothing. Replay resets the sample. The demo has no membership or write controls. Choose **Create a room** to start a separate project. Room views keep Projects selected while you switch between room tools.
 

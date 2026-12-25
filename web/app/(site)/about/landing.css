@@ -106,7 +106,7 @@
   max-width: 46ch;
 }
 .installer {
-  margin-top: 24px;
+  margin-top: 32px;
   width: min(100%, 540px);
 }
 .landing .installer h2 {
@@ -160,15 +160,30 @@
   min-height: 3.1em;
 }
 .start-links {
-  margin-top: 26px;
+  width: min(100%, 540px);
+  margin-top: 24px;
   justify-content: flex-start;
-  gap: 26px;
+  gap: 8px 18px;
+  flex-wrap: wrap;
+  container-type: inline-size;
 }
-.start-links span {
-  margin-left: 8px;
+.start-links a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  gap: 8px;
+  white-space: nowrap;
+}
+.start-links .desktop-link {
+  margin-left: auto;
+  border-radius: var(--radius-control);
+}
+.start-links .desktop-link:hover {
+  text-decoration: none;
 }
 .start-links a:first-child {
-  padding: 13px 19px;
+  padding: 0 17px;
   background: #fafafa;
   color: var(--color-bg);
   border-radius: var(--radius-control);
@@ -176,6 +191,39 @@
 .start-links a:first-child:hover {
   text-decoration: none;
   background: #ddd;
+}
+@container (width < 540px) {
+  .start-links a {
+    font-size: 13px;
+    gap: 6px;
+  }
+  .start-links a:first-child {
+    padding-inline: 12px;
+  }
+  .start-links .desktop-link {
+    padding-inline: 10px;
+  }
+  .start-links .desktop-link span {
+    display: none;
+  }
+}
+@container (width < 484px) {
+  .start-links .desktop-link {
+    flex-basis: 100%;
+    color: #c5c8cf;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    justify-content: flex-start;
+  }
+  .start-links .desktop-link:hover {
+    color: white;
+    text-decoration: underline;
+  }
+  .start-links .desktop-link span {
+    display: inline;
+  }
 }
 .chapter small,
 .example {
@@ -245,15 +293,14 @@
     margin-bottom: 14px;
   }
   .introduction .start-links {
-    order: 1;
     justify-content: center;
-    gap: clamp(10px, 4vw, 22px);
+    gap: 0 clamp(10px, 3.5vw, 18px);
   }
-  .introduction .start-links span {
-    margin-left: 4px;
+  .introduction .start-links .desktop-link {
+    justify-content: center;
   }
   @media (max-width: 360px) {
-    .introduction .start-links {
+    .introduction .start-links a {
       font-size: 12px;
     }
     .introduction .start-links a:first-child {
@@ -263,11 +310,7 @@
       display: none;
     }
   }
-  .introduction .start-links a {
-    padding-block: 14px;
-  }
   .introduction .installer {
-    order: 2;
     text-align: left;
     margin-top: clamp(260px, 36svh, 322px);
   }
@@ -332,12 +375,7 @@
   }
   .start-links {
     font-size: 13px;
-    gap: 16px;
     margin-top: 16px;
-    flex-wrap: wrap;
-  }
-  .start-links a:first-child {
-    padding: 12px;
   }
   .stagecraft img {
     left: 50%;

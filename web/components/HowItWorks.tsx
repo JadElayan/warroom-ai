@@ -1,6 +1,5 @@
 "use client";
 import { useState } from "react";
-import { DesktopLink } from "./DesktopLink";
 import { InstallBox } from "./CopyLine";
 import { joinCommands } from "../lib/joinCommands";
 import { chapters } from "../lib/tour";
@@ -43,10 +42,7 @@ export function Installer() {
   if (!choice) return null;
   return (
     <div className="installer">
-      <div className="install-head">
-        <h2>Install War Room</h2>
-        <DesktopLink />
-      </div>
+      <h2>Install War Room</h2>
       <div role="group" aria-label="Choose your agent">
         {options.map(({ name }, i) => (
           <button
