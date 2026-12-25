@@ -1,5 +1,5 @@
 // Finds the coding agents on this computer and gives them the War Room plugin.
-import { execFile } from "node:child_process";
+import { execFile, execFileSync } from "node:child_process";
 import { homedir } from "node:os";
 import { delimiter, join } from "node:path";
 import { promisify } from "node:util";
@@ -20,6 +20,23 @@ export function searchPath(path = "", platform: NodeJS.Platform = process.platfo
   return [...new Set([...path.split(delimiter), join(home, ".local", "bin"), ...extra])]
     .filter(Boolean)
     .join(delimiter);
+}
+
+/**
+ * The PATH a Mac terminal has. Apps opened from Finder get only the system folders, so Claude Code, Codex
+ * or Node installed through nvm and similar tools would be missed.
+ */
+export function terminalPath(shell = process.env.SHELL || "/bin/zsh") {
+  try {
+    const printed = execFileSync(shell, ["-ilc", "printf 'warroom<%s>' \"$(printenv PATH)\""], {
+      encoding: "utf8",
+      timeout: 5000,
+      stdio: ["ignore", "pipe", "ignore"],
+    });
+    return /warroom<([^>]*)>/.exec(printed)?.[1] ?? "";
+  } catch {
+    return "";
+  }
 }
 
 export function installedAgents(): DesktopAgent[] {

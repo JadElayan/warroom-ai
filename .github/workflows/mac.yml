@@ -1,0 +1,65 @@
+name: Mac app
+
+on:
+  pull_request:
+    paths:
+      - desktop/**
+      - scripts/package-desktop.js
+      - src/adapters.ts
+      - package-lock.json
+      - .github/workflows/mac.yml
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run bundle
+      - run: node --test test/desktop-app.test.ts test/desktop.test.ts test/desktop-run.test.ts
+      - run: npm run desktop:package -- darwin universal
+      - name: Install from the disk image and open it like a person would
+        run: |
+          hdiutil attach .warroom-dev/War-Room-Mac.dmg
+          ditto "/Volumes/War Room/War Room.app" "/Applications/War Room.app"
+          hdiutil detach "/Volumes/War Room"
+          codesign --verify --deep --strict "/Applications/War Room.app"
+          lipo -archs "/Applications/War Room.app/Contents/MacOS/War Room"
+          open -a "War Room" --args --remote-debugging-port=9333
+          curl --retry 30 --retry-delay 1 --retry-connrefused -fsS http://127.0.0.1:9333/json/version
+          sleep 10
+          curl -fsS http://127.0.0.1:9333/json/list | tee pages.json
+          screencapture -x mac-app.png
+          grep -q "warroom-ai-flax.vercel.app" pages.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mac-app
+          path: |
+            .warroom-dev/War-Room-Mac.dmg
+            mac-app.png
+          include-hidden-files: true
+          compression-level: 0
+
+  release:
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: mac-app
+      - name: Add the disk image to this version's release
+        run: gh release upload "$GITHUB_REF_NAME" .warroom-dev/War-Room-Mac.dmg --clobber --repo "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ github.token }}

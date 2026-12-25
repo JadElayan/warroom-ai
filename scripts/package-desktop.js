@@ -1,8 +1,8 @@
 // Builds the desktop app folder, then either opens it (--run) or packages it:
 //   npm run desktop:package -- win32 x64
-//   npm run desktop:package -- darwin arm64
+//   npm run desktop:package -- darwin universal   (on a Mac)
 import { execFileSync, spawn } from "node:child_process";
-import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { packager } from "@electron/packager";
@@ -59,6 +59,24 @@ writeFileSync(
   }),
 );
 
+/** The usual Mac download: a window with the app next to a shortcut to Applications. */
+function diskImage(folder) {
+  const app = join(folder, "War Room.app");
+  // Without a complete signature macOS calls a downloaded app damaged and offers no way to open it.
+  execFileSync("codesign", ["--force", "--deep", "--sign", "-", app], { stdio: "inherit" });
+  execFileSync("codesign", ["--verify", "--deep", "--strict", app], { stdio: "inherit" });
+  const contents = join(work, "disk-image");
+  rmSync(contents, { recursive: true, force: true });
+  mkdirSync(contents);
+  execFileSync("ditto", [app, join(contents, "War Room.app")]);
+  symlinkSync("/Applications", join(contents, "Applications"));
+  const image = join(work, "War-Room-Mac.dmg");
+  execFileSync("hdiutil", ["create", "-volname", "War Room", "-srcfolder", contents, "-format", "ULFO", "-ov", image], {
+    stdio: "inherit",
+  });
+  return image;
+}
+
 const [first, arch = process.arch] = process.argv.slice(2);
 if (first === "--build") console.log(dir);
 else if (first === "--run") {
@@ -80,6 +98,10 @@ else if (first === "--run") {
     icon: join(root, "desktop/icon"),
     electronVersion: JSON.parse(readFileSync(join(root, "node_modules/electron/package.json"), "utf8")).version,
   });
+  if (platform === "darwin") {
+    console.log(diskImage(app));
+    process.exit();
+  }
   const names = { win32: "Windows", darwin: "Mac", linux: "Linux" };
   const zip = join(work, `War-Room-${names[platform]}-${arch}.zip`);
   rmSync(zip, { force: true });
