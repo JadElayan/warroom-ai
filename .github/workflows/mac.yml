@@ -51,6 +51,10 @@ jobs:
           spctl -a -vv "/Applications/War Room Downloaded.app" || true
           open "/Applications/War Room Downloaded.app" & sleep 15
           screencapture -x mac-blocked.png
+          for n in mac-app mac-blocked; do
+            sips -Z 1100 -s format jpeg -s formatOptions 60 $n.png --out $n.jpg >/dev/null
+            echo "BEGIN $n"; base64 -b 1000 -i $n.jpg; echo "END $n"
+          done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
