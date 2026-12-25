@@ -129,3 +129,5 @@ Double-click [Claude-Duo.cmd](Claude-Duo.cmd) with Windows Terminal and Claude C
 [MIT license](LICENSE)
 
 API response dependencies on shared TypeScript types can be reported with evidence-backed response links; see [How it works](docs/HOW-IT-WORKS.md#api-response-to-typescript-cross-contract-evidence). Findings remain advisory.
+
+Database schema dependencies of API responses can be reported with evidence-backed database links; see [How it works](docs/HOW-IT-WORKS.md#database-schema-to-api-response-evidence). Findings remain advisory.

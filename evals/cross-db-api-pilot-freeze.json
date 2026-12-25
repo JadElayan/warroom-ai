@@ -1,0 +1,6 @@
+{
+  "dataset": "cross-db-api-pilot.json",
+  "sha256": "cd4b8c0e61eef3bed0ed20abaf9395401f4add2c9df987b61235dbb7461660fd",
+  "guidanceSha256": "50d66866deb63e3f830099f48bdefd06ea0f2ff10fd92c1cd5e856150f40e9aa",
+  "note": "Ten-case development pilot; labels frozen before execution and not independently reviewed."
+}

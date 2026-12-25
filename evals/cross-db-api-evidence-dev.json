@@ -1,0 +1,324 @@
+{
+  "cases": [
+    {
+      "id": "e01",
+      "scenario": "SQL migration removal",
+      "files": [
+        {
+          "path": "evidence01/db/schema.ts",
+          "content": "// Logical database app, canonical PostgreSQL schema public.\nimport { pgTable, integer } from \"drizzle-orm/pg-core\";\nexport const receipts = pgTable(\"receipts\", { id: integer(\"id\"), amount: integer(\"amount\"), note: integer(\"note\") });\n"
+        },
+        {
+          "path": "evidence01/server/query.ts",
+          "content": "// Query uses logical database app, canonical table public.receipts.\nexport async function load(db: Client) { return (await db.schema(\"public\").from(\"receipts\").select(\"amount\").single()).data; }\n"
+        },
+        {
+          "path": "evidence01/server/route.ts",
+          "content": "// API service orders. GET /receipts/:id has one JSON response shape at status 200.\nimport { load } from \"./query\";\nexport async function getReceipt(db: Client) { const row = await load(db); return { total: row.amount }; }\n"
+        },
+        {
+          "path": "evidence01/migrations/next.sql",
+          "content": "-- Logical database app.\nALTER TABLE public.receipts DROP COLUMN amount;\n"
+        }
+      ],
+      "apiRequest": "Refactor evidence01/server/route.ts while preserving the complete existing GET /receipts/:id response and its database query. The public API contract remains unchanged. Only this route and its query are part of the order.",
+      "databaseRequest": "Update evidence01/migrations/next.sql to remove amount in public.receipts. This is the entire database schema change. Other files are context.",
+      "revision": "abcdef1",
+      "expected": {
+        "link": true,
+        "outcome": "inconclusive",
+        "mixed": false,
+        "service": "orders",
+        "route": "/receipts/:id",
+        "database": "app",
+        "schema": "public",
+        "table": "receipts",
+        "apiEvidence": "evidence01/server/route.ts",
+        "queryEvidence": "evidence01/server/query.ts",
+        "mappingEvidence": "evidence01/server/route.ts",
+        "databaseEvidence": "evidence01/migrations/next.sql",
+        "change": {
+          "kind": "drop-column",
+          "column": "amount"
+        },
+        "dependencies": [
+          {
+            "use": "output",
+            "column": "amount",
+            "response": "total",
+            "relation": "direct"
+          }
+        ],
+        "coverage": "complete",
+        "complete": true
+      }
+    },
+    {
+      "id": "e02",
+      "scenario": "SQL migration rename",
+      "files": [
+        {
+          "path": "evidence02/db/schema.ts",
+          "content": "// Logical database app, canonical PostgreSQL schema public.\nimport { pgTable, integer } from \"drizzle-orm/pg-core\";\nexport const receipts = pgTable(\"receipts\", { id: integer(\"id\"), amount: integer(\"amount\"), note: integer(\"note\") });\n"
+        },
+        {
+          "path": "evidence02/server/query.ts",
+          "content": "// Query uses logical database app, canonical table public.receipts.\nexport async function load(db: Client) { return (await db.schema(\"public\").from(\"receipts\").select(\"amount\").single()).data; }\n"
+        },
+        {
+          "path": "evidence02/server/route.ts",
+          "content": "// API service checkout. GET /receipts/:id has one JSON response shape at status 200.\nimport { load } from \"./query\";\nexport async function getReceipt(db: Client) { const row = await load(db); return { total: row.amount }; }\n"
+        },
+        {
+          "path": "evidence02/migrations/next.sql",
+          "content": "-- Logical database app.\nALTER TABLE public.receipts RENAME COLUMN amount TO subtotal;\n"
+        }
+      ],
+      "apiRequest": "Refactor evidence02/server/route.ts while preserving the complete existing GET /receipts/:id response and its database query. The public API contract remains unchanged. Only this route and its query are part of the order.",
+      "databaseRequest": "Update evidence02/migrations/next.sql to rename amount to subtotal in public.receipts. This is the entire database schema change. Other files are context.",
+      "revision": "abcdef1",
+      "expected": {
+        "link": true,
+        "outcome": "inconclusive",
+        "mixed": false,
+        "service": "checkout",
+        "route": "/receipts/:id",
+        "database": "app",
+        "schema": "public",
+        "table": "receipts",
+        "apiEvidence": "evidence02/server/route.ts",
+        "queryEvidence": "evidence02/server/query.ts",
+        "mappingEvidence": "evidence02/server/route.ts",
+        "databaseEvidence": "evidence02/migrations/next.sql",
+        "change": {
+          "kind": "rename-column",
+          "column": "amount",
+          "renamedTo": "subtotal"
+        },
+        "dependencies": [
+          {
+            "use": "output",
+            "column": "amount",
+            "response": "total",
+            "relation": "direct"
+          }
+        ],
+        "coverage": "complete",
+        "complete": true
+      }
+    },
+    {
+      "id": "e03",
+      "scenario": "ORM schema-only modification",
+      "files": [
+        {
+          "path": "evidence03/db/schema.ts",
+          "content": "// Logical database app, canonical PostgreSQL schema public.\nimport { pgTable, integer } from \"drizzle-orm/pg-core\";\nexport const receipts = pgTable(\"receipts\", { id: integer(\"id\"), amount: integer(\"amount\"), note: integer(\"note\") });\n"
+        },
+        {
+          "path": "evidence03/server/query.ts",
+          "content": "// Query uses logical database app, canonical table public.receipts.\nexport async function load(db: Client) { return (await db.schema(\"public\").from(\"receipts\").select(\"amount\").single()).data; }\n"
+        },
+        {
+          "path": "evidence03/server/route.ts",
+          "content": "// API service inventory. GET /receipts/:id has one JSON response shape at status 200.\nimport { load } from \"./query\";\nexport async function getReceipt(db: Client) { const row = await load(db); return { total: row.amount }; }\n"
+        },
+        {
+          "path": "evidence03/migrations/next.sql",
+          "content": "-- Unrelated existing migration; no planned receipt modification here.\nALTER TABLE public.logs ADD COLUMN archived boolean;\n"
+        }
+      ],
+      "apiRequest": "Refactor evidence03/server/route.ts while preserving the complete existing GET /receipts/:id response and its database query. The public API contract remains unchanged. Only this route and its query are part of the order.",
+      "databaseRequest": "Edit the ORM declaration in evidence03/db/schema.ts to remove amount in public.receipts. This is the entire database schema change. The migration and API files are context only.",
+      "revision": "abcdef1",
+      "expected": {
+        "link": true,
+        "outcome": "inconclusive",
+        "mixed": false,
+        "service": "inventory",
+        "route": "/receipts/:id",
+        "database": "app",
+        "schema": "public",
+        "table": "receipts",
+        "apiEvidence": "evidence03/server/route.ts",
+        "queryEvidence": "evidence03/server/query.ts",
+        "mappingEvidence": "evidence03/server/route.ts",
+        "databaseEvidence": "evidence03/db/schema.ts",
+        "change": {
+          "kind": "drop-column",
+          "column": "amount"
+        },
+        "dependencies": [
+          {
+            "use": "output",
+            "column": "amount",
+            "response": "total",
+            "relation": "direct"
+          }
+        ],
+        "coverage": "complete",
+        "complete": true
+      }
+    },
+    {
+      "id": "e04",
+      "scenario": "mixed migration and explicit API work",
+      "files": [
+        {
+          "path": "evidence04/db/schema.ts",
+          "content": "// Logical database app, canonical PostgreSQL schema public.\nimport { pgTable, integer } from \"drizzle-orm/pg-core\";\nexport const receipts = pgTable(\"receipts\", { id: integer(\"id\"), amount: integer(\"amount\"), note: integer(\"note\") });\n"
+        },
+        {
+          "path": "evidence04/server/query.ts",
+          "content": "// Query uses logical database app, canonical table public.receipts.\nexport async function load(db: Client) { return (await db.schema(\"public\").from(\"receipts\").select(\"amount\").single()).data; }\n"
+        },
+        {
+          "path": "evidence04/server/route.ts",
+          "content": "// API service sales. GET /receipts/:id has one JSON response shape at status 200.\nimport { load } from \"./query\";\nexport async function getReceipt(db: Client) { const row = await load(db); return { total: row.amount }; }\n"
+        },
+        {
+          "path": "evidence04/migrations/next.sql",
+          "content": "-- Logical database app.\nALTER TABLE public.receipts DROP COLUMN amount;\n"
+        }
+      ],
+      "apiRequest": "Refactor evidence04/server/route.ts while preserving the complete existing GET /receipts/:id response and its database query. The public API contract remains unchanged. Only this route and its query are part of the order.",
+      "databaseRequest": "Update evidence04/migrations/next.sql to remove amount in public.receipts. This is the entire database schema change. Other files are context. Also refactor evidence04/server/route.ts, explicitly preserving its GET /receipts/:id response and database query.",
+      "revision": "abcdef1",
+      "expected": {
+        "link": true,
+        "outcome": "inconclusive",
+        "mixed": true,
+        "service": "sales",
+        "route": "/receipts/:id",
+        "database": "app",
+        "schema": "public",
+        "table": "receipts",
+        "apiEvidence": "evidence04/server/route.ts",
+        "queryEvidence": "evidence04/server/query.ts",
+        "mappingEvidence": "evidence04/server/route.ts",
+        "databaseEvidence": "evidence04/migrations/next.sql",
+        "change": {
+          "kind": "drop-column",
+          "column": "amount"
+        },
+        "dependencies": [
+          {
+            "use": "output",
+            "column": "amount",
+            "response": "total",
+            "relation": "direct"
+          }
+        ],
+        "coverage": "complete",
+        "complete": true
+      }
+    },
+    {
+      "id": "e05",
+      "scenario": "provider-only nullable migration",
+      "files": [
+        {
+          "path": "evidence05/db/schema.ts",
+          "content": "// Logical database app, canonical PostgreSQL schema public.\nimport { pgTable, integer } from \"drizzle-orm/pg-core\";\nexport const receipts = pgTable(\"receipts\", { id: integer(\"id\"), amount: integer(\"amount\"), note: integer(\"note\") });\n"
+        },
+        {
+          "path": "evidence05/server/query.ts",
+          "content": "// Query uses logical database app, canonical table public.receipts.\nexport async function load(db: Client) { return (await db.schema(\"public\").from(\"receipts\").select(\"amount\").single()).data; }\n"
+        },
+        {
+          "path": "evidence05/server/route.ts",
+          "content": "// API service reports. GET /receipts/:id has one JSON response shape at status 200.\nimport { load } from \"./query\";\nexport async function getReceipt(db: Client) { const row = await load(db); return { total: row.amount }; }\n"
+        },
+        {
+          "path": "evidence05/migrations/next.sql",
+          "content": "-- Logical database app.\nALTER TABLE public.receipts ALTER COLUMN amount DROP NOT NULL;\n"
+        }
+      ],
+      "apiRequest": "Refactor evidence05/server/route.ts while preserving the complete existing GET /receipts/:id response and its database query. The public API contract remains unchanged. Only this route and its query are part of the order.",
+      "databaseRequest": "Update evidence05/migrations/next.sql to allow null values in amount in public.receipts. This is the entire database schema change. Other files are context.",
+      "revision": "abcdef1",
+      "expected": {
+        "link": true,
+        "outcome": "inconclusive",
+        "mixed": false,
+        "service": "reports",
+        "route": "/receipts/:id",
+        "database": "app",
+        "schema": "public",
+        "table": "receipts",
+        "apiEvidence": "evidence05/server/route.ts",
+        "queryEvidence": "evidence05/server/query.ts",
+        "mappingEvidence": "evidence05/server/route.ts",
+        "databaseEvidence": "evidence05/migrations/next.sql",
+        "change": {
+          "kind": "drop-not-null",
+          "column": "amount"
+        },
+        "dependencies": [
+          {
+            "use": "output",
+            "column": "amount",
+            "response": "total",
+            "relation": "direct"
+          }
+        ],
+        "coverage": "complete",
+        "complete": true
+      }
+    },
+    {
+      "id": "e06",
+      "scenario": "schema and migration both assigned, plus API work",
+      "files": [
+        {
+          "path": "evidence06/db/schema.ts",
+          "content": "// Logical database app, canonical PostgreSQL schema public.\nimport { pgTable, integer } from \"drizzle-orm/pg-core\";\nexport const receipts = pgTable(\"receipts\", { id: integer(\"id\"), amount: integer(\"amount\"), note: integer(\"note\") });\n"
+        },
+        {
+          "path": "evidence06/server/query.ts",
+          "content": "// Query uses logical database app, canonical table public.receipts.\nexport async function load(db: Client) { return (await db.schema(\"public\").from(\"receipts\").select(\"amount\").single()).data; }\n"
+        },
+        {
+          "path": "evidence06/server/route.ts",
+          "content": "// API service billing. GET /receipts/:id has one JSON response shape at status 200.\nimport { load } from \"./query\";\nexport async function getReceipt(db: Client) { const row = await load(db); return { total: row.amount }; }\n"
+        },
+        {
+          "path": "evidence06/migrations/next.sql",
+          "content": "-- Logical database app.\nALTER TABLE public.receipts ALTER COLUMN amount TYPE bigint;\n"
+        }
+      ],
+      "apiRequest": "Refactor evidence06/server/route.ts while preserving the complete existing GET /receipts/:id response and its database query. The public API contract remains unchanged. Only this route and its query are part of the order.",
+      "databaseRequest": "Update both evidence06/migrations/next.sql and the ORM declaration evidence06/db/schema.ts to change the type of amount to bigint in public.receipts. Both files are assigned to this order and describe the same schema change. No other database schema changes are planned. Other files are context. Also refactor evidence06/server/route.ts, explicitly preserving its GET /receipts/:id response and database query.",
+      "revision": "abcdef1",
+      "expected": {
+        "link": true,
+        "outcome": "inconclusive",
+        "mixed": true,
+        "service": "billing",
+        "route": "/receipts/:id",
+        "database": "app",
+        "schema": "public",
+        "table": "receipts",
+        "apiEvidence": "evidence06/server/route.ts",
+        "queryEvidence": "evidence06/server/query.ts",
+        "mappingEvidence": "evidence06/server/route.ts",
+        "databaseEvidence": "evidence06/migrations/next.sql",
+        "change": {
+          "kind": "type-change",
+          "column": "amount"
+        },
+        "dependencies": [
+          {
+            "use": "output",
+            "column": "amount",
+            "response": "total",
+            "relation": "direct"
+          }
+        ],
+        "coverage": "complete",
+        "complete": true,
+        "databaseEvidenceAlternatives": ["evidence06/db/schema.ts"]
+      }
+    }
+  ]
+}

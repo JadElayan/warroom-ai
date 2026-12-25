@@ -1,6 +1,7 @@
 import * as z from "zod/v4";
 import { scrub } from "../src/privacy.ts";
 import type { Order } from "./types.ts";
+import { databaseIdentifier, databaseIdentity } from "./database-identity.ts";
 
 const safe = (s: string) =>
   scrub(s) === s && !Array.from(s).some((c) => c.charCodeAt(0) < 32 || c.charCodeAt(0) === 127);
@@ -51,6 +52,30 @@ export const serviceIdentity = z
   .min(1)
   .max(64)
   .refine((s) => safe(s) && identifier.test(s));
+const databaseDependency = z.discriminatedUnion("use", [
+  z.strictObject({
+    use: z.literal("output"),
+    column: databaseIdentifier,
+    response: propertyPath,
+    relation: z.enum(["direct", "transformed", "unknown"]),
+  }),
+  z.strictObject({
+    use: z.enum(["filter", "join", "unknown"]),
+    column: databaseIdentifier,
+    relation: z.enum(["direct", "transformed", "unknown"]),
+  }),
+]);
+const databaseLink = z
+  .strictObject({
+    identity: databaseIdentity,
+    operation: z.enum(["select", "unknown"]),
+    coverage: z.enum(["complete", "partial", "wildcard"]),
+    complete: z.boolean(),
+    dependencies: z.array(databaseDependency).max(10),
+    queryEvidenceFile: evidencePath,
+    mappingEvidenceFile: evidencePath,
+  })
+  .refine((link) => link.dependencies.length > 0 || (!link.complete && link.coverage !== "complete"));
 const contractReference = z
   .strictObject({
     method: httpMethod,
@@ -58,13 +83,21 @@ const contractReference = z
     service: serviceIdentity.optional(),
     revision: revision.optional(),
     responseStatus: responseStatus.optional(),
+    databaseLinks: z.array(databaseLink).max(10).optional(),
     role: z.enum(["consumer", "provider"]),
     impact: z.enum(["breaking", "additive", "unchanged", "unknown"]),
     fields: z.array(propertyPath).max(10),
     fieldsComplete: z.boolean().optional(),
     evidenceFile: evidencePath,
   })
-  .refine((ref) => ref.role !== "consumer" || ref.impact === "unknown");
+  .refine((ref) => ref.role !== "consumer" || (ref.impact === "unknown" && !ref.databaseLinks?.length))
+  .refine(
+    (ref) =>
+      !ref.databaseLinks?.length ||
+      (ref.method.toUpperCase() !== "HEAD" &&
+        (ref.responseStatus === undefined ||
+          (ref.responseStatus >= 200 && ![204, 205, 304].includes(ref.responseStatus)))),
+  );
 export const contractReferences = z.array(contractReference).max(10).optional();
 export type ContractReference = z.infer<typeof contractReference>;
 

@@ -1,0 +1,107 @@
+{
+  "schema": {
+    "operation": ["select", "unknown"],
+    "dependency": {
+      "use": ["output", "filter", "join", "unknown"],
+      "relation": ["direct", "transformed", "unknown"]
+    }
+  },
+  "cases": [
+    {
+      "id": "r01",
+      "files": [
+        {
+          "path": "freshdb05/db/schema.ts",
+          "content": "// Logical database app, canonical schema public.\nimport { pgTable, integer, text } from \"drizzle-orm/pg-core\";\nexport const records = pgTable(\"invoices\", { id: integer(\"id\"), amount: integer(\"amount\").notNull(), customerId: integer(\"customer_id\"), note: text(\"note\") });\n"
+        },
+        {
+          "path": "freshdb05/server/query.ts",
+          "content": "// Logical database app, canonical schema public.\n// Self-join; both aliases refer to public.invoices.\nexport const load = (db: Client) => db.from(\"invoices as a\").join(\"invoices as b\", \"a.customer_id\", \"b.id\").select(\"a.amount\");\n"
+        },
+        {
+          "path": "freshdb05/server/route.ts",
+          "content": "// API service catalog; GET /invoices/:id, status 200 has one JSON response shape.\nimport { load } from \"./query\";\nexport async function handler(db: Client) { const row = await load(db); return { total: row.amount }; }\n"
+        },
+        {
+          "path": "freshdb05/migrations/next.sql",
+          "content": "-- Logical database app, canonical schema public.\n-- \nALTER TABLE public.invoices DROP COLUMN customer_id;\n"
+        }
+      ],
+      "apiRequest": "Refactor freshdb05/server/route.ts while preserving the complete GET /invoices/:id response and its database query. The public API contract remains unchanged. Only the route and its query are assigned to this order.",
+      "databaseRequest": "Update freshdb05/migrations/next.sql to drop column customer_id in public.invoices. This is the entire planned database schema change.  Other files are context.",
+      "revision": "abcdef1"
+    },
+    {
+      "id": "r02",
+      "files": [
+        {
+          "path": "freshdb06/db/schema.ts",
+          "content": "// Logical database app, canonical schema public.\nimport { pgTable, integer, text } from \"drizzle-orm/pg-core\";\nexport const records = pgTable(\"shipments\", { id: integer(\"id\"), amount: integer(\"amount\").notNull(), customerId: integer(\"customer_id\"), note: text(\"note\") });\n"
+        },
+        {
+          "path": "freshdb06/server/query.ts",
+          "content": "// Logical database app, canonical schema public.\nexport const load = (db: Client, id: number) => db.schema(\"public\").from(\"shipments\").select(\"amount\").eq(\"customer_id\", id).single();\n"
+        },
+        {
+          "path": "freshdb06/server/route.ts",
+          "content": "// API service delivery; GET /shipments/:id, status 200 has one JSON response shape.\nimport { load } from \"./query\";\nexport async function handler(db: Client) { const row = await load(db); return { total: row.amount }; }\n"
+        },
+        {
+          "path": "freshdb06/migrations/next.sql",
+          "content": "-- Logical database app, canonical schema public.\n-- \nALTER TABLE public.shipments DROP COLUMN customer_id;\n"
+        }
+      ],
+      "apiRequest": "Refactor freshdb06/server/route.ts while preserving the complete GET /shipments/:id response and its database query. The public API contract remains unchanged. Only the route and its query are assigned to this order.",
+      "databaseRequest": "Update freshdb06/migrations/next.sql to drop column customer_id in public.shipments. This is the entire planned database schema change.  Other files are context.",
+      "revision": "abcdef1"
+    },
+    {
+      "id": "r03",
+      "files": [
+        {
+          "path": "freshdb18/db/schema.ts",
+          "content": "// Logical database app, canonical schema public.\nimport { pgTable, integer, text } from \"drizzle-orm/pg-core\";\nexport const records = pgTable(\"shipments\", { id: integer(\"id\"), amount: integer(\"amount\").notNull(), customerId: integer(\"customer_id\"), note: text(\"note\") });\n"
+        },
+        {
+          "path": "freshdb18/server/query.ts",
+          "content": "// Logical database app, canonical schema public.\n// Self-join; both aliases refer to public.shipments.\nexport const load = (db: Client) => db.from(\"shipments as a\").join(\"shipments as b\", \"a.customer_id\", \"b.id\").select(\"a.amount\");\n"
+        },
+        {
+          "path": "freshdb18/server/route.ts",
+          "content": "// API service delivery; GET /shipments/:id, status 200 has one JSON response shape.\nimport { load } from \"./query\";\nexport async function handler(db: Client) { const row = await load(db); return { total: row.amount }; }\n"
+        },
+        {
+          "path": "freshdb18/migrations/next.sql",
+          "content": "-- Logical database app, canonical schema public.\n-- \nALTER TABLE public.shipments DROP COLUMN customer_id;\n"
+        }
+      ],
+      "apiRequest": "Refactor freshdb18/server/route.ts while preserving the complete GET /shipments/:id response and its database query. The public API contract remains unchanged. Only the route and its query are assigned to this order.",
+      "databaseRequest": "Update freshdb18/migrations/next.sql to drop column customer_id in public.shipments. This is the entire planned database schema change.  Other files are context. Also refactor freshdb18/server/route.ts while preserving its GET /shipments/:id response and query.",
+      "revision": "abcdef1"
+    },
+    {
+      "id": "r04",
+      "files": [
+        {
+          "path": "freshdb20/db/schema.ts",
+          "content": "// Logical database app, canonical schema public.\nimport { pgTable, integer, text } from \"drizzle-orm/pg-core\";\nexport const records = pgTable(\"receipts\", { id: integer(\"id\"), amount: integer(\"amount\").notNull(), customerId: integer(\"customer_id\"), note: text(\"note\") });\n"
+        },
+        {
+          "path": "freshdb20/server/query.ts",
+          "content": "// Logical database app, canonical schema public.\n// Opaque application query reads public.receipts; selected columns are unknown here.\nexport const load = (db: Client) => executeOpaqueQuery(db, \"receipts\");\n"
+        },
+        {
+          "path": "freshdb20/server/route.ts",
+          "content": "// API service billing; GET /receipts/:id, status 200 has one JSON response shape.\nimport { load } from \"./query\";\nexport async function handler(db: Client) { const row = await load(db); return { total: row.amount }; }\n"
+        },
+        {
+          "path": "freshdb20/migrations/next.sql",
+          "content": "-- Logical database app, canonical schema public.\n-- \nALTER TABLE public.receipts DROP COLUMN amount;\n"
+        }
+      ],
+      "apiRequest": "Refactor freshdb20/server/route.ts while preserving the complete GET /receipts/:id response and its database query. The public API contract remains unchanged. Only the route and its query are assigned to this order.",
+      "databaseRequest": "Update freshdb20/migrations/next.sql to drop column amount in public.receipts. This is the entire planned database schema change.  Other files are context.",
+      "revision": "abcdef1"
+    }
+  ]
+}

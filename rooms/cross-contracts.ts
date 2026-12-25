@@ -1,12 +1,115 @@
 import { pathsOverlap, routeRelation, type ContractReference } from "./contracts.ts";
 import type { ComponentReference } from "./component-contracts.ts";
 import type { TypeReference } from "./type-contracts.ts";
+import type { DatabaseReference } from "./database-contracts.ts";
 import type { Order } from "./types.ts";
 
 type Use = Extract<ComponentReference, { role: "uses" }>;
 type Change = Extract<TypeReference, { role: "changes" }>;
 type TypeUse = Extract<TypeReference, { role: "uses" }>;
 type ResponseLink = NonNullable<TypeUse["responseLinks"]>[number];
+type DatabaseLink = NonNullable<ContractReference["databaseLinks"]>[number];
+type DatabaseChange = Extract<DatabaseReference, { role: "changes" }>;
+export type DatabaseApiAdvisory = {
+  kind: "database-api";
+  order: string;
+  result: "inconclusive";
+  endpoint: Pick<ContractReference, "method" | "route" | "service" | "responseStatus" | "revision">;
+  database: DatabaseLink["identity"];
+  dependencies: DatabaseLink["dependencies"];
+  changes: DatabaseChange["changes"];
+  evidence: string[];
+};
+export type DatabaseApiRelation = "inconclusive" | "nonmatch" | "missing";
+
+export function databaseApiRelation(
+  api: ContractReference,
+  change: DatabaseChange,
+  link?: DatabaseLink,
+): DatabaseApiRelation {
+  if (
+    !link ||
+    api.role !== "provider" ||
+    !api.service ||
+    !api.responseStatus ||
+    !api.revision ||
+    link.identity.resolution !== "resolved" ||
+    !link.identity.revision ||
+    change.identity.resolution !== "resolved" ||
+    !change.identity.revision ||
+    api.revision !== link.identity.revision ||
+    change.identity.revision !== link.identity.revision ||
+    change.identity.database !== link.identity.database
+  )
+    return "missing";
+  if (change.identity.schema !== link.identity.schema || change.identity.table !== link.identity.table) {
+    let uncertain = !change.complete || !link.complete || link.coverage !== "complete" || link.operation === "unknown";
+    for (const item of change.changes) {
+      if (
+        item.kind === "rename-table" &&
+        change.identity.schema === link.identity.schema &&
+        item.renamedTo === link.identity.table
+      )
+        uncertain = true;
+      if (item.kind === "unknown") uncertain = true;
+      if (
+        (item.kind === "add-constraint" || item.kind === "drop-constraint" || item.kind === "change-constraint") &&
+        (item.constraint === "foreign-key" || item.constraint === "unknown")
+      ) {
+        if (
+          !item.related ||
+          item.related.resolution !== "resolved" ||
+          !item.related.revision ||
+          item.related.database !== link.identity.database ||
+          item.related.revision !== link.identity.revision
+        ) {
+          uncertain = true;
+          continue;
+        }
+        if (item.related.schema === link.identity.schema && item.related.table === link.identity.table)
+          return "inconclusive";
+      }
+    }
+    return uncertain ? "missing" : "nonmatch";
+  }
+  if (
+    !change.complete ||
+    !link.complete ||
+    link.coverage !== "complete" ||
+    link.operation !== "select" ||
+    link.dependencies.some((dependency) => dependency.use === "unknown" || dependency.relation !== "direct")
+  )
+    return "inconclusive";
+  for (const item of change.changes) {
+    if (
+      item.kind === "drop-table" ||
+      item.kind === "rename-table" ||
+      item.kind === "unknown" ||
+      item.kind === "add-constraint" ||
+      item.kind === "drop-constraint" ||
+      item.kind === "change-constraint" ||
+      item.kind === "set-not-null" ||
+      item.kind === "drop-not-null"
+    )
+      return "inconclusive";
+    if (!("column" in item) || !item.column) return "inconclusive";
+    if (
+      item.kind === "add-column" &&
+      (item.nullability === "unknown" ||
+        item.supplied === "unknown" ||
+        (item.nullability === "not-null" && item.supplied !== "compatible"))
+    )
+      return "inconclusive";
+    if (
+      link.dependencies.some(
+        (dependency) =>
+          dependency.column === item.column || (item.kind === "rename-column" && dependency.column === item.renamedTo),
+      )
+    )
+      return "inconclusive";
+  }
+  return "nonmatch";
+}
 export type CrossContractAdvisory = {
   order: string;
   result: "inconclusive";
@@ -106,13 +209,21 @@ export function crossContractAdvisories(
   orders: Order[],
   current: Order,
 ): {
-  findings: (CrossContractAdvisory | ApiTypeAdvisory)[];
+  findings: (CrossContractAdvisory | ApiTypeAdvisory | DatabaseApiAdvisory)[];
   truncated: boolean;
   apiEvidence: { missing: number; nonmatch: number };
+  databaseEvidence: { missing: number; nonmatch: number };
 } {
-  if (current.done) return { findings: [], truncated: false, apiEvidence: { missing: 0, nonmatch: 0 } };
+  if (current.done)
+    return {
+      findings: [],
+      truncated: false,
+      apiEvidence: { missing: 0, nonmatch: 0 },
+      databaseEvidence: { missing: 0, nonmatch: 0 },
+    };
   const findings = new Map<string, CrossContractAdvisory | ApiTypeAdvisory>();
   const apiEvidence = { missing: 0, nonmatch: 0 };
+  const databaseEvidence = { missing: 0, nonmatch: 0 };
   let comparisons = 0,
     truncated = false;
   const others = orders
@@ -211,9 +322,70 @@ export function crossContractAdvisories(
     }
   }
   const ordered = [...findings.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([, entry]) => entry);
+  const databaseFindings = new Map<string, DatabaseApiAdvisory>();
+  if (!truncated) {
+    databaseLoop: for (const other of others) {
+      for (const [apiOrder, dbOrder] of [
+        [current, other],
+        [other, current],
+      ] as const) {
+        for (const api of apiOrder.intent?.contracts ?? []) {
+          if (api.role !== "provider") continue;
+          for (const changed of dbOrder.intent?.databaseContracts ?? []) {
+            if (changed.role !== "changes") continue;
+            const links = api.databaseLinks?.length ? api.databaseLinks : [undefined];
+            for (const link of links) {
+              if (++comparisons > comparisonLimit) {
+                truncated = true;
+                break databaseLoop;
+              }
+              const relation = databaseApiRelation(api, changed, link);
+              if (relation !== "inconclusive" || !link) {
+                if (relation !== "inconclusive") databaseEvidence[relation]++;
+                continue;
+              }
+              const entry: DatabaseApiAdvisory = {
+                kind: "database-api",
+                order: other.id,
+                result: "inconclusive",
+                endpoint: {
+                  method: api.method.toUpperCase(),
+                  route: api.route,
+                  service: api.service,
+                  responseStatus: api.responseStatus,
+                  revision: api.revision,
+                },
+                database: link.identity,
+                dependencies: link.dependencies,
+                changes: changed.changes,
+                evidence: [api.evidenceFile, link.queryEvidenceFile, link.mappingEvidenceFile, changed.evidenceFile],
+              };
+              databaseFindings.set(
+                JSON.stringify([
+                  other.id,
+                  entry.endpoint,
+                  link,
+                  changed.identity,
+                  changed.changes,
+                  changed.evidenceFile,
+                  api.evidenceFile,
+                ]),
+                entry,
+              );
+            }
+          }
+        }
+      }
+    }
+  }
+  const databaseOrdered = [...databaseFindings.entries()]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([, entry]) => entry);
+  const all = [...ordered, ...databaseOrdered];
   return {
-    findings: ordered.slice(0, findingLimit),
-    truncated: truncated || ordered.length > findingLimit,
+    findings: all.slice(0, findingLimit),
+    truncated: truncated || all.length > findingLimit,
     apiEvidence,
+    databaseEvidence,
   };
 }

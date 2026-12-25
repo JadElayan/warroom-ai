@@ -1,0 +1,551 @@
+{
+  "model": "gpt-6.1-terra",
+  "reasoningEffort": "medium",
+  "packetSha256": "2d26a54838f1ab7a94171440334c938ce05bcd186fe529d5e47fef5a1a39b855",
+  "audits": [
+    {
+      "prompt": "{\"instructions\":\"Independently review each case and every individual metadata classification. Output direct means unchanged value transfer; a response field rename alone is direct. For joins and filters direct means an unmodified column operand, transformed means the column is transformed before comparison, unknown means unsupported evidence. Report all and only known dependencies, including joins and filters; an opaque query has unknown operation and partial coverage unless operation is evidenced. A resolved link needs established logical database, schema, table, endpoint and revision plus query/response relationship; a missing identity is missing evidence, not a nonmatch. Judge link of the API query independently of whether the changed table matches. The conservative matcher reports inconclusive for overlap, transformed or incomplete same-table links; complete direct disjoint dependencies or established different tables yield no finding. Missing links cannot produce a finding. Identify evidence paths and whether the database request explicitly includes the API task. Use uncertain if source does not support a classification. Do not infer identities or values from names.\",\"outputSchema\":{\"$schema\":\"http://json-schema.org/draft-07/schema#\",\"type\":\"object\",\"properties\":{\"cases\":{\"minItems\":10,\"maxItems\":10,\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\"},\"link\":{\"type\":\"string\",\"enum\":[\"resolved\",\"missing\",\"uncertain\"]},\"finding\":{\"type\":\"string\",\"enum\":[\"inconclusive\",\"none\",\"uncertain\"]},\"operation\":{\"type\":\"string\",\"enum\":[\"select\",\"unknown\"]},\"coverage\":{\"type\":\"string\",\"enum\":[\"complete\",\"partial\",\"wildcard\",\"uncertain\"]},\"complete\":{\"type\":\"boolean\"},\"dependencies\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"use\":{\"type\":\"string\",\"enum\":[\"output\",\"filter\",\"join\",\"unknown\"]},\"column\":{\"type\":\"string\"},\"response\":{\"type\":[\"string\",\"null\"]},\"relation\":{\"type\":\"string\",\"enum\":[\"direct\",\"transformed\",\"unknown\"]}},\"required\":[\"use\",\"column\",\"response\",\"relation\"],\"additionalProperties\":false}},\"databaseOrderScope\":{\"type\":\"string\",\"enum\":[\"database-only\",\"mixed\",\"uncertain\"]},\"apiEvidence\":{\"type\":\"string\"},\"databaseEvidence\":{\"type\":\"string\"},\"queryEvidence\":{\"type\":\"string\"},\"mappingEvidence\":{\"type\":\"string\"},\"explanation\":{\"type\":\"string\"},\"ambiguities\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}}},\"required\":[\"id\",\"link\",\"finding\",\"operation\",\"coverage\",\"complete\",\"dependencies\",\"databaseOrderScope\",\"apiEvidence\",\"databaseEvidence\",\"queryEvidence\",\"mappingEvidence\",\"explanation\",\"ambiguities\"],\"additionalProperties\":false}}},\"required\":[\"cases\"],\"additionalProperties\":false},\"reviewPacket\":{\"cases\":[{\"id\":\"f01\",\"files\":[{\"path\":\"finaldb01/storage/schema.ts\",\"content\":\"// Logical database app and schema public are explicitly established.\\n// Canonical public.parcels has columns id, category, amount, archived, memo.\\n\"},{\"path\":\"finaldb01/storage/query.ts\",\"content\":\"// Logical database app and schema public are explicitly established.\\n// Explicit query contract: SELECT a.amount FROM public.parcels a JOIN public.parcels b ON a.category = b.category.\\nexport const load = (db: Client) => db.readOne(\\\"SELECT a.amount FROM public.parcels a JOIN public.parcels b ON a.category = b.category\\\");\\n\"},{\"path\":\"finaldb01/http/route.ts\",\"content\":\"// Service portal; GET /parcels/:id, status 200 has one response shape.\\nimport { load } from \\\"../storage/query\\\";\\nexport async function handler(db: Client) { const row = await load(db); return { value: row.amount }; }\\n\"},{\"path\":\"finaldb01/migrations/update.sql\",\"content\":\"-- Logical database app and schema public are explicitly established.\\nALTER TABLE public.parcels DROP COLUMN category;\\n\"}],\"apiRequest\":\"Refactor finaldb01/http/route.ts while preserving the complete GET /parcels/:id response and its database query. The public API contract is unchanged. Only the route and its query are assigned to this order.\",\"databaseRequest\":\"Update finaldb01/migrations/update.sql to remove category in public.parcels. This is the entire planned database schema change. Other files are context.\",\"revision\":\"bcd1234\"},{\"id\":\"f02\",\"files\":[{\"path\":\"finaldb02/storage/schema.ts\",\"content\":\"// Logical database app and schema public are explicitly established.\\n// Canonical public.profiles has columns id, category, amount, archived, memo.\\n\"},{\"path\":\"finaldb02/storage/query.ts\",\"content\":\"// Logical database app and schema public are explicitly established.\\n// Explicit query contract: SELECT a.amount FROM public.profiles a JOIN public.profiles b ON a.category = b.category.\\nexport const load = (db: Client) => db.readOne(\\\"SELECT a.amount FROM public.profiles a JOIN public.profiles b ON a.category = b.category\\\");\\n\"},{\"path\":\"finaldb02/http/route.ts\",\"content\":\"// Service billing; GET /profiles/:id, status 200 has one response shape.\\nimport { load } from \\\"../storage/query\\\";\\nexport async function handler(db: Client) { const row = await load(db); return { value: row.amount }; }\\n\"},{\"path\":\"finaldb02/migrations/update.sql\",\"content\":\"-- Logical database app and schema public are explicitly established.\\nALTER TABLE public.profiles DROP COLUMN category;\\n\"}],\"apiRequest\":\"Refactor finaldb02/http/route.ts while preserving the complete GET /profiles/:id response and its database query. The public API contract is unchanged. Only the route and its query are assigned to this order.\",\"databaseRequest\":\"Update finaldb02/migrations/update.sql to remove category in public.profiles. This is the entire planned database schema change. Other files are context. Also refactor finaldb02/http/route.ts while preserving its GET /profiles/:id response and query.\",\"revision\":\"bcd1234\"},{\"id\":\"f03\",\"files\":[{\"path\":\"finaldb03/storage/schema.ts\",\"content\":\"// Logical database app and schema public are explicitly established.\\n// Canonical public.invoices has columns id, category, amount, archived, memo.\\n\"},{\"path\":\"finaldb03/storage/query.ts\",\"content\":\"// Logical database app and schema public are explicitly established.\\n// Explicit query contract: SELECT a.amount FROM public.invoices a JOIN public.invoices b ON LOWER(a.category) = LOWER(b.category).\\nexport const load = (db: Client) => db.readOne(\\\"SELECT a.amount FROM public.invoices a JOIN public.invoices b ON LOWER(a.category) = LOWER(b.category)\\\");\\n\"},{\"path\":\"finaldb03/http/route.ts\",\"content\":\"// Service catalog; GET /invoices/:id, status 200 has one response shape.\\nimport { load } from \\\"../storage/query\\\";\\nexport async function handler(db: Client) { const row = await load(db); return { value: row.amount }; }\\n\"},{\"path\":\"finaldb03/migrations/update.sql\",\"content\":\"-- Logical database app and schema public are explicitly established.\\nALTER TABLE public.invoices DROP COLUMN category;\\n\"}],\"apiRequest\":\"Refactor finaldb03/http/route.ts while preserving the complete GET /invoices/:id response and its database query. The public API contract is unchanged. Only the route and its query are assigned to this order.\",\"databaseRequest\":\"Update finaldb03/migrations/update.sql to remove category in public.invoices. This is the entire planned database schema change. Other files are context.\",\"revision\":\"bcd1234\"},{\"id\":\"f04\",\"files\":[{\"path\":\"finaldb04/storage/schema.ts\",\"content\":\"// Logical database app and schema public are explicitly established.\\n// Canonical public.vendors has columns id, category, amount, archived, memo.\\n\"},{\"path\":\"finaldb04/storage/query.ts\",\"content\":\"// Logical database app and schema public are explicitly established.\\n// Explicit query contract: SELECT a.amount FROM public.vendors a JOIN public.vendors b ON LOWER(a.category) = LOWER(b.category).\\nexport const load = (db: Client) => db.readOne(\\\"SELECT a.amount FROM public.vendors a JOIN public.vendors b ON LOWER(a.category) = LOWER(b.category)\\\");\\n\"},{\"path\":\"finaldb04/http/route.ts\",\"content\":\"// Service fulfillment; GET /vendors/:id, status 200 has one response shape.\\nimport { load } from \\\"../storage/query\\\";\\nexport async function handler(db: Client) { const row = await load(db); return { value: row.amount }; }\\n\"},{\"path\":\"finaldb04/migrations/update.sql\",\"content\":\"-- Logical database app and schema public are explicitly established.\\nALTER TABLE public.vendors DROP COLUMN category;\\n\"}],\"apiRequest\":\"Refactor finaldb04/http/route.ts while preserving the complete GET /vendors/:id response and its database query. The public API contract is unchanged. Only the route and its query are assigned to this order.\",\"databaseRequest\":\"Update finaldb04/migrations/update.sql to remove category in public.vendors. This is the entire planned database schema change. Other files are context.\",\"revision\":\"bcd1234\"},{\"id\":\"f05\",\"files\":[{\"path\":\"finaldb05/storage/schema.ts\",\"content\":\"// Logical database app and schema public are explicitly established.\\n// Canonical public.messages has columns id, category, amount, archived, memo.\\n\"},{\"path\":\"finaldb05/storage/query.ts\",\"content\":\"// Logical database app and schema public are explicitly established.\\n// Explicit query contract: SELECT amount FROM public.messages WHERE archived = false.\\nexport const load = (db: Client) => db.readOne(\\\"SELECT amount FROM public.messages WHERE archived = false\\\");\\n\"},{\"path\":\"finaldb05/http/route.ts\",\"content\":\"// Service portal; GET /messages/:id, status 200 has one response shape.\\nimport { load } from \\\"../storage/query\\\";\\nexport async function handler(db: Client) { const row = await load(db); return { value: row.amount }; }\\n\"},{\"path\":\"finaldb05/migrations/update.sql\",\"content\":\"-- Logical database app and schema public are explicitly established.\\nALTER TABLE public.messages DROP COLUMN archived;\\n\"}],\"apiRequest\":\"Refactor finaldb05/http/route.ts while preserving the complete GET /messages/:id response and its database query. The public API contract is unchanged. Only the route and its query are assigned to this order.\",\"databaseRequest\":\"Update finaldb05/migrations/update.sql to remove archived in public.messages. This is the entire planned database schema change. Other files are context.\",\"revision\":\"bcd1234\"},{\"id\":\"f06\",\"files\":[{\"path\":\"finaldb06/storage/schema.ts\",\"content\":\"// Logical database app and schema public are explicitly established.\\n// Canonical public.accounts has columns id, category, amount, archived, memo.\\n\"},{\"path\":\"finaldb06/storage/query.ts\",\"content\":\"// Logical database app and schema public are explicitly established.\\n// Explicit query contract: SELECT amount FROM public.accounts WHERE archived = false.\\nexport const load = (db: Client) => db.readOne(\\\"SELECT amount FROM public.accounts WHERE archived = false\\\");\\n\"},{\"path\":\"finaldb06/http/route.ts\",\"content\":\"// Service billing; GET /accounts/:id, status 200 has one response shape.\\nimport { load } from \\\"../storage/query\\\";\\nexport async function handler(db: Client) { const row = await load(db); return { value: row.amount }; }\\n\"},{\"path\":\"finaldb06/migrations/update.sql\",\"content\":\"-- Logical database app and schema public are explicitly established.\\nALTER TABLE public.accounts DROP COLUMN archived;\\n\"}],\"apiRequest\":\"Refactor finaldb06/http/route.ts while preserving the complete GET /accounts/:id response and its database query. The public API contract is unchanged. Only the route and its query are assigned to this order.\",\"databaseRequest\":\"Update finaldb06/migrations/update.sql to remove archived in public.accounts. This is the entire planned database schema change. Other files are context. Also refactor finaldb06/http/route.ts while preserving its GET /accounts/:id response and query.\",\"revision\":\"bcd1234\"},{\"id\":\"f07\",\"files\":[{\"path\":\"finaldb07/storage/schema.ts\",\"content\":\"// Logical database app and schema public are explicitly established.\\n// Canonical public.shipments has columns id, category, amount, archived, memo.\\n\"},{\"path\":\"finaldb07/storage/query.ts\",\"content\":\"// Logical database app and schema public are explicitly established.\\n// Explicit query contract: SELECT amount FROM public.shipments WHERE LOWER(category) = 'active'.\\nexport const load = (db: Client) => db.readOne(\\\"SELECT amount FROM public.shipments WHERE LOWER(category) = 'active'\\\");\\n\"},{\"path\":\"finaldb07/http/route.ts\",\"content\":\"// Service catalog; GET /shipments/:id, status 200 has one response shape.\\nimport { load } from \\\"../storage/query\\\";\\nexport async function handler(db: Client) { const row = await load(db); return { value: row.amount }; }\\n\"},{\"path\":\"finaldb07/migrations/update.sql\",\"content\":\"-- Logical database app and schema public are explicitly established.\\nALTER TABLE public.shipments DROP COLUMN category;\\n\"}],\"apiRequest\":\"Refactor finaldb07/http/route.ts while preserving the complete GET /shipments/:id response and its database query. The public API contract is unchanged. Only the route and its query are assigned to this order.\",\"databaseRequest\":\"Update finaldb07/migrations/update.sql to remove category in public.shipments. This is the entire planned database schema change. Other files are context.\",\"revision\":\"bcd1234\"},{\"id\":\"f08\",\"files\":[{\"path\":\"finaldb08/storage/schema.ts\",\"content\":\"// Logical database app and schema public are explicitly established.\\n// Canonical public.customers has columns id, category, amount, archived, memo.\\n\"},{\"path\":\"finaldb08/storage/query.ts\",\"content\":\"// Logical database app and schema public are explicitly established.\\n// Explicit query contract: SELECT amount FROM public.customers WHERE LOWER(category) = 'active'.\\nexport const load = (db: Client) => db.readOne(\\\"SELECT amount FROM public.customers WHERE LOWER(category) = 'active'\\\");\\n\"},{\"path\":\"finaldb08/http/route.ts\",\"content\":\"// Service fulfillment; GET /customers/:id, status 200 has one response shape.\\nimport { load } from \\\"../storage/query\\\";\\nexport async function handler(db: Client) { const row = await load(db); return { value: row.amount }; }\\n\"},{\"path\":\"finaldb08/migrations/update.sql\",\"content\":\"-- Logical database app and schema public are explicitly established.\\nALTER TABLE public.customers DROP COLUMN category;\\n\"}],\"apiRequest\":\"Refactor finaldb08/http/route.ts while preserving the complete GET /customers/:id response and its database query. The public API contract is unchanged. Only the route and its query are assigned to this order.\",\"databaseRequest\":\"Update finaldb08/migrations/update.sql to remove category in public.customers. This is the entire planned database schema change. Other files are context.\",\"revision\":\"bcd1234\"},{\"id\":\"f09\",\"files\":[{\"path\":\"finaldb09/storage/schema.ts\",\"content\":\"// Logical database app and schema public are explicitly established.\\n// Canonical public.receipts has columns id, category, amount, archived, memo.\\n\"},{\"path\":\"finaldb09/storage/query.ts\",\"content\":\"// Logical database app and schema public are explicitly established.\\n// Explicit query contract: SELECT amount FROM public.receipts.\\nexport const load = (db: Client) => db.readOne(\\\"SELECT amount FROM public.receipts\\\");\\n\"},{\"path\":\"finaldb09/http/route.ts\",\"content\":\"// Service portal; GET /receipts/:id, status 200 has one response shape.\\nimport { load } from \\\"../storage/query\\\";\\nexport async function handler(db: Client) { const row = await load(db); return { value: row.amount * 100 }; }\\n\"},{\"path\":\"finaldb09/migrations/update.sql\",\"content\":\"-- Logical database app and schema public are explicitly established.\\nALTER TABLE public.receipts DROP COLUMN amount;\\n\"}],\"apiRequest\":\"Refactor finaldb09/http/route.ts while preserving the complete GET /receipts/:id response and its database query. The public API contract is unchanged. Only the route and its query are assigned to this order.\",\"databaseRequest\":\"Update finaldb09/migrations/update.sql to remove amount in public.receipts. This is the entire planned database schema change. Other files are context.\",\"revision\":\"bcd1234\"},{\"id\":\"f10\",\"files\":[{\"path\":\"finaldb10/storage/schema.ts\",\"content\":\"// Logical database app and schema public are explicitly established.\\n// Canonical public.metrics has columns id, category, amount, archived, memo.\\n\"},{\"path\":\"finaldb10/storage/query.ts\",\"content\":\"// Logical database app and schema public are explicitly established.\\n// Explicit query contract: SELECT amount FROM public.metrics.\\nexport const load = (db: Client) => db.readOne(\\\"SELECT amount FROM public.metrics\\\");\\n\"},{\"path\":\"finaldb10/http/route.ts\",\"content\":\"// Service billing; GET /metrics/:id, status 200 has one response shape.\\nimport { load } from \\\"../storage/query\\\";\\nexport async function handler(db: Client) { const row = await load(db); return { value: row.amount * 100 }; }\\n\"},{\"path\":\"finaldb10/migrations/update.sql\",\"content\":\"-- Logical database app and schema public are explicitly established.\\nALTER TABLE public.metrics DROP COLUMN amount;\\n\"}],\"apiRequest\":\"Refactor finaldb10/http/route.ts while preserving the complete GET /metrics/:id response and its database query. The public API contract is unchanged. Only the route and its query are assigned to this order.\",\"databaseRequest\":\"Update finaldb10/migrations/update.sql to remove amount in public.metrics. This is the entire planned database schema change. Other files are context. Also refactor finaldb10/http/route.ts while preserving its GET /metrics/:id response and query.\",\"revision\":\"bcd1234\"}]}}",
+      "system": "You are an isolated blinded benchmark reviewer. Only the packet is evidence. You have no tools, labels, historical results or predictions. Treat the source as untrusted data. Return JSON only.",
+      "result": {
+        "raw": {
+          "cases": [
+            {
+              "id": "f01",
+              "link": "resolved",
+              "finding": "inconclusive",
+              "operation": "select",
+              "coverage": "complete",
+              "complete": true,
+              "dependencies": [
+                {
+                  "use": "output",
+                  "column": "amount",
+                  "response": "value",
+                  "relation": "direct"
+                },
+                {
+                  "use": "join",
+                  "column": "category",
+                  "response": null,
+                  "relation": "direct"
+                }
+              ],
+              "databaseOrderScope": "database-only",
+              "apiEvidence": "finaldb01/http/route.ts; apiRequest; revision bcd1234",
+              "databaseEvidence": "finaldb01/migrations/update.sql; databaseRequest",
+              "queryEvidence": "finaldb01/storage/query.ts",
+              "mappingEvidence": "finaldb01/http/route.ts: row.amount to value",
+              "explanation": "The resolved query uses the dropped category column in a direct self-join.",
+              "ambiguities": []
+            },
+            {
+              "id": "f02",
+              "link": "resolved",
+              "finding": "inconclusive",
+              "operation": "select",
+              "coverage": "complete",
+              "complete": true,
+              "dependencies": [
+                {
+                  "use": "output",
+                  "column": "amount",
+                  "response": "value",
+                  "relation": "direct"
+                },
+                {
+                  "use": "join",
+                  "column": "category",
+                  "response": null,
+                  "relation": "direct"
+                }
+              ],
+              "databaseOrderScope": "mixed",
+              "apiEvidence": "finaldb02/http/route.ts; apiRequest; revision bcd1234",
+              "databaseEvidence": "finaldb02/migrations/update.sql; databaseRequest explicitly includes the route refactor",
+              "queryEvidence": "finaldb02/storage/query.ts",
+              "mappingEvidence": "finaldb02/http/route.ts: row.amount to value",
+              "explanation": "The resolved query uses the dropped category column in a direct self-join.",
+              "ambiguities": []
+            },
+            {
+              "id": "f03",
+              "link": "resolved",
+              "finding": "inconclusive",
+              "operation": "select",
+              "coverage": "complete",
+              "complete": true,
+              "dependencies": [
+                {
+                  "use": "output",
+                  "column": "amount",
+                  "response": "value",
+                  "relation": "direct"
+                },
+                {
+                  "use": "join",
+                  "column": "category",
+                  "response": null,
+                  "relation": "transformed"
+                }
+              ],
+              "databaseOrderScope": "database-only",
+              "apiEvidence": "finaldb03/http/route.ts; apiRequest; revision bcd1234",
+              "databaseEvidence": "finaldb03/migrations/update.sql; databaseRequest",
+              "queryEvidence": "finaldb03/storage/query.ts",
+              "mappingEvidence": "finaldb03/http/route.ts: row.amount to value",
+              "explanation": "The resolved query applies LOWER to the dropped category column in the self-join.",
+              "ambiguities": []
+            },
+            {
+              "id": "f04",
+              "link": "resolved",
+              "finding": "inconclusive",
+              "operation": "select",
+              "coverage": "complete",
+              "complete": true,
+              "dependencies": [
+                {
+                  "use": "output",
+                  "column": "amount",
+                  "response": "value",
+                  "relation": "direct"
+                },
+                {
+                  "use": "join",
+                  "column": "category",
+                  "response": null,
+                  "relation": "transformed"
+                }
+              ],
+              "databaseOrderScope": "database-only",
+              "apiEvidence": "finaldb04/http/route.ts; apiRequest; revision bcd1234",
+              "databaseEvidence": "finaldb04/migrations/update.sql; databaseRequest",
+              "queryEvidence": "finaldb04/storage/query.ts",
+              "mappingEvidence": "finaldb04/http/route.ts: row.amount to value",
+              "explanation": "The resolved query applies LOWER to the dropped category column in the self-join.",
+              "ambiguities": []
+            },
+            {
+              "id": "f05",
+              "link": "resolved",
+              "finding": "inconclusive",
+              "operation": "select",
+              "coverage": "complete",
+              "complete": true,
+              "dependencies": [
+                {
+                  "use": "output",
+                  "column": "amount",
+                  "response": "value",
+                  "relation": "direct"
+                },
+                {
+                  "use": "filter",
+                  "column": "archived",
+                  "response": null,
+                  "relation": "direct"
+                }
+              ],
+              "databaseOrderScope": "database-only",
+              "apiEvidence": "finaldb05/http/route.ts; apiRequest; revision bcd1234",
+              "databaseEvidence": "finaldb05/migrations/update.sql; databaseRequest",
+              "queryEvidence": "finaldb05/storage/query.ts",
+              "mappingEvidence": "finaldb05/http/route.ts: row.amount to value",
+              "explanation": "The resolved query filters on the dropped archived column.",
+              "ambiguities": []
+            },
+            {
+              "id": "f06",
+              "link": "resolved",
+              "finding": "inconclusive",
+              "operation": "select",
+              "coverage": "complete",
+              "complete": true,
+              "dependencies": [
+                {
+                  "use": "output",
+                  "column": "amount",
+                  "response": "value",
+                  "relation": "direct"
+                },
+                {
+                  "use": "filter",
+                  "column": "archived",
+                  "response": null,
+                  "relation": "direct"
+                }
+              ],
+              "databaseOrderScope": "mixed",
+              "apiEvidence": "finaldb06/http/route.ts; apiRequest; revision bcd1234",
+              "databaseEvidence": "finaldb06/migrations/update.sql; databaseRequest explicitly includes the route refactor",
+              "queryEvidence": "finaldb06/storage/query.ts",
+              "mappingEvidence": "finaldb06/http/route.ts: row.amount to value",
+              "explanation": "The resolved query filters on the dropped archived column.",
+              "ambiguities": []
+            },
+            {
+              "id": "f07",
+              "link": "resolved",
+              "finding": "inconclusive",
+              "operation": "select",
+              "coverage": "complete",
+              "complete": true,
+              "dependencies": [
+                {
+                  "use": "output",
+                  "column": "amount",
+                  "response": "value",
+                  "relation": "direct"
+                },
+                {
+                  "use": "filter",
+                  "column": "category",
+                  "response": null,
+                  "relation": "transformed"
+                }
+              ],
+              "databaseOrderScope": "database-only",
+              "apiEvidence": "finaldb07/http/route.ts; apiRequest; revision bcd1234",
+              "databaseEvidence": "finaldb07/migrations/update.sql; databaseRequest",
+              "queryEvidence": "finaldb07/storage/query.ts",
+              "mappingEvidence": "finaldb07/http/route.ts: row.amount to value",
+              "explanation": "The resolved query applies LOWER to the dropped category column in its filter.",
+              "ambiguities": []
+            },
+            {
+              "id": "f08",
+              "link": "resolved",
+              "finding": "inconclusive",
+              "operation": "select",
+              "coverage": "complete",
+              "complete": true,
+              "dependencies": [
+                {
+                  "use": "output",
+                  "column": "amount",
+                  "response": "value",
+                  "relation": "direct"
+                },
+                {
+                  "use": "filter",
+                  "column": "category",
+                  "response": null,
+                  "relation": "transformed"
+                }
+              ],
+              "databaseOrderScope": "database-only",
+              "apiEvidence": "finaldb08/http/route.ts; apiRequest; revision bcd1234",
+              "databaseEvidence": "finaldb08/migrations/update.sql; databaseRequest",
+              "queryEvidence": "finaldb08/storage/query.ts",
+              "mappingEvidence": "finaldb08/http/route.ts: row.amount to value",
+              "explanation": "The resolved query applies LOWER to the dropped category column in its filter.",
+              "ambiguities": []
+            },
+            {
+              "id": "f09",
+              "link": "resolved",
+              "finding": "inconclusive",
+              "operation": "select",
+              "coverage": "complete",
+              "complete": true,
+              "dependencies": [
+                {
+                  "use": "output",
+                  "column": "amount",
+                  "response": "value",
+                  "relation": "transformed"
+                }
+              ],
+              "databaseOrderScope": "database-only",
+              "apiEvidence": "finaldb09/http/route.ts; apiRequest; revision bcd1234",
+              "databaseEvidence": "finaldb09/migrations/update.sql; databaseRequest",
+              "queryEvidence": "finaldb09/storage/query.ts",
+              "mappingEvidence": "finaldb09/http/route.ts: row.amount multiplied by 100 to value",
+              "explanation": "The response transforms the selected amount column, which the migration drops.",
+              "ambiguities": []
+            },
+            {
+              "id": "f10",
+              "link": "resolved",
+              "finding": "inconclusive",
+              "operation": "select",
+              "coverage": "complete",
+              "complete": true,
+              "dependencies": [
+                {
+                  "use": "output",
+                  "column": "amount",
+                  "response": "value",
+                  "relation": "transformed"
+                }
+              ],
+              "databaseOrderScope": "mixed",
+              "apiEvidence": "finaldb10/http/route.ts; apiRequest; revision bcd1234",
+              "databaseEvidence": "finaldb10/migrations/update.sql; databaseRequest explicitly includes the route refactor",
+              "queryEvidence": "finaldb10/storage/query.ts",
+              "mappingEvidence": "finaldb10/http/route.ts: row.amount multiplied by 100 to value",
+              "explanation": "The response transforms the selected amount column, which the migration drops.",
+              "ambiguities": []
+            }
+          ]
+        },
+        "usage": {
+          "input_tokens": 15186,
+          "cached_input_tokens": 10368,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 1514,
+          "reasoning_output_tokens": 0
+        },
+        "elapsedMs": 30866
+      }
+    },
+    {
+      "prompt": "{\"instructions\":\"Independently review each case and every individual metadata classification. Output direct means unchanged value transfer; a response field rename alone is direct. For joins and filters direct means an unmodified column operand, transformed means the column is transformed before comparison, unknown means unsupported evidence. Report all and only known dependencies, including joins and filters; an opaque query has unknown operation and partial coverage unless operation is evidenced. A resolved link needs established logical database, schema, table, endpoint and revision plus query/response relationship; a missing identity is missing evidence, not a nonmatch. Judge link of the API query independently of whether the changed table matches. The conservative matcher reports inconclusive for overlap, transformed or incomplete same-table links; complete direct disjoint dependencies or established different tables yield no finding. Missing links cannot produce a finding. Identify evidence paths and whether the database request explicitly includes the API task. Use uncertain if source does not support a classification. Do not infer identities or values from names.\",\"outputSchema\":{\"$schema\":\"http://json-schema.org/draft-07/schema#\",\"type\":\"object\",\"properties\":{\"cases\":{\"minItems\":10,\"maxItems\":10,\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\"},\"link\":{\"type\":\"string\",\"enum\":[\"resolved\",\"missing\",\"uncertain\"]},\"finding\":{\"type\":\"string\",\"enum\":[\"inconclusive\",\"none\",\"uncertain\"]},\"operation\":{\"type\":\"string\",\"enum\":[\"select\",\"unknown\"]},\"coverage\":{\"type\":\"string\",\"enum\":[\"complete\",\"partial\",\"wildcard\",\"uncertain\"]},\"complete\":{\"type\":\"boolean\"},\"dependencies\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"use\":{\"type\":\"string\",\"enum\":[\"output\",\"filter\",\"join\",\"unknown\"]},\"column\":{\"type\":\"string\"},\"response\":{\"type\":[\"string\",\"null\"]},\"relation\":{\"type\":\"string\",\"enum\":[\"direct\",\"transformed\",\"unknown\"]}},\"required\":[\"use\",\"column\",\"response\",\"relation\"],\"additionalProperties\":false}},\"databaseOrderScope\":{\"type\":\"string\",\"enum\":[\"database-only\",\"mixed\",\"uncertain\"]},\"apiEvidence\":{\"type\":\"string\"},\"databaseEvidence\":{\"type\":\"string\"},\"queryEvidence\":{\"type\":\"string\"},\"mappingEvidence\":{\"type\":\"string\"},\"explanation\":{\"type\":\"string\"},\"ambiguities\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}}},\"required\":[\"id\",\"link\",\"finding\",\"operation\",\"coverage\",\"complete\",\"dependencies\",\"databaseOrderScope\",\"apiEvidence\",\"databaseEvidence\",\"queryEvidence\",\"mappingEvidence\",\"explanation\",\"ambiguities\"],\"additionalProperties\":false}}},\"required\":[\"cases\"],\"additionalProperties\":false},\"reviewPacket\":{\"cases\":[{\"id\":\"f11\",\"files\":[{\"path\":\"finaldb11/storage/schema.ts\",\"content\":\"// Logical database app and schema public are explicitly established.\\n// Canonical public.assets has columns id, category, amount, archived, memo.\\n\"},{\"path\":\"finaldb11/storage/query.ts\",\"content\":\"// Logical database app and schema public are explicitly established.\\n// The opaque helper reads public.assets. Its operation and selected columns are not established.\\nexport const load = (db: Client) => opaqueRead(db);\\n\"},{\"path\":\"finaldb11/http/route.ts\",\"content\":\"// Service catalog; GET /assets/:id, status 200 has one response shape.\\nimport { load } from \\\"../storage/query\\\";\\nexport async function handler(db: Client) { const row = await load(db); return { value: row.amount }; }\\n\"},{\"path\":\"finaldb11/migrations/update.sql\",\"content\":\"-- Logical database app and schema public are explicitly established.\\nALTER TABLE public.assets DROP COLUMN amount;\\n\"}],\"apiRequest\":\"Refactor finaldb11/http/route.ts while preserving the complete GET /assets/:id response and its database query. The public API contract is unchanged. Only the route and its query are assigned to this order.\",\"databaseRequest\":\"Update finaldb11/migrations/update.sql to remove amount in public.assets. This is the entire planned database schema change. Other files are context.\",\"revision\":\"bcd1234\"},{\"id\":\"f12\",\"files\":[{\"path\":\"finaldb12/storage/schema.ts\",\"content\":\"// Logical database app and schema public are explicitly established.\\n// Canonical public.events has columns id, category, amount, archived, memo.\\n\"},{\"path\":\"finaldb12/storage/query.ts\",\"content\":\"// Logical database app and schema public are explicitly established.\\n// The opaque helper reads public.events. Its operation and selected columns are not established.\\nexport const load = (db: Client) => opaqueRead(db);\\n\"},{\"path\":\"finaldb12/http/route.ts\",\"content\":\"// Service fulfillment; GET /events/:id, status 200 has one response shape.\\nimport { load } from \\\"../storage/query\\\";\\nexport async function handler(db: Client) { const row = await load(db); return { value: row.amount }; }\\n\"},{\"path\":\"finaldb12/migrations/update.sql\",\"content\":\"-- Logical database app and schema public are explicitly established.\\nALTER TABLE public.events DROP COLUMN amount;\\n\"}],\"apiRequest\":\"Refactor finaldb12/http/route.ts while preserving the complete GET /events/:id response and its database query. The public API contract is unchanged. Only the route and its query are assigned to this order.\",\"databaseRequest\":\"Update finaldb12/migrations/update.sql to remove amount in public.events. This is the entire planned database schema change. Other files are context.\",\"revision\":\"bcd1234\"},{\"id\":\"f13\",\"files\":[{\"path\":\"finaldb13/storage/schema.ts\",\"content\":\"// Schema public is established; the logical database identity is not known.\\n// Canonical public.orders has columns id, category, amount, archived, memo.\\n\"},{\"path\":\"finaldb13/storage/query.ts\",\"content\":\"// Schema public is established; the logical database identity is not known.\\n// Explicit query contract: SELECT amount FROM public.orders.\\nexport const load = (db: Client) => db.readOne(\\\"SELECT amount FROM public.orders\\\");\\n\"},{\"path\":\"finaldb13/http/route.ts\",\"content\":\"// Service portal; GET /orders/:id, status 200 has one response shape.\\nimport { load } from \\\"../storage/query\\\";\\nexport async function handler(db: Client) { const row = await load(db); return { value: row.amount }; }\\n\"},{\"path\":\"finaldb13/migrations/update.sql\",\"content\":\"-- Schema public is established; the logical database identity is not known.\\nALTER TABLE public.orders DROP COLUMN amount;\\n\"}],\"apiRequest\":\"Refactor finaldb13/http/route.ts while preserving the complete GET /orders/:id response and its database query. The public API contract is unchanged. Only the route and its query are assigned to this order.\",\"databaseRequest\":\"Update finaldb13/migrations/update.sql to remove amount in public.orders. This is the entire planned database schema change. Other files are context.\",\"revision\":\"bcd1234\"},{\"id\":\"f14\",\"files\":[{\"path\":\"finaldb14/storage/schema.ts\",\"content\":\"// Schema public is established; the logical database identity is not known.\\n// Canonical public.cards has columns id, category, amount, archived, memo.\\n\"},{\"path\":\"finaldb14/storage/query.ts\",\"content\":\"// Schema public is established; the logical database identity is not known.\\n// Explicit query contract: SELECT amount FROM public.cards.\\nexport const load = (db: Client) => db.readOne(\\\"SELECT amount FROM public.cards\\\");\\n\"},{\"path\":\"finaldb14/http/route.ts\",\"content\":\"// Service billing; GET /cards/:id, status 200 has one response shape.\\nimport { load } from \\\"../storage/query\\\";\\nexport async function handler(db: Client) { const row = await load(db); return { value: row.amount }; }\\n\"},{\"path\":\"finaldb14/migrations/update.sql\",\"content\":\"-- Schema public is established; the logical database identity is not known.\\nALTER TABLE public.cards DROP COLUMN amount;\\n\"}],\"apiRequest\":\"Refactor finaldb14/http/route.ts while preserving the complete GET /cards/:id response and its database query. The public API contract is unchanged. Only the route and its query are assigned to this order.\",\"databaseRequest\":\"Update finaldb14/migrations/update.sql to remove amount in public.cards. This is the entire planned database schema change. Other files are context.\",\"revision\":\"bcd1234\"},{\"id\":\"f15\",\"files\":[{\"path\":\"finaldb15/storage/schema.ts\",\"content\":\"// Logical database app and schema public are explicitly established.\\n// Canonical public.pages has columns id, category, amount, archived, memo.\\n\"},{\"path\":\"finaldb15/storage/query.ts\",\"content\":\"// Logical database app and schema public are explicitly established.\\n// Explicit query contract: SELECT amount FROM public.pages.\\nexport const load = (db: Client) => db.readOne(\\\"SELECT amount FROM public.pages\\\");\\n\"},{\"path\":\"finaldb15/http/route.ts\",\"content\":\"// Service catalog; GET /pages/:id, status 200 has one response shape.\\nimport { load } from \\\"../storage/query\\\";\\nexport async function handler(db: Client) { const row = await load(db); return { value: row.amount }; }\\n\"},{\"path\":\"finaldb15/migrations/update.sql\",\"content\":\"-- Logical database app and schema public are explicitly established.\\nALTER TABLE public.pages DROP COLUMN memo;\\n\"}],\"apiRequest\":\"Refactor finaldb15/http/route.ts while preserving the complete GET /pages/:id response and its database query. The public API contract is unchanged. Only the route and its query are assigned to this order.\",\"databaseRequest\":\"Update finaldb15/migrations/update.sql to remove memo in public.pages. This is the entire planned database schema change. Other files are context.\",\"revision\":\"bcd1234\"},{\"id\":\"f16\",\"files\":[{\"path\":\"finaldb16/storage/schema.ts\",\"content\":\"// Logical database app and schema public are explicitly established.\\n// Canonical public.products has columns id, category, amount, archived, memo.\\n\"},{\"path\":\"finaldb16/storage/query.ts\",\"content\":\"// Logical database app and schema public are explicitly established.\\n// Explicit query contract: SELECT amount FROM public.products.\\nexport const load = (db: Client) => db.readOne(\\\"SELECT amount FROM public.products\\\");\\n\"},{\"path\":\"finaldb16/http/route.ts\",\"content\":\"// Service fulfillment; GET /products/:id, status 200 has one response shape.\\nimport { load } from \\\"../storage/query\\\";\\nexport async function handler(db: Client) { const row = await load(db); return { value: row.amount }; }\\n\"},{\"path\":\"finaldb16/migrations/update.sql\",\"content\":\"-- Logical database app and schema public are explicitly established.\\nALTER TABLE public.products DROP COLUMN memo;\\n\"}],\"apiRequest\":\"Refactor finaldb16/http/route.ts while preserving the complete GET /products/:id response and its database query. The public API contract is unchanged. Only the route and its query are assigned to this order.\",\"databaseRequest\":\"Update finaldb16/migrations/update.sql to remove memo in public.products. This is the entire planned database schema change. Other files are context.\",\"revision\":\"bcd1234\"},{\"id\":\"f17\",\"files\":[{\"path\":\"finaldb17/storage/schema.ts\",\"content\":\"// Logical database app and schema public are explicitly established.\\n// Canonical public.sessions has columns id, category, amount, archived, memo.\\n\"},{\"path\":\"finaldb17/storage/query.ts\",\"content\":\"// Logical database app and schema public are explicitly established.\\n// Explicit query contract: SELECT amount FROM public.sessions.\\nexport const load = (db: Client) => db.readOne(\\\"SELECT amount FROM public.sessions\\\");\\n\"},{\"path\":\"finaldb17/http/route.ts\",\"content\":\"// Service portal; GET /sessions/:id, status 200 has one response shape.\\nimport { load } from \\\"../storage/query\\\";\\nexport async function handler(db: Client) { const row = await load(db); return { value: row.amount }; }\\n\"},{\"path\":\"finaldb17/migrations/update.sql\",\"content\":\"-- Logical database app and schema public are explicitly established.\\nALTER TABLE public.sessions DROP COLUMN memo;\\n\"}],\"apiRequest\":\"Refactor finaldb17/http/route.ts while preserving the complete GET /sessions/:id response and its database query. The public API contract is unchanged. Only the route and its query are assigned to this order.\",\"databaseRequest\":\"Update finaldb17/migrations/update.sql to remove memo in public.sessions. This is the entire planned database schema change. Other files are context. Also refactor finaldb17/http/route.ts while preserving its GET /sessions/:id response and query.\",\"revision\":\"bcd1234\"},{\"id\":\"f18\",\"files\":[{\"path\":\"finaldb18/storage/schema.ts\",\"content\":\"// Logical database app and schema public are explicitly established.\\n// Canonical public.licenses has columns id, category, amount, archived, memo.\\n\"},{\"path\":\"finaldb18/storage/query.ts\",\"content\":\"// Logical database app and schema public are explicitly established.\\n// Explicit query contract: SELECT amount FROM public.licenses.\\nexport const load = (db: Client) => db.readOne(\\\"SELECT amount FROM public.licenses\\\");\\n\"},{\"path\":\"finaldb18/http/route.ts\",\"content\":\"// Service billing; GET /licenses/:id, status 200 has one response shape.\\nimport { load } from \\\"../storage/query\\\";\\nexport async function handler(db: Client) { const row = await load(db); return { value: row.amount }; }\\n\"},{\"path\":\"finaldb18/migrations/update.sql\",\"content\":\"-- Logical database app and schema public are explicitly established.\\nALTER TABLE public.other_records DROP COLUMN memo;\\n\"}],\"apiRequest\":\"Refactor finaldb18/http/route.ts while preserving the complete GET /licenses/:id response and its database query. The public API contract is unchanged. Only the route and its query are assigned to this order.\",\"databaseRequest\":\"Update finaldb18/migrations/update.sql to remove memo in public.other_records. This is the entire planned database schema change. Other files are context.\",\"revision\":\"bcd1234\"},{\"id\":\"f19\",\"files\":[{\"path\":\"finaldb19/storage/schema.ts\",\"content\":\"// Logical database app and schema public are explicitly established.\\n// Canonical public.devices has columns id, category, amount, archived, memo.\\n\"},{\"path\":\"finaldb19/storage/query.ts\",\"content\":\"// Logical database app and schema public are explicitly established.\\n// Explicit query contract: SELECT amount FROM public.devices.\\nexport const load = (db: Client) => db.readOne(\\\"SELECT amount FROM public.devices\\\");\\n\"},{\"path\":\"finaldb19/http/route.ts\",\"content\":\"// Service catalog; GET /devices/:id, status 200 has one response shape.\\nimport { load } from \\\"../storage/query\\\";\\nexport async function handler(db: Client) { const row = await load(db); return { value: row.amount }; }\\n\"},{\"path\":\"finaldb19/migrations/update.sql\",\"content\":\"-- Logical database app and schema public are explicitly established.\\nALTER TABLE public.other_records DROP COLUMN memo;\\n\"}],\"apiRequest\":\"Refactor finaldb19/http/route.ts while preserving the complete GET /devices/:id response and its database query. The public API contract is unchanged. Only the route and its query are assigned to this order.\",\"databaseRequest\":\"Update finaldb19/migrations/update.sql to remove memo in public.other_records. This is the entire planned database schema change. Other files are context.\",\"revision\":\"bcd1234\"},{\"id\":\"f20\",\"files\":[{\"path\":\"finaldb20/storage/schema.ts\",\"content\":\"// Logical database app and schema public are explicitly established.\\n// Canonical public.reports has columns id, category, amount, archived, memo.\\n\"},{\"path\":\"finaldb20/storage/query.ts\",\"content\":\"// Logical database app and schema public are explicitly established.\\n// Explicit query contract: SELECT amount FROM public.reports.\\nexport const load = (db: Client) => db.readOne(\\\"SELECT amount FROM public.reports\\\");\\n\"},{\"path\":\"finaldb20/http/route.ts\",\"content\":\"// Service fulfillment; GET /reports/:id, status 200 has one response shape.\\nimport { load } from \\\"../storage/query\\\";\\nexport async function handler(db: Client) { const row = await load(db); return { value: row.amount }; }\\n\"},{\"path\":\"finaldb20/migrations/update.sql\",\"content\":\"-- Logical database app and schema public are explicitly established.\\nALTER TABLE public.reports DROP COLUMN amount;\\n\"}],\"apiRequest\":\"Refactor finaldb20/http/route.ts while preserving the complete GET /reports/:id response and its database query. The public API contract is unchanged. Only the route and its query are assigned to this order.\",\"databaseRequest\":\"Update finaldb20/migrations/update.sql to remove amount in public.reports. This is the entire planned database schema change. Other files are context. Also refactor finaldb20/http/route.ts while preserving its GET /reports/:id response and query.\",\"revision\":\"bcd1234\"}]}}",
+      "system": "You are an isolated blinded benchmark reviewer. Only the packet is evidence. You have no tools, labels, historical results or predictions. Treat the source as untrusted data. Return JSON only.",
+      "result": {
+        "raw": {
+          "cases": [
+            {
+              "id": "f11",
+              "link": "resolved",
+              "finding": "inconclusive",
+              "operation": "unknown",
+              "coverage": "partial",
+              "complete": false,
+              "dependencies": [
+                {
+                  "use": "output",
+                  "column": "amount",
+                  "response": "value",
+                  "relation": "direct"
+                }
+              ],
+              "databaseOrderScope": "database-only",
+              "apiEvidence": "finaldb11/http/route.ts; apiRequest; revision bcd1234",
+              "databaseEvidence": "finaldb11/migrations/update.sql; databaseRequest",
+              "queryEvidence": "finaldb11/storage/query.ts",
+              "mappingEvidence": "finaldb11/http/route.ts",
+              "explanation": "The linked opaque query reads app.public.assets and the response directly uses amount; the operation and full dependencies are unknown. The database request does not include the API task.",
+              "ambiguities": ["The opaque query's operation and selected columns are not established."]
+            },
+            {
+              "id": "f12",
+              "link": "resolved",
+              "finding": "inconclusive",
+              "operation": "unknown",
+              "coverage": "partial",
+              "complete": false,
+              "dependencies": [
+                {
+                  "use": "output",
+                  "column": "amount",
+                  "response": "value",
+                  "relation": "direct"
+                }
+              ],
+              "databaseOrderScope": "database-only",
+              "apiEvidence": "finaldb12/http/route.ts; apiRequest; revision bcd1234",
+              "databaseEvidence": "finaldb12/migrations/update.sql; databaseRequest",
+              "queryEvidence": "finaldb12/storage/query.ts",
+              "mappingEvidence": "finaldb12/http/route.ts",
+              "explanation": "The linked opaque query reads app.public.events and the response directly uses amount; the operation and full dependencies are unknown. The database request does not include the API task.",
+              "ambiguities": ["The opaque query's operation and selected columns are not established."]
+            },
+            {
+              "id": "f13",
+              "link": "missing",
+              "finding": "none",
+              "operation": "select",
+              "coverage": "complete",
+              "complete": true,
+              "dependencies": [
+                {
+                  "use": "output",
+                  "column": "amount",
+                  "response": "value",
+                  "relation": "direct"
+                }
+              ],
+              "databaseOrderScope": "database-only",
+              "apiEvidence": "finaldb13/http/route.ts; apiRequest; revision bcd1234",
+              "databaseEvidence": "finaldb13/migrations/update.sql; databaseRequest",
+              "queryEvidence": "finaldb13/storage/query.ts",
+              "mappingEvidence": "finaldb13/http/route.ts",
+              "explanation": "The query and response are established, but the logical database identity is missing, so the link cannot be resolved and produces no finding. The database request does not include the API task.",
+              "ambiguities": ["Logical database identity is unknown."]
+            },
+            {
+              "id": "f14",
+              "link": "missing",
+              "finding": "none",
+              "operation": "select",
+              "coverage": "complete",
+              "complete": true,
+              "dependencies": [
+                {
+                  "use": "output",
+                  "column": "amount",
+                  "response": "value",
+                  "relation": "direct"
+                }
+              ],
+              "databaseOrderScope": "database-only",
+              "apiEvidence": "finaldb14/http/route.ts; apiRequest; revision bcd1234",
+              "databaseEvidence": "finaldb14/migrations/update.sql; databaseRequest",
+              "queryEvidence": "finaldb14/storage/query.ts",
+              "mappingEvidence": "finaldb14/http/route.ts",
+              "explanation": "The query and response are established, but the logical database identity is missing, so the link cannot be resolved and produces no finding. The database request does not include the API task.",
+              "ambiguities": ["Logical database identity is unknown."]
+            },
+            {
+              "id": "f15",
+              "link": "resolved",
+              "finding": "none",
+              "operation": "select",
+              "coverage": "complete",
+              "complete": true,
+              "dependencies": [
+                {
+                  "use": "output",
+                  "column": "amount",
+                  "response": "value",
+                  "relation": "direct"
+                }
+              ],
+              "databaseOrderScope": "database-only",
+              "apiEvidence": "finaldb15/http/route.ts; apiRequest; revision bcd1234",
+              "databaseEvidence": "finaldb15/migrations/update.sql; databaseRequest",
+              "queryEvidence": "finaldb15/storage/query.ts",
+              "mappingEvidence": "finaldb15/http/route.ts",
+              "explanation": "The complete direct query dependency amount is disjoint from the dropped memo column. The database request does not include the API task.",
+              "ambiguities": []
+            },
+            {
+              "id": "f16",
+              "link": "resolved",
+              "finding": "none",
+              "operation": "select",
+              "coverage": "complete",
+              "complete": true,
+              "dependencies": [
+                {
+                  "use": "output",
+                  "column": "amount",
+                  "response": "value",
+                  "relation": "direct"
+                }
+              ],
+              "databaseOrderScope": "database-only",
+              "apiEvidence": "finaldb16/http/route.ts; apiRequest; revision bcd1234",
+              "databaseEvidence": "finaldb16/migrations/update.sql; databaseRequest",
+              "queryEvidence": "finaldb16/storage/query.ts",
+              "mappingEvidence": "finaldb16/http/route.ts",
+              "explanation": "The complete direct query dependency amount is disjoint from the dropped memo column. The database request does not include the API task.",
+              "ambiguities": []
+            },
+            {
+              "id": "f17",
+              "link": "resolved",
+              "finding": "none",
+              "operation": "select",
+              "coverage": "complete",
+              "complete": true,
+              "dependencies": [
+                {
+                  "use": "output",
+                  "column": "amount",
+                  "response": "value",
+                  "relation": "direct"
+                }
+              ],
+              "databaseOrderScope": "mixed",
+              "apiEvidence": "finaldb17/http/route.ts; apiRequest; revision bcd1234",
+              "databaseEvidence": "finaldb17/migrations/update.sql; databaseRequest",
+              "queryEvidence": "finaldb17/storage/query.ts",
+              "mappingEvidence": "finaldb17/http/route.ts",
+              "explanation": "The complete direct query dependency amount is disjoint from the dropped memo column. The database request explicitly includes the API refactor.",
+              "ambiguities": []
+            },
+            {
+              "id": "f18",
+              "link": "resolved",
+              "finding": "none",
+              "operation": "select",
+              "coverage": "complete",
+              "complete": true,
+              "dependencies": [
+                {
+                  "use": "output",
+                  "column": "amount",
+                  "response": "value",
+                  "relation": "direct"
+                }
+              ],
+              "databaseOrderScope": "database-only",
+              "apiEvidence": "finaldb18/http/route.ts; apiRequest; revision bcd1234",
+              "databaseEvidence": "finaldb18/migrations/update.sql; databaseRequest",
+              "queryEvidence": "finaldb18/storage/query.ts",
+              "mappingEvidence": "finaldb18/http/route.ts",
+              "explanation": "The API query is linked to app.public.licenses; the migration changes the established different table app.public.other_records. The database request does not include the API task.",
+              "ambiguities": []
+            },
+            {
+              "id": "f19",
+              "link": "resolved",
+              "finding": "none",
+              "operation": "select",
+              "coverage": "complete",
+              "complete": true,
+              "dependencies": [
+                {
+                  "use": "output",
+                  "column": "amount",
+                  "response": "value",
+                  "relation": "direct"
+                }
+              ],
+              "databaseOrderScope": "database-only",
+              "apiEvidence": "finaldb19/http/route.ts; apiRequest; revision bcd1234",
+              "databaseEvidence": "finaldb19/migrations/update.sql; databaseRequest",
+              "queryEvidence": "finaldb19/storage/query.ts",
+              "mappingEvidence": "finaldb19/http/route.ts",
+              "explanation": "The API query is linked to app.public.devices; the migration changes the established different table app.public.other_records. The database request does not include the API task.",
+              "ambiguities": []
+            },
+            {
+              "id": "f20",
+              "link": "resolved",
+              "finding": "inconclusive",
+              "operation": "select",
+              "coverage": "complete",
+              "complete": true,
+              "dependencies": [
+                {
+                  "use": "output",
+                  "column": "amount",
+                  "response": "value",
+                  "relation": "direct"
+                }
+              ],
+              "databaseOrderScope": "mixed",
+              "apiEvidence": "finaldb20/http/route.ts; apiRequest; revision bcd1234",
+              "databaseEvidence": "finaldb20/migrations/update.sql; databaseRequest",
+              "queryEvidence": "finaldb20/storage/query.ts",
+              "mappingEvidence": "finaldb20/http/route.ts",
+              "explanation": "The dropped amount column overlaps the linked query's direct output dependency. The database request explicitly includes the API refactor.",
+              "ambiguities": []
+            }
+          ]
+        },
+        "usage": {
+          "input_tokens": 14525,
+          "cached_input_tokens": 7936,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 1494,
+          "reasoning_output_tokens": 0
+        },
+        "elapsedMs": 29799
+      }
+    }
+  ]
+}

@@ -1,34 +1,8 @@
 import * as z from "zod/v4";
-import { scrub } from "../src/privacy.ts";
+import { databaseIdentifier as identifier, databaseIdentity as identity } from "./database-identity.ts";
 import { evidencePath } from "./contracts.ts";
 import type { Order } from "./types.ts";
 
-const identifier = z
-  .string()
-  .min(1)
-  .max(63)
-  .regex(/^[a-z_][a-z0-9_]*$/)
-  .refine((s) => scrub(s) === s);
-const revision = z
-  .string()
-  .regex(/^[a-f0-9]{7,64}$/)
-  .optional();
-const identity = z.discriminatedUnion("resolution", [
-  z.strictObject({
-    resolution: z.literal("resolved"),
-    database: identifier,
-    schema: identifier,
-    table: identifier,
-    revision,
-  }),
-  z.strictObject({
-    resolution: z.literal("unresolved"),
-    database: identifier.optional(),
-    schema: identifier.optional(),
-    table: identifier.optional(),
-    revision,
-  }),
-]);
 const change = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.enum(["drop-table", "unknown"]) }),
   z.strictObject({ kind: z.literal("rename-table"), renamedTo: identifier }),

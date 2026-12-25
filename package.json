@@ -56,7 +56,15 @@
     "eval:cross-api-pilot-score": "node evals/cross-api-pilot-score.ts",
     "eval:cross-api-heldout-review": "node evals/cross-api-heldout-review.ts",
     "eval:cross-api-final-review": "node evals/cross-api-final-review.ts",
-    "eval:cross-api-final-attribution": "node evals/cross-api-final-attribution.ts"
+    "eval:cross-api-final-attribution": "node evals/cross-api-final-attribution.ts",
+    "eval:cross-db-api-pilot": "node evals/cross-db-api-pilot.ts",
+    "eval:cross-db-api-score": "node evals/cross-db-api-score.ts",
+    "eval:cross-db-api-resume": "node evals/cross-db-api-resume.ts",
+    "eval:cross-db-api-heldout-review": "node evals/cross-db-api-heldout-review.ts",
+    "eval:cross-db-api-dispute-review": "node evals/cross-db-api-dispute-review.ts",
+    "eval:cross-db-api-final-review": "node evals/cross-db-api-final-review.ts",
+    "eval:cross-db-api-varied-review": "node evals/cross-db-api-varied-review.ts",
+    "eval:cross-db-api-resolved-score": "node evals/cross-db-api-resolved-score.ts"
   },
   "engines": {
     "node": ">=22.18"

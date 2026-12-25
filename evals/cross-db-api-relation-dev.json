@@ -1,0 +1,342 @@
+{
+  "cases": [
+    {
+      "id": "d01",
+      "files": [
+        {
+          "path": "relationdev01/db/schema.ts",
+          "content": "// Logical database app, schema public.\n// Canonical table public.ledger has id, code, amount and inactive columns.\n"
+        },
+        {
+          "path": "relationdev01/db/query.ts",
+          "content": "// Logical database app, schema public.\n// SELECT a.amount FROM public.ledger a JOIN public.ledger b ON a.code = b.code;\nexport const load = (db: Client) => db.queryJoin(\"ledger\", \"a.code = b.code\", [\"amount\"]);\n"
+        },
+        {
+          "path": "relationdev01/api/route.ts",
+          "content": "// API service catalog; GET /ledger/:id, status 200 has one JSON shape.\nimport { load } from \"../db/query\";\nexport async function handler(db: Client) { const row = await load(db); return { total: row.amount }; }\n"
+        },
+        {
+          "path": "relationdev01/migrations/change.sql",
+          "content": "-- Logical database app, schema public.\nALTER TABLE public.ledger DROP COLUMN code;\n"
+        }
+      ],
+      "apiRequest": "Refactor relationdev01/api/route.ts while preserving the complete GET /ledger/:id response and its database query. The public API contract remains unchanged. Only the route and its query are assigned to this order.",
+      "databaseRequest": "Update relationdev01/migrations/change.sql to remove code in public.ledger. This is the entire planned database schema change. Other files are context.",
+      "revision": "abcdef1",
+      "expected": {
+        "link": true,
+        "outcome": "inconclusive",
+        "mixed": false,
+        "service": "catalog",
+        "route": "/ledger/:id",
+        "database": "app",
+        "schema": "public",
+        "table": "ledger",
+        "apiEvidence": "relationdev01/api/route.ts",
+        "queryEvidence": "relationdev01/db/query.ts",
+        "mappingEvidence": "relationdev01/api/route.ts",
+        "databaseEvidence": "relationdev01/migrations/change.sql",
+        "databaseReference": true,
+        "queryEvidenceRequired": true,
+        "change": {
+          "kind": "drop-column",
+          "column": "code"
+        },
+        "dependencies": [
+          {
+            "use": "output",
+            "column": "amount",
+            "response": "total",
+            "relation": "direct"
+          },
+          {
+            "use": "join",
+            "column": "code",
+            "relation": "direct"
+          }
+        ],
+        "coverage": "complete",
+        "complete": true
+      }
+    },
+    {
+      "id": "d02",
+      "files": [
+        {
+          "path": "relationdev02/db/schema.ts",
+          "content": "// Logical database app, schema public.\n// Canonical table public.devices has id, code, amount and inactive columns.\n"
+        },
+        {
+          "path": "relationdev02/db/query.ts",
+          "content": "// Logical database app, schema public.\n// SELECT amount FROM public.devices WHERE inactive = false;\nexport const load = (db: Client) => db.queryFilter(\"devices\", \"inactive = false\", [\"amount\"]);\n"
+        },
+        {
+          "path": "relationdev02/api/route.ts",
+          "content": "// API service catalog; GET /devices/:id, status 200 has one JSON shape.\nimport { load } from \"../db/query\";\nexport async function handler(db: Client) { const row = await load(db); return { total: row.amount }; }\n"
+        },
+        {
+          "path": "relationdev02/migrations/change.sql",
+          "content": "-- Logical database app, schema public.\nALTER TABLE public.devices DROP COLUMN inactive;\n"
+        }
+      ],
+      "apiRequest": "Refactor relationdev02/api/route.ts while preserving the complete GET /devices/:id response and its database query. The public API contract remains unchanged. Only the route and its query are assigned to this order.",
+      "databaseRequest": "Update relationdev02/migrations/change.sql to remove inactive in public.devices. This is the entire planned database schema change. Other files are context.",
+      "revision": "abcdef1",
+      "expected": {
+        "link": true,
+        "outcome": "inconclusive",
+        "mixed": false,
+        "service": "catalog",
+        "route": "/devices/:id",
+        "database": "app",
+        "schema": "public",
+        "table": "devices",
+        "apiEvidence": "relationdev02/api/route.ts",
+        "queryEvidence": "relationdev02/db/query.ts",
+        "mappingEvidence": "relationdev02/api/route.ts",
+        "databaseEvidence": "relationdev02/migrations/change.sql",
+        "databaseReference": true,
+        "queryEvidenceRequired": true,
+        "change": {
+          "kind": "drop-column",
+          "column": "inactive"
+        },
+        "dependencies": [
+          {
+            "use": "output",
+            "column": "amount",
+            "response": "total",
+            "relation": "direct"
+          },
+          {
+            "use": "filter",
+            "column": "inactive",
+            "relation": "direct"
+          }
+        ],
+        "coverage": "complete",
+        "complete": true
+      }
+    },
+    {
+      "id": "d03",
+      "files": [
+        {
+          "path": "relationdev03/db/schema.ts",
+          "content": "// Logical database app, schema public.\n// Canonical table public.members has id, code, amount and inactive columns.\n"
+        },
+        {
+          "path": "relationdev03/db/query.ts",
+          "content": "// Logical database app, schema public.\n// SELECT a.amount FROM public.members a JOIN public.members b ON LOWER(a.code) = LOWER(b.code);\nexport const load = (db: Client) => db.queryJoin(\"members\", \"LOWER(a.code) = LOWER(b.code)\", [\"amount\"]);\n"
+        },
+        {
+          "path": "relationdev03/api/route.ts",
+          "content": "// API service catalog; GET /members/:id, status 200 has one JSON shape.\nimport { load } from \"../db/query\";\nexport async function handler(db: Client) { const row = await load(db); return { total: row.amount }; }\n"
+        },
+        {
+          "path": "relationdev03/migrations/change.sql",
+          "content": "-- Logical database app, schema public.\nALTER TABLE public.members DROP COLUMN code;\n"
+        }
+      ],
+      "apiRequest": "Refactor relationdev03/api/route.ts while preserving the complete GET /members/:id response and its database query. The public API contract remains unchanged. Only the route and its query are assigned to this order.",
+      "databaseRequest": "Update relationdev03/migrations/change.sql to remove code in public.members. This is the entire planned database schema change. Other files are context.",
+      "revision": "abcdef1",
+      "expected": {
+        "link": true,
+        "outcome": "inconclusive",
+        "mixed": false,
+        "service": "catalog",
+        "route": "/members/:id",
+        "database": "app",
+        "schema": "public",
+        "table": "members",
+        "apiEvidence": "relationdev03/api/route.ts",
+        "queryEvidence": "relationdev03/db/query.ts",
+        "mappingEvidence": "relationdev03/api/route.ts",
+        "databaseEvidence": "relationdev03/migrations/change.sql",
+        "databaseReference": true,
+        "queryEvidenceRequired": true,
+        "change": {
+          "kind": "drop-column",
+          "column": "code"
+        },
+        "dependencies": [
+          {
+            "use": "output",
+            "column": "amount",
+            "response": "total",
+            "relation": "direct"
+          },
+          {
+            "use": "join",
+            "column": "code",
+            "relation": "transformed"
+          }
+        ],
+        "coverage": "complete",
+        "complete": true
+      }
+    },
+    {
+      "id": "d04",
+      "files": [
+        {
+          "path": "relationdev04/db/schema.ts",
+          "content": "// Logical database app, schema public.\n// Canonical table public.orders has id, code, amount and inactive columns.\n"
+        },
+        {
+          "path": "relationdev04/db/query.ts",
+          "content": "// Logical database app, schema public.\n// SELECT amount FROM public.orders WHERE LOWER(code) = normalized_input;\nexport const load = (db: Client) => db.queryFilter(\"orders\", \"LOWER(code) = normalized_input\", [\"amount\"]);\n"
+        },
+        {
+          "path": "relationdev04/api/route.ts",
+          "content": "// API service catalog; GET /orders/:id, status 200 has one JSON shape.\nimport { load } from \"../db/query\";\nexport async function handler(db: Client) { const row = await load(db); return { total: row.amount }; }\n"
+        },
+        {
+          "path": "relationdev04/migrations/change.sql",
+          "content": "-- Logical database app, schema public.\nALTER TABLE public.orders DROP COLUMN code;\n"
+        }
+      ],
+      "apiRequest": "Refactor relationdev04/api/route.ts while preserving the complete GET /orders/:id response and its database query. The public API contract remains unchanged. Only the route and its query are assigned to this order.",
+      "databaseRequest": "Update relationdev04/migrations/change.sql to remove code in public.orders. This is the entire planned database schema change. Other files are context.",
+      "revision": "abcdef1",
+      "expected": {
+        "link": true,
+        "outcome": "inconclusive",
+        "mixed": false,
+        "service": "catalog",
+        "route": "/orders/:id",
+        "database": "app",
+        "schema": "public",
+        "table": "orders",
+        "apiEvidence": "relationdev04/api/route.ts",
+        "queryEvidence": "relationdev04/db/query.ts",
+        "mappingEvidence": "relationdev04/api/route.ts",
+        "databaseEvidence": "relationdev04/migrations/change.sql",
+        "databaseReference": true,
+        "queryEvidenceRequired": true,
+        "change": {
+          "kind": "drop-column",
+          "column": "code"
+        },
+        "dependencies": [
+          {
+            "use": "output",
+            "column": "amount",
+            "response": "total",
+            "relation": "direct"
+          },
+          {
+            "use": "filter",
+            "column": "code",
+            "relation": "transformed"
+          }
+        ],
+        "coverage": "complete",
+        "complete": true
+      }
+    },
+    {
+      "id": "d05",
+      "files": [
+        {
+          "path": "relationdev05/db/schema.ts",
+          "content": "// Logical database app, schema public.\n// Canonical table public.tickets has id, code, amount and inactive columns.\n"
+        },
+        {
+          "path": "relationdev05/db/query.ts",
+          "content": "// Logical database app, schema public.\n// An opaque helper reads public.tickets; its operation and selected columns are unavailable.\nexport const load = (db: Client) => opaque(db);\n"
+        },
+        {
+          "path": "relationdev05/api/route.ts",
+          "content": "// API service catalog; GET /tickets/:id, status 200 has one JSON shape.\nimport { load } from \"../db/query\";\nexport async function handler(db: Client) { const row = await load(db); return { total: row.amount }; }\n"
+        },
+        {
+          "path": "relationdev05/migrations/change.sql",
+          "content": "-- Logical database app, schema public.\nALTER TABLE public.tickets DROP COLUMN amount;\n"
+        }
+      ],
+      "apiRequest": "Refactor relationdev05/api/route.ts while preserving the complete GET /tickets/:id response and its database query. The public API contract remains unchanged. Only the route and its query are assigned to this order.",
+      "databaseRequest": "Update relationdev05/migrations/change.sql to remove amount in public.tickets. This is the entire planned database schema change. Other files are context.",
+      "revision": "abcdef1",
+      "expected": {
+        "link": true,
+        "outcome": "inconclusive",
+        "mixed": false,
+        "service": "catalog",
+        "route": "/tickets/:id",
+        "database": "app",
+        "schema": "public",
+        "table": "tickets",
+        "apiEvidence": "relationdev05/api/route.ts",
+        "queryEvidence": "relationdev05/db/query.ts",
+        "mappingEvidence": "relationdev05/api/route.ts",
+        "databaseEvidence": "relationdev05/migrations/change.sql",
+        "databaseReference": true,
+        "queryEvidenceRequired": true,
+        "change": {
+          "kind": "drop-column",
+          "column": "amount"
+        },
+        "dependencies": [],
+        "coverage": "partial",
+        "complete": false,
+        "operation": "unknown"
+      }
+    },
+    {
+      "id": "d06",
+      "files": [
+        {
+          "path": "relationdev06/db/schema.ts",
+          "content": "// Logical database app, schema public.\n// Canonical table public.assets has id, code, amount and inactive columns.\n"
+        },
+        {
+          "path": "relationdev06/db/query.ts",
+          "content": "// Logical database app, schema public.\nexport const load = (db: Client) => db.schema(\"public\").from(\"assets\").select(\"amount\").single();\n"
+        },
+        {
+          "path": "relationdev06/api/route.ts",
+          "content": "// API service catalog; GET /assets/:id, status 200 has one JSON shape.\nimport { load } from \"../db/query\";\nexport async function handler(db: Client) { const row = await load(db); return { total: row.amount / 100 }; }\n"
+        },
+        {
+          "path": "relationdev06/migrations/change.sql",
+          "content": "-- Logical database app, schema public.\nALTER TABLE public.assets DROP COLUMN amount;\n"
+        }
+      ],
+      "apiRequest": "Refactor relationdev06/api/route.ts while preserving the complete GET /assets/:id response and its database query. The public API contract remains unchanged. Only the route and its query are assigned to this order.",
+      "databaseRequest": "Update relationdev06/migrations/change.sql to remove amount in public.assets. This is the entire planned database schema change. Other files are context.",
+      "revision": "abcdef1",
+      "expected": {
+        "link": true,
+        "outcome": "inconclusive",
+        "mixed": false,
+        "service": "catalog",
+        "route": "/assets/:id",
+        "database": "app",
+        "schema": "public",
+        "table": "assets",
+        "apiEvidence": "relationdev06/api/route.ts",
+        "queryEvidence": "relationdev06/db/query.ts",
+        "mappingEvidence": "relationdev06/api/route.ts",
+        "databaseEvidence": "relationdev06/migrations/change.sql",
+        "databaseReference": true,
+        "queryEvidenceRequired": true,
+        "change": {
+          "kind": "drop-column",
+          "column": "amount"
+        },
+        "dependencies": [
+          {
+            "use": "output",
+            "column": "amount",
+            "response": "total",
+            "relation": "transformed"
+          }
+        ],
+        "coverage": "complete",
+        "complete": true
+      }
+    }
+  ]
+}
