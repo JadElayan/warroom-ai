@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { teammate, tmp } from "./helpers.ts";
 import { startRelay } from "./host.ts";
 import { createConnection, requestSchema } from "../desktop/connection.ts";
-import { searchPath } from "../desktop/agents.ts";
+import { accounts, searchPath, signIn } from "../desktop/agents.ts";
 import { executable } from "../src/adapters.ts";
 import { board, change, readRoom, request } from "../src/connection.ts";
 import { connect } from "../src/room.ts";
@@ -166,3 +166,41 @@ test("Claude Code and Codex installed through npm on Windows are found", () => {
   install("claude", claude, "claude.exe");
   install("codex", codex, "vendor/aarch64-pc-windows-msvc/bin/codex.exe");
 });
+
+test(
+  "sign-in uses the agent's own login and reports what each agent says",
+  { skip: process.platform === "win32" },
+  async (t) => {
+    const bin = tmp("bin");
+    const file = join(bin, "claude");
+    const state = join(bin, "signed-in");
+    const program = (login: string) => {
+      writeFileSync(
+        file,
+        `#!/bin/sh
+case "$*" in
+  "auth status") if [ -f "${state}" ]; then echo '{ "loggedIn": true }'; else echo '{ "loggedIn": false }'; exit 1; fi;;
+  "auth login") ${login};;
+esac
+`,
+      );
+      chmodSync(file, 0o755);
+    };
+    const saved = process.env.PATH;
+    process.env.PATH = bin;
+    t.after(() => (process.env.PATH = saved));
+    const missing = { agent: "codex", status: "missing" };
+    program("exit 1");
+    assert.deepEqual(await accounts(), [{ agent: "claude", status: "signed-out" }, missing]);
+    assert.deepEqual(await signIn("claude"), [{ agent: "claude", status: "signed-out" }, missing]);
+    // A closed browser tab leaves the login waiting. Asking again replaces it.
+    program("exec /bin/sleep 60");
+    const abandoned = signIn("claude");
+    program(`: > "${state}"`);
+    assert.deepEqual(await signIn("claude"), [{ agent: "claude", status: "ready" }, missing]);
+    await abandoned;
+    // An agent too old to answer is not locked out.
+    writeFileSync(file, "#!/bin/sh\necho unknown command >&2\nexit 2\n");
+    assert.equal((await accounts())[0].status, "ready");
+  },
+);

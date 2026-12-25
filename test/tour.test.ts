@@ -12,6 +12,10 @@ test("only new visitors without a destination start on the install guide", () =>
   assert.equal(entry("#invite=abc", true), "join");
   assert.equal(entry("#create", false), "create");
 });
+test("the desktop app never opens the guide", () => {
+  assert.equal(entry("", false, true), "projects");
+  assert.equal(entry("#join=abc", false, true), "join");
+});
 test("camera progress follows uneven section spacing and clamps outside the tour", () => {
   const stops = [0, 80, 200, 300, 400, 500];
   assert.equal(tourProgress([], 1), 0);
@@ -25,7 +29,8 @@ test("camera projection preserves center and magnifies the nearer station", () =
   assert.ok(view([0, 0, 200])[2] > view([0, 0, -200])[2]);
 });
 
-import { currentSection, destinations } from "../web/lib/navigation.ts";
+import { runInNewContext } from "node:vm";
+import { appMode, currentSection, destinations } from "../web/lib/navigation.ts";
 test("navigation targets select the correct section from any page", () => {
   for (const [label, href] of destinations) {
     const url = new URL(href, "https://example.test/r/ABC234/join");
@@ -35,4 +40,22 @@ test("navigation targets select the correct section from any page", () => {
     assert.equal(currentSection("/", hash), "Projects");
   assert.equal(currentSection("/r/ABC234/join", "#settings"), "Projects");
   assert.equal(currentSection("/about", "#how"), "Guide");
+});
+
+test("website pages lead back into the app, and nothing changes in a browser", () => {
+  const visit = (pathname: string, app: boolean) => {
+    const dataset: Record<string, string> = {};
+    let target: string | undefined;
+    runInNewContext(appMode, {
+      window: app ? { warroomDesktop: {} } : {},
+      document: { documentElement: { dataset } },
+      location: { pathname, replace: (to: string) => (target = to) },
+    });
+    return [target, "app" in dataset];
+  };
+  assert.deepEqual(visit("/about", true), ["/", true]);
+  assert.deepEqual(visit("/demo", true), ["/", true]);
+  assert.deepEqual(visit("/", true), [undefined, true]);
+  assert.deepEqual(visit("/r/ABC234/join", true), ["/#join=ABC234", true]);
+  assert.deepEqual(visit("/about", false), [undefined, false]);
 });

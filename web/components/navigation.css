@@ -1,3 +1,7 @@
+html:not([data-app]) .app-only,
+html[data-app] .web-only {
+  display: none !important;
+}
 html {
   scroll-padding-top: 64px;
 }
