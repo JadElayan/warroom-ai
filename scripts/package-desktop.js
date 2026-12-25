@@ -8,10 +8,12 @@ import { fileURLToPath } from "node:url";
 import { packager } from "@electron/packager";
 import { build } from "esbuild";
 import electron from "electron";
+import { packageWindows } from "./package-windows.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const work = join(root, ".warroom-dev");
 const dir = join(work, "app");
+const electronVersion = JSON.parse(readFileSync(join(root, "node_modules/electron/package.json"), "utf8")).version;
 const { version, license } = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
 
 rmSync(dir, { recursive: true, force: true });
@@ -78,8 +80,10 @@ else if (first === "--run") {
     executableName: "War Room",
     appBundleId: "ai.warroom.desktop",
     icon: join(root, "desktop/icon"),
-    electronVersion: JSON.parse(readFileSync(join(root, "node_modules/electron/package.json"), "utf8")).version,
+    electronVersion,
   });
+  if (platform === "win32" && process.platform === "win32")
+    await packageWindows({ root, work, app, version, electronVersion });
   const names = { win32: "Windows", darwin: "Mac", linux: "Linux" };
   const zip = join(work, `War-Room-${names[platform]}-${arch}.zip`);
   rmSync(zip, { force: true });
