@@ -1,23 +1,12 @@
 // After one Start, the signed-in agent works through this person's steps until none are left.
 import { execFileSync } from "node:child_process";
-import * as z from "zod/v4";
 import type { DesktopRun } from "../rooms/bridge.ts";
 import { roomMemory } from "../rooms/memory.ts";
 import { nextStep } from "../rooms/next.ts";
+import { addSteps, parsePlan } from "../rooms/plan.ts";
 import type { Board, Order } from "../rooms/types.ts";
 import { scrub } from "./privacy.ts";
 import type { Sharing } from "./share-work.ts";
-
-const planned = z
-  .array(
-    z.object({
-      title: z.string().trim().min(3).max(120),
-      acceptance: z.string().trim().min(3).max(180),
-      after: z.array(z.number().int().min(0)).max(6).default([]),
-    }),
-  )
-  .min(1)
-  .max(8);
 
 type Run = {
   member: string;
@@ -46,12 +35,6 @@ export function outcome(answer: string) {
   };
 }
 
-export function parsePlan(answer: string) {
-  const list = planned.parse(JSON.parse(answer.slice(answer.indexOf("["), answer.lastIndexOf("]") + 1)));
-  // A step can only follow earlier ones, so a plan never contains a loop.
-  return list.map((step, index) => ({ ...step, after: [...new Set(step.after)].filter((i) => i < index) }));
-}
-
 function trackedFiles(folder: string) {
   try {
     return execFileSync("git", ["ls-files"], { cwd: folder, encoding: "utf8", timeout: 5000, windowsHide: true })
@@ -67,16 +50,10 @@ async function splitGoal(run: Run, room: Board) {
   const answer = await run.plan(
     JSON.stringify({ goal: room.goal, people: room.members.length, existingFiles: trackedFiles(run.folder) }),
   );
-  const steps = parsePlan(answer);
+  const { steps } = parsePlan(answer);
   // A teammate's agent may have planned in the meantime. The first plan wins.
   if ((await run.board()).orders.length) return;
-  const ids: string[] = [];
-  for (const step of steps) {
-    const [after = "", ...additional] = step.after.flatMap((i) => ids[i] ?? []);
-    await run.act({ action: "add", title: scrub(step.title), acceptance: scrub(step.acceptance), after, additional });
-    const added = (await run.board()).orders.findLast((o) => o.title === scrub(step.title));
-    ids.push(added?.id ?? "");
-  }
+  await addSteps(steps, run.act, run.board);
 }
 
 function instructions(room: Board, order: Order, member: string) {

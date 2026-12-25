@@ -73,6 +73,14 @@ export default function Page() {
   };
   const params = typeof window === "undefined" ? null : new URLSearchParams(location.hash.slice(1));
   const current = sessions[id];
+  /** Opens a room this person just created or joined. */
+  const enter = async (session: Session) => {
+    const { name, group } = await api<Board>("/" + session.room, undefined, session.token);
+    sessionStorage.setItem("prompt-guide-" + session.member, "yes");
+    remember([{ ...session, name, group }]);
+    open("");
+    location.hash = "room=" + session.room;
+  };
   if (app && !signedIn(found.accounts))
     return (
       <main className="workspace">
@@ -189,7 +197,7 @@ export default function Page() {
           }}
         />
       ) : (
-        <Projects sessions={Object.values(sessions)} open={open} />
+        <Projects sessions={Object.values(sessions)} open={open} recovery={recovery} enter={enter} />
       )}
       {dialog && (
         <Modal title={dialog} close={close}>
@@ -204,12 +212,7 @@ export default function Page() {
                 data.invite = q.get("join") || q.get("invite") || publicLink?.[1] || raw;
                 if (data.invite.length !== 48) data.invite = data.invite.toUpperCase().replace(/[^A-Z0-9]/g, "");
               }
-              const session = await api<Session>(joining ? "/join" : "", { ...data, recovery: recovery() });
-              const result = await api<Board>("/" + session.room, undefined, session.token);
-              sessionStorage.setItem("prompt-guide-" + session.member, "yes");
-              remember([{ ...session, name: result.name, group: result.group }]);
-              open("");
-              location.hash = "room=" + session.room;
+              await enter(await api<Session>(joining ? "/join" : "", { ...data, recovery: recovery() }));
             }}
           >
             <label>

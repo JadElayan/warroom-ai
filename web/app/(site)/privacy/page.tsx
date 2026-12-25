@@ -12,7 +12,7 @@ const sections: [string, string[]][] = [
       "A room stores what its members put in it: the names they choose, the goal, steps, messages, decisions, links and files they upload. It also stores which agent each member connected, the name of their project folder, and the paths of files their agent changes.",
       "Some sharing is off until you turn it on: short prompts and plan steps, the names of API routes, database tables and fields, React component and prop names, and images from your agent’s chat.",
       "Questions you ask your own agent in private chat, and its answers, are kept for you only. The latest 12 are stored.",
-      "War Room doesn’t upload your source files. An answer or message can still quote code, so check it before you share it.",
+      "War Room doesn’t store your source files. When you press Start, your agent’s finished work is pushed to your project’s own git remote, such as GitHub. An answer or message can still quote code, so check it before you share it.",
     ],
   ],
   [

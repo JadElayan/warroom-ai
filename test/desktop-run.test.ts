@@ -7,7 +7,8 @@ import { startRelay } from "./host.ts";
 import { board, change, type Connection } from "../src/connection.ts";
 import { connect } from "../src/room.ts";
 import { claudeReply } from "../src/adapters.ts";
-import { outcome, parsePlan, runSteps } from "../src/desktop-run.ts";
+import { parsePlan } from "../rooms/plan.ts";
+import { outcome, runSteps } from "../src/desktop-run.ts";
 import type { Sharing } from "../src/share-work.ts";
 import { nextStep } from "../rooms/next.ts";
 import type { DesktopRun } from "../rooms/bridge.ts";
@@ -60,11 +61,13 @@ test("two people press Start: the goal is split once, each step is built once an
   const jad = await connect(teammate("Jad"), { goal: "A place to swap food" }, "Claude", relay.url);
   const sam = await connect(teammate("Sam"), { invite: jad.code }, "Codex", relay.url);
   assert.equal((await board(jad)).orders.length, 0);
-  const plan = JSON.stringify([
-    { title: "Write the listing API", acceptance: "It returns listings", after: [] },
-    { title: "Style the header", acceptance: "It matches", after: [] },
-    { title: "Connect listings", acceptance: "They show", after: [0, 1] },
-  ]);
+  const plan = JSON.stringify({
+    steps: [
+      { title: "Write the listing API", acceptance: "It returns listings", after: [] },
+      { title: "Style the header", acceptance: "It matches", after: [] },
+      { title: "Connect listings", acceptance: "They show", after: [0, 1] },
+    ],
+  });
   const built: string[] = [];
   const build = (who: string) => async (step: string) => {
     if (step === "Connect listings") assert.equal(built.length, 2, "integration waits for both parts");
@@ -126,8 +129,11 @@ test("Stop leaves the step unfinished, and a step named for a teammate is never 
 
 test("plans and answers from the agent are checked before they are used", () => {
   const step = { title: "Build it", acceptance: "It opens" };
-  assert.deepEqual(parsePlan("Here:\n" + JSON.stringify([{ ...step, after: [0, 5] }]))[0]?.after, []);
-  for (const bad of ["", "{}", "[]", JSON.stringify([{ title: "x" }]), JSON.stringify(Array(9).fill(step))])
+  const answer = (steps: object[], name?: string) => "Here:\n" + JSON.stringify({ name, steps });
+  const plan = parsePlan(answer([{ ...step, after: [0, 5] }], "Meal swap"));
+  assert.equal(plan.name, "Meal swap");
+  assert.deepEqual(plan.steps[0]?.after, []);
+  for (const bad of ["", "{}", answer([]), answer([{ title: "x" }]), answer(Array<object>(9).fill(step))])
     assert.throws(() => parsePlan(bad));
   assert.equal(outcome("DONE: first\nBLOCKED: tests fail").done, false);
   assert.equal(outcome("I think it works").done, false);
