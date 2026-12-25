@@ -53,6 +53,7 @@ export default function Home() {
         <a href="#install">↑ Install War Room</a>
         <a href="#how">How it works</a>
         <a href={repo + "/blob/main/docs/HOW-IT-WORKS.md"}>Documentation ↗</a>
+        <a href="/privacy">Privacy and rules</a>
         <a href={repo + "/issues"}>Report an issue ↗</a>
       </footer>
     </div>
