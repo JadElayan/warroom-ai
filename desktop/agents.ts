@@ -1,10 +1,10 @@
-// Finds the coding agents on this computer and gives them the War Room plugin.
-import { execFile } from "node:child_process";
+// Finds the coding agents on this computer, signs them in and gives them the War Room plugin.
+import { execFile, type ChildProcess } from "node:child_process";
 import { homedir } from "node:os";
 import { delimiter, join } from "node:path";
 import { promisify } from "node:util";
-import type { DesktopAgent } from "../rooms/bridge.ts";
-import { executable } from "../src/adapters.ts";
+import type { DesktopAccount, DesktopAgent } from "../rooms/bridge.ts";
+import { executable, isolatedEnv } from "../src/adapters.ts";
 
 const run = promisify(execFile);
 
@@ -30,6 +30,48 @@ export function installedAgents(): DesktopAgent[] {
       return false;
     }
   });
+}
+
+const commands = {
+  claude: { status: ["auth", "status"], login: ["auth", "login"], signedOut: /"loggedIn":\s*false/ },
+  codex: { status: ["login", "status"], login: ["login"], signedOut: /not logged in/i },
+};
+
+async function account(agent: DesktopAgent): Promise<DesktopAccount> {
+  let file: string;
+  try {
+    file = executable(agent);
+  } catch {
+    return { agent, status: "missing" };
+  }
+  const { status, signedOut } = commands[agent];
+  // Same environment as the agent's turns. Both exit with an error when signed out, so read what they say.
+  // Anything unclear counts as ready: a turn that fails explains itself, a wrong "sign in" would lock people out.
+  const said = await run(file, status, { env: isolatedEnv(), timeout: 15000, windowsHide: true }).catch(
+    (error: unknown) => error as { stdout?: string; stderr?: string },
+  );
+  return { agent, status: signedOut.test((said.stdout ?? "") + (said.stderr ?? "")) ? "signed-out" : "ready" };
+}
+
+export const accounts = () => Promise.all([account("claude"), account("codex")]);
+
+let login: ChildProcess | undefined;
+/** Both agents open their own sign-in page and finish through a local callback. War Room never sees the login. */
+export async function signIn(agent: DesktopAgent) {
+  // Asking again replaces a sign-in whose browser tab was closed.
+  login?.kill();
+  const attempt = run(executable(agent), commands[agent].login, {
+    env: isolatedEnv(),
+    timeout: 10 * 60000,
+    windowsHide: true,
+  });
+  login = attempt.child;
+  await attempt.catch(() => undefined);
+  return accounts();
+}
+
+export function cancelSignIn() {
+  login?.kill();
 }
 
 /**

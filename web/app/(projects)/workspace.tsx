@@ -6,8 +6,9 @@ import { activeSubagents } from "../../../rooms/subagents.ts";
 import { useEffect, useState, useCallback, useRef } from "react";
 import { Workflow } from "./workflow.tsx";
 import { DesktopLink } from "../../components/DesktopLink";
+import { prefer } from "../../lib/preferences.ts";
 import { DetectionChoice } from "./detection.tsx";
-import { DesktopBar, DesktopConnect, useDesktop } from "./desktop.tsx";
+import { DesktopBar, useDesktop } from "./desktop.tsx";
 import { RoomHeader } from "./room-header.tsx";
 import { RoomMemory } from "./memory.tsx";
 import { Copy, Form, Modal, api, Details } from "./ui.tsx";
@@ -86,17 +87,18 @@ export function Workspace({ session, update }: { session: Session; update: (titl
     [target, send] = useState(""),
     [prompt, ask] = useState(""),
     [history, log] = useState<string[]>([]);
-  const desktop = useDesktop(session.room);
+  const { state: desktop, connect, error: refused } = useDesktop(session);
   const path = "/" + session.room,
     me = session.member,
     token = session.token;
   useEffect(() => {
     const key = "prompt-guide-" + session.member;
     if (sessionStorage.getItem(key)) {
-      open("Connect agent");
       sessionStorage.removeItem(key);
+      if (window.warroomDesktop) void connect();
+      else open("Connect agent");
     }
-  }, [session.member]);
+  }, [session.member, connect]);
   const version = useRef(0);
   const refresh = useCallback(async () => {
     const sequence = ++version.current;
@@ -356,16 +358,7 @@ export function Workspace({ session, update }: { session: Session; update: (titl
           </>
         }
       />
-      {desktop && (
-        <DesktopBar
-          state={desktop}
-          room={room}
-          me={me}
-          connect={() => {
-            open("Connect agent");
-          }}
-        />
-      )}
+      {desktop && <DesktopBar state={desktop} room={room} me={me} error={refused} connect={() => void connect()} />}
       {error && <p role="alert">Sync paused · {error}</p>}
       {tab === "Workflow" ? (
         <Workflow
@@ -397,7 +390,10 @@ export function Workspace({ session, update }: { session: Session; update: (titl
                   {uncovered.some((m) => m.id === me) && (
                     <button
                       onClick={() => {
-                        open("Connect agent");
+                        if (desktop) {
+                          prefer({ integration: true });
+                          void connect();
+                        } else open("Connect agent");
                       }}
                     >
                       Turn on for my agent
@@ -751,8 +747,7 @@ export function Workspace({ session, update }: { session: Session; update: (titl
               </details>
             </div>
           )}
-          {modal === "Connect agent" && desktop && <DesktopConnect state={desktop} session={session} done={close} />}
-          {modal === "Connect agent" && !desktop && (
+          {modal === "Connect agent" && (
             <div className="stack">
               <DesktopLink />
               <p>

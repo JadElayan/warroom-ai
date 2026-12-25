@@ -1,8 +1,10 @@
 import { contextBridge, ipcRenderer } from "electron";
-import type { DesktopBridge, DesktopState } from "../rooms/bridge.ts";
+import type { DesktopAccount, DesktopBridge, DesktopState } from "../rooms/bridge.ts";
 
 const call = (channel: string, value?: unknown) => ipcRenderer.invoke(channel, value) as Promise<DesktopState>;
 const bridge: DesktopBridge = {
+  accounts: () => ipcRenderer.invoke("desktop:accounts") as Promise<DesktopAccount[]>,
+  signIn: (agent) => ipcRenderer.invoke("desktop:sign-in", agent) as Promise<DesktopAccount[]>,
   open: (room) => call("desktop:open", room),
   connect: (request) => call("desktop:connect", request),
   start: () => call("desktop:start"),

@@ -24,10 +24,10 @@
   </head>
   <body>
     <strong>War Room can't reach the internet.</strong>
-    <a id="retry" href="https://warroom-ai-flax.vercel.app/#projects">Try again</a>
+    <a id="retry" href="https://warroom-ai-flax.vercel.app/">Try again</a>
     <script>
       const origin = new URLSearchParams(location.search).get("origin");
-      if (origin) document.getElementById("retry").href = origin + "/#projects";
+      if (origin) document.getElementById("retry").href = origin + "/";
     </script>
   </body>
 </html>

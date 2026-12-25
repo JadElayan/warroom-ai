@@ -1,5 +1,6 @@
 // What the room page and the desktop app say to each other. The app exposes this as window.warroomDesktop.
 export type DesktopAgent = "claude" | "codex";
+export type DesktopAccount = { agent: DesktopAgent; status: "ready" | "signed-out" | "missing" };
 type DesktopStatus = "idle" | "connecting" | "connected" | "retrying" | "error";
 export type DesktopRun = {
   /** "waiting" costs nothing: no agent runs until a step opens up. */
@@ -40,6 +41,10 @@ export type DesktopRequest = {
   resume: boolean;
 };
 export type DesktopBridge = {
+  /** Which agents are installed and signed in. Apps before 2.18 don't have this. */
+  accounts?: () => Promise<DesktopAccount[]>;
+  /** Opens the agent's own sign-in page in the browser and resolves when it is finished or abandoned. */
+  signIn?: (agent: DesktopAgent) => Promise<DesktopAccount[]>;
   /** Reconnects this room if this computer was connected to it before. */
   open: (room: string) => Promise<DesktopState>;
   connect: (request: DesktopRequest) => Promise<DesktopState>;

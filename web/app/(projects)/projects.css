@@ -298,3 +298,18 @@
     gap: 6px;
   }
 }
+.sign-in {
+  max-width: 620px;
+  margin: 44px auto 0;
+}
+.sign-in h1 {
+  font-size: clamp(32px, 4vw, 46px);
+  letter-spacing: -0.05em;
+  line-height: 1.1;
+}
+.agents > .row {
+  justify-content: space-between;
+}
+.agents small {
+  display: block;
+}

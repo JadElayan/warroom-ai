@@ -40,9 +40,10 @@ export function tourProgress(centers: number[], middle: number) {
   return Math.max(0, centers.length - 1);
 }
 
-export function entry(hash: string, hasProjects: boolean) {
+/** The desktop app never opens the guide: whoever has the app is past it. */
+export function entry(hash: string, hasProjects: boolean, app = false) {
   const route = hash.replace(/^#/, "");
-  if (!route && !hasProjects) return "guide";
+  if (!route && !hasProjects && !app) return "guide";
   const q = new URLSearchParams(route);
   if (q.get("join") || q.get("invite")) return "join";
   return route === "create" ? "create" : "projects";
