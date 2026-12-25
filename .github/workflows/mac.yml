@@ -49,9 +49,12 @@ jobs:
           xattr -r -w com.apple.quarantine "0083;$(printf %x "$(date +%s)");Safari;$(uuidgen)" "/Applications/War Room Downloaded.app"
           spctl --status || true
           spctl -a -vv "/Applications/War Room Downloaded.app" || true
-          open "/Applications/War Room Downloaded.app" & sleep 15
+          open "/Applications/War Room Downloaded.app" & sleep 75
           screencapture -x mac-blocked.png
-          for n in mac-app mac-blocked; do
+          osascript -e 'tell application "System Events" to key code 53' || true
+          open "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Security"; sleep 12
+          screencapture -x mac-settings.png
+          for n in mac-blocked mac-settings; do
             sips -Z 1100 -s format jpeg -s formatOptions 60 $n.png --out $n.jpg >/dev/null
             echo "BEGIN $n"; base64 -b 1000 -i $n.jpg; echo "END $n"
           done
