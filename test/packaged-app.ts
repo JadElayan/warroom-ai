@@ -92,6 +92,8 @@ async function open(program: string, profile: string, path: string) {
       const params = { expression, awaitPromise: true, returnByValue: true };
       socket.send(JSON.stringify({ id: mine, method: "Runtime.evaluate", params }));
     });
+  // The page can still be loading when it first shows up.
+  await until(() => run<boolean>("!!window.warroomDesktop"), 30, "The page has no connection to the app");
   return {
     run,
     async close() {
