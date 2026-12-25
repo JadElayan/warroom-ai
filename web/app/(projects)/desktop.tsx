@@ -1,8 +1,8 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { DesktopAgent, DesktopBridge, DesktopState } from "../../../rooms/bridge.ts";
 import { nextStep } from "../../../rooms/next.ts";
 import type { Board, Session } from "../../../rooms/types.ts";
-import { DetectionChoice } from "./detection.tsx";
+import { preferences } from "../../lib/preferences.ts";
 import { api } from "./ui.tsx";
 
 declare global {
@@ -11,11 +11,13 @@ declare global {
     warroomDesktop?: DesktopBridge;
   }
 }
-const label = (agent?: DesktopAgent) => (agent === "codex" ? "Codex" : "Claude Code");
+export const label = (agent?: DesktopAgent) => (agent === "codex" ? "Codex" : "Claude Code");
 
-/** Undefined in a browser. In the app, opening a known room reconnects it. */
-export function useDesktop(room: string) {
-  const [state, set] = useState<DesktopState>();
+/** State is undefined in a browser. In the app, opening a known room reconnects it. */
+export function useDesktop(session: Session) {
+  const [state, set] = useState<DesktopState>(),
+    [error, fail] = useState("");
+  const { room, token } = session;
   useEffect(() => {
     const bridge = window.warroomDesktop;
     if (!bridge) return;
@@ -23,7 +25,19 @@ export function useDesktop(room: string) {
     void bridge.open(room).then(set, () => undefined);
     return stop;
   }, [room]);
-  return state;
+  /** Uses the agent and sharing choices from the app's sign-in screen. Only the folder is asked for. */
+  const connect = useCallback(async () => {
+    const { agent, integration, react = false, steps = false, resume = false } = preferences();
+    if (!window.warroomDesktop || !agent || integration === undefined) return;
+    fail("");
+    try {
+      const { code } = await api<{ code: string }>("/" + room + "/link", {}, token);
+      set(await window.warroomDesktop.connect({ room, code, agent, integration, react, steps, resume }));
+    } catch (e) {
+      fail((e as Error).message);
+    }
+  }, [room, token]);
+  return { state, connect, error };
 }
 
 const here = (state: DesktopState, room: string) =>
@@ -42,7 +56,10 @@ function describe(state: DesktopState, room: Board, me: string): [string, string
   if (!here(state, room.id))
     return state.room === room.id && state.status === "connecting"
       ? ["Connecting " + label(state.agent) + "…"]
-      : ["Your agent isn’t in this room yet", state.room === room.id ? state.message : undefined];
+      : [
+          "Your agent isn’t in this room yet",
+          (state.room === room.id && state.message) || "Choose the project folder it should work in.",
+        ];
   const { run } = state;
   const count = run?.finished ? " · " + String(run.finished) + " done" : "";
   if (run?.status === "working") return [(run.step ? "Building: " + run.step : "Getting started") + count, run.note];
@@ -74,11 +91,13 @@ export function DesktopBar({
   state,
   room,
   me,
+  error,
   connect,
 }: {
   state: DesktopState;
   room: Board;
   me: string;
+  error: string;
   connect: () => void;
 }) {
   const mine = state.room === room.id;
@@ -91,7 +110,7 @@ export function DesktopBar({
       <i className={mine ? (active ? "working" : state.status) : ""} aria-hidden="true" />
       <span>
         {title}
-        {note && <small>{note}</small>}
+        {(error || note) && <small>{error || note}</small>}
       </span>
       {active ? (
         <button onClick={() => void bridge?.stop()}>Stop</button>
@@ -105,136 +124,10 @@ export function DesktopBar({
       ) : (
         !(mine && state.status === "connecting") && (
           <button className="primary" onClick={connect}>
-            Connect
+            {mine && state.folder ? "Connect" : "Choose folder"}
           </button>
         )
       )}
-    </div>
-  );
-}
-
-export function DesktopConnect({ state, session, done }: { state: DesktopState; session: Session; done: () => void }) {
-  const [picked, pick] = useState<DesktopAgent>(),
-    [integration, detect] = useState<boolean>(),
-    [react, detectReact] = useState(false),
-    [steps, share] = useState(false),
-    [resume, follow] = useState(false),
-    [busy, wait] = useState(false),
-    [error, fail] = useState("");
-  const agent = picked ?? state.agents[0];
-  if (!agent)
-    return (
-      <div className="stack">
-        <p>War Room uses the Claude Code or Codex you already have. Neither was found on this computer.</p>
-        <p>
-          Install{" "}
-          <a className="accent" target="_blank" rel="noreferrer" href="https://code.claude.com/docs/en/setup">
-            Claude Code ↗
-          </a>{" "}
-          or{" "}
-          <a className="accent" target="_blank" rel="noreferrer" href="https://developers.openai.com/codex/cli">
-            Codex ↗
-          </a>
-          , sign in, then reopen War Room.
-        </p>
-      </div>
-    );
-  async function submit(using: DesktopAgent, detection: boolean) {
-    const bridge = window.warroomDesktop;
-    if (!bridge) return;
-    wait(true);
-    fail("");
-    try {
-      const { code } = await api<{ code: string }>("/" + session.room + "/link", {}, session.token);
-      const next = await bridge.connect({
-        room: session.room,
-        code,
-        agent: using,
-        integration: detection,
-        react,
-        steps,
-        resume,
-      });
-      if (here(next, session.room)) done();
-      else if (next.room === session.room && next.message) fail(next.message);
-    } catch (e) {
-      fail((e as Error).message);
-    } finally {
-      wait(false);
-    }
-  }
-  return (
-    <div className="stack">
-      {here(state, session.room) && (
-        <p>
-          {label(state.agent)} is connected in {state.folder}. Connecting again replaces it.
-        </p>
-      )}
-      {state.agents.length > 1 ? (
-        <div className="row" role="group" aria-label="Your agent">
-          {state.agents.map((option) => (
-            <button
-              key={option}
-              aria-pressed={agent === option}
-              className={agent === option ? "primary" : ""}
-              onClick={() => {
-                pick(option);
-              }}
-            >
-              {label(option)}
-            </button>
-          ))}
-        </div>
-      ) : (
-        <p>Uses the {label(agent)} on this computer and the plan you’re signed in to.</p>
-      )}
-      <DetectionChoice value={integration} choose={detect} react={react} chooseReact={detectReact} />
-      <details className="rounded-lg border border-edge p-4">
-        <summary className="cursor-pointer">More options</summary>
-        <div className="stack mt-4">
-          <label className="row">
-            <input
-              type="checkbox"
-              className="!w-auto"
-              checked={steps}
-              onChange={(e) => {
-                share(e.target.checked);
-              }}
-            />
-            Share prompts, plan steps and explicit decisions
-          </label>
-          <small>Up to 180 characters per prompt plus short plan titles. Keep sensitive information out.</small>
-          <label className="row">
-            <input
-              type="checkbox"
-              className="!w-auto"
-              checked={resume}
-              onChange={(e) => {
-                follow(e.target.checked);
-              }}
-            />
-            Let my private chat continue my latest conversation in this folder
-          </label>
-        </div>
-      </details>
-      {error && (
-        <p role="alert" className="text-ember">
-          {error}
-        </p>
-      )}
-      <button
-        className="primary"
-        disabled={busy || integration === undefined}
-        onClick={() => {
-          if (integration !== undefined) void submit(agent, integration);
-        }}
-      >
-        {busy ? "Connecting…" : "Choose folder and connect"}
-      </button>
-      <small>
-        File paths are shared with the room. This also adds the War Room plugin to {label(agent)}, so clashing edits can
-        be stopped before they happen.
-      </small>
     </div>
   );
 }

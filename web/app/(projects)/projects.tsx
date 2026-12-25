@@ -143,7 +143,7 @@ export function Projects({ sessions, open }: { sessions: Session[]; open: (dialo
       <div className="row project-heading">
         <h2>Projects</h2>
         <small>{String(sessions.length).padStart(2, "0")}</small>
-        <a className="text-action ml-auto" href="/demo">
+        <a className="web-only text-action ml-auto" href="/demo">
           Explore the demo →
         </a>
       </div>
@@ -162,14 +162,16 @@ export function Projects({ sessions, open }: { sessions: Session[]; open: (dialo
       {!sessions.length && (
         <div className="panel row justify-between">
           <p>No projects on this device yet.</p>
-          <a className="text-action" href="/about#install">
+          <a className="web-only text-action" href="/about#install">
             Install War Room ↗
           </a>
         </div>
       )}
       <footer className="row project-footer">
         <a href="#settings">Restore projects</a>
-        <a href="/about#watch">Watch a public room ↗</a>
+        <a className="web-only" href="/about#watch">
+          Watch a public room ↗
+        </a>
       </footer>
     </>
   );

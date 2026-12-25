@@ -98,7 +98,7 @@ export function Chat({ room, session, refresh, draft = "", app = false }: Props 
         <div className="notice stack">
           <strong>Connect your computer</strong>
           {app ? (
-            <p>Choose Connect at the top of this room. Your agent answers here once it’s connected.</p>
+            <p>Use the button at the top of this room. Your agent answers here once it’s connected.</p>
           ) : (
             <>
               <p>

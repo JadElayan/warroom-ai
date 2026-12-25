@@ -1,7 +1,7 @@
 "use client";
 import { useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
-import { currentSection, destinations } from "../lib/navigation";
+import { currentSection, destinations, websiteOnly } from "../lib/navigation";
 import "./navigation.css";
 
 function subscribe(change: () => void) {
@@ -10,6 +10,11 @@ function subscribe(change: () => void) {
     window.removeEventListener("hashchange", change);
   };
 }
+
+const homes = [
+  ["web-only", "/about#install"],
+  ["app-only", "/#projects"],
+] as const;
 
 export function Navigation() {
   const hash = useSyncExternalStore(
@@ -21,16 +26,23 @@ export function Navigation() {
   return (
     <header className="wr-header">
       <nav aria-label="Main">
-        <a href="/about#install" className="wr-home" aria-label="War Room home">
-          <img src="/mark.svg" width="30" height="30" alt="" />
-          <span>War Room</span>
-        </a>
+        {homes.map(([where, href]) => (
+          <a key={where} href={href} className={"wr-home " + where} aria-label="War Room home">
+            <img src="/mark.svg" width="30" height="30" alt="" />
+            <span>War Room</span>
+          </a>
+        ))}
         {destinations.map(([name, href]) => (
-          <a key={name} href={href} aria-current={current === name ? "page" : undefined}>
+          <a
+            key={name}
+            href={href}
+            className={websiteOnly.includes(name) ? "web-only" : undefined}
+            aria-current={current === name ? "page" : undefined}
+          >
             {name}
           </a>
         ))}
-        <a className="wr-source" href="https://github.com/JadElayan/warroom-ai">
+        <a className="wr-source web-only" href="https://github.com/JadElayan/warroom-ai">
           GitHub ↗
         </a>
       </nav>

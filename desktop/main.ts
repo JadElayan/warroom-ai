@@ -6,7 +6,7 @@ import { existsSync } from "node:fs";
 import { basename, delimiter, join } from "node:path";
 import type { DesktopRequest } from "../rooms/bridge.ts";
 import { readRoom } from "../src/connection.ts";
-import { addPlugin, installedAgents, searchPath, terminalPath } from "./agents.ts";
+import { accounts, addPlugin, cancelSignIn, installedAgents, searchPath, signIn, terminalPath } from "./agents.ts";
 import { createConnection, requestSchema, type Edit } from "./connection.ts";
 
 const origin = new URL(process.env.WARROOM_ORIGIN || "https://warroom-ai-flax.vercel.app").origin;
@@ -147,6 +147,16 @@ async function connect(request: DesktopRequest) {
   }
 }
 
+ipcMain.handle("desktop:accounts", (event) => {
+  trusted(event);
+  return accounts();
+});
+ipcMain.handle("desktop:sign-in", async (event, agent: unknown) => {
+  trusted(event);
+  const result = await signIn(requestSchema.shape.agent.parse(agent));
+  show();
+  return result;
+});
 ipcMain.handle("desktop:open", (event, room: unknown) => {
   trusted(event);
   return connection.open(requestSchema.shape.room.parse(room));
@@ -196,8 +206,10 @@ function createWindow() {
   webContents.session.setPermissionRequestHandler((_contents, permission, allow) => {
     allow(permission === "clipboard-sanitized-write");
   });
-  webContents.on("did-fail-load", (_event, _code, _description, url, mainFrame) => {
-    if (mainFrame && url.startsWith(origin)) void window?.loadFile(join(files, "offline.html"), { query: { origin } });
+  webContents.on("did-fail-load", (_event, code, _description, url, mainFrame) => {
+    // -3 is a load that another one replaced, as when a website page leads back into the app.
+    if (code !== -3 && mainFrame && url.startsWith(origin))
+      void window?.loadFile(join(files, "offline.html"), { query: { origin } });
   });
   // Closing the window keeps the room connected. Quit from the tray to disconnect.
   window.on("close", (event) => {
@@ -209,7 +221,7 @@ function createWindow() {
     window = undefined;
     app.quit();
   });
-  void window.loadURL(origin + "/#projects");
+  void window.loadURL(origin + "/");
 }
 
 if (!app.requestSingleInstanceLock()) app.quit();
@@ -220,6 +232,7 @@ else {
     if (quitting) return;
     quitting = true;
     event.preventDefault();
+    cancelSignIn();
     void connection.stop().finally(() => {
       app.quit();
     });

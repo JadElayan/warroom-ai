@@ -55,7 +55,7 @@ export function executable(agent: "claude" | "codex", path = process.env.PATH, p
   if (!bin) throw Error("Install the agent first");
   return bin;
 }
-function isolatedEnv(mode?: Mode) {
+export function isolatedEnv(mode?: Mode) {
   const env = { ...process.env };
   for (const k of [
     "OPENAI_API_KEY",

@@ -1,3 +1,4 @@
+import { AppMode } from "../../components/AppMode";
 import { Navigation } from "../../components/Navigation";
 import "@fontsource-variable/inter/index.css";
 import "@fontsource-variable/space-grotesk/index.css";
@@ -11,8 +12,9 @@ export const metadata = {
 };
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <body>
+        <AppMode />
         <Navigation />
         {children}
       </body>
