@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import * as z from "zod/v4";
 
-const [originalResults, originalAudit, retryResults, retryAudit, outputResults, outputAudit, outputManifest] =
+const [originalResults, originalAudit, retryResults, retryAudit, outputResults, outputAudit, outputManifest, mode] =
   process.argv.slice(2);
 if (
   !originalResults ||
@@ -37,8 +37,10 @@ if (
   JSON.stringify(failed) !== JSON.stringify(retried)
 )
   throw Error("Retry must contain exactly the unavailable original cases");
+const stages = mode === "function" ? ["consumerPrompt", "providerPrompt"] : ["apiPrompt", "databasePrompt"];
+if (mode !== undefined && mode !== "function") throw Error("Invalid retry mode");
 for (const id of retried)
-  for (const stage of ["apiPrompt", "databasePrompt"]) {
+  for (const stage of stages) {
     const oldPrompt = oldEvents.filter((e) => e.id === id && e.stage === stage),
       newPrompt = newEvents.filter((e) => e.id === id && e.stage === stage);
     if (

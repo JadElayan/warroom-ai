@@ -3,6 +3,7 @@ import type { ComponentReference } from "./component-contracts.ts";
 import type { TypeReference } from "./type-contracts.ts";
 import type { DatabaseReference } from "./database-contracts.ts";
 import type { Order } from "./types.ts";
+import { functionCrossAdvisories, type FunctionCrossAdvisory } from "./cross-function.ts";
 
 type Use = Extract<ComponentReference, { role: "uses" }>;
 type Change = Extract<TypeReference, { role: "changes" }>;
@@ -209,10 +210,11 @@ export function crossContractAdvisories(
   orders: Order[],
   current: Order,
 ): {
-  findings: (CrossContractAdvisory | ApiTypeAdvisory | DatabaseApiAdvisory)[];
+  findings: (CrossContractAdvisory | ApiTypeAdvisory | DatabaseApiAdvisory | FunctionCrossAdvisory)[];
   truncated: boolean;
   apiEvidence: { missing: number; nonmatch: number };
   databaseEvidence: { missing: number; nonmatch: number };
+  functionEvidence: { missing: number; nonmatch: number };
 } {
   if (current.done)
     return {
@@ -220,6 +222,7 @@ export function crossContractAdvisories(
       truncated: false,
       apiEvidence: { missing: 0, nonmatch: 0 },
       databaseEvidence: { missing: 0, nonmatch: 0 },
+      functionEvidence: { missing: 0, nonmatch: 0 },
     };
   const findings = new Map<string, CrossContractAdvisory | ApiTypeAdvisory>();
   const apiEvidence = { missing: 0, nonmatch: 0 };
@@ -381,11 +384,16 @@ export function crossContractAdvisories(
   const databaseOrdered = [...databaseFindings.entries()]
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([, entry]) => entry);
-  const all = [...ordered, ...databaseOrdered];
+  const functionResult = truncated
+    ? { findings: [], truncated: false, evidence: { missing: 0, nonmatch: 0 } }
+    : functionCrossAdvisories(orders, current, comparisonLimit - comparisons);
+  truncated ||= functionResult.truncated;
+  const all = [...ordered, ...databaseOrdered, ...functionResult.findings];
   return {
     findings: all.slice(0, findingLimit),
     truncated: truncated || all.length > findingLimit,
     apiEvidence,
     databaseEvidence,
+    functionEvidence: functionResult.evidence,
   };
 }

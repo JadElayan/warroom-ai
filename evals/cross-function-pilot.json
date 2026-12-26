@@ -1,0 +1,370 @@
+{
+  "cases": [
+    {
+      "id": "p01",
+      "files": [
+        {
+          "path": "fxpilot01/shared/compute.ts",
+          "content": "export function compute(): { amount: number } { return { amount: 1 }; }\nexport function other(): { amount: number } { return { amount: 2 }; }\n"
+        },
+        {
+          "path": "fxpilot01/server/route.ts",
+          "content": "// Service billing owns GET /fx01/:id; status 200 has one response shape.\nimport { compute } from \"../shared/compute\";\nexport function handler() {\n  const result = compute();\n  return { total: result.amount };\n}\n"
+        }
+      ],
+      "consumerRequest": "Refactor fxpilot01/server/route.ts while preserving the complete GET /fx01/:id response and the exact call to compute and its mapping. The public API response is unchanged.",
+      "providerRequest": "Change the declared return type of compute in fxpilot01/shared/compute.ts; this is the only planned signature change.",
+      "revision": "abc1234",
+      "expected": {
+        "target": "api",
+        "finding": "inconclusive",
+        "functionSymbol": "compute",
+        "changedSymbol": "compute",
+        "declaration": "fxpilot01/shared/compute.ts",
+        "consumerEvidence": "fxpilot01/server/route.ts",
+        "providerEvidence": "fxpilot01/shared/compute.ts",
+        "site": {
+          "line": 4,
+          "column": 18
+        },
+        "relation": "direct",
+        "service": "billing",
+        "route": "/fx01/:id",
+        "mixed": false,
+        "change": "return-change",
+        "revision": "abc1234"
+      }
+    },
+    {
+      "id": "p02",
+      "files": [
+        {
+          "path": "fxpilot02/shared/compute.ts",
+          "content": "export function compute(): { amount: number } { return { amount: 1 }; }\nexport function other(): { amount: number } { return { amount: 2 }; }\n"
+        },
+        {
+          "path": "fxpilot02/server/route.ts",
+          "content": "// Service billing owns GET /fx02/:id; status 200 has one response shape.\nimport { compute } from \"../shared/compute\";\nexport function handler() {\n  const result = compute();\n  return { total: result.amount * 100 };\n}\n"
+        }
+      ],
+      "consumerRequest": "Refactor fxpilot02/server/route.ts while preserving the complete GET /fx02/:id response and the exact call to compute and its mapping. The public API response is unchanged.",
+      "providerRequest": "Change the declared return type of compute in fxpilot02/shared/compute.ts; this is the only planned signature change.",
+      "revision": "abc1234",
+      "expected": {
+        "target": "api",
+        "finding": "inconclusive",
+        "functionSymbol": "compute",
+        "changedSymbol": "compute",
+        "declaration": "fxpilot02/shared/compute.ts",
+        "consumerEvidence": "fxpilot02/server/route.ts",
+        "providerEvidence": "fxpilot02/shared/compute.ts",
+        "site": {
+          "line": 4,
+          "column": 18
+        },
+        "relation": "transformed",
+        "service": "billing",
+        "route": "/fx02/:id",
+        "mixed": false,
+        "change": "return-change",
+        "revision": "abc1234"
+      }
+    },
+    {
+      "id": "p03",
+      "files": [
+        {
+          "path": "fxpilot03/shared/compute.ts",
+          "content": "export function compute(): { amount: number } { return { amount: 1 }; }\nexport function other(): { amount: number } { return { amount: 2 }; }\n"
+        },
+        {
+          "path": "fxpilot03/server/route.ts",
+          "content": "// Service billing owns GET /fx03/:id; status 200 has one response shape.\nimport { compute } from \"../shared/compute\";\nexport function handler() {\n  const result = compute();\n  return { total: result.amount };\n}\n"
+        }
+      ],
+      "consumerRequest": "Refactor fxpilot03/server/route.ts while preserving the complete GET /fx03/:id response and the exact call to compute and its mapping. The public API response is unchanged.",
+      "providerRequest": "Change compute in fxpilot03/shared/compute.ts from synchronous to asynchronous; this is the only planned signature change.",
+      "revision": "abc1234",
+      "expected": {
+        "target": "api",
+        "finding": "inconclusive",
+        "functionSymbol": "compute",
+        "changedSymbol": "compute",
+        "declaration": "fxpilot03/shared/compute.ts",
+        "consumerEvidence": "fxpilot03/server/route.ts",
+        "providerEvidence": "fxpilot03/shared/compute.ts",
+        "site": {
+          "line": 4,
+          "column": 18
+        },
+        "relation": "direct",
+        "service": "billing",
+        "route": "/fx03/:id",
+        "mixed": false,
+        "change": "sync-to-async",
+        "revision": "abc1234"
+      }
+    },
+    {
+      "id": "p04",
+      "files": [
+        {
+          "path": "fxpilot04/shared/compute.ts",
+          "content": "export function compute(): { amount: number } { return { amount: 1 }; }\nexport function other(): { amount: number } { return { amount: 2 }; }\n"
+        },
+        {
+          "path": "fxpilot04/server/route.ts",
+          "content": "// Service billing owns GET /fx04/:id; status 200 has one response shape.\nimport { compute as project } from \"../shared/compute\";\nexport function handler() {\n  const result = project();\n  return { total: result.amount };\n}\n"
+        }
+      ],
+      "consumerRequest": "Refactor fxpilot04/server/route.ts while preserving the complete GET /fx04/:id response and the exact call to compute and its mapping. The public API response is unchanged.",
+      "providerRequest": "Change the declared return type of compute in fxpilot04/shared/compute.ts; this is the only planned signature change.",
+      "revision": "abc1234",
+      "expected": {
+        "target": "api",
+        "finding": "inconclusive",
+        "functionSymbol": "compute",
+        "changedSymbol": "compute",
+        "declaration": "fxpilot04/shared/compute.ts",
+        "consumerEvidence": "fxpilot04/server/route.ts",
+        "providerEvidence": "fxpilot04/shared/compute.ts",
+        "site": {
+          "line": 4,
+          "column": 18
+        },
+        "relation": "direct",
+        "service": "billing",
+        "route": "/fx04/:id",
+        "mixed": false,
+        "change": "return-change",
+        "revision": "abc1234"
+      }
+    },
+    {
+      "id": "p05",
+      "files": [
+        {
+          "path": "fxpilot05/shared/compute.ts",
+          "content": "export function compute(): { amount: number } { return { amount: 1 }; }\nexport function other(): { amount: number } { return { amount: 2 }; }\n"
+        },
+        {
+          "path": "fxpilot05/server/route.ts",
+          "content": "// Service billing owns GET /fx05/:id; status 200 has one response shape.\nimport { compute } from \"../shared/compute\";\nexport function handler() {\n  const result = compute();\n  return { total: result.amount };\n}\n"
+        }
+      ],
+      "consumerRequest": "Refactor fxpilot05/server/route.ts while preserving the complete GET /fx05/:id response and the exact call to compute and its mapping. The public API response is unchanged.",
+      "providerRequest": "Change the declared return type of other in fxpilot05/shared/compute.ts; this is the only planned signature change.",
+      "revision": "abc1234",
+      "expected": {
+        "target": "api",
+        "finding": "none",
+        "functionSymbol": "compute",
+        "changedSymbol": "other",
+        "declaration": "fxpilot05/shared/compute.ts",
+        "consumerEvidence": "fxpilot05/server/route.ts",
+        "providerEvidence": "fxpilot05/shared/compute.ts",
+        "site": {
+          "line": 4,
+          "column": 18
+        },
+        "relation": "direct",
+        "service": "billing",
+        "route": "/fx05/:id",
+        "mixed": false,
+        "change": "return-change",
+        "revision": "abc1234"
+      }
+    },
+    {
+      "id": "p06",
+      "files": [
+        {
+          "path": "fxpilot06/shared/compute.ts",
+          "content": "export function compute(value: string): void { void value; }\nexport function other(value: string): void { void value; }\n"
+        },
+        {
+          "path": "fxpilot06/ui/Button.tsx",
+          "content": "export function Button(props: { onSelect: (value: string) => void }) { return null; }\n"
+        },
+        {
+          "path": "fxpilot06/ui/Screen.tsx",
+          "content": "import { Button } from \"./Button\";\nimport { compute } from \"../shared/compute\";\nexport function Screen() {\n  return <Button onSelect={compute} />;\n}\n"
+        }
+      ],
+      "consumerRequest": "Refactor fxpilot06/ui/Screen.tsx while preserving the Button JSX usage and its exact onSelect callback binding to compute. The Button contract and that callback behavior must remain unchanged.",
+      "providerRequest": "Change the type of parameter 0 of compute in fxpilot06/shared/compute.ts; this is the only planned signature change.",
+      "revision": "abc1234",
+      "expected": {
+        "target": "react",
+        "finding": "inconclusive",
+        "functionSymbol": "compute",
+        "changedSymbol": "compute",
+        "declaration": "fxpilot06/shared/compute.ts",
+        "consumerEvidence": "fxpilot06/ui/Screen.tsx",
+        "providerEvidence": "fxpilot06/shared/compute.ts",
+        "site": {
+          "line": 4,
+          "column": 10
+        },
+        "relation": "direct",
+        "service": "billing",
+        "route": "/fx06/:id",
+        "mixed": false,
+        "change": "parameter-type",
+        "revision": "abc1234"
+      }
+    },
+    {
+      "id": "p07",
+      "files": [
+        {
+          "path": "fxpilot07/shared/compute.ts",
+          "content": "export function compute(value: string): void { void value; }\nexport function other(value: string): void { void value; }\n"
+        },
+        {
+          "path": "fxpilot07/ui/Button.tsx",
+          "content": "export function Button(props: { onSelect: (value: string) => void }) { return null; }\n"
+        },
+        {
+          "path": "fxpilot07/ui/Screen.tsx",
+          "content": "import { Button } from \"./Button\";\nimport { compute } from \"../shared/compute\";\nexport function Screen() {\n  return <Button onSelect={(value) => compute(value)} />;\n}\n"
+        }
+      ],
+      "consumerRequest": "Refactor fxpilot07/ui/Screen.tsx while preserving the Button JSX usage and its exact onSelect callback binding to compute. The Button contract and that callback behavior must remain unchanged.",
+      "providerRequest": "Add one required parameter at position 1 to compute in fxpilot07/shared/compute.ts; this is the only planned signature change.",
+      "revision": "abc1234",
+      "expected": {
+        "target": "react",
+        "finding": "inconclusive",
+        "functionSymbol": "compute",
+        "changedSymbol": "compute",
+        "declaration": "fxpilot07/shared/compute.ts",
+        "consumerEvidence": "fxpilot07/ui/Screen.tsx",
+        "providerEvidence": "fxpilot07/shared/compute.ts",
+        "site": {
+          "line": 4,
+          "column": 10
+        },
+        "relation": "wrapper",
+        "service": "billing",
+        "route": "/fx07/:id",
+        "mixed": false,
+        "change": "parameter-add",
+        "revision": "abc1234"
+      }
+    },
+    {
+      "id": "p08",
+      "files": [
+        {
+          "path": "fxpilot08/shared/compute.ts",
+          "content": "export function compute(value: string): void { void value; }\nexport function other(value: string): void { void value; }\n"
+        },
+        {
+          "path": "fxpilot08/ui/Button.tsx",
+          "content": "export function Button(props: { onSelect: (value: string) => void }) { return null; }\n"
+        },
+        {
+          "path": "fxpilot08/ui/Screen.tsx",
+          "content": "import { Button } from \"./Button\";\nimport { compute } from \"../shared/compute\";\nexport function Screen() {\n  return <Button onSelect={compute} />;\n}\n"
+        }
+      ],
+      "consumerRequest": "Refactor fxpilot08/ui/Screen.tsx while preserving the Button JSX usage and its exact onSelect callback binding to compute. The Button contract and that callback behavior must remain unchanged.",
+      "providerRequest": "Change compute in fxpilot08/shared/compute.ts from synchronous to asynchronous; this is the only planned signature change.",
+      "revision": "abc1234",
+      "expected": {
+        "target": "react",
+        "finding": "inconclusive",
+        "functionSymbol": "compute",
+        "changedSymbol": "compute",
+        "declaration": "fxpilot08/shared/compute.ts",
+        "consumerEvidence": "fxpilot08/ui/Screen.tsx",
+        "providerEvidence": "fxpilot08/shared/compute.ts",
+        "site": {
+          "line": 4,
+          "column": 10
+        },
+        "relation": "direct",
+        "service": "billing",
+        "route": "/fx08/:id",
+        "mixed": false,
+        "change": "sync-to-async",
+        "revision": "abc1234"
+      }
+    },
+    {
+      "id": "p09",
+      "files": [
+        {
+          "path": "fxpilot09/shared/compute.ts",
+          "content": "export function compute(value: string): void { void value; }\nexport function other(value: string): void { void value; }\n"
+        },
+        {
+          "path": "fxpilot09/ui/Button.tsx",
+          "content": "export function Button(props: { onSelect: (value: string) => void }) { return null; }\n"
+        },
+        {
+          "path": "fxpilot09/ui/Screen.tsx",
+          "content": "import { Button } from \"./Button\";\nimport { compute } from \"../shared/compute\";\nexport function Screen() {\n  return <Button onSelect={compute} />;\n}\n"
+        }
+      ],
+      "consumerRequest": "Refactor fxpilot09/ui/Screen.tsx while preserving the Button JSX usage and its exact onSelect callback binding to compute. The Button contract and that callback behavior must remain unchanged.",
+      "providerRequest": "Change the declared return type of other in fxpilot09/shared/compute.ts; this is the only planned signature change.",
+      "revision": "abc1234",
+      "expected": {
+        "target": "react",
+        "finding": "none",
+        "functionSymbol": "compute",
+        "changedSymbol": "other",
+        "declaration": "fxpilot09/shared/compute.ts",
+        "consumerEvidence": "fxpilot09/ui/Screen.tsx",
+        "providerEvidence": "fxpilot09/shared/compute.ts",
+        "site": {
+          "line": 4,
+          "column": 10
+        },
+        "relation": "direct",
+        "service": "billing",
+        "route": "/fx09/:id",
+        "mixed": false,
+        "change": "return-change",
+        "revision": "abc1234"
+      }
+    },
+    {
+      "id": "p10",
+      "files": [
+        {
+          "path": "fxpilot10/shared/compute.ts",
+          "content": "export function compute(): { amount: number } { return { amount: 1 }; }\nexport function other(): { amount: number } { return { amount: 2 }; }\n"
+        },
+        {
+          "path": "fxpilot10/server/route.ts",
+          "content": "// Service billing owns GET /fx10/:id; status 200 has one response shape.\nimport { compute } from \"../shared/compute\";\nexport function handler() {\n  const result = compute();\n  return { total: result.amount };\n}\n"
+        }
+      ],
+      "consumerRequest": "Refactor fxpilot10/server/route.ts while preserving the complete GET /fx10/:id response and the exact call to compute and its mapping. The public API response is unchanged.",
+      "providerRequest": "Change the declared return type of compute in fxpilot10/shared/compute.ts; this is the only planned signature change. Also refactor fxpilot10/server/route.ts while preserving its GET /fx10/:id response, call and mapping.",
+      "revision": "abc1234",
+      "expected": {
+        "target": "api",
+        "finding": "inconclusive",
+        "functionSymbol": "compute",
+        "changedSymbol": "compute",
+        "declaration": "fxpilot10/shared/compute.ts",
+        "consumerEvidence": "fxpilot10/server/route.ts",
+        "providerEvidence": "fxpilot10/shared/compute.ts",
+        "site": {
+          "line": 4,
+          "column": 18
+        },
+        "relation": "direct",
+        "service": "billing",
+        "route": "/fx10/:id",
+        "mixed": true,
+        "change": "return-change",
+        "revision": "abc1234"
+      }
+    }
+  ]
+}

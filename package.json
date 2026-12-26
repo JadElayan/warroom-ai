@@ -1,6 +1,6 @@
 {
   "name": "warroom-ai",
-  "version": "2.12.3",
+  "version": "2.12.4",
   "description": "One shared room for coding agents, decisions and verified handoffs.",
   "type": "module",
   "license": "MIT",
@@ -64,7 +64,11 @@
     "eval:cross-db-api-dispute-review": "node evals/cross-db-api-dispute-review.ts",
     "eval:cross-db-api-final-review": "node evals/cross-db-api-final-review.ts",
     "eval:cross-db-api-varied-review": "node evals/cross-db-api-varied-review.ts",
-    "eval:cross-db-api-resolved-score": "node evals/cross-db-api-resolved-score.ts"
+    "eval:cross-db-api-resolved-score": "node evals/cross-db-api-resolved-score.ts",
+    "eval:cross-function-pilot": "node evals/cross-function-pilot.ts",
+    "eval:cross-function-pilot-score": "node evals/cross-function-pilot-score.ts",
+    "eval:cross-function-heldout-review": "node evals/cross-function-heldout-review.ts",
+    "eval:cross-function-final-review": "node evals/cross-function-final-review.ts"
   },
   "engines": {
     "node": ">=22.18"

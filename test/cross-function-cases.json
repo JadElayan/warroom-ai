@@ -1,0 +1,391 @@
+{
+  "cases": [
+    {
+      "id": "fncross01",
+      "description": "api return type change",
+      "target": "api",
+      "expected": "inconclusive",
+      "setup": {
+        "change": "return-change"
+      }
+    },
+    {
+      "id": "fncross02",
+      "description": "api sync to async",
+      "target": "api",
+      "expected": "inconclusive",
+      "setup": {
+        "change": "sync-to-async"
+      }
+    },
+    {
+      "id": "fncross03",
+      "description": "api function removed",
+      "target": "api",
+      "expected": "inconclusive",
+      "setup": {
+        "change": "remove"
+      }
+    },
+    {
+      "id": "fncross04",
+      "description": "api function renamed",
+      "target": "api",
+      "expected": "inconclusive",
+      "setup": {
+        "change": "rename"
+      }
+    },
+    {
+      "id": "fncross05",
+      "description": "api required argument addition",
+      "target": "api",
+      "expected": "inconclusive",
+      "setup": {
+        "change": "parameter-add"
+      }
+    },
+    {
+      "id": "fncross06",
+      "description": "api optional argument addition",
+      "target": "api",
+      "expected": "inconclusive",
+      "setup": {
+        "change": "parameter-optional"
+      }
+    },
+    {
+      "id": "fncross07",
+      "description": "api overload change",
+      "target": "api",
+      "expected": "inconclusive",
+      "setup": {
+        "change": "overload-change"
+      }
+    },
+    {
+      "id": "fncross08",
+      "description": "api transformed return",
+      "target": "api",
+      "expected": "inconclusive",
+      "setup": {
+        "mapping": "transformed"
+      }
+    },
+    {
+      "id": "fncross09",
+      "description": "api unknown transformation",
+      "target": "api",
+      "expected": "inconclusive",
+      "setup": {
+        "mapping": "unknown"
+      }
+    },
+    {
+      "id": "fncross10",
+      "description": "api nested return field",
+      "target": "api",
+      "expected": "inconclusive",
+      "setup": {
+        "nested": true
+      }
+    },
+    {
+      "id": "fncross11",
+      "description": "api root return",
+      "target": "api",
+      "expected": "inconclusive",
+      "setup": {
+        "root": true
+      }
+    },
+    {
+      "id": "fncross12",
+      "description": "api incomplete call facts",
+      "target": "api",
+      "expected": "inconclusive",
+      "setup": {
+        "incomplete": true
+      }
+    },
+    {
+      "id": "fncross13",
+      "description": "api unresolved overload",
+      "target": "api",
+      "expected": "inconclusive",
+      "setup": {
+        "unknownOverload": true
+      }
+    },
+    {
+      "id": "fncross14",
+      "description": "api separately imported alias canonicalized",
+      "target": "api",
+      "expected": "inconclusive",
+      "setup": {
+        "alias": true
+      }
+    },
+    {
+      "id": "fncross15",
+      "description": "api distinct function module",
+      "target": "api",
+      "expected": "nonmatch",
+      "setup": {
+        "otherDeclaration": true
+      }
+    },
+    {
+      "id": "fncross16",
+      "description": "api distinct function symbol",
+      "target": "api",
+      "expected": "nonmatch",
+      "setup": {
+        "otherSymbol": true
+      }
+    },
+    {
+      "id": "fncross17",
+      "description": "api no mapping",
+      "target": "api",
+      "expected": "missing",
+      "setup": {
+        "noLink": true
+      }
+    },
+    {
+      "id": "fncross18",
+      "description": "api missing endpoint",
+      "target": "api",
+      "expected": "missing",
+      "setup": {
+        "noApi": true
+      }
+    },
+    {
+      "id": "fncross19",
+      "description": "api service differs",
+      "target": "api",
+      "expected": "missing",
+      "setup": {
+        "otherService": true
+      }
+    },
+    {
+      "id": "fncross20",
+      "description": "api revision differs",
+      "target": "api",
+      "expected": "missing",
+      "setup": {
+        "otherRevision": true
+      }
+    },
+    {
+      "id": "fncross21",
+      "description": "api no function revision",
+      "target": "api",
+      "expected": "missing",
+      "setup": {
+        "noRevision": true
+      }
+    },
+    {
+      "id": "fncross22",
+      "description": "api ignored return inconsistent",
+      "target": "api",
+      "expected": "missing",
+      "setup": {
+        "ignored": true
+      }
+    },
+    {
+      "id": "fncross23",
+      "description": "api endpoint status differs",
+      "target": "api",
+      "expected": "nonmatch",
+      "setup": {
+        "otherStatus": true
+      }
+    },
+    {
+      "id": "fncross24",
+      "description": "api completed provider",
+      "target": "api",
+      "expected": "none",
+      "setup": {
+        "completed": true
+      }
+    },
+    {
+      "id": "fncross25",
+      "description": "api cleared reference",
+      "target": "api",
+      "expected": "none",
+      "setup": {
+        "cleared": true
+      }
+    },
+    {
+      "id": "fncross26",
+      "description": "callback return change",
+      "target": "react",
+      "expected": "inconclusive",
+      "setup": {
+        "change": "return-change"
+      }
+    },
+    {
+      "id": "fncross27",
+      "description": "callback parameter type change",
+      "target": "react",
+      "expected": "inconclusive",
+      "setup": {
+        "change": "parameter-type"
+      }
+    },
+    {
+      "id": "fncross28",
+      "description": "callback required parameter",
+      "target": "react",
+      "expected": "inconclusive",
+      "setup": {
+        "change": "parameter-add"
+      }
+    },
+    {
+      "id": "fncross29",
+      "description": "callback async change",
+      "target": "react",
+      "expected": "inconclusive",
+      "setup": {
+        "change": "sync-to-async"
+      }
+    },
+    {
+      "id": "fncross30",
+      "description": "callback removed",
+      "target": "react",
+      "expected": "inconclusive",
+      "setup": {
+        "change": "remove"
+      }
+    },
+    {
+      "id": "fncross31",
+      "description": "callback overload change",
+      "target": "react",
+      "expected": "inconclusive",
+      "setup": {
+        "change": "overload-change"
+      }
+    },
+    {
+      "id": "fncross32",
+      "description": "callback wrapper",
+      "target": "react",
+      "expected": "inconclusive",
+      "setup": {
+        "binding": "wrapper"
+      }
+    },
+    {
+      "id": "fncross33",
+      "description": "callback unknown wrapper",
+      "target": "react",
+      "expected": "inconclusive",
+      "setup": {
+        "binding": "unknown"
+      }
+    },
+    {
+      "id": "fncross34",
+      "description": "callback partial spread",
+      "target": "react",
+      "expected": "inconclusive",
+      "setup": {
+        "incomplete": true
+      }
+    },
+    {
+      "id": "fncross35",
+      "description": "callback aliases resolved",
+      "target": "react",
+      "expected": "inconclusive",
+      "setup": {
+        "alias": true
+      }
+    },
+    {
+      "id": "fncross36",
+      "description": "callback different module",
+      "target": "react",
+      "expected": "nonmatch",
+      "setup": {
+        "otherDeclaration": true
+      }
+    },
+    {
+      "id": "fncross37",
+      "description": "callback different symbol",
+      "target": "react",
+      "expected": "nonmatch",
+      "setup": {
+        "otherSymbol": true
+      }
+    },
+    {
+      "id": "fncross38",
+      "description": "callback missing link",
+      "target": "react",
+      "expected": "missing",
+      "setup": {
+        "noLink": true
+      }
+    },
+    {
+      "id": "fncross39",
+      "description": "callback revision mismatch",
+      "target": "react",
+      "expected": "missing",
+      "setup": {
+        "otherRevision": true
+      }
+    },
+    {
+      "id": "fncross40",
+      "description": "callback unresolved component",
+      "target": "react",
+      "expected": "missing",
+      "setup": {
+        "unresolvedComponent": true
+      }
+    },
+    {
+      "id": "fncross41",
+      "description": "callback missing revision",
+      "target": "react",
+      "expected": "missing",
+      "setup": {
+        "noRevision": true
+      }
+    },
+    {
+      "id": "fncross42",
+      "description": "callback completed provider",
+      "target": "react",
+      "expected": "none",
+      "setup": {
+        "completed": true
+      }
+    },
+    {
+      "id": "fncross43",
+      "description": "callback cleared reference",
+      "target": "react",
+      "expected": "none",
+      "setup": {
+        "cleared": true
+      }
+    }
+  ]
+}
