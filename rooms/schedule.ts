@@ -1,9 +1,21 @@
-import { currentObservations, sharedEndpoints, routeHint, databaseNote } from "./integration.ts";
+import {
+  currentObservations,
+  databaseNote,
+  duplicates,
+  missingColumns,
+  routeHint,
+  sharedEndpoints,
+} from "./integration.ts";
+import { reactHints } from "./react-observations.ts";
+import { holdsFile } from "./work.ts";
 import type { Order } from "./types.ts";
 
 export function prerequisites(o: Order) {
   return [...(o.after ? [o.after] : []), ...(o.additional ?? [])];
 }
+
+/** One finding for an order. A clash breaks the app if nobody acts, other notes are for planning. */
+export type Note = { text: string; owner: string | null; clash: boolean };
 
 export function schedule(orders: Order[], now: number) {
   const open = orders.filter((o) => !o.done);
@@ -43,6 +55,7 @@ export function schedule(orders: Order[], now: number) {
   const paths = new Map<string, Order[]>();
   for (const o of open)
     for (const f of new Set([...(live(o)?.files ?? []), ...(o.work?.files ?? [])])) {
+      if (!holdsFile(o, f, now)) continue;
       const list = paths.get(f) ?? [];
       list.push(o);
       paths.set(f, list);
@@ -86,11 +99,16 @@ export function schedule(orders: Order[], now: number) {
         ?.push((review ? "Check mutual dependency on " : "Imports ") + path + " from " + provider.title);
     }
   }
-  const integration = new Map<string, string[]>();
-  function note(o: Order, text: string) {
+  const integration = new Map<string, Note[]>();
+  function note(o: Order, text: string, other: Order, clash = false) {
     const notes = integration.get(o.id) ?? [];
-    if (notes.length < 5 && !notes.includes(text)) notes.push(text);
-    integration.set(o.id, notes);
+    if (!notes.some((n) => n.text === text)) {
+      const entry = { text, owner: other.owner, clash };
+      // Clashes come first, so the limit never hides one behind planning notes.
+      if (clash) notes.splice(notes.filter((n) => n.clash).length, 0, entry);
+      else notes.push(entry);
+    }
+    integration.set(o.id, notes.slice(0, 5));
   }
   // The next integration step may have no file of its own yet. A UI built
   // with sample data is safe to finish while its API remains in progress.
@@ -107,20 +125,31 @@ export function schedule(orders: Order[], now: number) {
   for (const { order: consumer, signals: reads } of active)
     for (const { order: provider, signals: writes } of active) {
       if (provider.owner === consumer.owner || (provider.done && consumer.done)) continue;
-      for (const { use, source, missing } of sharedEndpoints(reads, writes)) {
-        const hint = routeHint(use, source, missing);
+      for (const hint of reactHints(reads.react, writes.react)) {
+        if (!consumer.done) note(consumer, hint + " Check the props against " + provider.title + ".", provider, true);
+        if (!provider.done) note(provider, hint + " Check the caller in " + consumer.title + ".", consumer, true);
+      }
+      for (const pair of sharedEndpoints(reads, writes)) {
+        const hint = routeHint(pair);
+        const clash = !!(pair.missing.length || pair.renamed);
         if (!provider.done) {
           for (const next of following.get(consumer.id) ?? []) {
             if (provider.id === next.id || ancestors(provider).has(next.id)) continue;
             parents.get(next.id)?.add(provider.id);
-            note(next, hint + " " + consumer.title + " uses this endpoint. Waiting for " + provider.title + ".");
+            note(
+              next,
+              hint + " " + consumer.title + " uses this endpoint. Waiting for " + provider.title + ".",
+              provider,
+            );
           }
         }
         if (provider.done || consumer.done) {
-          if (missing.length)
+          if (clash)
             note(
               provider.done ? consumer : provider,
               hint + " " + (provider.done ? provider : consumer).title + " is already finished.",
+              provider.done ? provider : consumer,
+              true,
             );
           continue;
         }
@@ -132,8 +161,8 @@ export function schedule(orders: Order[], now: number) {
           : final
             ? "Waiting for " + provider.title + "."
             : "Build with sample data while " + provider.title + " is in progress.";
-        note(consumer, hint + " " + action);
-        note(provider, hint + " Coordinate with " + consumer.title + ".");
+        note(consumer, hint + " " + action, provider, clash);
+        note(provider, hint + " Coordinate with " + consumer.title + ".", consumer, clash);
       }
       for (const read of reads.db)
         for (const write of writes.db) {
@@ -146,9 +175,19 @@ export function schedule(orders: Order[], now: number) {
                 (provider.done
                   ? ". Already changed in " + provider.title + ". Update this query."
                   : ". Verify against " + provider.title + " before integration."),
+              provider,
+              true,
             );
-          if (!provider.done) note(provider, hint + ". Check " + consumer.title + " before migration.");
+          if (!provider.done) note(provider, hint + ". Check " + consumer.title + " before migration.", consumer, true);
         }
+      const everyone = active.map((a) => a.signals);
+      for (const text of missingColumns(reads, writes, everyone)) {
+        if (!consumer.done) note(consumer, text + ". Agree on the column with " + provider.title + ".", provider, true);
+        if (!provider.done) note(provider, text + ". Agree on the column with " + consumer.title + ".", consumer, true);
+      }
+      if (!consumer.done)
+        for (const text of duplicates(reads, writes))
+          note(consumer, text + ". Keep one with " + provider.title + ".", provider, true);
     }
   const children = new Map<string, Order[]>();
   for (const o of open)

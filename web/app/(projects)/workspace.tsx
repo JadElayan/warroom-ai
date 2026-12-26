@@ -6,6 +6,9 @@ import { activeSubagents } from "../../../rooms/subagents.ts";
 import { useEffect, useState, useCallback, useRef } from "react";
 import { Workflow } from "./workflow.tsx";
 import { DesktopLink } from "../../components/DesktopLink";
+import { prefer } from "../../lib/preferences.ts";
+import { DetectionChoice } from "./detection.tsx";
+import { DesktopBar, useDesktop } from "./desktop.tsx";
 import { RoomHeader } from "./room-header.tsx";
 import { RoomMemory } from "./memory.tsx";
 import { Copy, Form, Modal, api, Details } from "./ui.tsx";
@@ -76,23 +79,26 @@ export function Workspace({ session, update }: { session: Session; update: (titl
     [tab, select] = useState("Workflow"),
     [pair, link] = useState(""),
     [coordinate, setCoordinate] = useState(false),
-    [integration, setIntegration] = useState(false),
+    [integration, setIntegration] = useState<boolean>(),
+    [react, setReact] = useState(false),
     [images, setImages] = useState(false),
     [codexImages, setCodexImages] = useState(false),
     [draft, draftRequest] = useState(""),
     [target, send] = useState(""),
     [prompt, ask] = useState(""),
     [history, log] = useState<string[]>([]);
+  const { state: desktop, connect, error: refused } = useDesktop(session);
   const path = "/" + session.room,
     me = session.member,
     token = session.token;
   useEffect(() => {
     const key = "prompt-guide-" + session.member;
     if (sessionStorage.getItem(key)) {
-      open("Connect agent");
       sessionStorage.removeItem(key);
+      if (window.warroomDesktop) void connect();
+      else open("Connect agent");
     }
-  }, [session.member]);
+  }, [session.member, connect]);
   const version = useRef(0);
   const refresh = useCallback(async () => {
     const sequence = ++version.current;
@@ -121,6 +127,10 @@ export function Workspace({ session, update }: { session: Session; update: (titl
       document.removeEventListener("visibilitychange", resume);
     };
   }, [refresh]);
+  const linked = desktop?.room === session.room && desktop.status === "connected";
+  useEffect(() => {
+    if (linked) void refresh();
+  }, [linked, refresh]);
   const { url, key, topic } = room?.realtime ?? {};
   useEffect(() => {
     if (url && key && topic) return subscribe({ url, key, topic }, () => void refresh());
@@ -144,6 +154,10 @@ export function Workspace({ session, update }: { session: Session; update: (titl
   const host = room.members[0]?.id ?? "";
   const owner = host === me;
   const name = (id?: string | null) => room.members.find((m) => m.id === id)?.name;
+  // Only agents that reported their setting count. Older plugins say nothing.
+  const uncovered = room.members.some((m) => m.detects)
+    ? room.members.filter((m) => m.agent && m.detects === false)
+    : [];
   const roles = (id: string) => activeSubagents(room.feed ?? [], id, now).join(", ");
   const { state, split } = plan(room);
   const finish = room.orders.find((o) => o.id === modal);
@@ -317,14 +331,15 @@ export function Workspace({ session, update }: { session: Session; update: (titl
         tabs={["Workflow", "Memory", "Team", "Chat"]}
         actions={
           <>
-            {" "}
-            <button
-              onClick={() => {
-                open("Connect agent");
-              }}
-            >
-              Connect agent
-            </button>
+            {!desktop && (
+              <button
+                onClick={() => {
+                  open("Connect agent");
+                }}
+              >
+                Connect agent
+              </button>
+            )}
             <button
               className="primary"
               onClick={() => {
@@ -343,6 +358,7 @@ export function Workspace({ session, update }: { session: Session; update: (titl
           </>
         }
       />
+      {desktop && <DesktopBar state={desktop} room={room} me={me} error={refused} connect={() => void connect()} />}
       {error && <p role="alert">Sync paused · {error}</p>}
       {tab === "Workflow" ? (
         <Workflow
@@ -363,6 +379,28 @@ export function Workspace({ session, update }: { session: Session; update: (titl
           }}
           warnings={
             <>
+              {uncovered.length > 0 && (
+                <article className="notice">
+                  <strong>Conflicts can be missed</strong>
+                  <p>
+                    API and table conflicts are not checked for{" "}
+                    {uncovered.map((m) => (m.id === me ? "you" : m.name)).join(", ")}. Each person turns this on for
+                    their own checkout.
+                  </p>
+                  {uncovered.some((m) => m.id === me) && (
+                    <button
+                      onClick={() => {
+                        if (desktop) {
+                          prefer({ integration: true });
+                          void connect();
+                        } else open("Connect agent");
+                      }}
+                    >
+                      Turn on for my agent
+                    </button>
+                  )}
+                </article>
+              )}
               {room.integrationNotes?.map((note) => (
                 <article key={note} className="notice">
                   <strong>Integration check</strong>
@@ -411,7 +449,9 @@ export function Workspace({ session, update }: { session: Session; update: (titl
               ))}
             </nav>
           )}
-          {tab === "Chat" && <Chat key={me} draft={draft} room={room} session={session} refresh={refresh} />}
+          {tab === "Chat" && (
+            <Chat key={me} app={!!desktop} draft={draft} room={room} session={session} refresh={refresh} />
+          )}
           {tab === "Team" && (
             <>
               {owner && (
@@ -437,6 +477,7 @@ export function Workspace({ session, update }: { session: Session; update: (titl
                   <p>
                     {m.agent || "No agent paired"} {m.checkout}{" "}
                     {m.synced && " · Last sync " + new Date(m.synced).toLocaleString()}
+                    {m.agent && m.detects !== undefined && " · Conflict detection " + (m.detects ? "on" : "off")}
                   </p>
                   {room.orders
                     .filter((o) => o.owner === m.id && o.artifact)
@@ -730,8 +771,11 @@ export function Workspace({ session, update }: { session: Session; update: (titl
                 Paste in your agent chat. This private link expires in five minutes and replaces your previous pairing.
                 Do not join again.
               </p>
-              <div className="stack rounded-lg border border-edge p-4">
-                <strong>Share with this room</strong>
+              <DetectionChoice value={integration} choose={setIntegration} react={react} chooseReact={setReact} />
+              <details className="stack rounded-lg border border-edge p-4">
+                <summary className="cursor-pointer">
+                  {coordinate || images ? "Also sharing prompts or images" : "Also share prompts or images · off"}
+                </summary>
                 <small>File paths are shared by default. Choose whether to also share short prompts or images.</small>
                 <label className="row">
                   <input
@@ -747,21 +791,6 @@ export function Workspace({ session, update }: { session: Session; update: (titl
                 <small>
                   Up to 180 characters per prompt plus short plan titles. Clear requests become orders. Keep sensitive
                   information out.
-                </small>
-                <label className="row">
-                  <input
-                    type="checkbox"
-                    className="!w-auto"
-                    checked={integration}
-                    onChange={(e) => {
-                      setIntegration(e.target.checked);
-                    }}
-                  />{" "}
-                  Detect API and database dependencies
-                </label>
-                <small>
-                  Share route templates, table and field names from files your agent edits. An edit without a claimed
-                  step creates one. Source and values stay local. Choose this separately in Desktop if you pair there.
                 </small>
                 <label className="row">
                   <input
@@ -799,12 +828,14 @@ export function Workspace({ session, update }: { session: Session; update: (titl
                 <small>
                   These choices apply to this checkout until you change them with the live tool or pair again.
                 </small>
-              </div>
-              {room.members.find((m) => m.id === me)?.agent && (
+              </details>
+              {integration !== undefined && room.members.find((m) => m.id === me)?.agent && (
                 <details>
                   <summary className="cursor-pointer text-sm">Already paired? Apply these choices</summary>
                   <Copy
-                    key={String(coordinate) + String(integration) + String(images) + String(codexImages)}
+                    key={
+                      String(coordinate) + String(integration) + String(react) + String(images) + String(codexImages)
+                    }
                     value={[
                       "In my current checkout use the War Room live tool with expected_room",
                       session.room,
@@ -814,6 +845,8 @@ export function Workspace({ session, update }: { session: Session; update: (titl
                       String(coordinate),
                       "share_integration",
                       String(integration),
+                      "share_react",
+                      String(react),
                       "share_attachments",
                       String(images),
                       "and share_codex_images",
@@ -822,17 +855,19 @@ export function Workspace({ session, update }: { session: Session; update: (titl
                   />
                 </details>
               )}
-              {pair && (
+              {pair && integration !== undefined && (
                 <>
                   <strong>Desktop pairing link · keep private</strong>
                   <Copy value={pair} />
                   <small>Or pair through the plugin instead</small>
                 </>
               )}
-              {pair ? (
+              {integration === undefined ? (
+                <p>Choose above whether to catch conflicts. Then you can pair.</p>
+              ) : pair ? (
                 <Copy
-                  key={String(coordinate) + String(integration) + String(images) + String(codexImages)}
-                  value={`Pair my checkout using room_connect with share_prompts ${String(coordinate)}, share_steps ${String(coordinate)}, share_integration ${String(integration)}, share_attachments ${String(images)}, share_codex_images ${String(codexImages)}. Then call room_brief and confirm my agent, checkout and sharing settings. Use this private pairing link ${pair}`}
+                  key={String(coordinate) + String(integration) + String(react) + String(images) + String(codexImages)}
+                  value={`Pair my checkout using room_connect with share_prompts ${String(coordinate)}, share_steps ${String(coordinate)}, share_integration ${String(integration)}, share_react ${String(react)}, share_attachments ${String(images)}, share_codex_images ${String(codexImages)}. Then call room_brief and confirm my agent, checkout and sharing settings. Use this private pairing link ${pair}`}
                 />
               ) : (
                 <Form

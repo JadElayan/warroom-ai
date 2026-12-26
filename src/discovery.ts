@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync, realpathSync, lstatSync } from "
 import { dirname, resolve, relative, isAbsolute } from "node:path";
 import { scrub } from "./privacy.ts";
 
-const source = /\.(?:[cm]?[jt]sx?|css|scss|sql)$/i;
+export const sourceFile = /\.(?:[cm]?[jt]sx?|css|scss|sql|py|prisma)$/i;
 const ignored = (s: string) =>
   s.startsWith(".") || /^(?:node_modules|vendor|dist|coverage|build|out|target|__pycache__|venv)$/i.test(s);
 export function projectFiles(dir: string) {
@@ -17,7 +17,7 @@ export function projectFiles(dir: string) {
         if (ignored(item.name) || item.isSymbolicLink()) continue;
         const path = resolve(folder, item.name);
         if (item.isDirectory() && realpathSync(path) === path) queue.push(path);
-        else if (item.isFile() && source.test(item.name)) files.push(relative(root, path).replaceAll("\\", "/"));
+        else if (item.isFile() && sourceFile.test(item.name)) files.push(relative(root, path).replaceAll("\\", "/"));
       }
     } catch {
       continue;
@@ -27,7 +27,7 @@ export function projectFiles(dir: string) {
 }
 function inside(dir: string, file: string) {
   const path = relative(dir, file).replaceAll("\\", "/");
-  return path && !isAbsolute(path) && !path.split("/").some(ignored) && source.test(path) && scrub(path) === path
+  return path && !isAbsolute(path) && !path.split("/").some(ignored) && sourceFile.test(path) && scrub(path) === path
     ? path
     : "";
 }
@@ -41,6 +41,21 @@ export function sourcePath(dir: string, file: string) {
   const root = realpathSync(dir);
   const path = candidate(root, resolve(root, file));
   return path.length <= 100 ? path : "";
+}
+function targets(full: string, specifier: string) {
+  const base = resolve(dirname(full), specifier);
+  return sourceFile.test(base)
+    ? [base, ...(/\.js$/.test(base) ? [base.slice(0, -3) + ".ts", base.slice(0, -3) + ".tsx"] : [])]
+    : [".ts", ".tsx", ".js", ".jsx", "/index.ts", "/index.tsx", "/index.js", "/index.jsx"].map((ext) =>
+        resolve(base + ext),
+      );
+}
+export function relativeModule(root: string, file: string, specifier: string) {
+  if (!/^\.{1,2}\/[a-zA-Z0-9_./-]{1,140}$/.test(specifier)) return;
+  for (const path of targets(resolve(root, file), specifier)) {
+    const found = candidate(root, path);
+    if (found) return found;
+  }
 }
 // Bounded static relative imports only. Source stays in the checkout.
 export function importsFor(dir: string, files: string[]) {
@@ -57,12 +72,7 @@ export function importsFor(dir: string, files: string[]) {
         /(?:^\s*(?:import|export)\s+(?:[^;'"()]{1,320}?\sfrom\s*)?|\b(?:require|import)\s*\(\s*|^\s*@(?:use|import)\s*)["'](\.{1,2}\/[a-zA-Z0-9_./-]{1,140})["']/gm,
       )) {
         if (!m[1]) continue;
-        const base = resolve(dirname(full), m[1]);
-        const candidates = source.test(base)
-          ? [base, ...(/\.js$/.test(base) ? [base.slice(0, -3) + ".ts", base.slice(0, -3) + ".tsx"] : [])]
-          : [".ts", ".tsx", ".js", ".jsx", "/index.ts", "/index.tsx", "/index.js", "/index.jsx"].map(
-              (ext) => base + ext,
-            );
+        const candidates = targets(full, m[1]);
         for (const path of candidates) {
           if (--remaining < 0) return [...paths];
           const resolved = candidate(root, path);

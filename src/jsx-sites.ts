@@ -36,10 +36,19 @@ function revision(root: string) {
   if (!/^[a-f0-9]{40,64}$/.test(value)) throw Error("Cannot establish checkout revision.");
   return value;
 }
-function readSource(root: string, path: string, afterRead: () => void, beforeOpen: () => void) {
+export function readJsx(root: string, path: string) {
+  return readSource(
+    root,
+    path,
+    () => {},
+    () => {},
+    true,
+  ).source;
+}
+function readSource(root: string, path: string, afterRead: () => void, beforeOpen: () => void, automatic = false) {
   if (
     !evidencePath.safeParse(path).success ||
-    !/\.(?:tsx|jsx)$/.test(path) ||
+    !(automatic ? /\.tsx?$/ : /\.(?:tsx|jsx)$/).test(path) ||
     path
       .split("/")
       .some((part) => [".git", ".aws", ".ssh", ".codex", ".agents", ".warroom", "node_modules"].includes(part))
@@ -58,63 +67,86 @@ function readSource(root: string, path: string, afterRead: () => void, beforeOpe
     pathEntries.push(entry);
   }
   if (realpathSync(target) !== target) throw Error("Symlink paths are not supported.");
-  if (!constants.O_NOFOLLOW || !constants.O_NONBLOCK)
+  if (process.platform !== "win32" && (!constants.O_NOFOLLOW || !constants.O_NONBLOCK))
     throw Error("Safe JSX inspection is unavailable on this platform.");
   if (!lstatSync(target).isFile()) throw Error("Source must be a regular file.");
   beforeOpen();
-  const fd = openSync(target, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
-  try {
-    const before = fstatSync(fd, { bigint: true });
-    if (!before.isFile() || before.nlink !== 1n || before.size > 524288n)
-      throw Error("Source must be a singly linked regular file no larger than 512 KiB.");
-    const size = Number(before.size),
-      bytes = Buffer.alloc(size);
-    let offset = 0;
-    while (offset < size) {
-      const n = readSync(fd, bytes, offset, size - offset, offset);
-      if (!n) throw Error("Source changed while reading.");
-      offset += n;
-    }
-    const after = fstatSync(fd, { bigint: true }),
-      pathStat = lstatSync(target, { bigint: true });
-    if (
-      before.ino !== after.ino ||
-      before.dev !== after.dev ||
-      before.size !== after.size ||
-      before.mtimeNs !== after.mtimeNs ||
-      before.ctimeNs !== after.ctimeNs ||
-      before.nlink !== after.nlink ||
-      pathStat.ino !== after.ino ||
-      pathStat.dev !== after.dev ||
-      pathStat.nlink !== after.nlink ||
-      pathStat.isSymbolicLink()
-    )
-      throw Error("Source changed while reading.");
-    afterRead();
-    current = base;
-    for (const [index, part] of ["", ...path.split("/")].entries()) {
-      if (part) current = join(current, part);
-      const entry = lstatSync(current, { bigint: true });
-      const original = pathEntries[index];
-      if (!original || entry.isSymbolicLink() || entry.dev !== original.dev || entry.ino !== original.ino)
-        throw Error("Source path changed while reading.");
+  const flags =
+    process.platform === "win32"
+      ? constants.O_RDONLY
+      : constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK;
+  const snapshot = () => {
+    let bytes: Buffer;
+    let after: import("node:fs").BigIntStats;
+    const fd = openSync(target, flags);
+    try {
+      const before = fstatSync(fd, { bigint: true });
+      // Windows has no O_NOFOLLOW. Verify the handle against the original entry
+      // before reading any bytes, then recheck the entire path after reading.
+      const expected = pathEntries.at(-1);
       if (
-        index === pathEntries.length - 1 &&
-        (entry.size !== after.size ||
-          entry.mtimeNs !== after.mtimeNs ||
-          entry.ctimeNs !== after.ctimeNs ||
-          entry.nlink !== after.nlink)
+        !expected ||
+        expected.isSymbolicLink() ||
+        before.dev !== expected.dev ||
+        before.ino !== expected.ino ||
+        !before.ino
+      )
+        throw Error("Source path changed while opening.");
+      if (!before.isFile() || before.nlink !== 1n || before.size > (automatic ? 98304n : 524288n))
+        throw Error("Source must be a singly linked regular file no larger than 512 KiB.");
+      const size = Number(before.size);
+      bytes = Buffer.alloc(size);
+      let offset = 0;
+      while (offset < size) {
+        const n = readSync(fd, bytes, offset, size - offset, offset);
+        if (!n) throw Error("Source changed while reading.");
+        offset += n;
+      }
+      after = fstatSync(fd, { bigint: true });
+      const pathStat = lstatSync(target, { bigint: true });
+      if (
+        before.ino !== after.ino ||
+        before.dev !== after.dev ||
+        before.size !== after.size ||
+        before.mtimeNs !== after.mtimeNs ||
+        before.ctimeNs !== after.ctimeNs ||
+        before.nlink !== after.nlink ||
+        pathStat.ino !== after.ino ||
+        pathStat.dev !== after.dev ||
+        pathStat.nlink !== after.nlink ||
+        pathStat.isSymbolicLink()
       )
         throw Error("Source changed while reading.");
+    } finally {
+      closeSync(fd);
     }
-    if (realpathSync(target) !== target) throw Error("Source path changed while reading.");
-    return {
-      source: new TextDecoder("utf-8", { fatal: true }).decode(bytes),
-      digest: createHash("sha256").update(bytes).digest("hex"),
-    };
-  } finally {
-    closeSync(fd);
+    return { bytes, after };
+  };
+  const { bytes, after } = snapshot();
+  afterRead();
+  current = base;
+  for (const [index, part] of ["", ...path.split("/")].entries()) {
+    if (part) current = join(current, part);
+    const entry = lstatSync(current, { bigint: true });
+    const original = pathEntries[index];
+    if (!original || entry.isSymbolicLink() || entry.dev !== original.dev || entry.ino !== original.ino)
+      throw Error("Source path changed while reading.");
+    if (
+      index === pathEntries.length - 1 &&
+      (entry.size !== after.size ||
+        entry.mtimeNs !== after.mtimeNs ||
+        entry.ctimeNs !== after.ctimeNs ||
+        entry.nlink !== after.nlink)
+    )
+      throw Error("Source changed while reading.");
   }
+  if (realpathSync(target) !== target) throw Error("Source path changed while reading.");
+  // A same-size overwrite can share the same Windows timestamp.
+  if (process.platform === "win32" && !snapshot().bytes.equals(bytes)) throw Error("Source changed while reading.");
+  return {
+    source: new TextDecoder("utf-8", { fatal: true }).decode(bytes),
+    digest: createHash("sha256").update(bytes).digest("hex"),
+  };
 }
 function sites(source: string, path: string): { tag: string; site: Site; enclosing?: string }[] {
   let ast: ReturnType<typeof parse>;

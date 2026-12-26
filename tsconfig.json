@@ -20,6 +20,6 @@
     "allowJs": false,
     "incremental": true
   },
-  "include": ["src", "test", "evals", "scripts/*.ts", "rooms/**/*.ts"],
+  "include": ["src", "test", "evals", "scripts/*.ts", "rooms/**/*.ts", "desktop/*.ts"],
   "exclude": ["node_modules"]
 }

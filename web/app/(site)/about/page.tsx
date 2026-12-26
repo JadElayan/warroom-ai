@@ -1,4 +1,5 @@
 import { HowItWorks, Installer } from "../../../components/HowItWorks";
+import { DesktopLink } from "../../../components/DesktopLink";
 import { JoinForm } from "../../../components/JoinForm";
 import { TableScene } from "../../../components/TableScene";
 import "./landing.css";
@@ -23,7 +24,6 @@ export default function Home() {
                 Keep Claude Code and Codex in sync. Catch overlapping edits and hand off work with your existing
                 accounts.
               </p>
-              <Installer />
               <div className="start-links">
                 <a href="/#create">
                   Create a room <span>↗</span>
@@ -31,7 +31,9 @@ export default function Home() {
                 <a href="/demo">
                   Explore the demo <span>→</span>
                 </a>
+                <DesktopLink />
               </div>
+              <Installer />
             </div>
           </section>
           <HowItWorks />
@@ -51,6 +53,7 @@ export default function Home() {
         <a href="#install">↑ Install War Room</a>
         <a href="#how">How it works</a>
         <a href={repo + "/blob/main/docs/HOW-IT-WORKS.md"}>Documentation ↗</a>
+        <a href="/privacy">Privacy and rules</a>
         <a href={repo + "/issues"}>Report an issue ↗</a>
       </footer>
     </div>

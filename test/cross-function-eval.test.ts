@@ -655,3 +655,25 @@ test("all agent surfaces distinguish preserved callback bindings from calls", ()
     assert.match(guidance, /Do not report unrelated contextual JSX or callbacks/);
   }
 });
+
+test("automatic coordination request metadata survives alongside cross-contract links", () => {
+  const r = room(),
+    x = references({});
+  const api = contractReferences.parse([{ ...x.api, request: ["customer.email"] }])?.[0];
+  assert.ok(api);
+  act(
+    r,
+    apiMember,
+    { action: "intent", id: "api", files: ["reserved/ui.ts"], contracts: [api], functionContracts: [x.call] },
+    1,
+  );
+  act(r, fnMember, { action: "intent", id: "fn", files: ["reserved/fn.ts"], functionContracts: [x.fn] }, 1);
+  const saved = r.orders.find((item) => item.id === "api")?.intent?.contracts?.[0];
+  assert.deepEqual(saved?.request, ["customer.email"]);
+  const check = preflight(r, apiMember.id, "api", 2);
+  assert.equal(
+    check.crossContractAdvisories.filter((entry) => "kind" in entry && entry.kind === "function-api").length,
+    1,
+  );
+  assert.equal(check.mayStart, true);
+});

@@ -3,6 +3,7 @@ import { TableScene } from "../../components/TableScene";
 import { since } from "../../lib/seats";
 import { type ProjectSummary } from "../../../rooms/project-summary.ts";
 import type { Session } from "../../../rooms/types.ts";
+import { AgentSetup, canSetUp } from "./agent-setup.tsx";
 import { api } from "./ui.tsx";
 
 function ProjectRow({ session }: { session: Session }) {
@@ -108,7 +109,18 @@ function ProjectRow({ session }: { session: Session }) {
   );
 }
 
-export function Projects({ sessions, open }: { sessions: Session[]; open: (dialog: string) => void }) {
+export function Projects({
+  sessions,
+  open,
+  recovery,
+  enter,
+}: {
+  sessions: Session[];
+  open: (dialog: string) => void;
+  recovery: () => string;
+  enter: (session: Session) => Promise<void>;
+}) {
+  const helped = canSetUp();
   return (
     <>
       <section className="project-intro">
@@ -119,9 +131,10 @@ export function Projects({ sessions, open }: { sessions: Session[]; open: (dialo
               ? "Pick up where your team left off."
               : "Start a project or join your team with an invite."}
           </p>
+          {helped && <AgentSetup recovery={recovery} enter={enter} />}
           <div className="row">
             <button
-              className="primary"
+              className={helped ? "text-action" : "primary"}
               onClick={() => {
                 open("New War Room");
               }}
@@ -143,7 +156,7 @@ export function Projects({ sessions, open }: { sessions: Session[]; open: (dialo
       <div className="row project-heading">
         <h2>Projects</h2>
         <small>{String(sessions.length).padStart(2, "0")}</small>
-        <a className="text-action ml-auto" href="/demo">
+        <a className="web-only text-action ml-auto" href="/demo">
           Explore the demo →
         </a>
       </div>
@@ -162,14 +175,18 @@ export function Projects({ sessions, open }: { sessions: Session[]; open: (dialo
       {!sessions.length && (
         <div className="panel row justify-between">
           <p>No projects on this device yet.</p>
-          <a className="text-action" href="/about#install">
+          <a className="web-only text-action" href="/about#install">
             Install War Room ↗
           </a>
         </div>
       )}
       <footer className="row project-footer">
         <a href="#settings">Restore projects</a>
-        <a href="/about#watch">Watch a public room ↗</a>
+        <a href="/privacy">Privacy and rules</a>
+        <a href="/privacy#report">Report a problem</a>
+        <a className="web-only" href="/about#watch">
+          Watch a public room ↗
+        </a>
       </footer>
     </>
   );

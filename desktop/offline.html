@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>War Room</title>
+    <style>
+      body {
+        display: grid;
+        place-content: center;
+        gap: 8px;
+        height: 100vh;
+        margin: 0;
+        background: #0d0e11;
+        color: #f6f6f8;
+        font:
+          15px/1.5 system-ui,
+          sans-serif;
+        text-align: center;
+      }
+      a {
+        color: inherit;
+      }
+    </style>
+  </head>
+  <body>
+    <strong>War Room can't reach the internet.</strong>
+    <a id="retry" href="https://warroom-ai-flax.vercel.app/">Try again</a>
+    <script>
+      const origin = new URLSearchParams(location.search).get("origin");
+      if (origin) document.getElementById("retry").href = origin + "/";
+    </script>
+  </body>
+</html>

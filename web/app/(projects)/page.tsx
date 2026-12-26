@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import { Projects } from "./projects.tsx";
 import { api, Form, Modal, Copy, Details } from "./ui.tsx";
 import { Workspace } from "./workspace.tsx";
+import { SignIn, signedIn, useAccounts } from "./sign-in.tsx";
+import { prefer, preferences } from "../../lib/preferences.ts";
 import type { Session, Board } from "../../../rooms/types.ts";
 const get = (): Record<string, Session> =>
   JSON.parse(localStorage.getItem("warroom.projects") || "{}") as Record<string, Session>;
@@ -20,22 +22,33 @@ export default function Page() {
     [route, go] = useState(""),
     [dialog, open] = useState(""),
     [person, name] = useState(""),
-    [key, reveal] = useState("");
+    [key, reveal] = useState(""),
+    [app, inApp] = useState(false);
+  const found = useAccounts();
   useEffect(() => {
     function load() {
-      const hash = location.hash.slice(1) || "projects";
       const saved = get();
-      const target = entry(location.hash, Object.keys(saved).length > 0);
+      const desktop = !!window.warroomDesktop;
+      const last = desktop ? preferences().room : undefined;
+      if (!location.hash && last && saved[last]) {
+        location.replace("#room=" + last);
+        return;
+      }
+      const hash = location.hash.slice(1) || "projects";
+      const target = entry(location.hash, Object.keys(saved).length > 0, desktop);
       if (target === "guide") {
         location.replace("/about");
         return;
       }
       window.scrollTo({ top: 0, behavior: "instant" });
+      inApp(desktop);
       set(saved);
       go(target === "join" || target === "create" ? "projects" : hash);
       open(target === "join" ? "Join room" : target === "create" ? "New War Room" : "");
       reveal("");
-      name((JSON.parse(localStorage.getItem("warroom.preferences") || "{}") as { person?: string }).person || "");
+      name(preferences().person ?? "");
+      const opened = new URLSearchParams(hash).get("room");
+      if (opened && saved[opened]) prefer({ room: opened });
     }
     load();
     window.addEventListener("hashchange", load);
@@ -60,6 +73,31 @@ export default function Page() {
   };
   const params = typeof window === "undefined" ? null : new URLSearchParams(location.hash.slice(1));
   const current = sessions[id];
+  /** Opens a room this person just created or joined. */
+  const enter = async (session: Session) => {
+    const { name, group } = await api<Board>("/" + session.room, undefined, session.token);
+    sessionStorage.setItem("prompt-guide-" + session.member, "yes");
+    remember([{ ...session, name, group }]);
+    open("");
+    location.hash = "room=" + session.room;
+  };
+  if (app && !signedIn(found.accounts))
+    return (
+      <main className="workspace">
+        <section className="sign-in stack">
+          <h1>Sign in with your agent.</h1>
+          <p>War Room runs on the Claude Code or Codex plan you already have. You only do this once.</p>
+          <SignIn
+            found={found}
+            action="Open War Room"
+            done={() => {
+              window.scrollTo({ top: 0, behavior: "instant" });
+              name(preferences().person ?? "");
+            }}
+          />
+        </section>
+      </main>
+    );
   return (
     <main className="workspace">
       {settings ? (
@@ -72,23 +110,38 @@ export default function Page() {
           </header>
           <section className="setting">
             <div>
-              <h2>Profile</h2>
-              <p>Set how your teammates see you in new rooms.</p>
+              <h2>{app ? "You and your agent" : "Profile"}</h2>
+              <p>
+                {app
+                  ? "New rooms use these choices. To change a room you’re connected to, disconnect it and connect again."
+                  : "Set how your teammates see you in new rooms."}
+              </p>
             </div>
             <div className="panel">
-              <Form
-                label="Save preferences"
-                submit={(data) => {
-                  name(data.person ?? "");
-                  localStorage.setItem("warroom.preferences", JSON.stringify(data));
-                  location.hash = "projects";
-                }}
-              >
-                <label>
-                  Display name (optional)
-                  <input name="person" defaultValue={person} maxLength={60} />
-                </label>
-              </Form>
+              {app ? (
+                <SignIn
+                  found={found}
+                  action="Save"
+                  done={() => {
+                    name(preferences().person ?? "");
+                    location.hash = "projects";
+                  }}
+                />
+              ) : (
+                <Form
+                  label="Save preferences"
+                  submit={(data) => {
+                    name(data.person ?? "");
+                    prefer({ person: data.person });
+                    location.hash = "projects";
+                  }}
+                >
+                  <label>
+                    Display name (optional)
+                    <input name="person" defaultValue={person} maxLength={60} />
+                  </label>
+                </Form>
+              )}
             </div>
           </section>
           <section className="setting">
@@ -144,7 +197,7 @@ export default function Page() {
           }}
         />
       ) : (
-        <Projects sessions={Object.values(sessions)} open={open} />
+        <Projects sessions={Object.values(sessions)} open={open} recovery={recovery} enter={enter} />
       )}
       {dialog && (
         <Modal title={dialog} close={close}>
@@ -159,12 +212,7 @@ export default function Page() {
                 data.invite = q.get("join") || q.get("invite") || publicLink?.[1] || raw;
                 if (data.invite.length !== 48) data.invite = data.invite.toUpperCase().replace(/[^A-Z0-9]/g, "");
               }
-              const session = await api<Session>(joining ? "/join" : "", { ...data, recovery: recovery() });
-              const result = await api<Board>("/" + session.room, undefined, session.token);
-              sessionStorage.setItem("prompt-guide-" + session.member, "yes");
-              remember([{ ...session, name: result.name, group: result.group }]);
-              open("");
-              location.hash = "room=" + session.room;
+              await enter(await api<Session>(joining ? "/join" : "", { ...data, recovery: recovery() }));
             }}
           >
             <label>
@@ -189,7 +237,11 @@ export default function Page() {
                 </label>
               </Details>
             )}
-            <small>Next, connect your agent to this membership. Prompt sharing is optional.</small>
+            <small>
+              {app
+                ? "Next, choose the project folder your agent should work in."
+                : "Next, connect your agent to this membership. Prompt sharing is optional."}
+            </small>
           </Form>
         </Modal>
       )}

@@ -5,7 +5,14 @@ import type { DatabaseReference } from "./database-contracts.ts";
 import type { ContractReference } from "./contracts.ts";
 import type { TypeReference } from "./type-contracts.ts";
 export type Session = { group?: string; room: string; member: string; token: string; name?: string };
-export type Member = { id: string; name: string; synced: string | null; agent?: string; checkout?: string };
+export type Member = {
+  id: string;
+  name: string;
+  synced: string | null;
+  agent?: string;
+  checkout?: string;
+  detects?: boolean;
+};
 export type Desktop = { agent: "claude" | "codex"; id: string; at: number; resume: boolean };
 export type Question = {
   mode?: "continue" | "edit";
@@ -31,6 +38,8 @@ export type Work = {
   files: string[];
   commits: string[];
   firstEdits: Record<string, number>;
+  /** Files committed since their last edit. Teammates can edit these after pulling. */
+  committed?: Record<string, { commit: string; seq: number }>;
   updatedAt: string;
   changed?: string;
 };

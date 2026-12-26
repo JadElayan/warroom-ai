@@ -1,6 +1,10 @@
 import { readFileSync, lstatSync } from "node:fs";
-import { join } from "node:path";
-import { analyze } from "./analyze.ts";
+import { dirname, join } from "node:path";
+import { analyze, type Neighbors } from "./analyze.ts";
+import { mountPrefix } from "./mounts.ts";
+import { readJsx } from "./jsx-sites.ts";
+import { reactScan } from "./react-scan.ts";
+import type { Connection } from "./connection.ts";
 import { projectFiles, sourcePath, importsFor } from "./discovery.ts";
 import {
   apiName,
@@ -13,6 +17,44 @@ import {
 import type { Board } from "../rooms/types.ts";
 import { scrub } from "./privacy.ts";
 
+const readable = (root: string, path: string) => {
+  try {
+    const file = sourcePath(root, path);
+    return file && lstatSync(join(root, file)).size <= 98304 ? readFileSync(join(root, file), "utf8") : undefined;
+  } catch {
+    return undefined;
+  }
+};
+/** Look at nearby files only when a route or client depends on them. */
+function neighbors(root: string, file: string): Neighbors {
+  return {
+    read(specifier) {
+      const base = specifier.startsWith(".")
+        ? [join(dirname(file), specifier)]
+        : /^[@~]\//.test(specifier)
+          ? [specifier.slice(2), "src/" + specifier.slice(2)]
+          : [];
+      for (const path of base)
+        for (const ending of ["", ".ts", ".js", ".tsx", ".jsx", "/index.ts", "/index.js"]) {
+          const text = readable(root, path + ending);
+          if (text !== undefined) return text;
+        }
+      return undefined;
+    },
+    mount() {
+      const entries = projectFiles(root)
+        .filter(
+          (f) => f !== file && /(?:^|\/)(?:index|main|app|server|api|routes|__init__)\.(?:[cm]?[jt]s|py)$/.test(f),
+        )
+        .slice(0, 12);
+      for (const entry of entries) {
+        const prefix = mountPrefix(readable(root, entry) ?? "", file);
+        if (prefix !== undefined) return prefix;
+      }
+      return "";
+    },
+  };
+}
 function outline(root: string, path: string, budget: number) {
   try {
     const file = sourcePath(root, path);
@@ -20,7 +62,7 @@ function outline(root: string, path: string, budget: number) {
     const full = join(root, file),
       bytes = lstatSync(full).size;
     if (bytes > Math.min(98304, budget)) return;
-    return { file, bytes, ...analyze(file, readFileSync(full, "utf8")) };
+    return { file, bytes, ...analyze(file, readFileSync(full, "utf8"), neighbors(root, file)) };
   } catch {
     return;
   }
@@ -34,6 +76,28 @@ export function observations(root: string, files: string[]): Signals {
     budget -= result.bytes;
     out.api.push(...result.api.slice(0, 6 - out.api.length));
     out.db.push(...result.db.slice(0, 6 - out.db.length));
+    const tables = [...(out.tables ?? []), ...(result.tables ?? [])].slice(0, 6);
+    if (tables.length) out.tables = tables;
+  }
+  return out;
+}
+export function sharedObservations(root: string, files: string[], share: Connection["share"]): Signals | undefined {
+  if (!share.files) return;
+  const tsx = share.react ? files.filter((f) => f.endsWith(".tsx")).slice(0, 4) : [];
+  if (!share.integration && !tsx.length) return;
+  const out: Signals = share.integration ? observations(root, files) : { api: [], db: [] };
+  if (tsx.length) {
+    const react: NonNullable<Signals["react"]> = [];
+    for (const f of tsx) {
+      try {
+        if (!sourcePath(root, f) || /(?:\.generated\.|\.min\.|\.bundle\.)/i.test(f)) continue;
+        react.push(...reactScan(root, f, readJsx(root, f)).slice(0, 8 - react.length));
+      } catch {
+        /* A deletion or unsupported file must still clear old evidence. */
+      }
+      if (react.length >= 8) break;
+    }
+    out.react = react;
   }
   return out;
 }
@@ -49,13 +113,13 @@ export function checkoutMap(root: string, query = "") {
     const item = outline(root, file, budget);
     if (!item) continue;
     budget -= item.bytes;
-    const { symbols, environment, api, db, auth, style } = item;
+    const { symbols, environment, api, db, tables, auth, style } = item;
     const info = {
       file,
       symbols,
       environment,
       api: api.map(apiName),
-      tables: db.map((d) => d.identity.table),
+      tables: [...new Set([...db.map((d) => d.identity.table), ...(tables ?? []).map((t) => t.table)])],
       auth,
       style,
     };
@@ -106,7 +170,7 @@ export function integrationBrief(room: Pick<Board, "orders" | "members">, member
             ? "preview deployed, behavior unverified"
             : "handed off, behavior unverified",
         file: p.evidenceFile,
-        check: use ? routeHint(use.use, p, use.missing) : "Verify the response before integrating.",
+        check: use ? routeHint(use) : "Verify the response before integrating.",
         placeholderOnly: mock(p.fields.length ? p.fields : (use?.use.fields ?? [])),
         preview: o.artifact || undefined,
       });

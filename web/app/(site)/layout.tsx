@@ -1,3 +1,4 @@
+import { AppMode } from "../../components/AppMode";
 import { Navigation } from "../../components/Navigation";
 import "@fontsource-variable/inter/index.css";
 import "@fontsource-variable/space-grotesk/index.css";
@@ -13,7 +14,7 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://warroom-ai-flax.vercel.app"),
   title: { default: "War Room · Cross-platform AI communication", template: "%s · War Room" },
   description,
-  icons: { icon: "/media/favicon.svg" },
+  icons: { icon: "/icon.svg" },
   openGraph: {
     type: "website",
     title: "War Room · Cross-platform AI communication",
@@ -25,8 +26,9 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <body>
+        <AppMode />
         <Navigation />
         {children}
       </body>

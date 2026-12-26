@@ -1,4 +1,5 @@
-import { apiName, endpointReaders, signals } from "./integration.ts";
+import { apiName, endpointReaders, evidenceOf, keepSignals, mergeSignals, signals } from "./integration.ts";
+import { reopenFiles } from "./work.ts";
 import { scrub, safeSummary } from "../src/privacy.ts";
 import { reservationFiles, updatePlan } from "./intent.ts";
 import { schedule } from "./schedule.ts";
@@ -92,7 +93,15 @@ export function recover(db: Store, code: unknown) {
   requireValue(projects.length, "No memberships found for this key on this host.", 404);
   return projects;
 }
-export function agentSync(room: Room, member: Person, agent: unknown, checkout: unknown, ack: unknown) {
+export function agentSync(
+  room: Room,
+  member: Person,
+  agent: unknown,
+  checkout: unknown,
+  ack: unknown,
+  detects?: unknown,
+) {
+  if (typeof detects === "boolean") member.detects = detects;
   if (agent) member.agent = label(agent, 100);
   if (checkout) member.checkout = label(checkout, 200);
   member.synced = new Date().toISOString();
@@ -189,6 +198,7 @@ export function pair(member: Person) {
   delete member.pairing;
   delete member.desktop;
   delete member.checkout;
+  delete member.detects;
   delete member.agent;
   member.synced = null;
   return token;
@@ -302,21 +312,18 @@ export function act(room: Room, member: Person, body: Fields, now = Date.now()) 
           requested.every((f) => typeof f === "string"),
         "Provide a file.",
       );
+      if (order.owner === member.id) reopenFiles(order, requested.map(String), (room.feed?.at(-1)?.seq ?? 0) + 1);
       const existing = order.intent;
       let observationChanged = false;
       if (body.observed !== undefined) {
         const parsed = signals.safeParse(body.observed);
         requireValue(
-          parsed.success && [...parsed.data.api, ...parsed.data.db].every((r) => requested.includes(r.evidenceFile)),
+          parsed.success && evidenceOf(parsed.data).every((r) => requested.includes(r.evidenceFile)),
           "Invalid integration evidence.",
         );
         const fresh = existing && existing.until > now ? order.observed : undefined;
-        const kept = (r: { evidenceFile: string }) => !requested.includes(r.evidenceFile);
-        const next = {
-          api: [...parsed.data.api, ...(fresh?.api.filter(kept) ?? [])].slice(0, 6),
-          db: [...parsed.data.db, ...(fresh?.db.filter(kept) ?? [])].slice(0, 6),
-        };
-        const value = next.api.length || next.db.length ? next : undefined;
+        const kept = keepSignals(fresh, (r) => !requested.includes(r.evidenceFile));
+        const value = mergeSignals(parsed.data, kept);
         observationChanged = JSON.stringify(value) !== JSON.stringify(order.observed);
         if (value) order.observed = value;
         else delete order.observed;
@@ -369,12 +376,9 @@ export function act(room: Room, member: Person, body: Fields, now = Date.now()) 
         }
         const planned = updatePlan(room.orders, order, body, now);
         Object.assign(order, planned);
-        if (order.observed) {
-          const active = (r: { evidenceFile: string }) => order.intent?.files.includes(r.evidenceFile);
-          order.observed.api = order.observed.api.filter(active);
-          order.observed.db = order.observed.db.filter(active);
-          if (!order.observed.api.length && !order.observed.db.length) delete order.observed;
-        }
+        const current = keepSignals(order.observed, (r) => !!order.intent?.files.includes(r.evidenceFile));
+        if (current) order.observed = current;
+        else delete order.observed;
         for (const other of room.orders) if (other.owner === member.id) other.focus = order === other;
       } else if (body.action === "release") {
         if (order.intent) {

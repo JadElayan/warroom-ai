@@ -88,6 +88,7 @@ const contractReference = z
     impact: z.enum(["breaking", "additive", "unchanged", "unknown"]),
     fields: z.array(propertyPath).max(10),
     fieldsComplete: z.boolean().optional(),
+    request: z.array(propertyPath).max(10).optional(),
     evidenceFile: evidencePath,
   })
   .refine((ref) => ref.role !== "consumer" || (ref.impact === "unknown" && !ref.databaseLinks?.length))

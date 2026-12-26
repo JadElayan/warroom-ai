@@ -444,7 +444,7 @@ export function Workflow({ room, actions, me, now, details, team, warnings }: Pr
             {graph.warnings.get(selected.order.id)?.map((w) => (
               <p key={w}>{w}</p>
             ))}
-            {graph.integration.get(selected.order.id)?.map((note) => (
+            {graph.integration.get(selected.order.id)?.map(({ text: note }) => (
               <p key={note}>{note}</p>
             ))}
             {selected.order.intent && (

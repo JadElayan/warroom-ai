@@ -564,7 +564,12 @@ test("join and filter expression certainty remains conservative for disjoint cha
 });
 
 test("all agent guidance specifies column expression and opaque query classification", () => {
-  for (const name of ["../rooms/agent.ts", "../codex/AGENTS-section.md", "../skills/war-room/SKILL.md"]) {
+  for (const name of [
+    "../rooms/agent.ts",
+    "../src/rooms.ts",
+    "../codex/AGENTS-section.md",
+    "../skills/war-room/SKILL.md",
+  ]) {
     const guidance = readFileSync(new URL(name, import.meta.url), "utf8");
     assert.match(guidance, /direct means the column is used as an unmodified operand/);
     assert.match(guidance, /transformed means a known expression transforms that column before comparison/);
