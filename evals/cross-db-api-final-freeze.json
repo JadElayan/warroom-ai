@@ -1,0 +1,11 @@
+{
+  "sha256": "1cfb12e1b6f8c00aa590fc82c265c8c1a3f1dfc04eb653d52071944edcad3d23",
+  "guidanceSha256": "b9af1a148a94b445f10a5315542e28440bf92b814a7c06a989695ef94a0b2525",
+  "hashes": {
+    "cross-db-api-final-frozen.json": "1cfb12e1b6f8c00aa590fc82c265c8c1a3f1dfc04eb653d52071944edcad3d23",
+    "cross-db-api-final-guidance.json": "aee2dc250c30d1e346f4c512f38377d2ac0a72e3a96c96b56f11131dcabd02bb",
+    "cross-db-api-final-review-packet.json": "2d26a54838f1ab7a94171440334c938ce05bcd186fe529d5e47fef5a1a39b855",
+    "cross-db-api-final-review-audit.json": "925ef69a7e8489bbc30caa4ab75a4263ab6e7cedf451847a297f9eb126cdfdfc",
+    "cross-db-api-final-review-decisions.md": "ab71fe83b9dd11c9049881874f1921cf5aab19701613873f7951fb8e0cf12b87"
+  }
+}

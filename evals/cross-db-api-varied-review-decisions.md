@@ -1,0 +1,9 @@
+# Varied database-to-API held-out review decisions
+
+Before freezing and extraction, two isolated tool-disabled AI calls reviewed the 20 synthetic case snapshots and requests. The reviewers saw no provisional labels, predictions, or historical results. Their prompts, metadata judgments, evidence descriptions, raw responses and token usage are preserved in `cross-db-api-varied-review-audit.json`. This is blinded AI review, not independent human review.
+
+The reviewer agreed with the provisional service identities, query operation, coverage, completeness, dependency classifications and request roles in all cases. It identified the migration kind and server-value classifications; for the constraint cases v09, v10 and v19 it returned no changed column, while the SQL explicitly identifies the constrained column. The bounded schema permits a column on those constraints, so the provisional labels retain the explicitly evidenced columns. The v10 migration explicitly references the same canonical table and its revision is supplied in the request context.
+
+The reviewer expected an inconclusive finding for v16 and v17 while also identifying their API service as unresolved. The actual `databaseApiRelation` requires a reported service before matching and returns missing evidence without an emitted finding in both cases. The final expected outcome therefore remains no emitted finding with unresolved service; it is not an established non-match or proof of compatibility. The query's table link is still assessed as extracted metadata, separately from whether a resolved cross-contract relationship can be established.
+
+The remaining cases have the same expected emitted findings as the reviewer. Source and reviewer reconciliation were completed before extraction; frozen labels are not changed afterward. Reviewer outputs are not independent human validation and do not verify deployed database state.

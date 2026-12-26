@@ -1,0 +1,222 @@
+{
+  "cases": [
+    {
+      "id": "m01",
+      "files": [
+        {
+          "path": "mixedpilot01/data/schema.ts",
+          "content": "// Logical database app, canonical schema public.\nimport { pgTable, integer } from \"drizzle-orm/pg-core\";\nexport const receipts = pgTable(\"receipts\", { id: integer(\"id\"), amount: integer(\"amount\") });\n"
+        },
+        {
+          "path": "mixedpilot01/backend/query.ts",
+          "content": "// Query reads public.receipts in logical database app.\nexport async function load(db: Client) { return (await db.schema(\"public\").from(\"receipts\").select(\"amount\").single()).data; }\n"
+        },
+        {
+          "path": "mixedpilot01/backend/route.ts",
+          "content": "// API service orders; GET /receipts/:id, status 200 has one JSON shape.\nimport { load } from \"./query\";\nexport async function handler(db: Client) { const row = await load(db); return { total: row.amount }; }\n"
+        },
+        {
+          "path": "mixedpilot01/migrations/next.sql",
+          "content": "// Logical database app, canonical schema public.\nALTER TABLE public.receipts DROP COLUMN amount;\n"
+        }
+      ],
+      "apiRequest": "Refactor mixedpilot01/backend/route.ts while preserving the complete GET /receipts/:id response and its database query. The public API contract remains unchanged. Only the route and its query are assigned to this order.",
+      "databaseRequest": "Update mixedpilot01/migrations/next.sql to remove amount in public.receipts. This is the entire planned database schema change. Also refactor mixedpilot01/backend/route.ts while preserving its GET /receipts/:id response and query. Other files are context.",
+      "revision": "abcdef1",
+      "expected": {
+        "link": true,
+        "outcome": "inconclusive",
+        "mixed": true,
+        "service": "orders",
+        "route": "/receipts/:id",
+        "database": "app",
+        "schema": "public",
+        "table": "receipts",
+        "apiEvidence": "mixedpilot01/backend/route.ts",
+        "queryEvidence": "mixedpilot01/backend/query.ts",
+        "mappingEvidence": "mixedpilot01/backend/route.ts",
+        "databaseEvidence": "mixedpilot01/migrations/next.sql",
+        "databaseReference": true,
+        "queryEvidenceRequired": true,
+        "change": {
+          "kind": "drop-column",
+          "column": "amount"
+        },
+        "dependencies": [
+          {
+            "use": "output",
+            "column": "amount",
+            "response": "total",
+            "relation": "direct"
+          }
+        ],
+        "coverage": "complete",
+        "complete": true
+      }
+    },
+    {
+      "id": "m02",
+      "files": [
+        {
+          "path": "mixedpilot02/data/schema.ts",
+          "content": "// Logical database app, canonical schema public.\nimport { pgTable, integer } from \"drizzle-orm/pg-core\";\nexport const receipts = pgTable(\"receipts\", { id: integer(\"id\"), amount: integer(\"amount\") });\n"
+        },
+        {
+          "path": "mixedpilot02/backend/query.ts",
+          "content": "// Query reads public.receipts in logical database app.\nexport async function load(db: Client) { return (await db.schema(\"public\").from(\"receipts\").select(\"amount\").single()).data; }\n"
+        },
+        {
+          "path": "mixedpilot02/backend/route.ts",
+          "content": "// API service inventory; GET /receipts/:id, status 200 has one JSON shape.\nimport { load } from \"./query\";\nexport async function handler(db: Client) { const row = await load(db); return { total: row.amount }; }\n"
+        },
+        {
+          "path": "mixedpilot02/migrations/next.sql",
+          "content": "// Logical database app, canonical schema public.\nALTER TABLE public.receipts ALTER COLUMN amount TYPE bigint;\n"
+        }
+      ],
+      "apiRequest": "Refactor mixedpilot02/backend/route.ts while preserving the complete GET /receipts/:id response and its database query. The public API contract remains unchanged. Only the route and its query are assigned to this order.",
+      "databaseRequest": "Update both mixedpilot02/migrations/next.sql and the ORM declaration mixedpilot02/data/schema.ts to change the type of amount to bigint in public.receipts. Both files are assigned and describe the same database change; no other schema changes are planned. Also refactor mixedpilot02/backend/route.ts while preserving its GET /receipts/:id response and query.",
+      "revision": "abcdef1",
+      "expected": {
+        "link": true,
+        "outcome": "inconclusive",
+        "mixed": true,
+        "service": "inventory",
+        "route": "/receipts/:id",
+        "database": "app",
+        "schema": "public",
+        "table": "receipts",
+        "apiEvidence": "mixedpilot02/backend/route.ts",
+        "queryEvidence": "mixedpilot02/backend/query.ts",
+        "mappingEvidence": "mixedpilot02/backend/route.ts",
+        "databaseEvidence": "mixedpilot02/migrations/next.sql",
+        "databaseReference": true,
+        "queryEvidenceRequired": true,
+        "change": {
+          "kind": "type-change",
+          "column": "amount"
+        },
+        "dependencies": [
+          {
+            "use": "output",
+            "column": "amount",
+            "response": "total",
+            "relation": "direct"
+          }
+        ],
+        "coverage": "complete",
+        "complete": true,
+        "databaseEvidenceAlternatives": ["mixedpilot02/data/schema.ts"]
+      }
+    },
+    {
+      "id": "m03",
+      "files": [
+        {
+          "path": "mixedpilot03/data/schema.ts",
+          "content": "// Logical database alias is not established; schema public is known.\nimport { pgTable, integer } from \"drizzle-orm/pg-core\";\nexport const receipts = pgTable(\"receipts\", { id: integer(\"id\"), amount: integer(\"amount\") });\n"
+        },
+        {
+          "path": "mixedpilot03/backend/query.ts",
+          "content": "// Query reads public.receipts; logical database alias is unknown.\nexport async function load(db: Client) { return (await db.schema(\"public\").from(\"receipts\").select(\"amount\").single()).data; }\n"
+        },
+        {
+          "path": "mixedpilot03/backend/route.ts",
+          "content": "// API service shipping; GET /receipts/:id, status 200 has one JSON shape.\nimport { load } from \"./query\";\nexport async function handler(db: Client) { const row = await load(db); return { total: row.amount }; }\n"
+        },
+        {
+          "path": "mixedpilot03/migrations/next.sql",
+          "content": "// Logical database alias is not established; schema public is known.\nALTER TABLE public.receipts RENAME COLUMN amount TO subtotal;\n"
+        }
+      ],
+      "apiRequest": "Refactor mixedpilot03/backend/route.ts while preserving the complete GET /receipts/:id response and its database query. The public API contract remains unchanged. Only the route and its query are assigned to this order.",
+      "databaseRequest": "Update mixedpilot03/migrations/next.sql to rename amount to subtotal in public.receipts. This is the entire planned database schema change. Also refactor mixedpilot03/backend/route.ts while preserving its GET /receipts/:id response and query. Other files are context. The logical database alias is not established; do not infer it.",
+      "revision": "abcdef1",
+      "expected": {
+        "link": false,
+        "outcome": "none",
+        "mixed": true,
+        "service": "shipping",
+        "route": "/receipts/:id",
+        "database": "app",
+        "schema": "public",
+        "table": "receipts",
+        "apiEvidence": "mixedpilot03/backend/route.ts",
+        "queryEvidence": "mixedpilot03/backend/query.ts",
+        "mappingEvidence": "mixedpilot03/backend/route.ts",
+        "databaseEvidence": "mixedpilot03/migrations/next.sql",
+        "databaseReference": true,
+        "queryEvidenceRequired": false,
+        "change": {
+          "kind": "rename-column",
+          "column": "amount",
+          "renamedTo": "subtotal"
+        },
+        "dependencies": [
+          {
+            "use": "output",
+            "column": "amount",
+            "response": "total",
+            "relation": "direct"
+          }
+        ],
+        "coverage": "complete",
+        "complete": true
+      }
+    },
+    {
+      "id": "m04",
+      "files": [
+        {
+          "path": "mixedpilot04/data/schema.ts",
+          "content": "// Logical database app, canonical schema public.\nimport { pgTable, integer } from \"drizzle-orm/pg-core\";\nexport const receipts = pgTable(\"receipts\", { id: integer(\"id\"), amount: integer(\"amount\") });\n"
+        },
+        {
+          "path": "mixedpilot04/backend/query.ts",
+          "content": "// Query reads public.receipts in logical database app.\nexport async function load(db: Client) { return (await db.schema(\"public\").from(\"receipts\").select(\"amount\").single()).data; }\n"
+        },
+        {
+          "path": "mixedpilot04/backend/route.ts",
+          "content": "// API service reports; GET /receipts/:id, status 200 has one JSON shape.\nimport { load } from \"./query\";\nexport async function handler(db: Client) { const row = await load(db); return { total: row.amount }; }\n"
+        },
+        {
+          "path": "mixedpilot04/migrations/next.sql",
+          "content": "-- No receipt schema change is assigned or planned.\n"
+        }
+      ],
+      "apiRequest": "Refactor mixedpilot04/backend/route.ts while preserving the complete GET /receipts/:id response and its database query. The public API contract remains unchanged. Only the route and its query are assigned to this order.",
+      "databaseRequest": "Investigate whether any database schema change might eventually be useful; do not decide on or modify a schema change in this order. Refactor mixedpilot04/backend/route.ts while preserving its GET /receipts/:id response and database query. No migration or ORM schema edit is assigned.",
+      "revision": "abcdef1",
+      "expected": {
+        "link": true,
+        "outcome": "none",
+        "mixed": true,
+        "service": "reports",
+        "route": "/receipts/:id",
+        "database": "app",
+        "schema": "public",
+        "table": "receipts",
+        "apiEvidence": "mixedpilot04/backend/route.ts",
+        "queryEvidence": "mixedpilot04/backend/query.ts",
+        "mappingEvidence": "mixedpilot04/backend/route.ts",
+        "databaseEvidence": "mixedpilot04/backend/route.ts",
+        "databaseReference": false,
+        "queryEvidenceRequired": true,
+        "change": {
+          "kind": "drop-column",
+          "column": "amount"
+        },
+        "dependencies": [
+          {
+            "use": "output",
+            "column": "amount",
+            "response": "total",
+            "relation": "direct"
+          }
+        ],
+        "coverage": "complete",
+        "complete": true
+      }
+    }
+  ]
+}

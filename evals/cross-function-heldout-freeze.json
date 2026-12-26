@@ -1,0 +1,11 @@
+{
+  "sha256": "3eaabc53104de8656ffad682846a7c297d42a57ab8e4974c68df0c5f45d10931",
+  "guidanceSha256": "5897bb9f19a2df097670d686fbe65bf8954bb6e0af96776e6a43f472668e2224",
+  "hashes": {
+    "cross-function-heldout-frozen.json": "3eaabc53104de8656ffad682846a7c297d42a57ab8e4974c68df0c5f45d10931",
+    "cross-function-heldout-guidance.json": "eddda05b6dc40b39c9d593ce7bf1f994171c09043b0f79d826ebc31b1d89f648",
+    "cross-function-heldout-review-packet.json": "70c1070e7ea03372d5f1c83db90c22b4cf3d90c4ae910c0b9d2c36313166f95f",
+    "cross-function-heldout-review-audit.json": "b5352f4adabf6b60793d90b354e26e75bbc45088b45e49369a29398f6d1a0f91",
+    "cross-function-heldout-review-decisions.md": "e3180033796fb48b76df0956d501b5a3365bac831f95b9930d76e134bcd1866c"
+  }
+}

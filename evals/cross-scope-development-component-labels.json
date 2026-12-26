@@ -1,0 +1,15 @@
+{
+  "dataset": "cross-scope-development.json",
+  "reason": "The p05 provider order explicitly preserves an Admin JSX site, so provider-scope scoring also requires that component use. Type and component references are scored separately. Added when the original harness was found to exclude provider component references; initial partial results remain unchanged.",
+  "cases": {
+    "p05": [
+      {
+        "role": "uses",
+        "evidenceFile": "scope-dev/p05/Admin.tsx",
+        "declaration": "scope-dev/p05/Panel.tsx",
+        "symbol": "Panel",
+        "revision": "abc1234567890abc1234567890abc1234567890a"
+      }
+    ]
+  }
+}

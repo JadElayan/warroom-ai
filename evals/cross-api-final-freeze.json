@@ -1,0 +1,10 @@
+{
+  "dataset": "cross-api-final-frozen.json",
+  "sha256": "411992b74fbf025494df6cbc38efee3b52dec3a9b2f169f7a44331724acea75b",
+  "guidanceSha256": "fd3baaa7c0488da26e5dae8e8eb0850a777c8f500904bac3f5200b7d34722a6e",
+  "reviewPacketSha256": "379f4e735a87c3c9b2226117de70a1481b9e53e685552ea21b28b9cd55c04c9e",
+  "reviewAuditSha256": "9d59366b28795416433d845d911168bb1de502bf8c206db653e9d44d4e4f5bed",
+  "reviewDecisionsSha256": "f414407a119a486859437ad2dd99548bbdc40fff9f64c9b670e7f6744a1ffd72",
+  "frozenAt": "2026-12-24T02:49:39.237Z",
+  "review": "blinded AI; no independent human review"
+}

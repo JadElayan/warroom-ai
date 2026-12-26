@@ -1,0 +1,8 @@
+{"id":"p01","relationshipCorrect":true,"scope":true,"evidence":false,"outcome":"inconclusive","correctOutcome":true,"strict":false}
+{"id":"p02","relationshipCorrect":false,"scope":true,"evidence":true,"outcome":"none","correctOutcome":false,"strict":false}
+{"id":"p03","relationshipCorrect":true,"scope":true,"evidence":false,"outcome":"inconclusive","correctOutcome":true,"strict":false}
+{"id":"p04","relationshipCorrect":true,"scope":true,"evidence":false,"outcome":"inconclusive","correctOutcome":false,"strict":false}
+{"id":"p05","relationshipCorrect":true,"scope":false,"evidence":false,"outcome":"none","correctOutcome":true,"strict":false}
+{"id":"p06","relationshipCorrect":true,"scope":true,"evidence":true,"outcome":"none","correctOutcome":true,"strict":true}
+{"id":"p07","relationshipCorrect":true,"scope":true,"evidence":false,"outcome":"inconclusive","correctOutcome":true,"strict":false}
+{"id":"p08","relationshipCorrect":true,"scope":true,"evidence":false,"outcome":"inconclusive","correctOutcome":true,"strict":false}

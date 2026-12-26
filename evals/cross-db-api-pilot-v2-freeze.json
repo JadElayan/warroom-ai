@@ -1,0 +1,6 @@
+{
+  "dataset": "cross-db-api-pilot-v2.json",
+  "sha256": "37f253a23ee6b5ab564f006cf379bb51bafaa3a31b960f1e72fb1b3f1798e17b",
+  "guidanceSha256": "50d66866deb63e3f830099f48bdefd06ea0f2ff10fd92c1cd5e856150f40e9aa",
+  "note": "Revised synthetic source fixtures, same labels as unexecuted initial frozen draft; frozen before execution."
+}

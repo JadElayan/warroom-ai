@@ -1,0 +1,288 @@
+{
+  "cases": [
+    {
+      "id": "c01",
+      "description": "explicitly used prop removed",
+      "expected": "inconclusive",
+      "setup": {}
+    },
+    {
+      "id": "c02",
+      "description": "explicitly used prop renamed",
+      "expected": "inconclusive",
+      "setup": {
+        "change": {
+          "kind": "rename",
+          "property": "label",
+          "renamedTo": "title"
+        }
+      }
+    },
+    {
+      "id": "c03",
+      "description": "explicitly used prop type changes",
+      "expected": "inconclusive",
+      "setup": {
+        "change": {
+          "kind": "type-change",
+          "property": "label"
+        }
+      }
+    },
+    {
+      "id": "c04",
+      "description": "required prop addition with omitted JSX prop",
+      "expected": "inconclusive",
+      "setup": {
+        "change": {
+          "kind": "add-required",
+          "property": "size"
+        }
+      }
+    },
+    {
+      "id": "c05",
+      "description": "optional prop becomes required",
+      "expected": "inconclusive",
+      "setup": {
+        "change": {
+          "kind": "optional-to-required",
+          "property": "size"
+        }
+      }
+    },
+    {
+      "id": "c06",
+      "description": "nested parent overlaps prop",
+      "expected": "inconclusive",
+      "setup": {
+        "props": [
+          {
+            "name": "profile.name",
+            "state": "present"
+          }
+        ],
+        "change": {
+          "kind": "remove",
+          "property": "profile"
+        }
+      }
+    },
+    {
+      "id": "c07",
+      "description": "nested child overlaps parent",
+      "expected": "inconclusive",
+      "setup": {
+        "props": [
+          {
+            "name": "profile",
+            "state": "present"
+          }
+        ],
+        "change": {
+          "kind": "remove",
+          "property": "profile.name"
+        }
+      }
+    },
+    {
+      "id": "c08",
+      "description": "unknown JSX prop presence",
+      "expected": "inconclusive",
+      "setup": {
+        "props": [
+          {
+            "name": "label",
+            "state": "unknown"
+          }
+        ]
+      }
+    },
+    {
+      "id": "c09",
+      "description": "unknown spread prevents proving absence",
+      "expected": "inconclusive",
+      "setup": {
+        "props": [],
+        "spread": "unknown"
+      }
+    },
+    {
+      "id": "c10",
+      "description": "partial evidence prevents proving absence",
+      "expected": "inconclusive",
+      "setup": {
+        "props": [],
+        "complete": false
+      }
+    },
+    {
+      "id": "c11",
+      "description": "unknown planned type change",
+      "expected": "inconclusive",
+      "setup": {
+        "change": {
+          "kind": "unknown"
+        }
+      }
+    },
+    {
+      "id": "c12",
+      "description": "incomplete type changes prevent disjoint conclusion",
+      "expected": "inconclusive",
+      "setup": {
+        "change": {
+          "kind": "remove",
+          "property": "other"
+        },
+        "typeComplete": false
+      }
+    },
+    {
+      "id": "c13",
+      "description": "linked wrapper with unknown spread",
+      "expected": "inconclusive",
+      "setup": {
+        "spread": "partial"
+      }
+    },
+    {
+      "id": "c14",
+      "description": "optional addition affecting supplied prop",
+      "expected": "inconclusive",
+      "setup": {
+        "change": {
+          "kind": "add-optional",
+          "property": "label"
+        }
+      }
+    },
+    {
+      "id": "c15",
+      "description": "different known property",
+      "expected": "none",
+      "setup": {
+        "change": {
+          "kind": "remove",
+          "property": "other"
+        }
+      }
+    },
+    {
+      "id": "c16",
+      "description": "different nested branch",
+      "expected": "none",
+      "setup": {
+        "props": [
+          {
+            "name": "profile.name",
+            "state": "present"
+          }
+        ],
+        "change": {
+          "kind": "remove",
+          "property": "profile.age"
+        }
+      }
+    },
+    {
+      "id": "c17",
+      "description": "optional addition not used",
+      "expected": "none",
+      "setup": {
+        "change": {
+          "kind": "add-optional",
+          "property": "size"
+        }
+      }
+    },
+    {
+      "id": "c18",
+      "description": "same symbol from another module",
+      "expected": "none",
+      "setup": {
+        "typeDeclaration": "src/OtherProps.ts"
+      }
+    },
+    {
+      "id": "c19",
+      "description": "different type symbol",
+      "expected": "none",
+      "setup": {
+        "typeSymbol": "DifferentProps"
+      }
+    },
+    {
+      "id": "c20",
+      "description": "link opt-in explicitly false",
+      "expected": "none",
+      "setup": {
+        "equivalent": false
+      }
+    },
+    {
+      "id": "c21",
+      "description": "component and type in same order only",
+      "expected": "none",
+      "setup": {
+        "state": "same-order"
+      }
+    },
+    {
+      "id": "c22",
+      "description": "completed provider excluded",
+      "expected": "none",
+      "setup": {
+        "state": "provider-done"
+      }
+    },
+    {
+      "id": "c23",
+      "description": "completed consumer excluded",
+      "expected": "none",
+      "setup": {
+        "state": "caller-done"
+      }
+    },
+    {
+      "id": "c24",
+      "description": "missing explicit props type link",
+      "expected": "missing",
+      "setup": {
+        "noPropsType": true
+      }
+    },
+    {
+      "id": "c25",
+      "description": "unresolved linked type",
+      "expected": "missing",
+      "setup": {
+        "unresolvedProps": true
+      }
+    },
+    {
+      "id": "c26",
+      "description": "missing linked type revision",
+      "expected": "missing",
+      "setup": {
+        "noTypeRevision": true
+      }
+    },
+    {
+      "id": "c27",
+      "description": "mismatched source revisions",
+      "expected": "missing",
+      "setup": {
+        "typeRevision": "1234567"
+      }
+    },
+    {
+      "id": "c28",
+      "description": "unresolved component identity",
+      "expected": "missing",
+      "setup": {
+        "unresolvedComponent": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "dataset": "cross-heldout-frozen.json",
+  "datasetSha256": "1159be97f021008644d304593010665d13fee08038c9bfbff037f5a8540f3d11",
+  "guidance": "cross-heldout-guidance.json",
+  "guidanceSha256": "ac324d31f2702e36abe07ace4e01efbbcc85af9f5b59062e94f716dd2ff97b58",
+  "review": "blinded AI review completed; no independent human review"
+}

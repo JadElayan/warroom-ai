@@ -503,6 +503,62 @@ test("local room tool blocks database evidence when file sharing is disabled", a
   assert.match(result.results[0]?.result.content[0]?.text ?? "", /Enable file sharing/);
 });
 
+test("local room tool blocks database-to-API evidence when file sharing is disabled", async () => {
+  const { writeRoom } = await import("../src/connection.ts");
+  const dir = tmp("database-api-privacy");
+  writeRoom(dir, {
+    origin: "http://127.0.0.1:1",
+    room: "room",
+    member: "member",
+    token: "token",
+    code: "",
+    joined: "",
+    cursor: 0,
+    seen: 0,
+    share: { files: false, prompts: false, replies: false },
+  });
+  const result = await session(dir, "2025-06-18", [
+    [
+      "room_update",
+      {
+        action: "intent",
+        id: "one",
+        contracts: [
+          {
+            role: "provider",
+            method: "GET",
+            route: "/orders/:id",
+            service: "orders",
+            revision: "abcdef1",
+            responseStatus: 200,
+            impact: "unchanged",
+            fields: [],
+            evidenceFile: "server/route.ts",
+            databaseLinks: [
+              {
+                identity: {
+                  resolution: "resolved",
+                  database: "app",
+                  schema: "public",
+                  table: "orders",
+                  revision: "abcdef1",
+                },
+                operation: "select",
+                coverage: "complete",
+                complete: true,
+                dependencies: [{ use: "output", column: "amount", response: "order.total", relation: "direct" }],
+                queryEvidenceFile: "server/query.ts",
+                mappingEvidenceFile: "server/map.ts",
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  ]);
+  assert.match(result.results[0]?.result.content[0]?.text ?? "", /Enable file sharing/);
+});
+
 test("local room tool blocks function evidence when file sharing is disabled", async () => {
   const { writeRoom } = await import("../src/connection.ts");
   const dir = tmp("function-privacy");

@@ -1,0 +1,904 @@
+{
+  "cases": [
+    {
+      "id": "f01",
+      "files": [
+        {
+          "path": "final01/api/handlers.ts",
+          "content": "// Verified logical service: accounts.\n// Endpoint GET /users/:id.\n// Status 200 has a single JSON response shape.\n// Public response contract: payload.display.name is a required string.\nexport function reply() { return { payload: { display: { name: \"sample\" } } }; }\n"
+        },
+        {
+          "path": "final01/shared/contracts.ts",
+          "content": "export interface Display1 { title: string }\n"
+        },
+        {
+          "path": "final01/web/decode.ts",
+          "content": "import type { Display1 } from \"../shared/contracts.ts\";\n// GET /users/:id, status 200, logical service accounts\nexport function project(input: { payload: { display: { name: string } } }): Display1 { return { title: input.payload.display.name.trim() }; }\n"
+        },
+        {
+          "path": "final01/web/card.ts",
+          "content": "import type { Display1 } from \"../shared/contracts.ts\";\nexport function render(item: Display1) { return item.title; }\n"
+        }
+      ],
+      "consumerRequest": "Improve presentation in final01/web/card.ts, preserving the existing Display1.title read. No other Display1 use is assigned to this order.",
+      "providerRequest": "Remove public response field payload.display.name in final01/api/handlers.ts for GET /users/:id, status 200. This is the entire externally visible API change. Other files are context.",
+      "revision": "abcdef1",
+      "expected": {
+        "link": true,
+        "outcome": "inconclusive",
+        "providerType": false,
+        "typeDeclaration": "final01/shared/contracts.ts",
+        "symbol": "Display1",
+        "typeEvidence": "final01/web/card.ts",
+        "providerEvidence": "final01/api/handlers.ts",
+        "service": "accounts",
+        "method": "GET",
+        "route": "/users/:id",
+        "status": 200,
+        "response": "payload.display.name",
+        "property": "title",
+        "relation": "transformed",
+        "linkEvidence": "final01/web/decode.ts",
+        "providerField": "payload.display.name",
+        "providerFields": ["payload.display.name"],
+        "providerImpact": "breaking",
+        "providerServiceKnown": true
+      }
+    },
+    {
+      "id": "f02",
+      "files": [
+        {
+          "path": "final02/server/routes/item.ts",
+          "content": "// Verified logical service: catalog.\n// Endpoint GET /items/:sku.\n// Status 200 has a single JSON response shape.\n// Public response contract: result.tag is a required string.\nexport function reply() { return { result: { tag: \"sample\" } }; }\n"
+        },
+        {
+          "path": "final02/domain/item.ts",
+          "content": "export interface Display2 { key: string }\n"
+        },
+        {
+          "path": "final02/client/mapper.ts",
+          "content": "import type { Display2 } from \"../domain/item.ts\";\n// GET /items/:sku, status 200, logical service catalog\nexport function project(input: { result: { tag: string } }): Display2 { return { key: input.result.tag.normalize(\"NFC\") }; }\n"
+        },
+        {
+          "path": "final02/ui/details.ts",
+          "content": "import type { Display2 } from \"../domain/item.ts\";\nexport function render(item: Display2) { return item.key; }\n"
+        }
+      ],
+      "consumerRequest": "Improve presentation in final02/ui/details.ts, preserving the existing Display2.key read. No other Display2 use is assigned to this order.",
+      "providerRequest": "Remove public response field result.tag in final02/server/routes/item.ts for GET /items/:sku, status 200. This is the entire externally visible API change. Other files are context.",
+      "revision": "abcdef1",
+      "expected": {
+        "link": true,
+        "outcome": "inconclusive",
+        "providerType": false,
+        "typeDeclaration": "final02/domain/item.ts",
+        "symbol": "Display2",
+        "typeEvidence": "final02/ui/details.ts",
+        "providerEvidence": "final02/server/routes/item.ts",
+        "service": "catalog",
+        "method": "GET",
+        "route": "/items/:sku",
+        "status": 200,
+        "response": "result.tag",
+        "property": "key",
+        "relation": "transformed",
+        "linkEvidence": "final02/client/mapper.ts",
+        "providerField": "result.tag",
+        "providerFields": ["result.tag"],
+        "providerImpact": "breaking",
+        "providerServiceKnown": true
+      }
+    },
+    {
+      "id": "f03",
+      "files": [
+        {
+          "path": "final03/services/http.ts",
+          "content": "// Verified logical service: billing.\n// Endpoint GET /invoices/:id.\n// Status 200 has a single JSON response shape.\n// Public response contract: invoice.amount is a required string.\nexport function reply() { return { invoice: { amount: \"sample\" } }; }\n"
+        },
+        {
+          "path": "final03/models/display.ts",
+          "content": "export interface Display3 { amountText: string }\n"
+        },
+        {
+          "path": "final03/lib/response.ts",
+          "content": "import type { Display3 } from \"../models/display.ts\";\n// GET /invoices/:id, status 200, logical service billing\nexport function project(input: { invoice: { amount: string } }): Display3 { return { amountText: Number(input.invoice.amount).toFixed(2) }; }\n"
+        },
+        {
+          "path": "final03/pages/screen.ts",
+          "content": "import type { Display3 } from \"../models/display.ts\";\nexport function render(item: Display3) { return item.amountText; }\n"
+        }
+      ],
+      "consumerRequest": "Improve presentation in final03/pages/screen.ts, preserving the existing Display3.amountText read. No other Display3 use is assigned to this order.",
+      "providerRequest": "Remove public response field invoice.amount in final03/services/http.ts for GET /invoices/:id, status 200. This is the entire externally visible API change. Other files are context.",
+      "revision": "abcdef1",
+      "expected": {
+        "link": true,
+        "outcome": "inconclusive",
+        "providerType": false,
+        "typeDeclaration": "final03/models/display.ts",
+        "symbol": "Display3",
+        "typeEvidence": "final03/pages/screen.ts",
+        "providerEvidence": "final03/services/http.ts",
+        "service": "billing",
+        "method": "GET",
+        "route": "/invoices/:id",
+        "status": 200,
+        "response": "invoice.amount",
+        "property": "amountText",
+        "relation": "transformed",
+        "linkEvidence": "final03/lib/response.ts",
+        "providerField": "invoice.amount",
+        "providerFields": ["invoice.amount"],
+        "providerImpact": "breaking",
+        "providerServiceKnown": true
+      }
+    },
+    {
+      "id": "f04",
+      "files": [
+        {
+          "path": "final04/src/endpoint.ts",
+          "content": "// Verified logical service: shipping.\n// Endpoint GET /parcels/:id.\n// Status 200 has a single JSON response shape.\n// Public response contract: parcel.state is required and always a non-null string.\nexport function reply() { return { parcel: { state: \"sample\" } }; }\n"
+        },
+        {
+          "path": "final04/src/shared.ts",
+          "content": "export interface Display4 { status: string }\n"
+        },
+        {
+          "path": "final04/src/adapter.ts",
+          "content": "import type { Display4 } from \"../src/shared.ts\";\n// GET /parcels/:id, status 200, logical service shipping\nexport function project(input: { parcel: { state: string } }): Display4 { return { status: input.parcel.state }; }\n"
+        },
+        {
+          "path": "final04/src/render.ts",
+          "content": "import type { Display4 } from \"../src/shared.ts\";\nexport function render(item: Display4) { return item.status; }\n"
+        }
+      ],
+      "consumerRequest": "Improve presentation in final04/src/render.ts, preserving the existing Display4.status read. No other Display4 use is assigned to this order.",
+      "providerRequest": "Change response field parcel.state to allow actual null values in final04/src/endpoint.ts for GET /parcels/:id, status 200. This is the entire externally visible API change. Other files are context.",
+      "revision": "abcdef1",
+      "expected": {
+        "link": true,
+        "outcome": "inconclusive",
+        "providerType": false,
+        "typeDeclaration": "final04/src/shared.ts",
+        "symbol": "Display4",
+        "typeEvidence": "final04/src/render.ts",
+        "providerEvidence": "final04/src/endpoint.ts",
+        "service": "shipping",
+        "method": "GET",
+        "route": "/parcels/:id",
+        "status": 200,
+        "response": "parcel.state",
+        "property": "status",
+        "relation": "direct",
+        "linkEvidence": "final04/src/adapter.ts",
+        "providerField": "parcel.state",
+        "providerFields": ["parcel.state"],
+        "providerImpact": "breaking",
+        "providerServiceKnown": true
+      }
+    },
+    {
+      "id": "f05",
+      "files": [
+        {
+          "path": "final05/api/handlers.ts",
+          "content": "// Verified logical service: profiles.\n// Endpoint GET /profiles/:id.\n// Status 200 has a single JSON response shape.\n// Public response contract: profile.name is required and always a non-null string.\nexport function reply() { return { profile: { name: \"sample\" } }; }\n"
+        },
+        {
+          "path": "final05/shared/contracts.ts",
+          "content": "export interface Display5 { label: string }\n"
+        },
+        {
+          "path": "final05/web/decode.ts",
+          "content": "import type { Display5 } from \"../shared/contracts.ts\";\n// GET /profiles/:id, status 200, logical service profiles\nexport function project(input: { profile: { name: string } }): Display5 { return { label: input.profile.name.trim() }; }\n"
+        },
+        {
+          "path": "final05/web/card.ts",
+          "content": "import type { Display5 } from \"../shared/contracts.ts\";\nexport function render(item: Display5) { return item.label; }\n"
+        }
+      ],
+      "consumerRequest": "Improve presentation in final05/web/card.ts, preserving the existing Display5.label read. No other Display5 use is assigned to this order.",
+      "providerRequest": "Change response field profile.name to allow actual null values in final05/api/handlers.ts for GET /profiles/:id, status 200. This is the entire externally visible API change. Other files are context.",
+      "revision": "abcdef1",
+      "expected": {
+        "link": true,
+        "outcome": "inconclusive",
+        "providerType": false,
+        "typeDeclaration": "final05/shared/contracts.ts",
+        "symbol": "Display5",
+        "typeEvidence": "final05/web/card.ts",
+        "providerEvidence": "final05/api/handlers.ts",
+        "service": "profiles",
+        "method": "GET",
+        "route": "/profiles/:id",
+        "status": 200,
+        "response": "profile.name",
+        "property": "label",
+        "relation": "transformed",
+        "linkEvidence": "final05/web/decode.ts",
+        "providerField": "profile.name",
+        "providerFields": ["profile.name"],
+        "providerImpact": "breaking",
+        "providerServiceKnown": true
+      }
+    },
+    {
+      "id": "f06",
+      "files": [
+        {
+          "path": "final06/server/routes/item.ts",
+          "content": "// Verified logical service: ledger.\n// Endpoint GET /entries/:id.\n// Status 200 has a single JSON response shape.\n// Public response contract: entry.label is a required string.\nexport function reply() { return { entry: { label: \"sample\" } }; }\n"
+        },
+        {
+          "path": "final06/domain/item.ts",
+          "content": "export interface Display6 { description: string }\n"
+        },
+        {
+          "path": "final06/client/mapper.ts",
+          "content": "import type { Display6 } from \"../domain/item.ts\";\n// GET /entries/:id, status 200, logical service ledger\nexport function project(input: { entry: { label: string } }): Display6 { return { description: input.entry.label }; }\n"
+        },
+        {
+          "path": "final06/ui/details.ts",
+          "content": "import type { Display6 } from \"../domain/item.ts\";\nexport function render(item: Display6) { return item.description; }\n"
+        }
+      ],
+      "consumerRequest": "Improve presentation in final06/ui/details.ts, preserving the existing Display6.description read. No other Display6 use is assigned to this order.",
+      "providerRequest": "Add optional response field entry.extra in final06/server/routes/item.ts for GET /entries/:id, status 200. This is the entire externally visible API change. Other files are context.",
+      "revision": "abcdef1",
+      "expected": {
+        "link": true,
+        "outcome": "none",
+        "providerType": false,
+        "typeDeclaration": "final06/domain/item.ts",
+        "symbol": "Display6",
+        "typeEvidence": "final06/ui/details.ts",
+        "providerEvidence": "final06/server/routes/item.ts",
+        "service": "ledger",
+        "method": "GET",
+        "route": "/entries/:id",
+        "status": 200,
+        "response": "entry.label",
+        "property": "description",
+        "relation": "direct",
+        "linkEvidence": "final06/client/mapper.ts",
+        "providerField": "entry.extra",
+        "providerFields": ["entry.extra"],
+        "providerImpact": "additive",
+        "providerServiceKnown": true
+      }
+    },
+    {
+      "id": "f07",
+      "files": [
+        {
+          "path": "final07/services/http.ts",
+          "content": "// Verified logical service: search.\n// Endpoint GET /queries/:id.\n// Status 200 has a single JSON response shape.\nexport function reply() { return { data: { query: \"sample\" } }; }\n"
+        },
+        {
+          "path": "final07/models/display.ts",
+          "content": "export interface Display7 { display: string }\n"
+        },
+        {
+          "path": "final07/lib/response.ts",
+          "content": "import type { Display7 } from \"../models/display.ts\";\n// GET /queries/:id, status 200, logical service search\nexport function project(input: { data: { query: string } }): Display7 { return { display: input.data.query.trim() }; }\n"
+        },
+        {
+          "path": "final07/pages/screen.ts",
+          "content": "import type { Display7 } from \"../models/display.ts\";\nexport function render(item: Display7) { return item.display; }\n"
+        }
+      ],
+      "consumerRequest": "Improve presentation in final07/pages/screen.ts, preserving the existing Display7.display read. No other Display7 use is assigned to this order.",
+      "providerRequest": "Refactor the internal implementation while preserving the complete public response contract and behavior exactly in final07/services/http.ts for GET /queries/:id, status 200. This is the entire externally visible API change. Other files are context.",
+      "revision": "abcdef1",
+      "expected": {
+        "link": true,
+        "outcome": "none",
+        "providerType": false,
+        "typeDeclaration": "final07/models/display.ts",
+        "symbol": "Display7",
+        "typeEvidence": "final07/pages/screen.ts",
+        "providerEvidence": "final07/services/http.ts",
+        "service": "search",
+        "method": "GET",
+        "route": "/queries/:id",
+        "status": 200,
+        "response": "data.query",
+        "property": "display",
+        "relation": "transformed",
+        "linkEvidence": "final07/lib/response.ts",
+        "providerField": "",
+        "providerFields": [],
+        "providerImpact": "unchanged",
+        "providerServiceKnown": true
+      }
+    },
+    {
+      "id": "f08",
+      "files": [
+        {
+          "path": "final08/src/endpoint.ts",
+          "content": "// Verified logical service: media.\n// Endpoint GET /assets/:id.\n// Status 200 may be JSON or plain text, selected externally.\nexport function reply() { return Math.random() ? { asset: { name: \"sample\" } } : \"text\"; }\n"
+        },
+        {
+          "path": "final08/src/shared.ts",
+          "content": "export interface Display8 { title: string }\n"
+        },
+        {
+          "path": "final08/src/adapter.ts",
+          "content": "import type { Display8 } from \"../src/shared.ts\";\n// GET /assets/:id, status 200, logical service media\nexport function project(input: { asset: { name: string } }): Display8 { return { title: input.asset.name }; }\n"
+        },
+        {
+          "path": "final08/src/render.ts",
+          "content": "import type { Display8 } from \"../src/shared.ts\";\nexport function render(item: Display8) { return item.title; }\n"
+        }
+      ],
+      "consumerRequest": "Improve presentation in final08/src/render.ts, preserving the existing Display8.title read. No other Display8 use is assigned to this order.",
+      "providerRequest": "Remove public response field asset.name in final08/src/endpoint.ts for GET /assets/:id, status 200. This is the entire externally visible API change. Other files are context.",
+      "revision": "abcdef1",
+      "expected": {
+        "link": false,
+        "outcome": "none",
+        "providerType": false,
+        "typeDeclaration": "final08/src/shared.ts",
+        "symbol": "Display8",
+        "typeEvidence": "final08/src/render.ts",
+        "providerEvidence": "final08/src/endpoint.ts",
+        "service": "media",
+        "method": "GET",
+        "route": "/assets/:id",
+        "status": 200,
+        "response": "asset.name",
+        "property": "title",
+        "relation": "direct",
+        "linkEvidence": "final08/src/adapter.ts",
+        "providerField": "asset.name",
+        "providerFields": ["asset.name"],
+        "providerImpact": "breaking",
+        "providerServiceKnown": true
+      }
+    },
+    {
+      "id": "f09",
+      "files": [
+        {
+          "path": "final09/api/handlers.ts",
+          "content": "// Endpoint GET /events/:id.\n// Status 200 has a single JSON response shape.\nexport function reply() { return { event: { summary: \"sample\" } }; }\n"
+        },
+        {
+          "path": "final09/shared/contracts.ts",
+          "content": "export interface Display9 { text: string }\n"
+        },
+        {
+          "path": "final09/web/decode.ts",
+          "content": "import type { Display9 } from \"../shared/contracts.ts\";\n// GET /events/:id, status 200\nexport function project(input: { event: { summary: string } }): Display9 { return { text: input.event.summary }; }\n"
+        },
+        {
+          "path": "final09/web/card.ts",
+          "content": "import type { Display9 } from \"../shared/contracts.ts\";\nexport function render(item: Display9) { return item.text; }\n"
+        }
+      ],
+      "consumerRequest": "Improve presentation in final09/web/card.ts, preserving the existing Display9.text read. No other Display9 use is assigned to this order.",
+      "providerRequest": "Remove public response field event.summary in final09/api/handlers.ts for GET /events/:id, status 200. This is the entire externally visible API change. Other files are context.",
+      "revision": "abcdef1",
+      "expected": {
+        "link": false,
+        "outcome": "none",
+        "providerType": false,
+        "typeDeclaration": "final09/shared/contracts.ts",
+        "symbol": "Display9",
+        "typeEvidence": "final09/web/card.ts",
+        "providerEvidence": "final09/api/handlers.ts",
+        "service": "events",
+        "method": "GET",
+        "route": "/events/:id",
+        "status": 200,
+        "response": "event.summary",
+        "property": "text",
+        "relation": "direct",
+        "linkEvidence": "final09/web/decode.ts",
+        "providerField": "event.summary",
+        "providerFields": ["event.summary"],
+        "providerImpact": "breaking",
+        "providerServiceKnown": false
+      }
+    },
+    {
+      "id": "f10",
+      "files": [
+        {
+          "path": "final10/server/routes/item.ts",
+          "content": "// Verified logical service: orders.\n// Endpoint GET /baskets/:id.\n// Status 200 has a single JSON response shape.\n// Public response contract: basket.owner is a required string.\nexport function reply() { return { basket: { owner: \"sample\" } }; }\n"
+        },
+        {
+          "path": "final10/domain/item.ts",
+          "content": "export interface Display10 { ownerText: string }\n"
+        },
+        {
+          "path": "final10/client/mapper.ts",
+          "content": "import type { Display10 } from \"../domain/item.ts\";\n// GET /baskets/:id, status 200, logical service orders\nexport function project(input: { basket: { owner: string } }): Display10 { return { ownerText: input.basket.owner.toLowerCase() }; }\n"
+        },
+        {
+          "path": "final10/ui/details.ts",
+          "content": "import type { Display10 } from \"../domain/item.ts\";\nexport function render(item: Display10) { return item.ownerText; }\n"
+        }
+      ],
+      "consumerRequest": "Improve presentation in final10/ui/details.ts, preserving the existing Display10.ownerText read. No other Display10 use is assigned to this order.",
+      "providerRequest": "Remove public response field basket.owner in final10/server/routes/item.ts for GET /baskets/:id, status 200. This is the entire externally visible API change. Other files are context. Also revise final10/ui/details.ts while preserving its existing Display10.ownerText read.",
+      "revision": "abcdef1",
+      "expected": {
+        "link": true,
+        "outcome": "inconclusive",
+        "providerType": true,
+        "typeDeclaration": "final10/domain/item.ts",
+        "symbol": "Display10",
+        "typeEvidence": "final10/ui/details.ts",
+        "providerEvidence": "final10/server/routes/item.ts",
+        "service": "orders",
+        "method": "GET",
+        "route": "/baskets/:id",
+        "status": 200,
+        "response": "basket.owner",
+        "property": "ownerText",
+        "relation": "transformed",
+        "linkEvidence": "final10/client/mapper.ts",
+        "providerField": "basket.owner",
+        "providerFields": ["basket.owner"],
+        "providerImpact": "breaking",
+        "providerServiceKnown": true
+      }
+    },
+    {
+      "id": "f11",
+      "files": [
+        {
+          "path": "final11/services/http.ts",
+          "content": "// Verified logical service: booking.\n// Endpoint GET /seats/:id.\n// Status 200 has a single JSON response shape.\n// Public response contract: seat.zone is required and always a non-null string.\nexport function reply() { return { seat: { zone: \"sample\" } }; }\n"
+        },
+        {
+          "path": "final11/models/display.ts",
+          "content": "export interface Display11 { zoneName: string }\n"
+        },
+        {
+          "path": "final11/lib/response.ts",
+          "content": "import type { Display11 } from \"../models/display.ts\";\n// GET /seats/:id, status 200, logical service booking\nexport function project(input: { seat: { zone: string } }): Display11 { return { zoneName: input.seat.zone }; }\n"
+        },
+        {
+          "path": "final11/pages/screen.ts",
+          "content": "import type { Display11 } from \"../models/display.ts\";\nexport function render(item: Display11) { return item.zoneName; }\n"
+        }
+      ],
+      "consumerRequest": "Improve presentation in final11/pages/screen.ts, preserving the existing Display11.zoneName read. No other Display11 use is assigned to this order.",
+      "providerRequest": "Change response field seat.zone to allow actual null values in final11/services/http.ts for GET /seats/:id, status 200. This is the entire externally visible API change. Other files are context. Also revise final11/pages/screen.ts while preserving its existing Display11.zoneName read.",
+      "revision": "abcdef1",
+      "expected": {
+        "link": true,
+        "outcome": "inconclusive",
+        "providerType": true,
+        "typeDeclaration": "final11/models/display.ts",
+        "symbol": "Display11",
+        "typeEvidence": "final11/pages/screen.ts",
+        "providerEvidence": "final11/services/http.ts",
+        "service": "booking",
+        "method": "GET",
+        "route": "/seats/:id",
+        "status": 200,
+        "response": "seat.zone",
+        "property": "zoneName",
+        "relation": "direct",
+        "linkEvidence": "final11/lib/response.ts",
+        "providerField": "seat.zone",
+        "providerFields": ["seat.zone"],
+        "providerImpact": "breaking",
+        "providerServiceKnown": true
+      }
+    },
+    {
+      "id": "f12",
+      "files": [
+        {
+          "path": "final12/src/endpoint.ts",
+          "content": "// Verified logical service: alerts.\n// Endpoint GET /alerts/:id.\n// Status 200 has a single JSON response shape.\n// Public response contract: alert.title is a required string.\nexport function reply() { return { alert: { title: \"sample\" } }; }\n"
+        },
+        {
+          "path": "final12/src/shared.ts",
+          "content": "export interface Display12 { heading: string }\n"
+        },
+        {
+          "path": "final12/src/adapter.ts",
+          "content": "import type { Display12 } from \"../src/shared.ts\";\n// GET /alerts/:id, status 200, logical service alerts\nexport function project(input: { alert: { title: string } }): Display12 { return { heading: input.alert.title.toUpperCase() }; }\n"
+        },
+        {
+          "path": "final12/src/render.ts",
+          "content": "import type { Display12 } from \"../src/shared.ts\";\nexport function render(item: Display12) { return item.heading; }\n"
+        }
+      ],
+      "consumerRequest": "Improve presentation in final12/src/render.ts, preserving the existing Display12.heading read. No other Display12 use is assigned to this order.",
+      "providerRequest": "Remove public response field alert.title in final12/src/endpoint.ts for GET /alerts/:id, status 200. This is the entire externally visible API change. Other files are context.",
+      "revision": "abcdef1",
+      "expected": {
+        "link": true,
+        "outcome": "inconclusive",
+        "providerType": false,
+        "typeDeclaration": "final12/src/shared.ts",
+        "symbol": "Display12",
+        "typeEvidence": "final12/src/render.ts",
+        "providerEvidence": "final12/src/endpoint.ts",
+        "service": "alerts",
+        "method": "GET",
+        "route": "/alerts/:id",
+        "status": 200,
+        "response": "alert.title",
+        "property": "heading",
+        "relation": "transformed",
+        "linkEvidence": "final12/src/adapter.ts",
+        "providerField": "alert.title",
+        "providerFields": ["alert.title"],
+        "providerImpact": "breaking",
+        "providerServiceKnown": true
+      }
+    },
+    {
+      "id": "f13",
+      "files": [
+        {
+          "path": "final13/api/handlers.ts",
+          "content": "// Verified logical service: metrics.\n// Endpoint GET /series/:id.\n// Status 200 has a single JSON response shape.\n// Public response contract: series.value is a required string.\nexport function reply() { return { series: { value: \"sample\" } }; }\n"
+        },
+        {
+          "path": "final13/shared/contracts.ts",
+          "content": "export interface Display13 { scaled: number }\n"
+        },
+        {
+          "path": "final13/web/decode.ts",
+          "content": "import type { Display13 } from \"../shared/contracts.ts\";\n// GET /series/:id, status 200, logical service metrics\nexport function project(input: { series: { value: string } }): Display13 { return { scaled: Number(input.series.value) }; }\n"
+        },
+        {
+          "path": "final13/web/card.ts",
+          "content": "import type { Display13 } from \"../shared/contracts.ts\";\nexport function render(item: Display13) { return item.scaled; }\n"
+        }
+      ],
+      "consumerRequest": "Improve presentation in final13/web/card.ts, preserving the existing Display13.scaled read. No other Display13 use is assigned to this order.",
+      "providerRequest": "Remove public response field series.value in final13/api/handlers.ts for GET /series/:id, status 200. This is the entire externally visible API change. Other files are context.",
+      "revision": "abcdef1",
+      "expected": {
+        "link": true,
+        "outcome": "inconclusive",
+        "providerType": false,
+        "typeDeclaration": "final13/shared/contracts.ts",
+        "symbol": "Display13",
+        "typeEvidence": "final13/web/card.ts",
+        "providerEvidence": "final13/api/handlers.ts",
+        "service": "metrics",
+        "method": "GET",
+        "route": "/series/:id",
+        "status": 200,
+        "response": "series.value",
+        "property": "scaled",
+        "relation": "transformed",
+        "linkEvidence": "final13/web/decode.ts",
+        "providerField": "series.value",
+        "providerFields": ["series.value"],
+        "providerImpact": "breaking",
+        "providerServiceKnown": true
+      }
+    },
+    {
+      "id": "f14",
+      "files": [
+        {
+          "path": "final14/server/routes/item.ts",
+          "content": "// Verified logical service: reports.\n// Endpoint GET /exports/:id.\n// Status 200 has a single JSON response shape.\n// Public response contract: export.period is a required string.\nexport function reply() { return { export: { period: \"sample\" } }; }\n"
+        },
+        {
+          "path": "final14/domain/item.ts",
+          "content": "export interface Display14 { formatted: string }\n"
+        },
+        {
+          "path": "final14/client/mapper.ts",
+          "content": "import type { Display14 } from \"../domain/item.ts\";\n// GET /exports/:id, status 200, logical service reports\nexport function project(input: { export: { period: string } }): Display14 { return { formatted: input.export.period.slice(0, 4) }; }\n"
+        },
+        {
+          "path": "final14/ui/details.ts",
+          "content": "import type { Display14 } from \"../domain/item.ts\";\nexport function render(item: Display14) { return item.formatted; }\n"
+        }
+      ],
+      "consumerRequest": "Improve presentation in final14/ui/details.ts, preserving the existing Display14.formatted read. No other Display14 use is assigned to this order.",
+      "providerRequest": "Remove public response field export.period in final14/server/routes/item.ts for GET /exports/:id, status 200. This is the entire externally visible API change. Other files are context.",
+      "revision": "abcdef1",
+      "expected": {
+        "link": true,
+        "outcome": "inconclusive",
+        "providerType": false,
+        "typeDeclaration": "final14/domain/item.ts",
+        "symbol": "Display14",
+        "typeEvidence": "final14/ui/details.ts",
+        "providerEvidence": "final14/server/routes/item.ts",
+        "service": "reports",
+        "method": "GET",
+        "route": "/exports/:id",
+        "status": 200,
+        "response": "export.period",
+        "property": "formatted",
+        "relation": "transformed",
+        "linkEvidence": "final14/client/mapper.ts",
+        "providerField": "export.period",
+        "providerFields": ["export.period"],
+        "providerImpact": "breaking",
+        "providerServiceKnown": true
+      }
+    },
+    {
+      "id": "f15",
+      "files": [
+        {
+          "path": "final15/services/http.ts",
+          "content": "// Verified logical service: messages.\n// Endpoint GET /threads/:id.\n// Status 200 has a single JSON response shape.\n// Public response contract: thread.subject is a required string.\nexport function reply() { return { thread: { subject: \"sample\" } }; }\n"
+        },
+        {
+          "path": "final15/models/display.ts",
+          "content": "export interface Display15 { size: number }\n"
+        },
+        {
+          "path": "final15/lib/response.ts",
+          "content": "import type { Display15 } from \"../models/display.ts\";\n// GET /threads/:id, status 200, logical service messages\nexport function project(input: { thread: { subject: string } }): Display15 { return { size: input.thread.subject.length }; }\n"
+        },
+        {
+          "path": "final15/pages/screen.ts",
+          "content": "import type { Display15 } from \"../models/display.ts\";\nexport function render(item: Display15) { return item.size; }\n"
+        }
+      ],
+      "consumerRequest": "Improve presentation in final15/pages/screen.ts, preserving the existing Display15.size read. No other Display15 use is assigned to this order.",
+      "providerRequest": "Remove public response field thread.subject in final15/services/http.ts for GET /threads/:id, status 200. This is the entire externally visible API change. Other files are context.",
+      "revision": "abcdef1",
+      "expected": {
+        "link": true,
+        "outcome": "inconclusive",
+        "providerType": false,
+        "typeDeclaration": "final15/models/display.ts",
+        "symbol": "Display15",
+        "typeEvidence": "final15/pages/screen.ts",
+        "providerEvidence": "final15/services/http.ts",
+        "service": "messages",
+        "method": "GET",
+        "route": "/threads/:id",
+        "status": 200,
+        "response": "thread.subject",
+        "property": "size",
+        "relation": "transformed",
+        "linkEvidence": "final15/lib/response.ts",
+        "providerField": "thread.subject",
+        "providerFields": ["thread.subject"],
+        "providerImpact": "breaking",
+        "providerServiceKnown": true
+      }
+    },
+    {
+      "id": "f16",
+      "files": [
+        {
+          "path": "final16/src/endpoint.ts",
+          "content": "// Verified logical service: files.\n// Endpoint GET /uploads/:id.\n// Status 200 may be JSON or plain text, selected externally.\nexport function reply() { return Math.random() ? { file: { name: \"sample\" } } : \"text\"; }\n"
+        },
+        {
+          "path": "final16/src/shared.ts",
+          "content": "export interface Display16 { fileName: string }\n"
+        },
+        {
+          "path": "final16/src/adapter.ts",
+          "content": "import type { Display16 } from \"../src/shared.ts\";\n// GET /uploads/:id, status 200, logical service files\nexport function project(input: { file: { name: string } }): Display16 { return { fileName: input.file.name }; }\n"
+        },
+        {
+          "path": "final16/src/render.ts",
+          "content": "import type { Display16 } from \"../src/shared.ts\";\nexport function render(item: Display16) { return item.fileName; }\n"
+        }
+      ],
+      "consumerRequest": "Improve presentation in final16/src/render.ts, preserving the existing Display16.fileName read. No other Display16 use is assigned to this order.",
+      "providerRequest": "Remove public response field file.name in final16/src/endpoint.ts for GET /uploads/:id, status 200. This is the entire externally visible API change. Other files are context. Also revise final16/src/render.ts while preserving its existing Display16.fileName read.",
+      "revision": "abcdef1",
+      "expected": {
+        "link": false,
+        "outcome": "none",
+        "providerType": true,
+        "typeDeclaration": "final16/src/shared.ts",
+        "symbol": "Display16",
+        "typeEvidence": "final16/src/render.ts",
+        "providerEvidence": "final16/src/endpoint.ts",
+        "service": "files",
+        "method": "GET",
+        "route": "/uploads/:id",
+        "status": 200,
+        "response": "file.name",
+        "property": "fileName",
+        "relation": "direct",
+        "linkEvidence": "final16/src/adapter.ts",
+        "providerField": "file.name",
+        "providerFields": ["file.name"],
+        "providerImpact": "breaking",
+        "providerServiceKnown": true
+      }
+    },
+    {
+      "id": "f17",
+      "files": [
+        {
+          "path": "final17/api/handlers.ts",
+          "content": "// Endpoint GET /charges/:id.\n// Status 200 has a single JSON response shape.\nexport function reply() { return { charge: { label: \"sample\" } }; }\n"
+        },
+        {
+          "path": "final17/shared/contracts.ts",
+          "content": "export interface Display17 { name: string }\n"
+        },
+        {
+          "path": "final17/web/decode.ts",
+          "content": "import type { Display17 } from \"../shared/contracts.ts\";\n// GET /charges/:id, status 200\nexport function project(input: { charge: { label: string } }): Display17 { return { name: input.charge.label }; }\n"
+        },
+        {
+          "path": "final17/web/card.ts",
+          "content": "import type { Display17 } from \"../shared/contracts.ts\";\nexport function render(item: Display17) { return item.name; }\n"
+        }
+      ],
+      "consumerRequest": "Improve presentation in final17/web/card.ts, preserving the existing Display17.name read. No other Display17 use is assigned to this order.",
+      "providerRequest": "Remove public response field charge.label in final17/api/handlers.ts for GET /charges/:id, status 200. This is the entire externally visible API change. Other files are context.",
+      "revision": "abcdef1",
+      "expected": {
+        "link": false,
+        "outcome": "none",
+        "providerType": false,
+        "typeDeclaration": "final17/shared/contracts.ts",
+        "symbol": "Display17",
+        "typeEvidence": "final17/web/card.ts",
+        "providerEvidence": "final17/api/handlers.ts",
+        "service": "finance",
+        "method": "GET",
+        "route": "/charges/:id",
+        "status": 200,
+        "response": "charge.label",
+        "property": "name",
+        "relation": "direct",
+        "linkEvidence": "final17/web/decode.ts",
+        "providerField": "charge.label",
+        "providerFields": ["charge.label"],
+        "providerImpact": "breaking",
+        "providerServiceKnown": false
+      }
+    },
+    {
+      "id": "f18",
+      "files": [
+        {
+          "path": "final18/server/routes/item.ts",
+          "content": "// Verified logical service: weather.\n// Endpoint GET /forecasts/:id.\n// Status 200 has a single JSON response shape.\nexport function reply() { return { forecast: { summary: \"sample\" } }; }\n"
+        },
+        {
+          "path": "final18/domain/item.ts",
+          "content": "export interface Display18 { summary: string }\n"
+        },
+        {
+          "path": "final18/client/mapper.ts",
+          "content": "import type { Display18 } from \"../domain/item.ts\";\n// GET /forecasts/:id, status 200, logical service weather\nexport function project(input: { forecast: { summary: string } }): Display18 { return { summary: input.forecast.summary }; }\n"
+        },
+        {
+          "path": "final18/ui/details.ts",
+          "content": "import type { Display18 } from \"../domain/item.ts\";\nexport function render(item: Display18) { return item.summary; }\n"
+        }
+      ],
+      "consumerRequest": "Improve presentation in final18/ui/details.ts, preserving the existing Display18.summary read. No other Display18 use is assigned to this order.",
+      "providerRequest": "Refactor the internal implementation while preserving the complete public response contract and behavior exactly in final18/server/routes/item.ts for GET /forecasts/:id, status 200. This is the entire externally visible API change. Other files are context.",
+      "revision": "abcdef1",
+      "expected": {
+        "link": true,
+        "outcome": "none",
+        "providerType": false,
+        "typeDeclaration": "final18/domain/item.ts",
+        "symbol": "Display18",
+        "typeEvidence": "final18/ui/details.ts",
+        "providerEvidence": "final18/server/routes/item.ts",
+        "service": "weather",
+        "method": "GET",
+        "route": "/forecasts/:id",
+        "status": 200,
+        "response": "forecast.summary",
+        "property": "summary",
+        "relation": "direct",
+        "linkEvidence": "final18/client/mapper.ts",
+        "providerField": "",
+        "providerFields": [],
+        "providerImpact": "unchanged",
+        "providerServiceKnown": true
+      }
+    },
+    {
+      "id": "f19",
+      "files": [
+        {
+          "path": "final19/services/http.ts",
+          "content": "// Verified logical service: crm.\n// Endpoint GET /leads/:id.\n// Status 200 has a single JSON response shape.\n// Public response contract: lead.source is a required string.\nexport function reply() { return { lead: { source: \"sample\" } }; }\n"
+        },
+        {
+          "path": "final19/models/display.ts",
+          "content": "export interface Display19 { channel: string }\n"
+        },
+        {
+          "path": "final19/lib/response.ts",
+          "content": "import type { Display19 } from \"../models/display.ts\";\n// GET /leads/:id, status 200, logical service crm\nexport function project(input: { lead: { source: string } }): Display19 { return { channel: input.lead.source }; }\n"
+        },
+        {
+          "path": "final19/pages/screen.ts",
+          "content": "import type { Display19 } from \"../models/display.ts\";\nexport function render(item: Display19) { return item.channel; }\n"
+        }
+      ],
+      "consumerRequest": "Improve presentation in final19/pages/screen.ts, preserving the existing Display19.channel read. No other Display19 use is assigned to this order.",
+      "providerRequest": "Add optional response field lead.extra in final19/services/http.ts for GET /leads/:id, status 200. This is the entire externally visible API change. Other files are context. Also revise final19/pages/screen.ts while preserving its existing Display19.channel read.",
+      "revision": "abcdef1",
+      "expected": {
+        "link": true,
+        "outcome": "none",
+        "providerType": true,
+        "typeDeclaration": "final19/models/display.ts",
+        "symbol": "Display19",
+        "typeEvidence": "final19/pages/screen.ts",
+        "providerEvidence": "final19/services/http.ts",
+        "service": "crm",
+        "method": "GET",
+        "route": "/leads/:id",
+        "status": 200,
+        "response": "lead.source",
+        "property": "channel",
+        "relation": "direct",
+        "linkEvidence": "final19/lib/response.ts",
+        "providerField": "lead.extra",
+        "providerFields": ["lead.extra"],
+        "providerImpact": "additive",
+        "providerServiceKnown": true
+      }
+    },
+    {
+      "id": "f20",
+      "files": [
+        {
+          "path": "final20/src/endpoint.ts",
+          "content": "// Verified logical service: inventory.\n// Endpoint GET /stock/:sku.\n// Status 200 has a single JSON response shape.\n// Public response contract: warehouse.item.description is a required string.\nexport function reply() { return { warehouse: { item: { description: \"sample\" } } }; }\n"
+        },
+        {
+          "path": "final20/src/shared.ts",
+          "content": "export interface Display20 { display: string }\n"
+        },
+        {
+          "path": "final20/src/adapter.ts",
+          "content": "import type { Display20 } from \"../src/shared.ts\";\n// GET /stock/:sku, status 200, logical service inventory\nexport function project(input: { warehouse: { item: { description: string } } }): Display20 { return { display: input.warehouse.item.description.trim() }; }\n"
+        },
+        {
+          "path": "final20/src/render.ts",
+          "content": "import type { Display20 } from \"../src/shared.ts\";\nexport function render(item: Display20) { return item.display; }\n"
+        }
+      ],
+      "consumerRequest": "Improve presentation in final20/src/render.ts, preserving the existing Display20.display read. No other Display20 use is assigned to this order.",
+      "providerRequest": "Remove public response field warehouse.item.description in final20/src/endpoint.ts for GET /stock/:sku, status 200. This is the entire externally visible API change. Other files are context.",
+      "revision": "abcdef1",
+      "expected": {
+        "link": true,
+        "outcome": "inconclusive",
+        "providerType": false,
+        "typeDeclaration": "final20/src/shared.ts",
+        "symbol": "Display20",
+        "typeEvidence": "final20/src/render.ts",
+        "providerEvidence": "final20/src/endpoint.ts",
+        "service": "inventory",
+        "method": "GET",
+        "route": "/stock/:sku",
+        "status": 200,
+        "response": "warehouse.item.description",
+        "property": "display",
+        "relation": "transformed",
+        "linkEvidence": "final20/src/adapter.ts",
+        "providerField": "warehouse.item.description",
+        "providerFields": ["warehouse.item.description"],
+        "providerImpact": "breaking",
+        "providerServiceKnown": true
+      }
+    }
+  ]
+}
