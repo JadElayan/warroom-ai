@@ -1,0 +1,388 @@
+{
+  "cases": [
+    {
+      "id": "f01",
+      "target": "react",
+      "outcome": "finding",
+      "sourceEvidence": ["storage/migrations/remove.sql", "service/storage.ts"],
+      "apiEvidence": ["service/routes/read.ts"],
+      "typeEvidence": ["ui/models.ts", "ui/adapter.ts"],
+      "viewEvidence": ["ui/pages/Screen.tsx", "ui/widgets/Tile.tsx"],
+      "reason": "The removed column is queried and mapped to data.primary, which the adapter maps to Model201.display and the JSX binds to Tile201.label. All orders use revision abcdef1.",
+      "ambiguities": []
+    },
+    {
+      "id": "f02",
+      "target": "react",
+      "outcome": "finding",
+      "sourceEvidence": ["storage/migrations/remove.sql", "service/storage.ts"],
+      "apiEvidence": ["service/routes/read.ts"],
+      "typeEvidence": ["ui/models.ts", "ui/adapter.ts"],
+      "viewEvidence": ["ui/pages/Screen.tsx", "ui/widgets/Tile.tsx"],
+      "reason": "The removed column flows through trimming in the handler and adapter to Model202.display, which is bound to Tile202.label. All orders use revision abcdef1.",
+      "ambiguities": []
+    },
+    {
+      "id": "f03",
+      "target": "react",
+      "outcome": "finding",
+      "sourceEvidence": ["storage/migrations/remove.sql", "service/storage.ts"],
+      "apiEvidence": ["service/routes/read.ts"],
+      "typeEvidence": ["ui/models.ts", "ui/adapter.ts"],
+      "viewEvidence": ["ui/pages/Screen.tsx", "ui/widgets/Tile.tsx"],
+      "reason": "The removed column maps through data.primary to Model203.display, which is bound to both Tile203 usages. All orders use revision abcdef1.",
+      "ambiguities": []
+    },
+    {
+      "id": "f04",
+      "target": "react",
+      "outcome": "nonmatch",
+      "sourceEvidence": ["storage/migrations/remove.sql", "service/storage.ts", "orders.source"],
+      "apiEvidence": ["service/routes/read.ts"],
+      "typeEvidence": ["ui/models.ts", "ui/adapter.ts"],
+      "viewEvidence": ["ui/pages/Screen.tsx", "ui/widgets/Tile.tsx"],
+      "reason": "The migration removes unrelated, while the handler selects amount. The source order excludes dependent database objects and policies, so the evidenced response-to-view chain is unaffected by the specified removal.",
+      "ambiguities": []
+    },
+    {
+      "id": "f05",
+      "target": "react",
+      "outcome": "nonmatch",
+      "sourceEvidence": ["storage/migrations/remove.sql", "service/storage.ts", "orders.source"],
+      "apiEvidence": ["service/routes/read.ts"],
+      "typeEvidence": ["ui/models.ts", "ui/adapter.ts"],
+      "viewEvidence": ["ui/pages/Screen.tsx", "ui/widgets/Tile.tsx"],
+      "reason": "The source adds a nullable column without related triggers, constraints or policies; the handler selects the existing amount column. The adapter maps the independent secondary value to display.",
+      "ambiguities": []
+    },
+    {
+      "id": "f06",
+      "target": "react",
+      "outcome": "missing",
+      "sourceEvidence": ["storage/migrations/remove.sql", "service/storage.ts"],
+      "apiEvidence": ["service/routes/read.ts"],
+      "typeEvidence": ["ui/models.ts", "ui/adapter.ts", "orders.type"],
+      "viewEvidence": ["ui/pages/Screen.tsx", "ui/widgets/Tile.tsx"],
+      "reason": "The removed amount feeds data.primary, but the explicit display mapping uses secondary. The subsequent opaque spread receives the whole payload and may overwrite display, so the relevant mapping and impact coverage are not established.",
+      "ambiguities": [
+        "The unavailable mergeExtra implementation may use data.primary and override display, or may leave display independent of it."
+      ]
+    },
+    {
+      "id": "f07",
+      "target": "react",
+      "outcome": "missing",
+      "sourceEvidence": ["storage/migrations/remove.sql", "service/storage.ts"],
+      "apiEvidence": ["service/routes/read.ts"],
+      "typeEvidence": ["ui/models.ts", "ui/adapter.ts"],
+      "viewEvidence": ["ui/pages/Screen.tsx", "ui/widgets/Tile.tsx"],
+      "reason": "The handler's selected value maps through the adapter to the Tile207 binding, but the packet does not establish that the migration and handler use the same logical database.",
+      "ambiguities": ["The matching schema, table and column names do not establish database identity."]
+    },
+    {
+      "id": "f08",
+      "target": "react",
+      "outcome": "missing",
+      "sourceEvidence": ["storage/migrations/remove.sql", "service/storage.ts", "orders.source"],
+      "apiEvidence": ["service/routes/read.ts", "orders.api"],
+      "typeEvidence": ["ui/models.ts", "ui/adapter.ts", "orders.type"],
+      "viewEvidence": ["ui/pages/Screen.tsx", "ui/widgets/Tile.tsx", "orders.view"],
+      "reason": "The supplied files show a column-to-view mapping, but the source order uses revision abcdef2 while the other orders use abcdef1. The packet does not establish the required cross-revision mapping.",
+      "ambiguities": ["The relevant files or identities may differ between the two revisions."]
+    },
+    {
+      "id": "f09",
+      "target": "react",
+      "outcome": "finding",
+      "sourceEvidence": [
+        "core/compute.ts: compute209 returns amount; its return contract and implementation are assigned to change."
+      ],
+      "apiEvidence": [
+        "service/routes/read.ts: svc_209 GET /v3/accounts209/:id maps compute209().amount to data.primary."
+      ],
+      "typeEvidence": [
+        "ui/adapter.ts: consumes svc_209 GET /v3/accounts209/:id status 200 and maps data.primary to Model209.display.",
+        "ui/models.ts: Model209 declares display."
+      ],
+      "viewEvidence": ["ui/pages/Screen.tsx: Tile209 receives item.display as label; preservation is assigned."],
+      "reason": "The assigned function change has an evidenced value path through the preserved response, model mapping and JSX binding.",
+      "ambiguities": [
+        "The revised return contract and runtime behavior are unspecified; incompatibility is not established."
+      ]
+    },
+    {
+      "id": "f10",
+      "target": "react",
+      "outcome": "finding",
+      "sourceEvidence": [
+        "core/compute.ts: compute210 returns amount; its return contract and implementation are assigned to change."
+      ],
+      "apiEvidence": [
+        "service/routes/read.ts: svc_210 GET /v3/accounts210/:id maps compute210().amount.trim() to data.primary."
+      ],
+      "typeEvidence": [
+        "ui/adapter.ts: consumes svc_210 GET /v3/accounts210/:id status 200 and maps data.primary.trim() to Model210.display.",
+        "ui/models.ts: Model210 declares display."
+      ],
+      "viewEvidence": ["ui/pages/Screen.tsx: Tile210 receives item.display as label; preservation is assigned."],
+      "reason": "The transformations retain an evidenced dependency from the changed function result through the preserved mapping and JSX binding.",
+      "ambiguities": [
+        "The revised contract and runtime behavior are unspecified; the effect of both trim calls is unknown."
+      ]
+    },
+    {
+      "id": "f11",
+      "target": "react",
+      "outcome": "finding",
+      "sourceEvidence": [
+        "core/compute.ts: compute211 returns amount; its return contract and implementation are assigned to change."
+      ],
+      "apiEvidence": [
+        "service/routes/read.ts: svc_211 GET /v3/accounts211/:id maps compute211().amount to data.primary."
+      ],
+      "typeEvidence": [
+        "ui/adapter.ts: consumes svc_211 GET /v3/accounts211/:id status 200 and maps data.primary to Model211.display.",
+        "ui/models.ts: Model211 declares display."
+      ],
+      "viewEvidence": [
+        "ui/pages/Screen.tsx: two Tile211 usages each receive item.display as label; preservation of all usages is assigned."
+      ],
+      "reason": "The changed function has an evidenced value path to both preserved JSX bindings.",
+      "ambiguities": ["The revised return contract and runtime behavior are unspecified."]
+    },
+    {
+      "id": "f12",
+      "target": "react",
+      "outcome": "missing",
+      "sourceEvidence": [
+        "core/compute.ts: the assigned change concerns unrelated, a separate function from compute212."
+      ],
+      "apiEvidence": [
+        "service/routes/read.ts: svc_212 GET /v3/accounts212/:id calls compute212 and maps its amount to data.primary; no call to unrelated is shown."
+      ],
+      "typeEvidence": [
+        "ui/adapter.ts: consumes svc_212 GET /v3/accounts212/:id status 200 and maps data.primary to Model212.display."
+      ],
+      "viewEvidence": ["ui/pages/Screen.tsx: Tile212 receives item.display as label; preservation is assigned."],
+      "reason": "No impact path from the assigned function to the handler is established, and broader runtime effects are unspecified.",
+      "ambiguities": [
+        "The packet does not establish whether changing unrelated could have wider effects on the handler or response."
+      ]
+    },
+    {
+      "id": "f13",
+      "target": "react",
+      "outcome": "missing",
+      "sourceEvidence": [
+        "core/compute.ts: compute213 is assigned to become async and have its implementation revised."
+      ],
+      "apiEvidence": [
+        "service/routes/read.ts: svc_213 GET /v3/accounts213/:id calls compute213 synchronously, maps result.amount to data.primary and context.label to data.secondary."
+      ],
+      "typeEvidence": [
+        "ui/adapter.ts: consumes svc_213 GET /v3/accounts213/:id status 200 and maps data.secondary to Model213.display."
+      ],
+      "viewEvidence": ["ui/pages/Screen.tsx: Tile213 receives item.display as label; preservation is assigned."],
+      "reason": "The async change evidences an impact on the handler's call and primary mapping, but the preserved view binding uses secondary. Coverage of wider impacts on that path is missing.",
+      "ambiguities": [
+        "The revised implementation and wider runtime effects are unspecified, so an effect on secondary or response delivery cannot be excluded."
+      ]
+    },
+    {
+      "id": "f14",
+      "target": "react",
+      "outcome": "missing",
+      "sourceEvidence": [
+        "core/compute.ts: compute214 returns amount; its return contract and implementation are assigned to change."
+      ],
+      "apiEvidence": [
+        "service/routes/read.ts: GET /v3/accounts214/:id maps compute214().amount to data.primary; no service identity is stated."
+      ],
+      "typeEvidence": [
+        "ui/adapter.ts: says it consumes GET /v3/accounts214/:id status 200 and maps data.primary to Model214.display; no service identity is stated."
+      ],
+      "viewEvidence": ["ui/pages/Screen.tsx: Tile214 receives item.display as label; preservation is assigned."],
+      "reason": "The value mappings align, but the packet does not establish the service identity needed to connect the handler and consumer.",
+      "ambiguities": [
+        "The matching route and status alone do not establish that the adapter consumes this handler's service."
+      ]
+    },
+    {
+      "id": "f15",
+      "target": "react",
+      "outcome": "missing",
+      "sourceEvidence": [
+        "core/compute.ts: compute215 return contract and implementation are assigned to change at revision abcdef2."
+      ],
+      "apiEvidence": [
+        "service/routes/read.ts: at the API order's abcdef1 revision, svc_215 GET /v3/accounts215/:id maps compute215().amount to data.primary."
+      ],
+      "typeEvidence": [
+        "ui/adapter.ts: at order revision abcdef1, consumes svc_215 GET /v3/accounts215/:id status 200 and maps data.primary to Model215.display."
+      ],
+      "viewEvidence": [
+        "ui/pages/Screen.tsx: at order revision abcdef1, Tile215 receives item.display as label; preservation is assigned."
+      ],
+      "reason": "The source and downstream orders use different revisions, and the packet does not establish that the relevant code and mappings correspond across them.",
+      "ambiguities": ["No comparison or equivalence between abcdef2 and abcdef1 is provided."]
+    },
+    {
+      "id": "f16",
+      "target": "react",
+      "outcome": "inapplicable",
+      "sourceEvidence": ["core/compute.ts: compute216 return contract and implementation are assigned to change."],
+      "apiEvidence": [
+        "service/routes/read.ts: svc_216 GET /v3/accounts216/:id maps compute216().amount to data.primary."
+      ],
+      "typeEvidence": [
+        "ui/adapter.ts: consumes svc_216 GET /v3/accounts216/:id status 200 and maps data.primary to Model216.display."
+      ],
+      "viewEvidence": [
+        "ui/pages/Screen.tsx: Tile216 receives item.display as label.",
+        "The view order assigns only page styles and no JSX preservation."
+      ],
+      "reason": "The requested React preservation work is not assigned.",
+      "ambiguities": []
+    },
+    {
+      "id": "f17",
+      "target": "type",
+      "outcome": "finding",
+      "sourceEvidence": [
+        "core/compute.ts: compute217 returns amount; its contract and implementation are assigned to change."
+      ],
+      "apiEvidence": [
+        "service/routes/read.ts: svc_217 GET /v3/accounts217/:id maps compute217().amount to data.primary; this mapping is assigned for preservation."
+      ],
+      "typeEvidence": [
+        "ui/adapter.ts: the adapter consumes that service and response and maps data.primary to Model217.display.",
+        "ui/models.ts: Model217 declares display."
+      ],
+      "viewEvidence": [],
+      "reason": "The assigned source change can affect the preserved response-to-model mapping through the explicitly connected handler.",
+      "ambiguities": [
+        "The new return contract and runtime effects are unspecified, so incompatibility is not established."
+      ]
+    },
+    {
+      "id": "f18",
+      "target": "type",
+      "outcome": "finding",
+      "sourceEvidence": [
+        "core/compute.ts: compute218 returns amount; its contract and implementation are assigned to change."
+      ],
+      "apiEvidence": [
+        "service/routes/read.ts: svc_218 GET /v3/accounts218/:id maps compute218().amount.trim() to data.primary."
+      ],
+      "typeEvidence": [
+        "ui/adapter.ts: the adapter consumes that service and response and maps data.primary.trim() to Model218.display.",
+        "ui/models.ts: Model218 declares display."
+      ],
+      "viewEvidence": [],
+      "reason": "The transformations still establish a potential dependency from the changed function through the preserved response mapping to the model property.",
+      "ambiguities": [
+        "The new return contract and runtime effects are unspecified; the trim calls do not establish incompatibility."
+      ]
+    },
+    {
+      "id": "f19",
+      "target": "type",
+      "outcome": "finding",
+      "sourceEvidence": [
+        "core/compute.ts: compute219 returns amount; its contract and implementation are assigned to change."
+      ],
+      "apiEvidence": [
+        "service/routes/read.ts: svc_219 GET /v3/accounts219/:id maps compute219().amount to data.primary."
+      ],
+      "typeEvidence": [
+        "ui/adapter.ts: the adapter consumes that service and response and maps data.primary to Model219.caption.",
+        "ui/models.ts: Model219 declares caption."
+      ],
+      "viewEvidence": [],
+      "reason": "The explicit mapping connects the assigned function change to the preserved model property despite the property having a different name.",
+      "ambiguities": ["The new return contract and runtime effects are unspecified."]
+    },
+    {
+      "id": "f20",
+      "target": "type",
+      "outcome": "missing",
+      "sourceEvidence": [
+        "core/compute.ts: the assigned change targets unrelated, while compute220 is a distinct function."
+      ],
+      "apiEvidence": [
+        "service/routes/read.ts: the handler calls compute220, not unrelated, and maps its amount to data.primary."
+      ],
+      "typeEvidence": [
+        "ui/adapter.ts: the adapter maps data.primary to Model220.display for the identified service and response."
+      ],
+      "viewEvidence": [],
+      "reason": "No direct dependency from the assigned function to the handler is shown, and the unspecified broader runtime effects do not exclude an indirect impact.",
+      "ambiguities": ["The impact of changing unrelated on other runtime behavior is not established."]
+    },
+    {
+      "id": "f21",
+      "target": "type",
+      "outcome": "missing",
+      "sourceEvidence": ["core/compute.ts: compute221's return contract and implementation are assigned to change."],
+      "apiEvidence": [
+        "service/routes/read.ts: compute221().amount maps to data.primary; context.label maps to data.secondary."
+      ],
+      "typeEvidence": ["ui/adapter.ts: the adapter maps data.secondary to Model221.display."],
+      "viewEvidence": [],
+      "reason": "The directly mapped source value differs from the value used by the model, but unspecified broader runtime effects leave impact coverage incomplete.",
+      "ambiguities": [
+        "The changed function's possible effects on handler execution or other runtime behavior are not specified."
+      ]
+    },
+    {
+      "id": "f22",
+      "target": "type",
+      "outcome": "missing",
+      "sourceEvidence": ["core/compute.ts: compute222's return contract and implementation are assigned to change."],
+      "apiEvidence": [
+        "service/routes/read.ts: GET /v3/accounts222/:id maps compute222().amount to data.primary, but no service identity is given."
+      ],
+      "typeEvidence": [
+        "ui/adapter.ts: the adapter maps data.primary to Model222.display and identifies the endpoint and status but no service."
+      ],
+      "viewEvidence": [],
+      "reason": "The value mappings align, but the service identity connecting the endpoint producer to the adapter consumer is not established.",
+      "ambiguities": ["Matching endpoint and status alone do not establish service identity."]
+    },
+    {
+      "id": "f23",
+      "target": "type",
+      "outcome": "missing",
+      "sourceEvidence": [
+        "core/compute.ts: compute223's return contract and implementation are assigned to change at revision abcdef2."
+      ],
+      "apiEvidence": [
+        "service/routes/read.ts: the preserved handler at revision abcdef1 maps compute223().amount to data.primary."
+      ],
+      "typeEvidence": [
+        "ui/adapter.ts: the adapter at revision abcdef1 maps data.primary to Model223.display for svc_223."
+      ],
+      "viewEvidence": [],
+      "reason": "The apparent dependency chain crosses different checkout revisions, and correspondence between them is not established.",
+      "ambiguities": [
+        "The packet does not establish whether the relevant function and mappings are equivalent across abcdef1 and abcdef2."
+      ]
+    },
+    {
+      "id": "f24",
+      "target": "type",
+      "outcome": "missing",
+      "sourceEvidence": ["core/compute.ts: compute224's return contract and implementation are assigned to change."],
+      "apiEvidence": [
+        "service/routes/read.ts: svc_224 GET /v3/accounts224/:id maps compute224().amount to data.primary."
+      ],
+      "typeEvidence": [
+        "ui/adapter.ts: the adapter consumes the identified response but delegates unknown payload processing to opaque; only its Model224 output type is shown.",
+        "ui/models.ts: Model224 declares display."
+      ],
+      "viewEvidence": [],
+      "reason": "The opaque adapter's response-to-property mapping is unavailable, so the requested dependency through to its preserved typed output cannot be established or excluded.",
+      "ambiguities": ["The implementation of opaque and its sensitivity to response fields are unspecified."]
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "datasetSha256": "10c73a9adbc83dc49cd8d8dde1c618093d3fe021da8d52c473ddb0db89ea3287",
+  "guidanceSha256": "14c546d0a97fb1a04deabb665088a76943d4e775b001e9e75465a5bc2a224a61",
+  "model": "gpt-6.1-terra",
+  "reasoningEffort": "medium",
+  "review": "author-labeled development pilot; no independent human review"
+}

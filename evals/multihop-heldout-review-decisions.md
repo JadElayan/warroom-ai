@@ -1,0 +1,7 @@
+# Phase 5 held-out label review
+
+A fresh AI reviewer was instructed to read only `multihop-heldout-review-packet.json`, containing synthetic source, order requests and the requested target layer. Provisional expectations, prior predictions and scores were not supplied in its task. The session shared the workspace filesystem, so that restriction was instruction-based rather than enforced by a separate filesystem sandbox. The reviewer is not an independent human validator.
+
+The reviewer agreed with all 24 provisional target and outcome classifications before extraction began. No labels were changed. The explicit source-to-API, API-to-type and, where assigned, type-to-React evidence is documented in `multihop-heldout-independent-review.json.gz`. In particular, h06 lacks a logical database identity, h14 and h22 lack a service identity, h07/h15/h23 use mismatched reported revisions, h08/h24 contain an opaque intermediate mapping, and h16's React target is inapplicable because the view order assigns only styles. The named disjoint source or response fields in h04/h05/h12/h13/h20/h21 establish non-matches for the requested paths. These classifications do not establish compatibility or deployed behavior.
+
+The file `multihop-heldout-freeze.json` records hashes of the frozen cases, guidance, review packet and reviewer judgments. These are author-generated synthetic fixtures and an AI review, not a representative sample or a human label audit.

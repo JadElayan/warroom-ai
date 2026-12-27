@@ -134,4 +134,6 @@ Double-click [Claude-Duo.cmd](Claude-Duo.cmd) with Windows Terminal and Claude C
 
 API response dependencies on shared TypeScript types can be reported with evidence-backed response links; see [How it works](docs/HOW-IT-WORKS.md#api-response-to-typescript-cross-contract-evidence). Findings remain advisory. Function return mappings and React callback bindings can also report evidence-backed potential dependencies; see [function cross-contract evidence](docs/HOW-IT-WORKS.md#function-cross-contract-evidence).
 
+Preflight can also report bounded multi-hop dependencies using explicit field mappings and JSX value bindings. See [multi-hop evidence](docs/HOW-IT-WORKS.md#multi-hop-cross-contract-evidence) for uncertainty, privacy and truncation limits.
+
 Database schema dependencies of API responses can be reported with evidence-backed database links; see [How it works](docs/HOW-IT-WORKS.md#database-schema-to-api-response-evidence). Findings remain advisory.

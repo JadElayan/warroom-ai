@@ -1,0 +1,434 @@
+{
+  "description": "Frozen Phase 5 case specifications. Setup is expanded into room operations by the deterministic harness; expected outcomes are fixed before matcher implementation.",
+  "cases": [
+    {
+      "id": "p01",
+      "path": "db-api-type",
+      "scenario": "matching direct output",
+      "expected": "finding",
+      "setup": {}
+    },
+    {
+      "id": "p02",
+      "path": "db-api-type-react",
+      "scenario": "matching direct output and bound prop",
+      "expected": "finding",
+      "setup": {}
+    },
+    {
+      "id": "p03",
+      "path": "function-api-type",
+      "scenario": "direct return to nested property",
+      "expected": "finding",
+      "setup": {
+        "typeProperty": "profile.total"
+      }
+    },
+    {
+      "id": "p04",
+      "path": "function-api-type-react",
+      "scenario": "direct return to bound JSX prop",
+      "expected": "finding",
+      "setup": {}
+    },
+    {
+      "id": "p05",
+      "path": "db-api-type",
+      "scenario": "renamed response mapping",
+      "expected": "finding",
+      "setup": {
+        "response": "profile.name"
+      }
+    },
+    {
+      "id": "p06",
+      "path": "db-api-type",
+      "scenario": "nested parent path overlap",
+      "expected": "finding",
+      "setup": {
+        "response": "profile.name",
+        "typeResponse": "profile"
+      }
+    },
+    {
+      "id": "p07",
+      "path": "db-api-type-react",
+      "scenario": "different component property alias",
+      "expected": "finding",
+      "setup": {
+        "typeProperty": "profile.name",
+        "prop": "title"
+      }
+    },
+    {
+      "id": "p08",
+      "path": "function-api-type",
+      "scenario": "async change unknown return impact",
+      "expected": "finding",
+      "setup": {
+        "functionChange": "sync-to-async"
+      }
+    },
+    {
+      "id": "p09",
+      "path": "function-api-type",
+      "scenario": "parameter change unknown return impact",
+      "expected": "finding",
+      "setup": {
+        "functionChange": "parameter-type"
+      }
+    },
+    {
+      "id": "p10",
+      "path": "function-api-type",
+      "scenario": "overload change unknown effect",
+      "expected": "finding",
+      "setup": {
+        "functionChange": "overload-change"
+      }
+    },
+    {
+      "id": "p11",
+      "path": "db-api-type",
+      "scenario": "transformed output",
+      "expected": "finding",
+      "setup": {
+        "dbRelation": "transformed"
+      }
+    },
+    {
+      "id": "p12",
+      "path": "db-api-type",
+      "scenario": "unknown transformation",
+      "expected": "finding",
+      "setup": {
+        "dbRelation": "unknown"
+      }
+    },
+    {
+      "id": "p13",
+      "path": "db-api-type",
+      "scenario": "join dependency unknown field scope",
+      "expected": "finding",
+      "setup": {
+        "dbUse": "join"
+      }
+    },
+    {
+      "id": "p14",
+      "path": "db-api-type",
+      "scenario": "filter dependency unknown field scope",
+      "expected": "finding",
+      "setup": {
+        "dbUse": "filter"
+      }
+    },
+    {
+      "id": "p15",
+      "path": "db-api-type",
+      "scenario": "nullability change on selected column",
+      "expected": "finding",
+      "setup": {
+        "dbChange": "drop-not-null"
+      }
+    },
+    {
+      "id": "p16",
+      "path": "db-api-type",
+      "scenario": "column rename on selected column",
+      "expected": "finding",
+      "setup": {
+        "dbChange": "rename-column"
+      }
+    },
+    {
+      "id": "p17",
+      "path": "db-api-type",
+      "scenario": "incomplete query coverage",
+      "expected": "finding",
+      "setup": {
+        "partial": true
+      }
+    },
+    {
+      "id": "p18",
+      "path": "db-api-type-react",
+      "scenario": "unknown JSX spread with explicit binding",
+      "expected": "finding",
+      "setup": {
+        "spread": "unknown"
+      }
+    },
+    {
+      "id": "p19",
+      "path": "function-api-type-react",
+      "scenario": "multiple consumers and sites",
+      "expected": "finding",
+      "setup": {
+        "sites": 2
+      }
+    },
+    {
+      "id": "p20",
+      "path": "function-api-type-react",
+      "scenario": "distinct branches retained",
+      "expected": "finding",
+      "setup": {
+        "sites": 2,
+        "branches": true
+      }
+    },
+    {
+      "id": "p21",
+      "path": "db-api-type",
+      "scenario": "unrelated database column complete",
+      "expected": "nonmatch",
+      "setup": {
+        "dbColumn": "unrelated"
+      }
+    },
+    {
+      "id": "p22",
+      "path": "db-api-type",
+      "scenario": "different table and complete evidence",
+      "expected": "nonmatch",
+      "setup": {
+        "dbTable": "other"
+      }
+    },
+    {
+      "id": "p23",
+      "path": "db-api-type",
+      "scenario": "different schema complete",
+      "expected": "nonmatch",
+      "setup": {
+        "dbSchema": "other"
+      }
+    },
+    {
+      "id": "p24",
+      "path": "db-api-type",
+      "scenario": "different endpoint method",
+      "expected": "nonmatch",
+      "setup": {
+        "typeMethod": "POST"
+      }
+    },
+    {
+      "id": "p25",
+      "path": "db-api-type",
+      "scenario": "different endpoint route",
+      "expected": "nonmatch",
+      "setup": {
+        "typeRoute": "/other"
+      }
+    },
+    {
+      "id": "p26",
+      "path": "db-api-type",
+      "scenario": "different response status",
+      "expected": "nonmatch",
+      "setup": {
+        "typeStatus": 201
+      }
+    },
+    {
+      "id": "p27",
+      "path": "db-api-type",
+      "scenario": "different response field complete",
+      "expected": "nonmatch",
+      "setup": {
+        "typeResponse": "unrelated"
+      }
+    },
+    {
+      "id": "p28",
+      "path": "db-api-type-react",
+      "scenario": "different bound type property complete",
+      "expected": "nonmatch",
+      "setup": {
+        "bindingProperty": "unrelated"
+      }
+    },
+    {
+      "id": "p29",
+      "path": "function-api-type",
+      "scenario": "different function declaration",
+      "expected": "nonmatch",
+      "setup": {
+        "fnDeclaration": "other/fn.ts"
+      }
+    },
+    {
+      "id": "p30",
+      "path": "function-api-type",
+      "scenario": "same symbol different module",
+      "expected": "nonmatch",
+      "setup": {
+        "fnDeclaration": "second/fn.ts"
+      }
+    },
+    {
+      "id": "p31",
+      "path": "db-api-type",
+      "scenario": "missing database link",
+      "expected": "missing",
+      "setup": {
+        "noDatabaseLink": true
+      }
+    },
+    {
+      "id": "p32",
+      "path": "db-api-type",
+      "scenario": "unresolved database identity",
+      "expected": "missing",
+      "setup": {
+        "unresolvedDatabase": true
+      }
+    },
+    {
+      "id": "p33",
+      "path": "db-api-type",
+      "scenario": "missing service identity",
+      "expected": "missing",
+      "setup": {
+        "noService": true
+      }
+    },
+    {
+      "id": "p34",
+      "path": "db-api-type",
+      "scenario": "unsupported route normalization",
+      "expected": "missing",
+      "setup": {
+        "typeRoute": "/orders/{id}"
+      }
+    },
+    {
+      "id": "p35",
+      "path": "db-api-type",
+      "scenario": "different source revisions",
+      "expected": "missing",
+      "setup": {
+        "dbRevision": "abcdef2"
+      }
+    },
+    {
+      "id": "p36",
+      "path": "db-api-type",
+      "scenario": "missing response mapping",
+      "expected": "missing",
+      "setup": {
+        "noResponseLink": true
+      }
+    },
+    {
+      "id": "p37",
+      "path": "db-api-type-react",
+      "scenario": "missing explicit JSX value binding",
+      "expected": "missing",
+      "setup": {
+        "noValueLink": true
+      }
+    },
+    {
+      "id": "p38",
+      "path": "db-api-type-react",
+      "scenario": "unresolved component identity",
+      "expected": "missing",
+      "setup": {
+        "unresolvedComponent": true
+      }
+    },
+    {
+      "id": "p39",
+      "path": "function-api-type",
+      "scenario": "unresolved function identity",
+      "expected": "missing",
+      "setup": {
+        "unresolvedFunction": true
+      }
+    },
+    {
+      "id": "p40",
+      "path": "function-api-type",
+      "scenario": "ambiguous response variant",
+      "expected": "missing",
+      "setup": {
+        "ambiguousStatus": true
+      }
+    },
+    {
+      "id": "p41",
+      "path": "db-api-type",
+      "scenario": "cleared intermediate reference",
+      "expected": "missing",
+      "setup": {
+        "clearApi": true
+      }
+    },
+    {
+      "id": "p42",
+      "path": "db-api-type",
+      "scenario": "completed intermediate order",
+      "expected": "missing",
+      "setup": {
+        "completeApi": true
+      }
+    },
+    {
+      "id": "p43",
+      "path": "db-api-type-react",
+      "scenario": "JSX binding revision mismatch",
+      "expected": "missing",
+      "setup": {
+        "bindingRevision": "abcdef2"
+      }
+    },
+    {
+      "id": "p44",
+      "path": "db-api-type-react",
+      "scenario": "unrelated binding must not complete chain",
+      "expected": "nonmatch",
+      "setup": {
+        "bindingProperty": "other"
+      }
+    },
+    {
+      "id": "p45",
+      "path": "function-api-type-react",
+      "scenario": "duplicate evidence paths deduplicated",
+      "expected": "finding",
+      "setup": {
+        "duplicate": true
+      }
+    },
+    {
+      "id": "p46",
+      "path": "db-api-type-react",
+      "scenario": "depth limited to three edges",
+      "expected": "finding",
+      "setup": {
+        "depth": 3
+      }
+    },
+    {
+      "id": "p47",
+      "path": "db-api-type",
+      "scenario": "comparison limit reports truncation",
+      "expected": "truncated",
+      "setup": {
+        "stress": "comparisons"
+      }
+    },
+    {
+      "id": "p48",
+      "path": "db-api-type-react",
+      "scenario": "finding limit reports truncation",
+      "expected": "truncated",
+      "setup": {
+        "stress": "findings"
+      }
+    }
+  ]
+}

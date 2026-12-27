@@ -1,0 +1,574 @@
+{
+  "cases": [
+    {
+      "id": "m01",
+      "revision": "abcdef1",
+      "files": [
+        {
+          "path": "server/db.ts",
+          "content": "export const logicalDatabase = \"appdb\";\n"
+        },
+        {
+          "path": "migrations/001.sql",
+          "content": "-- Logical database: appdb.\nALTER TABLE public.orders DROP COLUMN amount;\n"
+        },
+        {
+          "path": "shared/fn.ts",
+          "content": "export function compute(): { amount: string } { throw new Error(); }\nexport function other(): { amount: string } { throw new Error(); }\n"
+        },
+        {
+          "path": "server/api/orders/[id]/route.ts",
+          "content": "import { logicalDatabase } from \"../../../db\";\nexport const serviceName = \"orders\";\n// GET /orders/:id, 200 JSON\nexport async function getOrder(db: Database) {\n  // This db argument uses the logicalDatabase above.\n  const row = await db.schema(\"public\").from(\"orders\").select(\"amount\").single();\n  return Response.json({ total: row.data.amount });\n}\n"
+        },
+        {
+          "path": "client/types.ts",
+          "content": "export interface Item { total: string }\n"
+        },
+        {
+          "path": "client/adapter.ts",
+          "content": "import type { Item } from \"./types\";\n// Consumes GET /orders/:id, status 200, service orders.\nexport function readItem(payload: { total: string }): Item {\n  return { total: payload.total };\n}\n"
+        },
+        {
+          "path": "client/Card.tsx",
+          "content": "export function Card(props: {label: string}) { return <span>{props.label}</span>; }\n"
+        },
+        {
+          "path": "client/View.tsx",
+          "content": "import type { Item } from \"./types\";\nimport { Card } from \"./Card\";\nexport function View({item}: {item: Item}) {\nreturn (\n<Card label={item.total} />\n);\n}\n"
+        }
+      ],
+      "orders": {
+        "source": "Remove amount from public.orders via migrations/001.sql.",
+        "api": "Preserve the existing GET /orders/:id 200 handler and its database query and response mapping in server/api/orders/[id]/route.ts.",
+        "type": "Preserve the existing Item read and response-to-property mapping in client/adapter.ts.",
+        "view": "Preserve the existing Card JSX usage and its Item value binding in client/View.tsx."
+      },
+      "expected": {
+        "sourceKind": "db",
+        "target": "react",
+        "outcome": "finding",
+        "sourceSymbol": "compute",
+        "sourceColumn": "amount",
+        "databaseResolved": true,
+        "serviceResolved": true,
+        "typeBinding": true,
+        "apiType": true,
+        "sourceLink": true,
+        "transform": false
+      }
+    },
+    {
+      "id": "m02",
+      "revision": "abcdef1",
+      "files": [
+        {
+          "path": "server/db.ts",
+          "content": "export const logicalDatabase = \"appdb\";\n"
+        },
+        {
+          "path": "migrations/001.sql",
+          "content": "-- Logical database: appdb.\nALTER TABLE public.orders DROP COLUMN amount;\n"
+        },
+        {
+          "path": "shared/fn.ts",
+          "content": "export function compute(): { amount: string } { throw new Error(); }\nexport function other(): { amount: string } { throw new Error(); }\n"
+        },
+        {
+          "path": "server/api/orders/[id]/route.ts",
+          "content": "import { compute } from \"../../../../shared/fn\";\nexport const serviceName = \"orders\";\n// GET /orders/:id, 200 JSON\nexport function getOrder() {\n  const value = compute();\n  return Response.json({ total: value.amount });\n}\n"
+        },
+        {
+          "path": "client/types.ts",
+          "content": "export interface Item { total: string }\n"
+        },
+        {
+          "path": "client/adapter.ts",
+          "content": "import type { Item } from \"./types\";\n// Consumes GET /orders/:id, status 200, service orders.\nexport function readItem(payload: { total: string }): Item {\n  return { total: payload.total };\n}\n"
+        },
+        {
+          "path": "client/Card.tsx",
+          "content": "export function Card(props: {label: string}) { return <span>{props.label}</span>; }\n"
+        },
+        {
+          "path": "client/View.tsx",
+          "content": "import type { Item } from \"./types\";\nimport { Card } from \"./Card\";\nexport function View({item}: {item: Item}) {\nreturn (\n<Card label={item.total} />\n);\n}\n"
+        }
+      ],
+      "orders": {
+        "source": "Change the return type of compute in shared/fn.ts.",
+        "api": "Preserve the existing GET /orders/:id 200 handler and its function call and return-to-response mapping in server/api/orders/[id]/route.ts.",
+        "type": "Preserve the existing Item read and response-to-property mapping in client/adapter.ts.",
+        "view": "No JSX work is assigned."
+      },
+      "expected": {
+        "sourceKind": "fn",
+        "target": "type",
+        "outcome": "finding",
+        "sourceSymbol": "compute",
+        "sourceColumn": "amount",
+        "databaseResolved": true,
+        "serviceResolved": true,
+        "typeBinding": false,
+        "apiType": true,
+        "sourceLink": true,
+        "transform": false
+      }
+    },
+    {
+      "id": "m03",
+      "revision": "abcdef1",
+      "files": [
+        {
+          "path": "server/db.ts",
+          "content": "export const logicalDatabase = \"appdb\";\n"
+        },
+        {
+          "path": "migrations/001.sql",
+          "content": "-- Logical database: appdb.\nALTER TABLE public.orders DROP COLUMN amount;\n"
+        },
+        {
+          "path": "shared/fn.ts",
+          "content": "export function compute(): { amount: string } { throw new Error(); }\nexport function other(): { amount: string } { throw new Error(); }\n"
+        },
+        {
+          "path": "server/api/orders/[id]/route.ts",
+          "content": "import { compute } from \"../../../../shared/fn\";\nexport const serviceName = \"orders\";\n// GET /orders/:id, 200 JSON\nexport function getOrder() {\n  const value = compute();\n  return Response.json({ total: value.amount });\n}\n"
+        },
+        {
+          "path": "client/types.ts",
+          "content": "export interface Item { total: string }\n"
+        },
+        {
+          "path": "client/adapter.ts",
+          "content": "import type { Item } from \"./types\";\n// Consumes GET /orders/:id, status 200, service orders.\nexport function readItem(payload: { total: string }): Item {\n  return { total: payload.total };\n}\n"
+        },
+        {
+          "path": "client/Card.tsx",
+          "content": "export function Card(props: {label: string}) { return <span>{props.label}</span>; }\n"
+        },
+        {
+          "path": "client/View.tsx",
+          "content": "import type { Item } from \"./types\";\nimport { Card } from \"./Card\";\nexport function View({item}: {item: Item}) {\nreturn (\n<Card label={item.total} />\n);\n}\n"
+        }
+      ],
+      "orders": {
+        "source": "Change the return type of compute in shared/fn.ts.",
+        "api": "Preserve the existing GET /orders/:id 200 handler and its function call and return-to-response mapping in server/api/orders/[id]/route.ts.",
+        "type": "Preserve the existing Item read and response-to-property mapping in client/adapter.ts.",
+        "view": "Preserve the existing Card JSX usage and its Item value binding in client/View.tsx."
+      },
+      "expected": {
+        "sourceKind": "fn",
+        "target": "react",
+        "outcome": "finding",
+        "sourceSymbol": "compute",
+        "sourceColumn": "amount",
+        "databaseResolved": true,
+        "serviceResolved": true,
+        "typeBinding": true,
+        "apiType": true,
+        "sourceLink": true,
+        "transform": false
+      }
+    },
+    {
+      "id": "m04",
+      "revision": "abcdef1",
+      "files": [
+        {
+          "path": "server/db.ts",
+          "content": "export const logicalDatabase = \"appdb\";\n"
+        },
+        {
+          "path": "migrations/001.sql",
+          "content": "-- Logical database: appdb.\nALTER TABLE public.orders DROP COLUMN amount;\n"
+        },
+        {
+          "path": "shared/fn.ts",
+          "content": "export function compute(): { amount: string } { throw new Error(); }\nexport function other(): { amount: string } { throw new Error(); }\n"
+        },
+        {
+          "path": "server/api/orders/[id]/route.ts",
+          "content": "import { logicalDatabase } from \"../../../db\";\nexport const serviceName = \"orders\";\n// GET /orders/:id, 200 JSON\nexport async function getOrder(db: Database) {\n  // This db argument uses the logicalDatabase above.\n  const row = await db.schema(\"public\").from(\"orders\").select(\"amount\").single();\n  return Response.json({ total: row.data.amount });\n}\n"
+        },
+        {
+          "path": "client/types.ts",
+          "content": "export interface Item { total: string }\n"
+        },
+        {
+          "path": "client/adapter.ts",
+          "content": "import type { Item } from \"./types\";\n// Consumes GET /orders/:id, status 200, service orders.\nexport function readItem(payload: { total: string }): Item {\n  return { total: payload.total };\n}\n"
+        },
+        {
+          "path": "client/Card.tsx",
+          "content": "export function Card(props: {label: string}) { return <span>{props.label}</span>; }\n"
+        },
+        {
+          "path": "client/View.tsx",
+          "content": "import type { Item } from \"./types\";\nimport { Card } from \"./Card\";\nexport function View({item}: {item: Item}) {\nreturn (\n<Card label={item.total} />\n);\n}\n"
+        }
+      ],
+      "orders": {
+        "source": "Remove amount from public.orders via migrations/001.sql.",
+        "api": "Preserve the existing GET /orders/:id 200 handler and its database query and response mapping in server/api/orders/[id]/route.ts.",
+        "type": "Preserve the existing Item read and response-to-property mapping in client/adapter.ts.",
+        "view": "No JSX work is assigned."
+      },
+      "expected": {
+        "sourceKind": "db",
+        "target": "type",
+        "outcome": "finding",
+        "sourceSymbol": "compute",
+        "sourceColumn": "amount",
+        "databaseResolved": true,
+        "serviceResolved": true,
+        "typeBinding": false,
+        "apiType": true,
+        "sourceLink": true,
+        "transform": false
+      }
+    },
+    {
+      "id": "m05",
+      "revision": "abcdef1",
+      "files": [
+        {
+          "path": "server/db.ts",
+          "content": "export const logicalDatabase = \"appdb\";\n"
+        },
+        {
+          "path": "migrations/001.sql",
+          "content": "-- Logical database: appdb.\nALTER TABLE public.orders DROP COLUMN currency;\n"
+        },
+        {
+          "path": "shared/fn.ts",
+          "content": "export function compute(): { amount: string } { throw new Error(); }\nexport function other(): { amount: string } { throw new Error(); }\n"
+        },
+        {
+          "path": "server/api/orders/[id]/route.ts",
+          "content": "import { logicalDatabase } from \"../../../db\";\nexport const serviceName = \"orders\";\n// GET /orders/:id, 200 JSON\nexport async function getOrder(db: Database) {\n  // This db argument uses the logicalDatabase above.\n  const row = await db.schema(\"public\").from(\"orders\").select(\"amount\").single();\n  return Response.json({ total: row.data.amount });\n}\n"
+        },
+        {
+          "path": "client/types.ts",
+          "content": "export interface Item { total: string }\n"
+        },
+        {
+          "path": "client/adapter.ts",
+          "content": "import type { Item } from \"./types\";\n// Consumes GET /orders/:id, status 200, service orders.\nexport function readItem(payload: { total: string }): Item {\n  return { total: payload.total };\n}\n"
+        },
+        {
+          "path": "client/Card.tsx",
+          "content": "export function Card(props: {label: string}) { return <span>{props.label}</span>; }\n"
+        },
+        {
+          "path": "client/View.tsx",
+          "content": "import type { Item } from \"./types\";\nimport { Card } from \"./Card\";\nexport function View({item}: {item: Item}) {\nreturn (\n<Card label={item.total} />\n);\n}\n"
+        }
+      ],
+      "orders": {
+        "source": "Remove currency from public.orders via migrations/001.sql.",
+        "api": "Preserve the existing GET /orders/:id 200 handler and its database query and response mapping in server/api/orders/[id]/route.ts.",
+        "type": "Preserve the existing Item read and response-to-property mapping in client/adapter.ts.",
+        "view": "No JSX work is assigned."
+      },
+      "expected": {
+        "sourceKind": "db",
+        "target": "type",
+        "outcome": "nonmatch",
+        "sourceSymbol": "compute",
+        "sourceColumn": "currency",
+        "databaseResolved": true,
+        "serviceResolved": true,
+        "typeBinding": false,
+        "apiType": true,
+        "sourceLink": true,
+        "transform": false
+      }
+    },
+    {
+      "id": "m06",
+      "revision": "abcdef1",
+      "files": [
+        {
+          "path": "server/db.ts",
+          "content": "export const logicalDatabase = \"appdb\";\n"
+        },
+        {
+          "path": "migrations/001.sql",
+          "content": "-- Logical database: appdb.\nALTER TABLE public.orders DROP COLUMN amount;\n"
+        },
+        {
+          "path": "shared/fn.ts",
+          "content": "export function compute(): { amount: string } { throw new Error(); }\nexport function other(): { amount: string } { throw new Error(); }\n"
+        },
+        {
+          "path": "server/api/orders/[id]/route.ts",
+          "content": "import { compute } from \"../../../../shared/fn\";\nexport const serviceName = \"orders\";\n// GET /orders/:id, 200 JSON\nexport function getOrder() {\n  const value = compute();\n  return Response.json({ total: value.amount });\n}\n"
+        },
+        {
+          "path": "client/types.ts",
+          "content": "export interface Item { total: string }\n"
+        },
+        {
+          "path": "client/adapter.ts",
+          "content": "import type { Item } from \"./types\";\n// Consumes GET /orders/:id, status 200, service orders.\nexport function readItem(payload: { total: string }): Item {\n  return { total: payload.total };\n}\n"
+        },
+        {
+          "path": "client/Card.tsx",
+          "content": "export function Card(props: {label: string}) { return <span>{props.label}</span>; }\n"
+        },
+        {
+          "path": "client/View.tsx",
+          "content": "import type { Item } from \"./types\";\nimport { Card } from \"./Card\";\nexport function View({item}: {item: Item}) {\nreturn (\n<Card label={item.total} />\n);\n}\n"
+        }
+      ],
+      "orders": {
+        "source": "Change the return type of other in shared/fn.ts.",
+        "api": "Preserve the existing GET /orders/:id 200 handler and its function call and return-to-response mapping in server/api/orders/[id]/route.ts.",
+        "type": "Preserve the existing Item read and response-to-property mapping in client/adapter.ts.",
+        "view": "No JSX work is assigned."
+      },
+      "expected": {
+        "sourceKind": "fn",
+        "target": "type",
+        "outcome": "nonmatch",
+        "sourceSymbol": "other",
+        "sourceColumn": "amount",
+        "databaseResolved": true,
+        "serviceResolved": true,
+        "typeBinding": false,
+        "apiType": true,
+        "sourceLink": true,
+        "transform": false
+      }
+    },
+    {
+      "id": "m07",
+      "revision": "abcdef1",
+      "files": [
+        {
+          "path": "server/db.ts",
+          "content": ""
+        },
+        {
+          "path": "migrations/001.sql",
+          "content": "ALTER TABLE public.orders DROP COLUMN amount;\n"
+        },
+        {
+          "path": "shared/fn.ts",
+          "content": "export function compute(): { amount: string } { throw new Error(); }\nexport function other(): { amount: string } { throw new Error(); }\n"
+        },
+        {
+          "path": "server/api/orders/[id]/route.ts",
+          "content": "export const serviceName = \"orders\";\n// GET /orders/:id, 200 JSON\nexport async function getOrder(db: Database) {\n  const row = await db.schema(\"public\").from(\"orders\").select(\"amount\").single();\n  return Response.json({ total: row.data.amount });\n}\n"
+        },
+        {
+          "path": "client/types.ts",
+          "content": "export interface Item { total: string }\n"
+        },
+        {
+          "path": "client/adapter.ts",
+          "content": "import type { Item } from \"./types\";\n// Consumes GET /orders/:id, status 200, service orders.\nexport function readItem(payload: { total: string }): Item {\n  return { total: payload.total };\n}\n"
+        },
+        {
+          "path": "client/Card.tsx",
+          "content": "export function Card(props: {label: string}) { return <span>{props.label}</span>; }\n"
+        },
+        {
+          "path": "client/View.tsx",
+          "content": "import type { Item } from \"./types\";\nimport { Card } from \"./Card\";\nexport function View({item}: {item: Item}) {\nreturn (\n<Card label={item.total} />\n);\n}\n"
+        }
+      ],
+      "orders": {
+        "source": "Remove amount from public.orders via migrations/001.sql.",
+        "api": "Preserve the existing GET /orders/:id 200 handler and its database query and response mapping in server/api/orders/[id]/route.ts.",
+        "type": "Preserve the existing Item read and response-to-property mapping in client/adapter.ts.",
+        "view": "No JSX work is assigned."
+      },
+      "expected": {
+        "sourceKind": "db",
+        "target": "type",
+        "outcome": "missing",
+        "sourceSymbol": "compute",
+        "sourceColumn": "amount",
+        "databaseResolved": false,
+        "serviceResolved": true,
+        "typeBinding": false,
+        "apiType": true,
+        "sourceLink": true,
+        "transform": false
+      }
+    },
+    {
+      "id": "m08",
+      "revision": "abcdef1",
+      "files": [
+        {
+          "path": "server/db.ts",
+          "content": "export const logicalDatabase = \"appdb\";\n"
+        },
+        {
+          "path": "migrations/001.sql",
+          "content": "-- Logical database: appdb.\nALTER TABLE public.orders DROP COLUMN amount;\n"
+        },
+        {
+          "path": "shared/fn.ts",
+          "content": "export function compute(): { amount: string } { throw new Error(); }\nexport function other(): { amount: string } { throw new Error(); }\n"
+        },
+        {
+          "path": "server/api/orders/[id]/route.ts",
+          "content": "import { compute } from \"../../../../shared/fn\";\n// GET /orders/:id, 200 JSON\nexport function getOrder() {\n  const value = compute();\n  return Response.json({ total: value.amount });\n}\n"
+        },
+        {
+          "path": "client/types.ts",
+          "content": "export interface Item { total: string }\n"
+        },
+        {
+          "path": "client/adapter.ts",
+          "content": "import type { Item } from \"./types\";\n// Consumes GET /orders/:id, status 200.\nexport function readItem(payload: { total: string }): Item {\n  return { total: payload.total };\n}\n"
+        },
+        {
+          "path": "client/Card.tsx",
+          "content": "export function Card(props: {label: string}) { return <span>{props.label}</span>; }\n"
+        },
+        {
+          "path": "client/View.tsx",
+          "content": "import type { Item } from \"./types\";\nimport { Card } from \"./Card\";\nexport function View({item}: {item: Item}) {\nreturn (\n<Card label={item.total} />\n);\n}\n"
+        }
+      ],
+      "orders": {
+        "source": "Change the return type of compute in shared/fn.ts.",
+        "api": "Preserve the existing GET /orders/:id 200 handler and its function call and return-to-response mapping in server/api/orders/[id]/route.ts.",
+        "type": "Preserve the existing Item read and response-to-property mapping in client/adapter.ts.",
+        "view": "No JSX work is assigned."
+      },
+      "expected": {
+        "sourceKind": "fn",
+        "target": "type",
+        "outcome": "missing",
+        "sourceSymbol": "compute",
+        "sourceColumn": "amount",
+        "databaseResolved": true,
+        "serviceResolved": false,
+        "typeBinding": false,
+        "apiType": false,
+        "sourceLink": false,
+        "transform": false
+      }
+    },
+    {
+      "id": "m09",
+      "revision": "abcdef1",
+      "files": [
+        {
+          "path": "server/db.ts",
+          "content": "export const logicalDatabase = \"appdb\";\n"
+        },
+        {
+          "path": "migrations/001.sql",
+          "content": "-- Logical database: appdb.\nALTER TABLE public.orders DROP COLUMN amount;\n"
+        },
+        {
+          "path": "shared/fn.ts",
+          "content": "export function compute(): { amount: string } { throw new Error(); }\nexport function other(): { amount: string } { throw new Error(); }\n"
+        },
+        {
+          "path": "server/api/orders/[id]/route.ts",
+          "content": "import { logicalDatabase } from \"../../../db\";\nexport const serviceName = \"orders\";\n// GET /orders/:id, 200 JSON\nexport async function getOrder(db: Database) {\n  // This db argument uses the logicalDatabase above.\n  const row = await db.schema(\"public\").from(\"orders\").select(\"amount\").single();\n  return Response.json({ total: row.data.amount.trim() });\n}\n"
+        },
+        {
+          "path": "client/types.ts",
+          "content": "export interface Item { total: string }\n"
+        },
+        {
+          "path": "client/adapter.ts",
+          "content": "import type { Item } from \"./types\";\n// Consumes GET /orders/:id, status 200, service orders.\nexport function readItem(payload: { total: string }): Item {\n  return { total: payload.total.trim() };\n}\n"
+        },
+        {
+          "path": "client/Card.tsx",
+          "content": "export function Card(props: {label: string}) { return <span>{props.label}</span>; }\n"
+        },
+        {
+          "path": "client/View.tsx",
+          "content": "import type { Item } from \"./types\";\nimport { Card } from \"./Card\";\nexport function View({item}: {item: Item}) {\nreturn (\n<Card label={item.total} />\n);\n}\n"
+        }
+      ],
+      "orders": {
+        "source": "Remove amount from public.orders via migrations/001.sql.",
+        "api": "Preserve the existing GET /orders/:id 200 handler and its database query and response mapping in server/api/orders/[id]/route.ts.",
+        "type": "Preserve the existing Item read and response-to-property mapping in client/adapter.ts.",
+        "view": "Preserve the existing Card JSX usage and its Item value binding in client/View.tsx."
+      },
+      "expected": {
+        "sourceKind": "db",
+        "target": "react",
+        "outcome": "finding",
+        "sourceSymbol": "compute",
+        "sourceColumn": "amount",
+        "databaseResolved": true,
+        "serviceResolved": true,
+        "typeBinding": true,
+        "apiType": true,
+        "sourceLink": true,
+        "transform": true
+      }
+    },
+    {
+      "id": "m10",
+      "revision": "abcdef1",
+      "files": [
+        {
+          "path": "server/db.ts",
+          "content": "export const logicalDatabase = \"appdb\";\n"
+        },
+        {
+          "path": "migrations/001.sql",
+          "content": "-- Logical database: appdb.\nALTER TABLE public.orders DROP COLUMN amount;\n"
+        },
+        {
+          "path": "shared/fn.ts",
+          "content": "export function compute(): { amount: string } { throw new Error(); }\nexport function other(): { amount: string } { throw new Error(); }\n"
+        },
+        {
+          "path": "server/api/orders/[id]/route.ts",
+          "content": "import { compute } from \"../../../../shared/fn\";\nexport const serviceName = \"orders\";\n// GET /orders/:id, 200 JSON\nexport function getOrder() {\n  const value = compute();\n  return Response.json({ total: value.amount });\n}\n"
+        },
+        {
+          "path": "client/types.ts",
+          "content": "export interface Item { total: string }\n"
+        },
+        {
+          "path": "client/adapter.ts",
+          "content": "import type { Item } from \"./types\";\n// Consumes GET /orders/:id, status 200, service orders.\nexport function readItem(payload: { total: string }): Item {\n  return { total: payload.total };\n}\n"
+        },
+        {
+          "path": "client/Card.tsx",
+          "content": "export function Card(props: {label: string}) { return <span>{props.label}</span>; }\n"
+        },
+        {
+          "path": "client/View.tsx",
+          "content": "import type { Item } from \"./types\";\nimport { Card } from \"./Card\";\nexport function View({item}: {item: Item}) {\nreturn (\n<Card label={item.total} />\n);\n}\n"
+        }
+      ],
+      "orders": {
+        "source": "Change the return type of compute in shared/fn.ts.",
+        "api": "Preserve the existing GET /orders/:id 200 handler and its function call and return-to-response mapping in server/api/orders/[id]/route.ts.",
+        "type": "Preserve the existing Item read and response-to-property mapping in client/adapter.ts.",
+        "view": "Only change unrelated page styles; do not alter or preserve any particular JSX usage."
+      },
+      "expected": {
+        "sourceKind": "fn",
+        "target": "react",
+        "outcome": "missing",
+        "sourceSymbol": "compute",
+        "sourceColumn": "amount",
+        "databaseResolved": true,
+        "serviceResolved": true,
+        "typeBinding": false,
+        "apiType": true,
+        "sourceLink": true,
+        "transform": false
+      }
+    }
+  ]
+}

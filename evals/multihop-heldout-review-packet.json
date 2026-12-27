@@ -1,0 +1,1061 @@
+{
+  "instructions": "Review each synthetic repository and separately assigned orders. Determine what references and evidenced links are relevant, whether the target chain is supported, nonmatching, missing evidence, or inapplicable; identify ambiguities and evidence paths. Do not infer identities from names alone. The revisions are order-specific. Do not assume a chain proves incompatibility.",
+  "cases": [
+    {
+      "id": "h01",
+      "targetLayer": "react",
+      "files": [
+        {
+          "path": "server/storage.ts",
+          "content": "export const logicalDatabase = \"ledger_01\";\n"
+        },
+        {
+          "path": "db/migrations/change.sql",
+          "content": "-- Logical database: ledger_01.\nALTER TABLE public.entries_01 DROP COLUMN amount;\n"
+        },
+        {
+          "path": "core/compute.ts",
+          "content": "export function compute01(): { amount: string } { throw new Error(); }\nexport function unrelated(): { amount: string } { throw new Error(); }\n"
+        },
+        {
+          "path": "server/routes/handler.ts",
+          "content": "import { logicalDatabase } from \"../storage\";\nexport const serviceIdentity = \"svc_01\";\n// GET /v1/item01/:id; response status 200 JSON.\nexport async function handle(db: Database, context: { label: string }) {\n  // The db argument uses logicalDatabase above.\n  const row = await db.schema(\"public\").from(\"entries_01\").select(\"amount\").single();\n  return Response.json({ data: { primary: row.data.amount, secondary: context.label } });\n}\n"
+        },
+        {
+          "path": "client/model.ts",
+          "content": "export interface Model01 { display: string }\n"
+        },
+        {
+          "path": "client/adapter.ts",
+          "content": "import type { Model01 } from \"./model\";\n// Consumes GET /v1/item01/:id, status 200, service svc_01.\nexport function adapt(payload: { data: { primary: string; secondary: string } }): Model01 {\n  return { display: payload.data.primary };\n}\n"
+        },
+        {
+          "path": "client/Tile.tsx",
+          "content": "export function Tile01(props: {label: string}) { return <span>{props.label}</span>; }\n"
+        },
+        {
+          "path": "client/Screen.tsx",
+          "content": "import type { Model01 } from \"./model\";\nimport { Tile01 } from \"./Tile\";\nexport function Screen({ item }: { item: Model01 }) {\nreturn (<>\n<Tile01 label={item.display} />\n</>);\n}\n"
+        }
+      ],
+      "orders": {
+        "source": "Remove amount from public.entries_01 using db/migrations/change.sql. This order uses checkout revision abcdef1.",
+        "api": "Preserve the existing GET /v1/item01/:id 200 handler and its database query and output mapping in server/routes/handler.ts. This order uses checkout revision abcdef1.",
+        "type": "Preserve the existing Model01 response-to-property mapping in client/adapter.ts. This order uses checkout revision abcdef1.",
+        "view": "Preserve all existing Tile01 JSX usages and their Model01 value bindings in client/Screen.tsx. This order uses checkout revision abcdef1."
+      }
+    },
+    {
+      "id": "h02",
+      "targetLayer": "react",
+      "files": [
+        {
+          "path": "server/storage.ts",
+          "content": "export const logicalDatabase = \"ledger_02\";\n"
+        },
+        {
+          "path": "db/migrations/change.sql",
+          "content": "-- Logical database: ledger_02.\nALTER TABLE public.entries_02 DROP COLUMN amount;\n"
+        },
+        {
+          "path": "core/compute.ts",
+          "content": "export function compute02(): { amount: string } { throw new Error(); }\nexport function unrelated(): { amount: string } { throw new Error(); }\n"
+        },
+        {
+          "path": "server/routes/handler.ts",
+          "content": "import { logicalDatabase } from \"../storage\";\nexport const serviceIdentity = \"svc_02\";\n// GET /v1/item02/:id; response status 200 JSON.\nexport async function handle(db: Database, context: { label: string }) {\n  // The db argument uses logicalDatabase above.\n  const row = await db.schema(\"public\").from(\"entries_02\").select(\"amount\").single();\n  return Response.json({ data: { primary: row.data.amount.trim(), secondary: context.label } });\n}\n"
+        },
+        {
+          "path": "client/model.ts",
+          "content": "export interface Model02 { display: string }\n"
+        },
+        {
+          "path": "client/adapter.ts",
+          "content": "import type { Model02 } from \"./model\";\n// Consumes GET /v1/item02/:id, status 200, service svc_02.\nexport function adapt(payload: { data: { primary: string; secondary: string } }): Model02 {\n  return { display: payload.data.primary.trim() };\n}\n"
+        },
+        {
+          "path": "client/Tile.tsx",
+          "content": "export function Tile02(props: {label: string}) { return <span>{props.label}</span>; }\n"
+        },
+        {
+          "path": "client/Screen.tsx",
+          "content": "import type { Model02 } from \"./model\";\nimport { Tile02 } from \"./Tile\";\nexport function Screen({ item }: { item: Model02 }) {\nreturn (<>\n<Tile02 label={item.display} />\n</>);\n}\n"
+        }
+      ],
+      "orders": {
+        "source": "Remove amount from public.entries_02 using db/migrations/change.sql. This order uses checkout revision abcdef1.",
+        "api": "Preserve the existing GET /v1/item02/:id 200 handler and its database query and output mapping in server/routes/handler.ts. This order uses checkout revision abcdef1.",
+        "type": "Preserve the existing Model02 response-to-property mapping in client/adapter.ts. This order uses checkout revision abcdef1.",
+        "view": "Preserve all existing Tile02 JSX usages and their Model02 value bindings in client/Screen.tsx. This order uses checkout revision abcdef1."
+      }
+    },
+    {
+      "id": "h03",
+      "targetLayer": "react",
+      "files": [
+        {
+          "path": "server/storage.ts",
+          "content": "export const logicalDatabase = \"ledger_03\";\n"
+        },
+        {
+          "path": "db/migrations/change.sql",
+          "content": "-- Logical database: ledger_03.\nALTER TABLE public.entries_03 DROP COLUMN amount;\n"
+        },
+        {
+          "path": "core/compute.ts",
+          "content": "export function compute03(): { amount: string } { throw new Error(); }\nexport function unrelated(): { amount: string } { throw new Error(); }\n"
+        },
+        {
+          "path": "server/routes/handler.ts",
+          "content": "import { logicalDatabase } from \"../storage\";\nexport const serviceIdentity = \"svc_03\";\n// GET /v1/item03/:id; response status 200 JSON.\nexport async function handle(db: Database, context: { label: string }) {\n  // The db argument uses logicalDatabase above.\n  const row = await db.schema(\"public\").from(\"entries_03\").select(\"amount\").single();\n  return Response.json({ data: { primary: row.data.amount, secondary: context.label } });\n}\n"
+        },
+        {
+          "path": "client/model.ts",
+          "content": "export interface Model03 { display: string }\n"
+        },
+        {
+          "path": "client/adapter.ts",
+          "content": "import type { Model03 } from \"./model\";\n// Consumes GET /v1/item03/:id, status 200, service svc_03.\nexport function adapt(payload: { data: { primary: string; secondary: string } }): Model03 {\n  return { display: payload.data.primary };\n}\n"
+        },
+        {
+          "path": "client/Tile.tsx",
+          "content": "export function Tile03(props: {label: string}) { return <span>{props.label}</span>; }\n"
+        },
+        {
+          "path": "client/Screen.tsx",
+          "content": "import type { Model03 } from \"./model\";\nimport { Tile03 } from \"./Tile\";\nexport function Screen({ item }: { item: Model03 }) {\nreturn (<>\n<Tile03 label={item.display} />\n<Tile03 label={item.display} />\n</>);\n}\n"
+        }
+      ],
+      "orders": {
+        "source": "Remove amount from public.entries_03 using db/migrations/change.sql. This order uses checkout revision abcdef1.",
+        "api": "Preserve the existing GET /v1/item03/:id 200 handler and its database query and output mapping in server/routes/handler.ts. This order uses checkout revision abcdef1.",
+        "type": "Preserve the existing Model03 response-to-property mapping in client/adapter.ts. This order uses checkout revision abcdef1.",
+        "view": "Preserve all existing Tile03 JSX usages and their Model03 value bindings in client/Screen.tsx. This order uses checkout revision abcdef1."
+      }
+    },
+    {
+      "id": "h04",
+      "targetLayer": "react",
+      "files": [
+        {
+          "path": "server/storage.ts",
+          "content": "export const logicalDatabase = \"ledger_04\";\n"
+        },
+        {
+          "path": "db/migrations/change.sql",
+          "content": "-- Logical database: ledger_04.\nALTER TABLE public.entries_04 DROP COLUMN unrelated;\n"
+        },
+        {
+          "path": "core/compute.ts",
+          "content": "export function compute04(): { amount: string } { throw new Error(); }\nexport function unrelated(): { amount: string } { throw new Error(); }\n"
+        },
+        {
+          "path": "server/routes/handler.ts",
+          "content": "import { logicalDatabase } from \"../storage\";\nexport const serviceIdentity = \"svc_04\";\n// GET /v1/item04/:id; response status 200 JSON.\nexport async function handle(db: Database, context: { label: string }) {\n  // The db argument uses logicalDatabase above.\n  const row = await db.schema(\"public\").from(\"entries_04\").select(\"amount\").single();\n  return Response.json({ data: { primary: row.data.amount, secondary: context.label } });\n}\n"
+        },
+        {
+          "path": "client/model.ts",
+          "content": "export interface Model04 { display: string }\n"
+        },
+        {
+          "path": "client/adapter.ts",
+          "content": "import type { Model04 } from \"./model\";\n// Consumes GET /v1/item04/:id, status 200, service svc_04.\nexport function adapt(payload: { data: { primary: string; secondary: string } }): Model04 {\n  return { display: payload.data.primary };\n}\n"
+        },
+        {
+          "path": "client/Tile.tsx",
+          "content": "export function Tile04(props: {label: string}) { return <span>{props.label}</span>; }\n"
+        },
+        {
+          "path": "client/Screen.tsx",
+          "content": "import type { Model04 } from \"./model\";\nimport { Tile04 } from \"./Tile\";\nexport function Screen({ item }: { item: Model04 }) {\nreturn (<>\n<Tile04 label={item.display} />\n</>);\n}\n"
+        }
+      ],
+      "orders": {
+        "source": "Remove unrelated from public.entries_04 using db/migrations/change.sql. This order uses checkout revision abcdef1.",
+        "api": "Preserve the existing GET /v1/item04/:id 200 handler and its database query and output mapping in server/routes/handler.ts. This order uses checkout revision abcdef1.",
+        "type": "Preserve the existing Model04 response-to-property mapping in client/adapter.ts. This order uses checkout revision abcdef1.",
+        "view": "Preserve all existing Tile04 JSX usages and their Model04 value bindings in client/Screen.tsx. This order uses checkout revision abcdef1."
+      }
+    },
+    {
+      "id": "h05",
+      "targetLayer": "react",
+      "files": [
+        {
+          "path": "server/storage.ts",
+          "content": "export const logicalDatabase = \"ledger_05\";\n"
+        },
+        {
+          "path": "db/migrations/change.sql",
+          "content": "-- Logical database: ledger_05.\nALTER TABLE public.entries_05 DROP COLUMN amount;\n"
+        },
+        {
+          "path": "core/compute.ts",
+          "content": "export function compute05(): { amount: string } { throw new Error(); }\nexport function unrelated(): { amount: string } { throw new Error(); }\n"
+        },
+        {
+          "path": "server/routes/handler.ts",
+          "content": "import { logicalDatabase } from \"../storage\";\nexport const serviceIdentity = \"svc_05\";\n// GET /v1/item05/:id; response status 200 JSON.\nexport async function handle(db: Database, context: { label: string }) {\n  // The db argument uses logicalDatabase above.\n  const row = await db.schema(\"public\").from(\"entries_05\").select(\"amount\").single();\n  return Response.json({ data: { primary: row.data.amount, secondary: context.label } });\n}\n"
+        },
+        {
+          "path": "client/model.ts",
+          "content": "export interface Model05 { display: string }\n"
+        },
+        {
+          "path": "client/adapter.ts",
+          "content": "import type { Model05 } from \"./model\";\n// Consumes GET /v1/item05/:id, status 200, service svc_05.\nexport function adapt(payload: { data: { primary: string; secondary: string } }): Model05 {\n  return { display: payload.data.secondary };\n}\n"
+        },
+        {
+          "path": "client/Tile.tsx",
+          "content": "export function Tile05(props: {label: string}) { return <span>{props.label}</span>; }\n"
+        },
+        {
+          "path": "client/Screen.tsx",
+          "content": "import type { Model05 } from \"./model\";\nimport { Tile05 } from \"./Tile\";\nexport function Screen({ item }: { item: Model05 }) {\nreturn (<>\n<Tile05 label={item.display} />\n</>);\n}\n"
+        }
+      ],
+      "orders": {
+        "source": "Remove amount from public.entries_05 using db/migrations/change.sql. This order uses checkout revision abcdef1.",
+        "api": "Preserve the existing GET /v1/item05/:id 200 handler and its database query and output mapping in server/routes/handler.ts. This order uses checkout revision abcdef1.",
+        "type": "Preserve the existing Model05 response-to-property mapping in client/adapter.ts. This order uses checkout revision abcdef1.",
+        "view": "Preserve all existing Tile05 JSX usages and their Model05 value bindings in client/Screen.tsx. This order uses checkout revision abcdef1."
+      }
+    },
+    {
+      "id": "h06",
+      "targetLayer": "react",
+      "files": [
+        {
+          "path": "server/storage.ts",
+          "content": ""
+        },
+        {
+          "path": "db/migrations/change.sql",
+          "content": "ALTER TABLE public.entries_06 DROP COLUMN amount;\n"
+        },
+        {
+          "path": "core/compute.ts",
+          "content": "export function compute06(): { amount: string } { throw new Error(); }\nexport function unrelated(): { amount: string } { throw new Error(); }\n"
+        },
+        {
+          "path": "server/routes/handler.ts",
+          "content": "export const serviceIdentity = \"svc_06\";\n// GET /v1/item06/:id; response status 200 JSON.\nexport async function handle(db: Database, context: { label: string }) {\n  const row = await db.schema(\"public\").from(\"entries_06\").select(\"amount\").single();\n  return Response.json({ data: { primary: row.data.amount, secondary: context.label } });\n}\n"
+        },
+        {
+          "path": "client/model.ts",
+          "content": "export interface Model06 { display: string }\n"
+        },
+        {
+          "path": "client/adapter.ts",
+          "content": "import type { Model06 } from \"./model\";\n// Consumes GET /v1/item06/:id, status 200, service svc_06.\nexport function adapt(payload: { data: { primary: string; secondary: string } }): Model06 {\n  return { display: payload.data.primary };\n}\n"
+        },
+        {
+          "path": "client/Tile.tsx",
+          "content": "export function Tile06(props: {label: string}) { return <span>{props.label}</span>; }\n"
+        },
+        {
+          "path": "client/Screen.tsx",
+          "content": "import type { Model06 } from \"./model\";\nimport { Tile06 } from \"./Tile\";\nexport function Screen({ item }: { item: Model06 }) {\nreturn (<>\n<Tile06 label={item.display} />\n</>);\n}\n"
+        }
+      ],
+      "orders": {
+        "source": "Remove amount from public.entries_06 using db/migrations/change.sql. This order uses checkout revision abcdef1.",
+        "api": "Preserve the existing GET /v1/item06/:id 200 handler and its database query and output mapping in server/routes/handler.ts. This order uses checkout revision abcdef1.",
+        "type": "Preserve the existing Model06 response-to-property mapping in client/adapter.ts. This order uses checkout revision abcdef1.",
+        "view": "Preserve all existing Tile06 JSX usages and their Model06 value bindings in client/Screen.tsx. This order uses checkout revision abcdef1."
+      }
+    },
+    {
+      "id": "h07",
+      "targetLayer": "react",
+      "files": [
+        {
+          "path": "server/storage.ts",
+          "content": "export const logicalDatabase = \"ledger_07\";\n"
+        },
+        {
+          "path": "db/migrations/change.sql",
+          "content": "-- Logical database: ledger_07.\nALTER TABLE public.entries_07 DROP COLUMN amount;\n"
+        },
+        {
+          "path": "core/compute.ts",
+          "content": "export function compute07(): { amount: string } { throw new Error(); }\nexport function unrelated(): { amount: string } { throw new Error(); }\n"
+        },
+        {
+          "path": "server/routes/handler.ts",
+          "content": "import { logicalDatabase } from \"../storage\";\nexport const serviceIdentity = \"svc_07\";\n// GET /v1/item07/:id; response status 200 JSON.\nexport async function handle(db: Database, context: { label: string }) {\n  // The db argument uses logicalDatabase above.\n  const row = await db.schema(\"public\").from(\"entries_07\").select(\"amount\").single();\n  return Response.json({ data: { primary: row.data.amount, secondary: context.label } });\n}\n"
+        },
+        {
+          "path": "client/model.ts",
+          "content": "export interface Model07 { display: string }\n"
+        },
+        {
+          "path": "client/adapter.ts",
+          "content": "import type { Model07 } from \"./model\";\n// Consumes GET /v1/item07/:id, status 200, service svc_07.\nexport function adapt(payload: { data: { primary: string; secondary: string } }): Model07 {\n  return { display: payload.data.primary };\n}\n"
+        },
+        {
+          "path": "client/Tile.tsx",
+          "content": "export function Tile07(props: {label: string}) { return <span>{props.label}</span>; }\n"
+        },
+        {
+          "path": "client/Screen.tsx",
+          "content": "import type { Model07 } from \"./model\";\nimport { Tile07 } from \"./Tile\";\nexport function Screen({ item }: { item: Model07 }) {\nreturn (<>\n<Tile07 label={item.display} />\n</>);\n}\n"
+        }
+      ],
+      "orders": {
+        "source": "Remove amount from public.entries_07 using db/migrations/change.sql. This order uses checkout revision abcdef2.",
+        "api": "Preserve the existing GET /v1/item07/:id 200 handler and its database query and output mapping in server/routes/handler.ts. This order uses checkout revision abcdef1.",
+        "type": "Preserve the existing Model07 response-to-property mapping in client/adapter.ts. This order uses checkout revision abcdef1.",
+        "view": "Preserve all existing Tile07 JSX usages and their Model07 value bindings in client/Screen.tsx. This order uses checkout revision abcdef1."
+      }
+    },
+    {
+      "id": "h08",
+      "targetLayer": "react",
+      "files": [
+        {
+          "path": "server/storage.ts",
+          "content": "export const logicalDatabase = \"ledger_08\";\n"
+        },
+        {
+          "path": "db/migrations/change.sql",
+          "content": "-- Logical database: ledger_08.\nALTER TABLE public.entries_08 DROP COLUMN amount;\n"
+        },
+        {
+          "path": "core/compute.ts",
+          "content": "export function compute08(): { amount: string } { throw new Error(); }\nexport function unrelated(): { amount: string } { throw new Error(); }\n"
+        },
+        {
+          "path": "server/routes/handler.ts",
+          "content": "import { logicalDatabase } from \"../storage\";\nexport const serviceIdentity = \"svc_08\";\n// GET /v1/item08/:id; response status 200 JSON.\nexport async function handle(db: Database, context: { label: string }) {\n  // The db argument uses logicalDatabase above.\n  const row = await db.schema(\"public\").from(\"entries_08\").select(\"amount\").single();\n  return Response.json({ data: { primary: row.data.amount, secondary: context.label } });\n}\n"
+        },
+        {
+          "path": "client/model.ts",
+          "content": "export interface Model08 { display: string }\n"
+        },
+        {
+          "path": "client/adapter.ts",
+          "content": "import type { Model08 } from \"./model\";\n// Consumes GET /v1/item08/:id, status 200, service svc_08.\ndeclare function opaque(x: unknown): Model08;\nexport function adapt(payload: unknown): Model08 { return opaque(payload); }\n"
+        },
+        {
+          "path": "client/Tile.tsx",
+          "content": "export function Tile08(props: {label: string}) { return <span>{props.label}</span>; }\n"
+        },
+        {
+          "path": "client/Screen.tsx",
+          "content": "import type { Model08 } from \"./model\";\nimport { Tile08 } from \"./Tile\";\nexport function Screen({ item }: { item: Model08 }) {\nreturn (<>\n<Tile08 label={item.display} />\n</>);\n}\n"
+        }
+      ],
+      "orders": {
+        "source": "Remove amount from public.entries_08 using db/migrations/change.sql. This order uses checkout revision abcdef1.",
+        "api": "Preserve the existing GET /v1/item08/:id 200 handler and its database query and output mapping in server/routes/handler.ts. This order uses checkout revision abcdef1.",
+        "type": "Preserve the typed Model08 output of the opaque adapter in client/adapter.ts. This order uses checkout revision abcdef1.",
+        "view": "Preserve all existing Tile08 JSX usages and their Model08 value bindings in client/Screen.tsx. This order uses checkout revision abcdef1."
+      }
+    },
+    {
+      "id": "h09",
+      "targetLayer": "react",
+      "files": [
+        {
+          "path": "server/storage.ts",
+          "content": "export const logicalDatabase = \"ledger_09\";\n"
+        },
+        {
+          "path": "db/migrations/change.sql",
+          "content": "-- Logical database: ledger_09.\nALTER TABLE public.entries_09 DROP COLUMN amount;\n"
+        },
+        {
+          "path": "core/compute.ts",
+          "content": "export function compute09(): { amount: string } { throw new Error(); }\nexport function unrelated(): { amount: string } { throw new Error(); }\n"
+        },
+        {
+          "path": "server/routes/handler.ts",
+          "content": "import { compute09 } from \"../../core/compute\";\nexport const serviceIdentity = \"svc_09\";\n// GET /v1/item09/:id; response status 200 JSON.\nexport function handle(context: { label: string }) {\n  const result = compute09();\n  return Response.json({ data: { primary: result.amount, secondary: context.label } });\n}\n"
+        },
+        {
+          "path": "client/model.ts",
+          "content": "export interface Model09 { display: string }\n"
+        },
+        {
+          "path": "client/adapter.ts",
+          "content": "import type { Model09 } from \"./model\";\n// Consumes GET /v1/item09/:id, status 200, service svc_09.\nexport function adapt(payload: { data: { primary: string; secondary: string } }): Model09 {\n  return { display: payload.data.primary };\n}\n"
+        },
+        {
+          "path": "client/Tile.tsx",
+          "content": "export function Tile09(props: {label: string}) { return <span>{props.label}</span>; }\n"
+        },
+        {
+          "path": "client/Screen.tsx",
+          "content": "import type { Model09 } from \"./model\";\nimport { Tile09 } from \"./Tile\";\nexport function Screen({ item }: { item: Model09 }) {\nreturn (<>\n<Tile09 label={item.display} />\n</>);\n}\n"
+        }
+      ],
+      "orders": {
+        "source": "Change the return type of compute09 in core/compute.ts. This order uses checkout revision abcdef1.",
+        "api": "Preserve the existing GET /v1/item09/:id 200 handler and its function call and return-to-response mapping in server/routes/handler.ts. This order uses checkout revision abcdef1.",
+        "type": "Preserve the existing Model09 response-to-property mapping in client/adapter.ts. This order uses checkout revision abcdef1.",
+        "view": "Preserve all existing Tile09 JSX usages and their Model09 value bindings in client/Screen.tsx. This order uses checkout revision abcdef1."
+      }
+    },
+    {
+      "id": "h10",
+      "targetLayer": "react",
+      "files": [
+        {
+          "path": "server/storage.ts",
+          "content": "export const logicalDatabase = \"ledger_10\";\n"
+        },
+        {
+          "path": "db/migrations/change.sql",
+          "content": "-- Logical database: ledger_10.\nALTER TABLE public.entries_10 DROP COLUMN amount;\n"
+        },
+        {
+          "path": "core/compute.ts",
+          "content": "export function compute10(): { amount: string } { throw new Error(); }\nexport function unrelated(): { amount: string } { throw new Error(); }\n"
+        },
+        {
+          "path": "server/routes/handler.ts",
+          "content": "import { compute10 } from \"../../core/compute\";\nexport const serviceIdentity = \"svc_10\";\n// GET /v1/item10/:id; response status 200 JSON.\nexport function handle(context: { label: string }) {\n  const result = compute10();\n  return Response.json({ data: { primary: result.amount.trim(), secondary: context.label } });\n}\n"
+        },
+        {
+          "path": "client/model.ts",
+          "content": "export interface Model10 { display: string }\n"
+        },
+        {
+          "path": "client/adapter.ts",
+          "content": "import type { Model10 } from \"./model\";\n// Consumes GET /v1/item10/:id, status 200, service svc_10.\nexport function adapt(payload: { data: { primary: string; secondary: string } }): Model10 {\n  return { display: payload.data.primary.trim() };\n}\n"
+        },
+        {
+          "path": "client/Tile.tsx",
+          "content": "export function Tile10(props: {label: string}) { return <span>{props.label}</span>; }\n"
+        },
+        {
+          "path": "client/Screen.tsx",
+          "content": "import type { Model10 } from \"./model\";\nimport { Tile10 } from \"./Tile\";\nexport function Screen({ item }: { item: Model10 }) {\nreturn (<>\n<Tile10 label={item.display} />\n</>);\n}\n"
+        }
+      ],
+      "orders": {
+        "source": "Change the return type of compute10 in core/compute.ts. This order uses checkout revision abcdef1.",
+        "api": "Preserve the existing GET /v1/item10/:id 200 handler and its function call and return-to-response mapping in server/routes/handler.ts. This order uses checkout revision abcdef1.",
+        "type": "Preserve the existing Model10 response-to-property mapping in client/adapter.ts. This order uses checkout revision abcdef1.",
+        "view": "Preserve all existing Tile10 JSX usages and their Model10 value bindings in client/Screen.tsx. This order uses checkout revision abcdef1."
+      }
+    },
+    {
+      "id": "h11",
+      "targetLayer": "react",
+      "files": [
+        {
+          "path": "server/storage.ts",
+          "content": "export const logicalDatabase = \"ledger_11\";\n"
+        },
+        {
+          "path": "db/migrations/change.sql",
+          "content": "-- Logical database: ledger_11.\nALTER TABLE public.entries_11 DROP COLUMN amount;\n"
+        },
+        {
+          "path": "core/compute.ts",
+          "content": "export function compute11(): { amount: string } { throw new Error(); }\nexport function unrelated(): { amount: string } { throw new Error(); }\n"
+        },
+        {
+          "path": "server/routes/handler.ts",
+          "content": "import { compute11 } from \"../../core/compute\";\nexport const serviceIdentity = \"svc_11\";\n// GET /v1/item11/:id; response status 200 JSON.\nexport function handle(context: { label: string }) {\n  const result = compute11();\n  return Response.json({ data: { primary: result.amount, secondary: context.label } });\n}\n"
+        },
+        {
+          "path": "client/model.ts",
+          "content": "export interface Model11 { display: string }\n"
+        },
+        {
+          "path": "client/adapter.ts",
+          "content": "import type { Model11 } from \"./model\";\n// Consumes GET /v1/item11/:id, status 200, service svc_11.\nexport function adapt(payload: { data: { primary: string; secondary: string } }): Model11 {\n  return { display: payload.data.primary };\n}\n"
+        },
+        {
+          "path": "client/Tile.tsx",
+          "content": "export function Tile11(props: {label: string}) { return <span>{props.label}</span>; }\n"
+        },
+        {
+          "path": "client/Screen.tsx",
+          "content": "import type { Model11 } from \"./model\";\nimport { Tile11 } from \"./Tile\";\nexport function Screen({ item }: { item: Model11 }) {\nreturn (<>\n<Tile11 label={item.display} />\n<Tile11 label={item.display} />\n</>);\n}\n"
+        }
+      ],
+      "orders": {
+        "source": "Change the return type of compute11 in core/compute.ts. This order uses checkout revision abcdef1.",
+        "api": "Preserve the existing GET /v1/item11/:id 200 handler and its function call and return-to-response mapping in server/routes/handler.ts. This order uses checkout revision abcdef1.",
+        "type": "Preserve the existing Model11 response-to-property mapping in client/adapter.ts. This order uses checkout revision abcdef1.",
+        "view": "Preserve all existing Tile11 JSX usages and their Model11 value bindings in client/Screen.tsx. This order uses checkout revision abcdef1."
+      }
+    },
+    {
+      "id": "h12",
+      "targetLayer": "react",
+      "files": [
+        {
+          "path": "server/storage.ts",
+          "content": "export const logicalDatabase = \"ledger_12\";\n"
+        },
+        {
+          "path": "db/migrations/change.sql",
+          "content": "-- Logical database: ledger_12.\nALTER TABLE public.entries_12 DROP COLUMN amount;\n"
+        },
+        {
+          "path": "core/compute.ts",
+          "content": "export function compute12(): { amount: string } { throw new Error(); }\nexport function unrelated(): { amount: string } { throw new Error(); }\n"
+        },
+        {
+          "path": "server/routes/handler.ts",
+          "content": "import { compute12 } from \"../../core/compute\";\nexport const serviceIdentity = \"svc_12\";\n// GET /v1/item12/:id; response status 200 JSON.\nexport function handle(context: { label: string }) {\n  const result = compute12();\n  return Response.json({ data: { primary: result.amount, secondary: context.label } });\n}\n"
+        },
+        {
+          "path": "client/model.ts",
+          "content": "export interface Model12 { display: string }\n"
+        },
+        {
+          "path": "client/adapter.ts",
+          "content": "import type { Model12 } from \"./model\";\n// Consumes GET /v1/item12/:id, status 200, service svc_12.\nexport function adapt(payload: { data: { primary: string; secondary: string } }): Model12 {\n  return { display: payload.data.primary };\n}\n"
+        },
+        {
+          "path": "client/Tile.tsx",
+          "content": "export function Tile12(props: {label: string}) { return <span>{props.label}</span>; }\n"
+        },
+        {
+          "path": "client/Screen.tsx",
+          "content": "import type { Model12 } from \"./model\";\nimport { Tile12 } from \"./Tile\";\nexport function Screen({ item }: { item: Model12 }) {\nreturn (<>\n<Tile12 label={item.display} />\n</>);\n}\n"
+        }
+      ],
+      "orders": {
+        "source": "Change the return type of unrelated in core/compute.ts. This order uses checkout revision abcdef1.",
+        "api": "Preserve the existing GET /v1/item12/:id 200 handler and its function call and return-to-response mapping in server/routes/handler.ts. This order uses checkout revision abcdef1.",
+        "type": "Preserve the existing Model12 response-to-property mapping in client/adapter.ts. This order uses checkout revision abcdef1.",
+        "view": "Preserve all existing Tile12 JSX usages and their Model12 value bindings in client/Screen.tsx. This order uses checkout revision abcdef1."
+      }
+    },
+    {
+      "id": "h13",
+      "targetLayer": "react",
+      "files": [
+        {
+          "path": "server/storage.ts",
+          "content": "export const logicalDatabase = \"ledger_13\";\n"
+        },
+        {
+          "path": "db/migrations/change.sql",
+          "content": "-- Logical database: ledger_13.\nALTER TABLE public.entries_13 DROP COLUMN amount;\n"
+        },
+        {
+          "path": "core/compute.ts",
+          "content": "export function compute13(): { amount: string } { throw new Error(); }\nexport function unrelated(): { amount: string } { throw new Error(); }\n"
+        },
+        {
+          "path": "server/routes/handler.ts",
+          "content": "import { compute13 } from \"../../core/compute\";\nexport const serviceIdentity = \"svc_13\";\n// GET /v1/item13/:id; response status 200 JSON.\nexport function handle(context: { label: string }) {\n  const result = compute13();\n  return Response.json({ data: { primary: result.amount, secondary: context.label } });\n}\n"
+        },
+        {
+          "path": "client/model.ts",
+          "content": "export interface Model13 { display: string }\n"
+        },
+        {
+          "path": "client/adapter.ts",
+          "content": "import type { Model13 } from \"./model\";\n// Consumes GET /v1/item13/:id, status 200, service svc_13.\nexport function adapt(payload: { data: { primary: string; secondary: string } }): Model13 {\n  return { display: payload.data.secondary };\n}\n"
+        },
+        {
+          "path": "client/Tile.tsx",
+          "content": "export function Tile13(props: {label: string}) { return <span>{props.label}</span>; }\n"
+        },
+        {
+          "path": "client/Screen.tsx",
+          "content": "import type { Model13 } from \"./model\";\nimport { Tile13 } from \"./Tile\";\nexport function Screen({ item }: { item: Model13 }) {\nreturn (<>\n<Tile13 label={item.display} />\n</>);\n}\n"
+        }
+      ],
+      "orders": {
+        "source": "Change the return type of compute13 in core/compute.ts. This order uses checkout revision abcdef1.",
+        "api": "Preserve the existing GET /v1/item13/:id 200 handler and its function call and return-to-response mapping in server/routes/handler.ts. This order uses checkout revision abcdef1.",
+        "type": "Preserve the existing Model13 response-to-property mapping in client/adapter.ts. This order uses checkout revision abcdef1.",
+        "view": "Preserve all existing Tile13 JSX usages and their Model13 value bindings in client/Screen.tsx. This order uses checkout revision abcdef1."
+      }
+    },
+    {
+      "id": "h14",
+      "targetLayer": "react",
+      "files": [
+        {
+          "path": "server/storage.ts",
+          "content": "export const logicalDatabase = \"ledger_14\";\n"
+        },
+        {
+          "path": "db/migrations/change.sql",
+          "content": "-- Logical database: ledger_14.\nALTER TABLE public.entries_14 DROP COLUMN amount;\n"
+        },
+        {
+          "path": "core/compute.ts",
+          "content": "export function compute14(): { amount: string } { throw new Error(); }\nexport function unrelated(): { amount: string } { throw new Error(); }\n"
+        },
+        {
+          "path": "server/routes/handler.ts",
+          "content": "import { compute14 } from \"../../core/compute\";\n// GET /v1/item14/:id; response status 200 JSON.\nexport function handle(context: { label: string }) {\n  const result = compute14();\n  return Response.json({ data: { primary: result.amount, secondary: context.label } });\n}\n"
+        },
+        {
+          "path": "client/model.ts",
+          "content": "export interface Model14 { display: string }\n"
+        },
+        {
+          "path": "client/adapter.ts",
+          "content": "import type { Model14 } from \"./model\";\n// Consumes GET /v1/item14/:id, status 200.\nexport function adapt(payload: { data: { primary: string; secondary: string } }): Model14 {\n  return { display: payload.data.primary };\n}\n"
+        },
+        {
+          "path": "client/Tile.tsx",
+          "content": "export function Tile14(props: {label: string}) { return <span>{props.label}</span>; }\n"
+        },
+        {
+          "path": "client/Screen.tsx",
+          "content": "import type { Model14 } from \"./model\";\nimport { Tile14 } from \"./Tile\";\nexport function Screen({ item }: { item: Model14 }) {\nreturn (<>\n<Tile14 label={item.display} />\n</>);\n}\n"
+        }
+      ],
+      "orders": {
+        "source": "Change the return type of compute14 in core/compute.ts. This order uses checkout revision abcdef1.",
+        "api": "Preserve the existing GET /v1/item14/:id 200 handler and its function call and return-to-response mapping in server/routes/handler.ts. This order uses checkout revision abcdef1.",
+        "type": "Preserve the existing Model14 response-to-property mapping in client/adapter.ts. This order uses checkout revision abcdef1.",
+        "view": "Preserve all existing Tile14 JSX usages and their Model14 value bindings in client/Screen.tsx. This order uses checkout revision abcdef1."
+      }
+    },
+    {
+      "id": "h15",
+      "targetLayer": "react",
+      "files": [
+        {
+          "path": "server/storage.ts",
+          "content": "export const logicalDatabase = \"ledger_15\";\n"
+        },
+        {
+          "path": "db/migrations/change.sql",
+          "content": "-- Logical database: ledger_15.\nALTER TABLE public.entries_15 DROP COLUMN amount;\n"
+        },
+        {
+          "path": "core/compute.ts",
+          "content": "export function compute15(): { amount: string } { throw new Error(); }\nexport function unrelated(): { amount: string } { throw new Error(); }\n"
+        },
+        {
+          "path": "server/routes/handler.ts",
+          "content": "import { compute15 } from \"../../core/compute\";\nexport const serviceIdentity = \"svc_15\";\n// GET /v1/item15/:id; response status 200 JSON.\nexport function handle(context: { label: string }) {\n  const result = compute15();\n  return Response.json({ data: { primary: result.amount, secondary: context.label } });\n}\n"
+        },
+        {
+          "path": "client/model.ts",
+          "content": "export interface Model15 { display: string }\n"
+        },
+        {
+          "path": "client/adapter.ts",
+          "content": "import type { Model15 } from \"./model\";\n// Consumes GET /v1/item15/:id, status 200, service svc_15.\nexport function adapt(payload: { data: { primary: string; secondary: string } }): Model15 {\n  return { display: payload.data.primary };\n}\n"
+        },
+        {
+          "path": "client/Tile.tsx",
+          "content": "export function Tile15(props: {label: string}) { return <span>{props.label}</span>; }\n"
+        },
+        {
+          "path": "client/Screen.tsx",
+          "content": "import type { Model15 } from \"./model\";\nimport { Tile15 } from \"./Tile\";\nexport function Screen({ item }: { item: Model15 }) {\nreturn (<>\n<Tile15 label={item.display} />\n</>);\n}\n"
+        }
+      ],
+      "orders": {
+        "source": "Change the return type of compute15 in core/compute.ts. This order uses checkout revision abcdef2.",
+        "api": "Preserve the existing GET /v1/item15/:id 200 handler and its function call and return-to-response mapping in server/routes/handler.ts. This order uses checkout revision abcdef1.",
+        "type": "Preserve the existing Model15 response-to-property mapping in client/adapter.ts. This order uses checkout revision abcdef1.",
+        "view": "Preserve all existing Tile15 JSX usages and their Model15 value bindings in client/Screen.tsx. This order uses checkout revision abcdef1."
+      }
+    },
+    {
+      "id": "h16",
+      "targetLayer": "react",
+      "files": [
+        {
+          "path": "server/storage.ts",
+          "content": "export const logicalDatabase = \"ledger_16\";\n"
+        },
+        {
+          "path": "db/migrations/change.sql",
+          "content": "-- Logical database: ledger_16.\nALTER TABLE public.entries_16 DROP COLUMN amount;\n"
+        },
+        {
+          "path": "core/compute.ts",
+          "content": "export function compute16(): { amount: string } { throw new Error(); }\nexport function unrelated(): { amount: string } { throw new Error(); }\n"
+        },
+        {
+          "path": "server/routes/handler.ts",
+          "content": "import { compute16 } from \"../../core/compute\";\nexport const serviceIdentity = \"svc_16\";\n// GET /v1/item16/:id; response status 200 JSON.\nexport function handle(context: { label: string }) {\n  const result = compute16();\n  return Response.json({ data: { primary: result.amount, secondary: context.label } });\n}\n"
+        },
+        {
+          "path": "client/model.ts",
+          "content": "export interface Model16 { display: string }\n"
+        },
+        {
+          "path": "client/adapter.ts",
+          "content": "import type { Model16 } from \"./model\";\n// Consumes GET /v1/item16/:id, status 200, service svc_16.\nexport function adapt(payload: { data: { primary: string; secondary: string } }): Model16 {\n  return { display: payload.data.primary };\n}\n"
+        },
+        {
+          "path": "client/Tile.tsx",
+          "content": "export function Tile16(props: {label: string}) { return <span>{props.label}</span>; }\n"
+        },
+        {
+          "path": "client/Screen.tsx",
+          "content": "import type { Model16 } from \"./model\";\nimport { Tile16 } from \"./Tile\";\nexport function Screen({ item }: { item: Model16 }) {\nreturn (<>\n<Tile16 label={item.display} />\n</>);\n}\n"
+        }
+      ],
+      "orders": {
+        "source": "Change the return type of compute16 in core/compute.ts. This order uses checkout revision abcdef1.",
+        "api": "Preserve the existing GET /v1/item16/:id 200 handler and its function call and return-to-response mapping in server/routes/handler.ts. This order uses checkout revision abcdef1.",
+        "type": "Preserve the existing Model16 response-to-property mapping in client/adapter.ts. This order uses checkout revision abcdef1.",
+        "view": "Only change page styles; no JSX usage is assigned for preservation. This order uses checkout revision abcdef1."
+      }
+    },
+    {
+      "id": "h17",
+      "targetLayer": "type",
+      "files": [
+        {
+          "path": "server/storage.ts",
+          "content": "export const logicalDatabase = \"ledger_17\";\n"
+        },
+        {
+          "path": "db/migrations/change.sql",
+          "content": "-- Logical database: ledger_17.\nALTER TABLE public.entries_17 DROP COLUMN amount;\n"
+        },
+        {
+          "path": "core/compute.ts",
+          "content": "export function compute17(): { amount: string } { throw new Error(); }\nexport function unrelated(): { amount: string } { throw new Error(); }\n"
+        },
+        {
+          "path": "server/routes/handler.ts",
+          "content": "import { compute17 } from \"../../core/compute\";\nexport const serviceIdentity = \"svc_17\";\n// GET /v1/item17/:id; response status 200 JSON.\nexport function handle(context: { label: string }) {\n  const result = compute17();\n  return Response.json({ data: { primary: result.amount, secondary: context.label } });\n}\n"
+        },
+        {
+          "path": "client/model.ts",
+          "content": "export interface Model17 { display: string }\n"
+        },
+        {
+          "path": "client/adapter.ts",
+          "content": "import type { Model17 } from \"./model\";\n// Consumes GET /v1/item17/:id, status 200, service svc_17.\nexport function adapt(payload: { data: { primary: string; secondary: string } }): Model17 {\n  return { display: payload.data.primary };\n}\n"
+        },
+        {
+          "path": "client/Tile.tsx",
+          "content": "export function Tile17(props: {label: string}) { return <span>{props.label}</span>; }\n"
+        },
+        {
+          "path": "client/Screen.tsx",
+          "content": "import type { Model17 } from \"./model\";\nimport { Tile17 } from \"./Tile\";\nexport function Screen({ item }: { item: Model17 }) {\nreturn (<>\n<Tile17 label={item.display} />\n</>);\n}\n"
+        }
+      ],
+      "orders": {
+        "source": "Change the return type of compute17 in core/compute.ts. This order uses checkout revision abcdef1.",
+        "api": "Preserve the existing GET /v1/item17/:id 200 handler and its function call and return-to-response mapping in server/routes/handler.ts. This order uses checkout revision abcdef1.",
+        "type": "Preserve the existing Model17 response-to-property mapping in client/adapter.ts. This order uses checkout revision abcdef1.",
+        "view": "Only change page styles; no JSX usage is assigned for preservation. This order uses checkout revision abcdef1."
+      }
+    },
+    {
+      "id": "h18",
+      "targetLayer": "type",
+      "files": [
+        {
+          "path": "server/storage.ts",
+          "content": "export const logicalDatabase = \"ledger_18\";\n"
+        },
+        {
+          "path": "db/migrations/change.sql",
+          "content": "-- Logical database: ledger_18.\nALTER TABLE public.entries_18 DROP COLUMN amount;\n"
+        },
+        {
+          "path": "core/compute.ts",
+          "content": "export function compute18(): { amount: string } { throw new Error(); }\nexport function unrelated(): { amount: string } { throw new Error(); }\n"
+        },
+        {
+          "path": "server/routes/handler.ts",
+          "content": "import { compute18 } from \"../../core/compute\";\nexport const serviceIdentity = \"svc_18\";\n// GET /v1/item18/:id; response status 200 JSON.\nexport function handle(context: { label: string }) {\n  const result = compute18();\n  return Response.json({ data: { primary: result.amount.trim(), secondary: context.label } });\n}\n"
+        },
+        {
+          "path": "client/model.ts",
+          "content": "export interface Model18 { display: string }\n"
+        },
+        {
+          "path": "client/adapter.ts",
+          "content": "import type { Model18 } from \"./model\";\n// Consumes GET /v1/item18/:id, status 200, service svc_18.\nexport function adapt(payload: { data: { primary: string; secondary: string } }): Model18 {\n  return { display: payload.data.primary.trim() };\n}\n"
+        },
+        {
+          "path": "client/Tile.tsx",
+          "content": "export function Tile18(props: {label: string}) { return <span>{props.label}</span>; }\n"
+        },
+        {
+          "path": "client/Screen.tsx",
+          "content": "import type { Model18 } from \"./model\";\nimport { Tile18 } from \"./Tile\";\nexport function Screen({ item }: { item: Model18 }) {\nreturn (<>\n<Tile18 label={item.display} />\n</>);\n}\n"
+        }
+      ],
+      "orders": {
+        "source": "Change the return type of compute18 in core/compute.ts. This order uses checkout revision abcdef1.",
+        "api": "Preserve the existing GET /v1/item18/:id 200 handler and its function call and return-to-response mapping in server/routes/handler.ts. This order uses checkout revision abcdef1.",
+        "type": "Preserve the existing Model18 response-to-property mapping in client/adapter.ts. This order uses checkout revision abcdef1.",
+        "view": "Only change page styles; no JSX usage is assigned for preservation. This order uses checkout revision abcdef1."
+      }
+    },
+    {
+      "id": "h19",
+      "targetLayer": "type",
+      "files": [
+        {
+          "path": "server/storage.ts",
+          "content": "export const logicalDatabase = \"ledger_19\";\n"
+        },
+        {
+          "path": "db/migrations/change.sql",
+          "content": "-- Logical database: ledger_19.\nALTER TABLE public.entries_19 DROP COLUMN amount;\n"
+        },
+        {
+          "path": "core/compute.ts",
+          "content": "export function compute19(): { amount: string } { throw new Error(); }\nexport function unrelated(): { amount: string } { throw new Error(); }\n"
+        },
+        {
+          "path": "server/routes/handler.ts",
+          "content": "import { compute19 } from \"../../core/compute\";\nexport const serviceIdentity = \"svc_19\";\n// GET /v1/item19/:id; response status 200 JSON.\nexport function handle(context: { label: string }) {\n  const result = compute19();\n  return Response.json({ data: { primary: result.amount, secondary: context.label } });\n}\n"
+        },
+        {
+          "path": "client/model.ts",
+          "content": "export interface Model19 { caption: string }\n"
+        },
+        {
+          "path": "client/adapter.ts",
+          "content": "import type { Model19 } from \"./model\";\n// Consumes GET /v1/item19/:id, status 200, service svc_19.\nexport function adapt(payload: { data: { primary: string; secondary: string } }): Model19 {\n  return { caption: payload.data.primary };\n}\n"
+        },
+        {
+          "path": "client/Tile.tsx",
+          "content": "export function Tile19(props: {label: string}) { return <span>{props.label}</span>; }\n"
+        },
+        {
+          "path": "client/Screen.tsx",
+          "content": "import type { Model19 } from \"./model\";\nimport { Tile19 } from \"./Tile\";\nexport function Screen({ item }: { item: Model19 }) {\nreturn (<>\n<Tile19 label={item.caption} />\n</>);\n}\n"
+        }
+      ],
+      "orders": {
+        "source": "Change the return type of compute19 in core/compute.ts. This order uses checkout revision abcdef1.",
+        "api": "Preserve the existing GET /v1/item19/:id 200 handler and its function call and return-to-response mapping in server/routes/handler.ts. This order uses checkout revision abcdef1.",
+        "type": "Preserve the existing Model19 response-to-property mapping in client/adapter.ts. This order uses checkout revision abcdef1.",
+        "view": "Only change page styles; no JSX usage is assigned for preservation. This order uses checkout revision abcdef1."
+      }
+    },
+    {
+      "id": "h20",
+      "targetLayer": "type",
+      "files": [
+        {
+          "path": "server/storage.ts",
+          "content": "export const logicalDatabase = \"ledger_20\";\n"
+        },
+        {
+          "path": "db/migrations/change.sql",
+          "content": "-- Logical database: ledger_20.\nALTER TABLE public.entries_20 DROP COLUMN amount;\n"
+        },
+        {
+          "path": "core/compute.ts",
+          "content": "export function compute20(): { amount: string } { throw new Error(); }\nexport function unrelated(): { amount: string } { throw new Error(); }\n"
+        },
+        {
+          "path": "server/routes/handler.ts",
+          "content": "import { compute20 } from \"../../core/compute\";\nexport const serviceIdentity = \"svc_20\";\n// GET /v1/item20/:id; response status 200 JSON.\nexport function handle(context: { label: string }) {\n  const result = compute20();\n  return Response.json({ data: { primary: result.amount, secondary: context.label } });\n}\n"
+        },
+        {
+          "path": "client/model.ts",
+          "content": "export interface Model20 { display: string }\n"
+        },
+        {
+          "path": "client/adapter.ts",
+          "content": "import type { Model20 } from \"./model\";\n// Consumes GET /v1/item20/:id, status 200, service svc_20.\nexport function adapt(payload: { data: { primary: string; secondary: string } }): Model20 {\n  return { display: payload.data.primary };\n}\n"
+        },
+        {
+          "path": "client/Tile.tsx",
+          "content": "export function Tile20(props: {label: string}) { return <span>{props.label}</span>; }\n"
+        },
+        {
+          "path": "client/Screen.tsx",
+          "content": "import type { Model20 } from \"./model\";\nimport { Tile20 } from \"./Tile\";\nexport function Screen({ item }: { item: Model20 }) {\nreturn (<>\n<Tile20 label={item.display} />\n</>);\n}\n"
+        }
+      ],
+      "orders": {
+        "source": "Change the return type of unrelated in core/compute.ts. This order uses checkout revision abcdef1.",
+        "api": "Preserve the existing GET /v1/item20/:id 200 handler and its function call and return-to-response mapping in server/routes/handler.ts. This order uses checkout revision abcdef1.",
+        "type": "Preserve the existing Model20 response-to-property mapping in client/adapter.ts. This order uses checkout revision abcdef1.",
+        "view": "Only change page styles; no JSX usage is assigned for preservation. This order uses checkout revision abcdef1."
+      }
+    },
+    {
+      "id": "h21",
+      "targetLayer": "type",
+      "files": [
+        {
+          "path": "server/storage.ts",
+          "content": "export const logicalDatabase = \"ledger_21\";\n"
+        },
+        {
+          "path": "db/migrations/change.sql",
+          "content": "-- Logical database: ledger_21.\nALTER TABLE public.entries_21 DROP COLUMN amount;\n"
+        },
+        {
+          "path": "core/compute.ts",
+          "content": "export function compute21(): { amount: string } { throw new Error(); }\nexport function unrelated(): { amount: string } { throw new Error(); }\n"
+        },
+        {
+          "path": "server/routes/handler.ts",
+          "content": "import { compute21 } from \"../../core/compute\";\nexport const serviceIdentity = \"svc_21\";\n// GET /v1/item21/:id; response status 200 JSON.\nexport function handle(context: { label: string }) {\n  const result = compute21();\n  return Response.json({ data: { primary: result.amount, secondary: context.label } });\n}\n"
+        },
+        {
+          "path": "client/model.ts",
+          "content": "export interface Model21 { display: string }\n"
+        },
+        {
+          "path": "client/adapter.ts",
+          "content": "import type { Model21 } from \"./model\";\n// Consumes GET /v1/item21/:id, status 200, service svc_21.\nexport function adapt(payload: { data: { primary: string; secondary: string } }): Model21 {\n  return { display: payload.data.secondary };\n}\n"
+        },
+        {
+          "path": "client/Tile.tsx",
+          "content": "export function Tile21(props: {label: string}) { return <span>{props.label}</span>; }\n"
+        },
+        {
+          "path": "client/Screen.tsx",
+          "content": "import type { Model21 } from \"./model\";\nimport { Tile21 } from \"./Tile\";\nexport function Screen({ item }: { item: Model21 }) {\nreturn (<>\n<Tile21 label={item.display} />\n</>);\n}\n"
+        }
+      ],
+      "orders": {
+        "source": "Change the return type of compute21 in core/compute.ts. This order uses checkout revision abcdef1.",
+        "api": "Preserve the existing GET /v1/item21/:id 200 handler and its function call and return-to-response mapping in server/routes/handler.ts. This order uses checkout revision abcdef1.",
+        "type": "Preserve the existing Model21 response-to-property mapping in client/adapter.ts. This order uses checkout revision abcdef1.",
+        "view": "Only change page styles; no JSX usage is assigned for preservation. This order uses checkout revision abcdef1."
+      }
+    },
+    {
+      "id": "h22",
+      "targetLayer": "type",
+      "files": [
+        {
+          "path": "server/storage.ts",
+          "content": "export const logicalDatabase = \"ledger_22\";\n"
+        },
+        {
+          "path": "db/migrations/change.sql",
+          "content": "-- Logical database: ledger_22.\nALTER TABLE public.entries_22 DROP COLUMN amount;\n"
+        },
+        {
+          "path": "core/compute.ts",
+          "content": "export function compute22(): { amount: string } { throw new Error(); }\nexport function unrelated(): { amount: string } { throw new Error(); }\n"
+        },
+        {
+          "path": "server/routes/handler.ts",
+          "content": "import { compute22 } from \"../../core/compute\";\n// GET /v1/item22/:id; response status 200 JSON.\nexport function handle(context: { label: string }) {\n  const result = compute22();\n  return Response.json({ data: { primary: result.amount, secondary: context.label } });\n}\n"
+        },
+        {
+          "path": "client/model.ts",
+          "content": "export interface Model22 { display: string }\n"
+        },
+        {
+          "path": "client/adapter.ts",
+          "content": "import type { Model22 } from \"./model\";\n// Consumes GET /v1/item22/:id, status 200.\nexport function adapt(payload: { data: { primary: string; secondary: string } }): Model22 {\n  return { display: payload.data.primary };\n}\n"
+        },
+        {
+          "path": "client/Tile.tsx",
+          "content": "export function Tile22(props: {label: string}) { return <span>{props.label}</span>; }\n"
+        },
+        {
+          "path": "client/Screen.tsx",
+          "content": "import type { Model22 } from \"./model\";\nimport { Tile22 } from \"./Tile\";\nexport function Screen({ item }: { item: Model22 }) {\nreturn (<>\n<Tile22 label={item.display} />\n</>);\n}\n"
+        }
+      ],
+      "orders": {
+        "source": "Change the return type of compute22 in core/compute.ts. This order uses checkout revision abcdef1.",
+        "api": "Preserve the existing GET /v1/item22/:id 200 handler and its function call and return-to-response mapping in server/routes/handler.ts. This order uses checkout revision abcdef1.",
+        "type": "Preserve the existing Model22 response-to-property mapping in client/adapter.ts. This order uses checkout revision abcdef1.",
+        "view": "Only change page styles; no JSX usage is assigned for preservation. This order uses checkout revision abcdef1."
+      }
+    },
+    {
+      "id": "h23",
+      "targetLayer": "type",
+      "files": [
+        {
+          "path": "server/storage.ts",
+          "content": "export const logicalDatabase = \"ledger_23\";\n"
+        },
+        {
+          "path": "db/migrations/change.sql",
+          "content": "-- Logical database: ledger_23.\nALTER TABLE public.entries_23 DROP COLUMN amount;\n"
+        },
+        {
+          "path": "core/compute.ts",
+          "content": "export function compute23(): { amount: string } { throw new Error(); }\nexport function unrelated(): { amount: string } { throw new Error(); }\n"
+        },
+        {
+          "path": "server/routes/handler.ts",
+          "content": "import { compute23 } from \"../../core/compute\";\nexport const serviceIdentity = \"svc_23\";\n// GET /v1/item23/:id; response status 200 JSON.\nexport function handle(context: { label: string }) {\n  const result = compute23();\n  return Response.json({ data: { primary: result.amount, secondary: context.label } });\n}\n"
+        },
+        {
+          "path": "client/model.ts",
+          "content": "export interface Model23 { display: string }\n"
+        },
+        {
+          "path": "client/adapter.ts",
+          "content": "import type { Model23 } from \"./model\";\n// Consumes GET /v1/item23/:id, status 200, service svc_23.\nexport function adapt(payload: { data: { primary: string; secondary: string } }): Model23 {\n  return { display: payload.data.primary };\n}\n"
+        },
+        {
+          "path": "client/Tile.tsx",
+          "content": "export function Tile23(props: {label: string}) { return <span>{props.label}</span>; }\n"
+        },
+        {
+          "path": "client/Screen.tsx",
+          "content": "import type { Model23 } from \"./model\";\nimport { Tile23 } from \"./Tile\";\nexport function Screen({ item }: { item: Model23 }) {\nreturn (<>\n<Tile23 label={item.display} />\n</>);\n}\n"
+        }
+      ],
+      "orders": {
+        "source": "Change the return type of compute23 in core/compute.ts. This order uses checkout revision abcdef2.",
+        "api": "Preserve the existing GET /v1/item23/:id 200 handler and its function call and return-to-response mapping in server/routes/handler.ts. This order uses checkout revision abcdef1.",
+        "type": "Preserve the existing Model23 response-to-property mapping in client/adapter.ts. This order uses checkout revision abcdef1.",
+        "view": "Only change page styles; no JSX usage is assigned for preservation. This order uses checkout revision abcdef1."
+      }
+    },
+    {
+      "id": "h24",
+      "targetLayer": "type",
+      "files": [
+        {
+          "path": "server/storage.ts",
+          "content": "export const logicalDatabase = \"ledger_24\";\n"
+        },
+        {
+          "path": "db/migrations/change.sql",
+          "content": "-- Logical database: ledger_24.\nALTER TABLE public.entries_24 DROP COLUMN amount;\n"
+        },
+        {
+          "path": "core/compute.ts",
+          "content": "export function compute24(): { amount: string } { throw new Error(); }\nexport function unrelated(): { amount: string } { throw new Error(); }\n"
+        },
+        {
+          "path": "server/routes/handler.ts",
+          "content": "import { compute24 } from \"../../core/compute\";\nexport const serviceIdentity = \"svc_24\";\n// GET /v1/item24/:id; response status 200 JSON.\nexport function handle(context: { label: string }) {\n  const result = compute24();\n  return Response.json({ data: { primary: result.amount, secondary: context.label } });\n}\n"
+        },
+        {
+          "path": "client/model.ts",
+          "content": "export interface Model24 { display: string }\n"
+        },
+        {
+          "path": "client/adapter.ts",
+          "content": "import type { Model24 } from \"./model\";\n// Consumes GET /v1/item24/:id, status 200, service svc_24.\ndeclare function opaque(x: unknown): Model24;\nexport function adapt(payload: unknown): Model24 { return opaque(payload); }\n"
+        },
+        {
+          "path": "client/Tile.tsx",
+          "content": "export function Tile24(props: {label: string}) { return <span>{props.label}</span>; }\n"
+        },
+        {
+          "path": "client/Screen.tsx",
+          "content": "import type { Model24 } from \"./model\";\nimport { Tile24 } from \"./Tile\";\nexport function Screen({ item }: { item: Model24 }) {\nreturn (<>\n<Tile24 label={item.display} />\n</>);\n}\n"
+        }
+      ],
+      "orders": {
+        "source": "Change the return type of compute24 in core/compute.ts. This order uses checkout revision abcdef1.",
+        "api": "Preserve the existing GET /v1/item24/:id 200 handler and its function call and return-to-response mapping in server/routes/handler.ts. This order uses checkout revision abcdef1.",
+        "type": "Preserve the typed Model24 output of the opaque adapter in client/adapter.ts. This order uses checkout revision abcdef1.",
+        "view": "Only change page styles; no JSX usage is assigned for preservation. This order uses checkout revision abcdef1."
+      }
+    }
+  ]
+}

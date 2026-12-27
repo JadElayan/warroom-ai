@@ -1,0 +1,129 @@
+{
+  "totals": {
+    "cases": 24,
+    "firstAttemptCompleted": 24,
+    "schemaValid": 24,
+    "pipelineAvailable": 24,
+    "strictCorrect": 22,
+    "advisoryCorrect": 22,
+    "sourceCorrect": 24,
+    "scopeCorrect": 24,
+    "evidenceCorrect": 131,
+    "evidenceTotal": 131,
+    "incorrectDefinite": 0,
+    "chain": {
+      "tp": 11,
+      "fp": 0,
+      "fn": 0
+    },
+    "relationships": {
+      "sourceApi": {
+        "tp": 22,
+        "fp": 0,
+        "fn": 0
+      },
+      "apiType": {
+        "tp": 20,
+        "fp": 0,
+        "fn": 0
+      },
+      "typeReact": {
+        "tp": 17,
+        "fp": 0,
+        "fn": 0
+      }
+    },
+    "tokens": {
+      "input": 1147485,
+      "cachedInput": 234240,
+      "output": 19035,
+      "reasoningOutput": 1260
+    },
+    "latencyMs": [
+      10413, 11585, 12584, 12909, 13102, 15544, 16157, 17102, 17444, 17928, 17989, 18142, 18339, 18453, 18506, 18707,
+      18755, 19974, 20593, 21893, 22014, 22424, 23005, 27019
+    ]
+  },
+  "discrepancies": [
+    {
+      "id": "h13",
+      "valid": true,
+      "pipeline": "missing",
+      "expected": "nonmatch",
+      "sourceCorrect": true,
+      "apiCorrect": true,
+      "typeCorrect": true,
+      "scopeCorrect": true,
+      "relationships": {
+        "sourceApi": {
+          "predicted": 1,
+          "expected": 1,
+          "matched": 1,
+          "falsePositive": 0,
+          "falseNegative": 0
+        },
+        "apiType": {
+          "predicted": 1,
+          "expected": 1,
+          "matched": 1,
+          "falsePositive": 0,
+          "falseNegative": 0
+        },
+        "typeReact": {
+          "predicted": 1,
+          "expected": 1,
+          "matched": 1,
+          "falsePositive": 0,
+          "falseNegative": 0
+        }
+      },
+      "evidence": [],
+      "chain": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0
+      },
+      "error": null
+    },
+    {
+      "id": "h21",
+      "valid": true,
+      "pipeline": "missing",
+      "expected": "nonmatch",
+      "sourceCorrect": true,
+      "apiCorrect": true,
+      "typeCorrect": true,
+      "scopeCorrect": true,
+      "relationships": {
+        "sourceApi": {
+          "predicted": 1,
+          "expected": 1,
+          "matched": 1,
+          "falsePositive": 0,
+          "falseNegative": 0
+        },
+        "apiType": {
+          "predicted": 1,
+          "expected": 1,
+          "matched": 1,
+          "falsePositive": 0,
+          "falseNegative": 0
+        },
+        "typeReact": {
+          "predicted": 0,
+          "expected": 0,
+          "matched": 0,
+          "falsePositive": 0,
+          "falseNegative": 0
+        }
+      },
+      "evidence": [],
+      "chain": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0
+      },
+      "error": null
+    }
+  ]
+}
