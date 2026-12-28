@@ -115,8 +115,13 @@ export function schedule(orders: Order[], now: number) {
     }
     integration.set(o.id, notes.slice(0, 5));
   }
-  // The next integration step may have no file of its own yet. A UI built
-  // with sample data is safe to finish while its API remains in progress.
+  // The next integration step may have no file of its own yet. A detected link
+  // only warns and informs the time estimate, because a wrong match must not hold anyone.
+  const likely = new Map<string, Order[]>();
+  function expect(step: Order, provider: Order) {
+    likely.set(provider.id, [...(likely.get(provider.id) ?? []), step]);
+    return provider.title + " is still in progress and its endpoint may change. Check it again before finishing.";
+  }
   const integrationStep = /^(?:integrate|connect|wire|deploy|publish|release|test|record)\b/i;
   const following = new Map<string, Order[]>();
   for (const step of open.filter((o) => integrationStep.test(o.title))) {
@@ -140,12 +145,7 @@ export function schedule(orders: Order[], now: number) {
         if (!provider.done) {
           for (const next of following.get(consumer.id) ?? []) {
             if (provider.id === next.id || ancestors(provider).has(next.id)) continue;
-            parents.get(next.id)?.add(provider.id);
-            note(
-              next,
-              hint + " " + consumer.title + " uses this endpoint. Waiting for " + provider.title + ".",
-              provider,
-            );
+            note(next, hint + " " + consumer.title + " uses this endpoint. " + expect(next, provider), provider);
           }
         }
         if (provider.done || consumer.done) {
@@ -159,11 +159,10 @@ export function schedule(orders: Order[], now: number) {
         }
         const final = integrationStep.test(consumer.title);
         const mutual = ancestors(provider).has(consumer.id);
-        if (final && !mutual) parents.get(consumer.id)?.add(provider.id);
         const action = mutual
           ? "Review the existing prerequisite together."
           : final
-            ? "Waiting for " + provider.title + "."
+            ? expect(consumer, provider)
             : "Build with sample data while " + provider.title + " is in progress.";
         note(consumer, hint + " " + action, provider, fix);
         note(provider, hint + " Coordinate with " + consumer.title + ".", consumer, fix);
@@ -212,7 +211,8 @@ export function schedule(orders: Order[], now: number) {
     const saved = lengths.get(o.id);
     if (saved !== undefined) return saved;
     lengths.set(o.id, 0);
-    const value = (o.minutes ?? 0) + Math.max(0, ...(children.get(o.id) ?? []).map(duration));
+    const next = [...(children.get(o.id) ?? []), ...(likely.get(o.id) ?? [])];
+    const value = (o.minutes ?? 0) + Math.max(0, ...next.map(duration));
     lengths.set(o.id, value);
     return value;
   }

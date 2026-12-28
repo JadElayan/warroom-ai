@@ -75,7 +75,7 @@ test("two checkouts sharing only POST /api/signup are connected from code, witho
   assert.doesNotMatch(state, /secret-value|Response\.json|show\(/, "source and values stay local");
 });
 
-test("a Codex patch hold offers an independent task and identifies the missing response field", async (t) => {
+test("a detected API only warns a Codex patch, and a team-ordered hold still offers an independent task", async (t) => {
   const relay = await startRelay();
   t.after(relay.close);
   const apiRoot = teammate("Provider"),
@@ -93,14 +93,20 @@ test("a Codex patch hold offers an independent task and identifies the missing r
   for (const title of ["Connect signup API", "Write demo script"]) {
     await change(second, "act", { action: "add", title, acceptance: "Check" });
   }
-  const wire = (await board(second)).orders.find((o) => o.title === "Connect signup API");
-  assert.ok(wire);
+  const { orders } = await board(second);
+  const wire = orders.find((o) => o.title === "Connect signup API");
+  const provider = orders.find((o) => o.observed?.api.length);
+  assert.ok(wire && provider);
   await change(second, "act", { action: "claim", id: wire.id });
   writeFileSync(join(uiRoot, "form.ts"), ui(["userId"]));
   const patch = {
     tool_name: "apply_patch",
     tool_input: { command: "*** Begin Patch\n*** Update File: form.ts\n*** End Patch" },
   };
+  const warned = await hookOutput(uiRoot, "PreToolUse", patch, "Codex");
+  assert.equal(warned.permissionDecision, undefined);
+  assert.match(warned.additionalContext ?? "", /missing response fields: userId.*still in progress.*Suggested fix/);
+  await change(second, "act", { action: "reorder", id: wire.id, after: provider.id });
   const result = await hookOutput(uiRoot, "PreToolUse", patch, "Codex");
   assert.equal(result.permissionDecision, "deny");
   assert.match(result.permissionDecisionReason ?? "", /Write demo script/);
@@ -126,7 +132,7 @@ test("a replacement API hides a stale sample from prompt and room_integration", 
   assert.deepEqual(lookup(), []);
 });
 
-test("a UI handoff on sample data cannot unlock dependent integration while the provider is still working", () => {
+test("an integration step after a UI on sample data is warned, not held, while the provider is still working", () => {
   const { room, who } = team("Ana", "Ben", "Cy");
   const ana = who("Ana"),
     ben = who("Ben"),
@@ -148,10 +154,12 @@ test("a UI handoff on sample data cannot unlock dependent integration while the 
   assert.match(advise(view(room), "deadline", now), /at least 5 min.*Prioritize Build signup API/);
   assert.match(advise(view(room), "deadline", now), /POST \/api\/signup/);
   assert.deepEqual(graph().pending(screen), []);
-  assert.deepEqual(graph().pending(wire), [screen.id, provider.id]);
+  assert.deepEqual(graph().pending(wire), [screen.id]);
   assert.deepEqual(graph().pending(script), [screen.id]);
   act(room, ben, { action: "finish", id: screen.id, message: "UI built with sample data" }, now);
-  assert.deepEqual(graph().pending(wire), [provider.id]);
+  assert.deepEqual(graph().pending(wire), []);
+  assert.equal(preflight(view(room), cy.id, wire.id, now).mayStart, true);
+  assert.match(notesFor(room, cy), /Build signup API is still in progress/);
   const other = start(room, ana, "Record unrelated walkthrough");
   other.owner = null;
   other.assignee = ana.name;
@@ -159,16 +167,8 @@ test("a UI handoff on sample data cannot unlock dependent integration while the 
   assert.ok(options.includes(script.id));
   assert.ok(!options.includes(other.id));
   assert.deepEqual(graph().pending(script), []);
-  assert.match(notesFor(room, cy), /POST .*signup/);
-  assert.throws(() => {
-    act(room, cy, { action: "finish", id: wire.id, message: "premature" }, now);
-  }, /prerequisite/);
-  provider.after = wire.id;
-  assert.deepEqual(graph().pending(wire), []);
-  provider.after = "";
   act(room, ana, { action: "finish", id: provider.id, message: "Ready" }, now);
-  assert.deepEqual(graph().pending(wire), []);
-  assert.equal(wire.releasedBy, ana.id);
+  assert.equal(notesFor(room, cy), "");
   assert.doesNotMatch(advise(view(room), "deadline", now), /Deadline at risk/);
 });
 
@@ -217,7 +217,7 @@ test("without the project choice, or with file sharing off, nothing inferred lea
   }
 });
 
-test("integration work waits, UI work continues, and finishing the API notifies both owners", () => {
+test("integration and UI work continue with a warning, and finishing the API notifies both owners", () => {
   const { room, who } = team("Ana", "Ben", "Cy");
   const [ana, ben, cy] = [who("Ana"), who("Ben"), who("Cy")];
   const server = start(room, ana, "Build signup API");
@@ -227,15 +227,13 @@ test("integration work waits, UI work continues, and finishing the API notifies 
   save(room, ben, "ui/Signup.ts", ui(["id", "userId"]));
   save(room, cy, "lib/client.ts", ui(["id"]));
   assert.equal(preflight(view(room), ben.id, screen.id, now).mayStart, true);
-  assert.equal(preflight(view(room), cy.id, wire.id, now).mayStart, false);
-  assert.throws(() => {
-    act(room, cy, { action: "finish", id: wire.id, message: "Done" }, now);
-  }, /prerequisite/);
+  assert.equal(preflight(view(room), cy.id, wire.id, now).mayStart, true);
+  assert.match(notesFor(room, cy), /still in progress and its endpoint may change/);
   act(room, ana, { action: "finish", id: server.id, message: "Endpoint ready" }, now);
   assert.equal(preflight(view(room), cy.id, wire.id, now).mayStart, true);
   const sent = (id: string) => room.messages?.filter((m) => m.to === id).map((m) => m.text) ?? [];
   assert.equal(sent(cy.id).length, 1);
-  assert.match(sent(cy.id)[0] ?? "", /ready for Connect signup/);
+  assert.match(sent(cy.id)[0] ?? "", /POST \/api\/signup was handed off.*Connect signup/);
   assert.equal(sent(ben.id).length, 1);
   assert.match(sent(ben.id)[0] ?? "", /POST \/api\/signup was handed off.*userId/);
   assert.match(notesFor(room, ben), /userId.*already finished/, "the gap stays visible after the handoff");
@@ -411,7 +409,7 @@ const cases: {
     a: ["Build API", apiFile, api("id: 1")],
     b: ["Integrate signup", "ui/a.ts", ui(["id"])],
     warn: true,
-    hold: true,
+    hold: false,
   },
   {
     name: "renamed column",
@@ -462,7 +460,7 @@ test("scenario totals: no missed or unnecessary warnings or holds", (t) => {
   assert.deepEqual(totals, { missedWarnings: 0, extraWarnings: 0, missedHolds: 0, extraHolds: 0 });
 });
 
-test("five agents keep working in parallel around one held integration step", () => {
+test("five agents keep working in parallel, including on the step that tests a detected API", () => {
   const { room, who } = team("Ana", "Ben", "Cy", "Dee", "Eli");
   const work: [string, string, string, string][] = [
     ["Ana", "Build signup API", apiFile, api("id: 1")],
@@ -475,9 +473,6 @@ test("five agents keep working in parallel around one held integration step", ()
     start(room, who(name), title);
     save(room, who(name), file, source);
   }
-  const waiting = workflow(room, now).filter((i) => i.status !== "Working now");
-  assert.deepEqual(
-    waiting.map((i) => i.order.title),
-    ["Test signup end to end"],
-  );
+  assert.ok(workflow(room, now).every((i) => i.status === "Working now"));
+  assert.match(notesFor(room, who("Eli")), /Build signup API is still in progress/);
 });
