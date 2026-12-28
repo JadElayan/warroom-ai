@@ -84,7 +84,12 @@ export function schedule(orders: Order[], now: number) {
       }
     }
   }
-  // Explicit plans and file priority win over inferred imports. Never introduce a cycle.
+  // A link read from code only warns and informs the time estimate, because a wrong match must not hold anyone.
+  const likely = new Map<string, Order[]>();
+  function expect(step: Order, provider: Order, what: string) {
+    likely.set(provider.id, [...(likely.get(provider.id) ?? []), step]);
+    return provider.title + " is still in progress and " + what + " may change. Check it again before finishing.";
+  }
   for (const consumer of open) {
     const needed = live(consumer)?.needs.filter((n) => n.startsWith("import:"));
     if (!needed?.length) continue;
@@ -95,10 +100,13 @@ export function schedule(orders: Order[], now: number) {
       );
       if (!path) continue;
       const review = ancestors(provider).has(consumer.id);
-      if (!review) parents.get(consumer.id)?.add(provider.id);
       warnings
         .get(consumer.id)
-        ?.push((review ? "Check mutual dependency on " : "Imports ") + path + " from " + provider.title);
+        ?.push(
+          review
+            ? "Check mutual dependency on " + path + " from " + provider.title
+            : "Imports " + path + ". " + expect(consumer, provider, "this file"),
+        );
     }
   }
   const integration = new Map<string, Note[]>();
@@ -115,13 +123,7 @@ export function schedule(orders: Order[], now: number) {
     }
     integration.set(o.id, notes.slice(0, 5));
   }
-  // The next integration step may have no file of its own yet. A detected link
-  // only warns and informs the time estimate, because a wrong match must not hold anyone.
-  const likely = new Map<string, Order[]>();
-  function expect(step: Order, provider: Order) {
-    likely.set(provider.id, [...(likely.get(provider.id) ?? []), step]);
-    return provider.title + " is still in progress and its endpoint may change. Check it again before finishing.";
-  }
+  // The next integration step may have no file of its own yet.
   const integrationStep = /^(?:integrate|connect|wire|deploy|publish|release|test|record)\b/i;
   const following = new Map<string, Order[]>();
   for (const step of open.filter((o) => integrationStep.test(o.title))) {
@@ -145,7 +147,11 @@ export function schedule(orders: Order[], now: number) {
         if (!provider.done) {
           for (const next of following.get(consumer.id) ?? []) {
             if (provider.id === next.id || ancestors(provider).has(next.id)) continue;
-            note(next, hint + " " + consumer.title + " uses this endpoint. " + expect(next, provider), provider);
+            note(
+              next,
+              hint + " " + consumer.title + " uses this endpoint. " + expect(next, provider, "its endpoint"),
+              provider,
+            );
           }
         }
         if (provider.done || consumer.done) {
@@ -162,7 +168,7 @@ export function schedule(orders: Order[], now: number) {
         const action = mutual
           ? "Review the existing prerequisite together."
           : final
-            ? expect(consumer, provider)
+            ? expect(consumer, provider, "its endpoint")
             : "Build with sample data while " + provider.title + " is in progress.";
         note(consumer, hint + " " + action, provider, fix);
         note(provider, hint + " Coordinate with " + consumer.title + ".", consumer, fix);

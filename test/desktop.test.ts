@@ -203,7 +203,9 @@ test("relative imports use existing reservations without requiring an intent rep
     tool_name: "apply_patch",
     tool_input: { command: "*** Begin Patch\n*** Update File: client.ts\n*** End Patch" },
   };
-  assert.equal((await hookOutput(b, "PreToolUse", patch, "Codex")).permissionDecision, "deny");
+  const result = await hookOutput(b, "PreToolUse", patch, "Codex");
+  assert.equal(result.permissionDecision, undefined, "a detected import never blocks the edit");
+  assert.match(result.additionalContext ?? "", /Imports api\.ts\. .*still in progress and this file may change/);
   const state = await board(first);
   assert.doesNotMatch(JSON.stringify(state), /export const get/);
   assert.deepEqual(state.orders[1]?.intent?.needs, ["import:api.ts"]);
@@ -224,8 +226,10 @@ test("inferred imports respect explicit order and expire with reservations", () 
   assert.deepEqual(graph.pending(one), []);
   assert.match(graph.warnings.get(one.id)?.join("") ?? "", /mutual/);
   two.after = "";
-  assert.deepEqual(schedule(room.orders, 20).pending(one), ["2"]);
-  assert.deepEqual(schedule(room.orders, 101).pending(one), []);
+  const warned = schedule(room.orders, 20);
+  assert.deepEqual(warned.pending(one), []);
+  assert.match(warned.warnings.get(one.id)?.join("") ?? "", /Imports api\.ts/);
+  assert.deepEqual(schedule(room.orders, 101).warnings.get(one.id), []);
 });
 test("saves are batched quickly, never wait past the cap and back off during an outage", () => {
   assert.equal(saveDelay(1, 0, 0), 200);
