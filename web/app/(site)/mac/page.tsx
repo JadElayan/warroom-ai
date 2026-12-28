@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-const download = "https://github.com/JadElayan/warroom-ai/releases/download/v2.22.0/War-Room-Mac.dmg";
+const download = "https://github.com/JadElayan/warroom-ai/releases/download/v2.23.0/War-Room-Mac.dmg";
 
 export const metadata: Metadata = {
   title: "Download for Mac",

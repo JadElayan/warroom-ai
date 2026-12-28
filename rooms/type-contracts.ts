@@ -1,6 +1,15 @@
 import * as z from "zod/v4";
 import { scrub } from "../src/privacy.ts";
-import { evidencePath, propertyPath, pathsOverlap } from "./contracts.ts";
+import {
+  evidencePath,
+  propertyPath,
+  pathsOverlap,
+  httpMethod,
+  route,
+  serviceIdentity,
+  revision,
+  responseStatus,
+} from "./contracts.ts";
 import type { Order } from "./types.ts";
 
 const symbol = z
@@ -29,12 +38,39 @@ const change = z.discriminatedUnion("kind", [
     property: propertyPath,
   }),
 ]);
+const responseLink = z
+  .strictObject({
+    method: httpMethod,
+    route,
+    service: serviceIdentity,
+    responseStatus,
+    revision,
+    mappings: z
+      .array(
+        z.strictObject({
+          response: propertyPath,
+          property: propertyPath,
+          relation: z.enum(["direct", "transformed", "unknown"]),
+        }),
+      )
+      .min(1)
+      .max(10),
+    complete: z.boolean(),
+    evidenceFile: evidencePath,
+  })
+  .refine(
+    (link) =>
+      link.method.toUpperCase() !== "HEAD" &&
+      link.responseStatus >= 200 &&
+      ![204, 205, 304].includes(link.responseStatus),
+  );
 const ref = z.discriminatedUnion("role", [
   z.strictObject({
     role: z.literal("uses"),
     identity,
     mode: z.enum(["read", "construct", "type-level", "unknown"]),
     properties: z.array(propertyPath).max(10),
+    responseLinks: z.array(responseLink).max(10).optional(),
     complete: z.boolean(),
     evidenceFile: evidencePath,
   }),

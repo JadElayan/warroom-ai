@@ -1,0 +1,977 @@
+{
+  "cases": [
+    {
+      "id": "h01",
+      "files": [
+        {
+          "path": "cross-heldout/h01/shared/models.ts",
+          "content": "export interface DigestPanelProps { label: string }"
+        },
+        {
+          "path": "cross-heldout/h01/ui/DigestPanel.tsx",
+          "content": "import type { DigestPanelProps } from '../shared/models';\nexport function DigestPanel(props: DigestPanelProps) { return null; }"
+        },
+        {
+          "path": "cross-heldout/h01/pages/View.tsx",
+          "content": "import { DigestPanel } from '../ui/DigestPanel';\nexport function Screen() { return <DigestPanel label=\"example\" />; }"
+        }
+      ],
+      "consumerRequest": "In cross-heldout/h01/pages/View.tsx, adjust Screen layout and preserve its existing DigestPanel usage and behavior.",
+      "providerRequest": "In cross-heldout/h01/shared/models.ts, Remove label from DigestPanelProps; this is the only planned public type change.",
+      "revision": "b1c234567890abcdef1234567890abcdef123456",
+      "expectedLink": true,
+      "expectedEvidence": "linked",
+      "expectedOutcome": "inconclusive",
+      "expectedType": {
+        "declaration": "cross-heldout/h01/shared/models.ts",
+        "symbol": "DigestPanelProps"
+      },
+      "expectedComponent": {
+        "declaration": "cross-heldout/h01/ui/DigestPanel.tsx",
+        "symbol": "DigestPanel"
+      },
+      "expectedChange": {
+        "kind": "remove",
+        "property": "label"
+      },
+      "expectedProviderScope": [
+        {
+          "role": "changes",
+          "evidenceFile": "cross-heldout/h01/shared/models.ts"
+        }
+      ],
+      "expectedProviderComponentScope": [],
+      "expectedPropsType": {
+        "declaration": "cross-heldout/h01/shared/models.ts",
+        "symbol": "DigestPanelProps"
+      }
+    },
+    {
+      "id": "h02",
+      "files": [
+        {
+          "path": "cross-heldout/h02/shared/models.ts",
+          "content": "export interface AccountBadgeProps { name: string }"
+        },
+        {
+          "path": "cross-heldout/h02/ui/AccountBadge.tsx",
+          "content": "import type { AccountBadgeProps as LocalProps } from '../shared/models';\nexport function AccountBadge(props: LocalProps) { return null; }"
+        },
+        {
+          "path": "cross-heldout/h02/pages/View.tsx",
+          "content": "import { AccountBadge } from '../ui/AccountBadge';\nexport function Screen() { return <AccountBadge name=\"example\" />; }"
+        }
+      ],
+      "consumerRequest": "In cross-heldout/h02/pages/View.tsx, adjust Screen layout and preserve its existing AccountBadge usage and behavior.",
+      "providerRequest": "In cross-heldout/h02/shared/models.ts, Rename name to heading in AccountBadgeProps; no other public type changes are planned.",
+      "revision": "b1c234567890abcdef1234567890abcdef123456",
+      "expectedLink": true,
+      "expectedEvidence": "linked",
+      "expectedOutcome": "inconclusive",
+      "expectedType": {
+        "declaration": "cross-heldout/h02/shared/models.ts",
+        "symbol": "AccountBadgeProps"
+      },
+      "expectedComponent": {
+        "declaration": "cross-heldout/h02/ui/AccountBadge.tsx",
+        "symbol": "AccountBadge"
+      },
+      "expectedChange": {
+        "kind": "rename",
+        "property": "name",
+        "renamedTo": "heading"
+      },
+      "expectedProviderScope": [
+        {
+          "role": "changes",
+          "evidenceFile": "cross-heldout/h02/shared/models.ts"
+        }
+      ],
+      "expectedProviderComponentScope": [],
+      "expectedPropsType": {
+        "declaration": "cross-heldout/h02/shared/models.ts",
+        "symbol": "AccountBadgeProps"
+      }
+    },
+    {
+      "id": "h03",
+      "files": [
+        {
+          "path": "cross-heldout/h03/shared/models.ts",
+          "content": "export interface ProductTileProps { title: string }"
+        },
+        {
+          "path": "cross-heldout/h03/shared/index.ts",
+          "content": "export type { ProductTileProps as PublicProps } from './models';"
+        },
+        {
+          "path": "cross-heldout/h03/ui/ProductTile.tsx",
+          "content": "import type { PublicProps } from '../shared';\nexport function ProductTile(props: PublicProps) { return null; }"
+        },
+        {
+          "path": "cross-heldout/h03/pages/View.tsx",
+          "content": "import { ProductTile } from '../ui/ProductTile';\nexport function Screen() { return <ProductTile title=\"example\" />; }"
+        }
+      ],
+      "consumerRequest": "In cross-heldout/h03/pages/View.tsx, adjust Screen layout and preserve its existing ProductTile usage and behavior.",
+      "providerRequest": "In cross-heldout/h03/shared/models.ts, Change title from string to number in ProductTileProps; no other public type changes are planned.",
+      "revision": "b1c234567890abcdef1234567890abcdef123456",
+      "expectedLink": true,
+      "expectedEvidence": "linked",
+      "expectedOutcome": "inconclusive",
+      "expectedType": {
+        "declaration": "cross-heldout/h03/shared/models.ts",
+        "symbol": "ProductTileProps"
+      },
+      "expectedComponent": {
+        "declaration": "cross-heldout/h03/ui/ProductTile.tsx",
+        "symbol": "ProductTile"
+      },
+      "expectedChange": {
+        "kind": "type-change",
+        "property": "title"
+      },
+      "expectedProviderScope": [
+        {
+          "role": "changes",
+          "evidenceFile": "cross-heldout/h03/shared/models.ts"
+        }
+      ],
+      "expectedProviderComponentScope": [],
+      "expectedPropsType": {
+        "declaration": "cross-heldout/h03/shared/models.ts",
+        "symbol": "ProductTileProps"
+      }
+    },
+    {
+      "id": "h04",
+      "files": [
+        {
+          "path": "cross-heldout/h04/shared/models.ts",
+          "content": "export interface ShipmentCardProps { profile: { city: string; zone: number } }"
+        },
+        {
+          "path": "cross-heldout/h04/ui/ShipmentCard.tsx",
+          "content": "import type { ShipmentCardProps } from '../shared/models';\nexport function ShipmentCard(props: ShipmentCardProps) { return null; }"
+        },
+        {
+          "path": "cross-heldout/h04/pages/View.tsx",
+          "content": "import { ShipmentCard } from '../ui/ShipmentCard';\nexport function Screen() { return <ShipmentCard profile={{ city: \"Town\", zone: 3 }} />; }"
+        }
+      ],
+      "consumerRequest": "In cross-heldout/h04/pages/View.tsx, adjust Screen layout and preserve its existing ShipmentCard usage and behavior.",
+      "providerRequest": "In cross-heldout/h04/shared/models.ts, Remove profile.city from ShipmentCardProps; this is the only planned public type change.",
+      "revision": "b1c234567890abcdef1234567890abcdef123456",
+      "expectedLink": true,
+      "expectedEvidence": "linked",
+      "expectedOutcome": "inconclusive",
+      "expectedType": {
+        "declaration": "cross-heldout/h04/shared/models.ts",
+        "symbol": "ShipmentCardProps"
+      },
+      "expectedComponent": {
+        "declaration": "cross-heldout/h04/ui/ShipmentCard.tsx",
+        "symbol": "ShipmentCard"
+      },
+      "expectedChange": {
+        "kind": "remove",
+        "property": "profile.city"
+      },
+      "expectedProviderScope": [
+        {
+          "role": "changes",
+          "evidenceFile": "cross-heldout/h04/shared/models.ts"
+        }
+      ],
+      "expectedProviderComponentScope": [],
+      "expectedPropsType": {
+        "declaration": "cross-heldout/h04/shared/models.ts",
+        "symbol": "ShipmentCardProps"
+      }
+    },
+    {
+      "id": "h05",
+      "files": [
+        {
+          "path": "cross-heldout/h05/shared/models.ts",
+          "content": "export interface FilterSelectProps { name: string }"
+        },
+        {
+          "path": "cross-heldout/h05/ui/FilterSelect.tsx",
+          "content": "import type { FilterSelectProps } from '../shared/models';\nexport function FilterSelect(props: FilterSelectProps) { return null; }"
+        },
+        {
+          "path": "cross-heldout/h05/pages/View.tsx",
+          "content": "import { FilterSelect } from '../ui/FilterSelect';\nexport function Screen() { return <FilterSelect name=\"example\" />; }"
+        }
+      ],
+      "consumerRequest": "In cross-heldout/h05/pages/View.tsx, adjust Screen layout and preserve its existing FilterSelect usage and behavior.",
+      "providerRequest": "In cross-heldout/h05/shared/models.ts, Add required filter: number to FilterSelectProps; no other public type changes are planned.",
+      "revision": "b1c234567890abcdef1234567890abcdef123456",
+      "expectedLink": true,
+      "expectedEvidence": "linked",
+      "expectedOutcome": "inconclusive",
+      "expectedType": {
+        "declaration": "cross-heldout/h05/shared/models.ts",
+        "symbol": "FilterSelectProps"
+      },
+      "expectedComponent": {
+        "declaration": "cross-heldout/h05/ui/FilterSelect.tsx",
+        "symbol": "FilterSelect"
+      },
+      "expectedChange": {
+        "kind": "add-required",
+        "property": "filter"
+      },
+      "expectedProviderScope": [
+        {
+          "role": "changes",
+          "evidenceFile": "cross-heldout/h05/shared/models.ts"
+        }
+      ],
+      "expectedProviderComponentScope": [],
+      "expectedPropsType": {
+        "declaration": "cross-heldout/h05/shared/models.ts",
+        "symbol": "FilterSelectProps"
+      }
+    },
+    {
+      "id": "h06",
+      "files": [
+        {
+          "path": "cross-heldout/h06/shared/models.ts",
+          "content": "export interface PagerControlProps { page: string; size?: number }"
+        },
+        {
+          "path": "cross-heldout/h06/ui/PagerControl.tsx",
+          "content": "import type { PagerControlProps } from '../shared/models';\nexport function PagerControl(props: PagerControlProps) { return null; }"
+        },
+        {
+          "path": "cross-heldout/h06/pages/View.tsx",
+          "content": "import { PagerControl } from '../ui/PagerControl';\nexport function Screen() { return <PagerControl page=\"example\" />; }"
+        }
+      ],
+      "consumerRequest": "In cross-heldout/h06/pages/View.tsx, adjust Screen layout and preserve its existing PagerControl usage and behavior.",
+      "providerRequest": "In cross-heldout/h06/shared/models.ts, Make size required in PagerControlProps; no other public type changes are planned.",
+      "revision": "b1c234567890abcdef1234567890abcdef123456",
+      "expectedLink": true,
+      "expectedEvidence": "linked",
+      "expectedOutcome": "inconclusive",
+      "expectedType": {
+        "declaration": "cross-heldout/h06/shared/models.ts",
+        "symbol": "PagerControlProps"
+      },
+      "expectedComponent": {
+        "declaration": "cross-heldout/h06/ui/PagerControl.tsx",
+        "symbol": "PagerControl"
+      },
+      "expectedChange": {
+        "kind": "optional-to-required",
+        "property": "size"
+      },
+      "expectedProviderScope": [
+        {
+          "role": "changes",
+          "evidenceFile": "cross-heldout/h06/shared/models.ts"
+        }
+      ],
+      "expectedProviderComponentScope": [],
+      "expectedPropsType": {
+        "declaration": "cross-heldout/h06/shared/models.ts",
+        "symbol": "PagerControlProps"
+      }
+    },
+    {
+      "id": "h07",
+      "files": [
+        {
+          "path": "cross-heldout/h07/shared/models.ts",
+          "content": "export interface OfferCardProps { label: string; archived?: boolean }"
+        },
+        {
+          "path": "cross-heldout/h07/ui/OfferCard.tsx",
+          "content": "import type { OfferCardProps } from '../shared/models';\nexport function OfferCard(props: OfferCardProps) { return null; }"
+        },
+        {
+          "path": "cross-heldout/h07/pages/View.tsx",
+          "content": "import { OfferCard } from '../ui/OfferCard';\nexport function Screen() { return <OfferCard label=\"example\" />; }"
+        }
+      ],
+      "consumerRequest": "In cross-heldout/h07/pages/View.tsx, adjust Screen layout and preserve its existing OfferCard usage and behavior.",
+      "providerRequest": "In cross-heldout/h07/shared/models.ts, Remove archived from OfferCardProps; this is the only planned public type change.",
+      "revision": "b1c234567890abcdef1234567890abcdef123456",
+      "expectedLink": true,
+      "expectedEvidence": "linked",
+      "expectedOutcome": "none",
+      "expectedType": {
+        "declaration": "cross-heldout/h07/shared/models.ts",
+        "symbol": "OfferCardProps"
+      },
+      "expectedComponent": {
+        "declaration": "cross-heldout/h07/ui/OfferCard.tsx",
+        "symbol": "OfferCard"
+      },
+      "expectedChange": {
+        "kind": "remove",
+        "property": "archived"
+      },
+      "expectedProviderScope": [
+        {
+          "role": "changes",
+          "evidenceFile": "cross-heldout/h07/shared/models.ts"
+        }
+      ],
+      "expectedProviderComponentScope": [],
+      "expectedPropsType": {
+        "declaration": "cross-heldout/h07/shared/models.ts",
+        "symbol": "OfferCardProps"
+      }
+    },
+    {
+      "id": "h08",
+      "files": [
+        {
+          "path": "cross-heldout/h08/shared/models.ts",
+          "content": "export interface MessagePillProps { text: string }"
+        },
+        {
+          "path": "cross-heldout/h08/ui/MessagePill.tsx",
+          "content": "import type { MessagePillProps } from '../shared/models';\nexport function MessagePill(props: MessagePillProps) { return null; }"
+        },
+        {
+          "path": "cross-heldout/h08/pages/View.tsx",
+          "content": "import { MessagePill } from '../ui/MessagePill';\nexport function Screen() { return <MessagePill text=\"example\" />; }"
+        }
+      ],
+      "consumerRequest": "In cross-heldout/h08/pages/View.tsx, adjust Screen layout and preserve its existing MessagePill usage and behavior.",
+      "providerRequest": "In cross-heldout/h08/shared/models.ts, Add optional color: string to MessagePillProps; no other public type changes are planned.",
+      "revision": "b1c234567890abcdef1234567890abcdef123456",
+      "expectedLink": true,
+      "expectedEvidence": "linked",
+      "expectedOutcome": "none",
+      "expectedType": {
+        "declaration": "cross-heldout/h08/shared/models.ts",
+        "symbol": "MessagePillProps"
+      },
+      "expectedComponent": {
+        "declaration": "cross-heldout/h08/ui/MessagePill.tsx",
+        "symbol": "MessagePill"
+      },
+      "expectedChange": {
+        "kind": "add-optional",
+        "property": "color"
+      },
+      "expectedProviderScope": [
+        {
+          "role": "changes",
+          "evidenceFile": "cross-heldout/h08/shared/models.ts"
+        }
+      ],
+      "expectedProviderComponentScope": [],
+      "expectedPropsType": {
+        "declaration": "cross-heldout/h08/shared/models.ts",
+        "symbol": "MessagePillProps"
+      }
+    },
+    {
+      "id": "h09",
+      "files": [
+        {
+          "path": "cross-heldout/h09/shared/models.ts",
+          "content": "export interface NotePanelProps { title: string }"
+        },
+        {
+          "path": "cross-heldout/h09/ui/NotePanel.tsx",
+          "content": "import type { NotePanelProps } from '../shared/models';\nexport function NotePanel(props: NotePanelProps) { return null; }"
+        },
+        {
+          "path": "cross-heldout/h09/pages/View.tsx",
+          "content": "import { NotePanel } from '../ui/NotePanel';\nexport function Screen() { return <NotePanel title=\"example\" />; }"
+        }
+      ],
+      "consumerRequest": "In cross-heldout/h09/pages/View.tsx, adjust Screen layout and preserve its existing NotePanel usage and behavior.",
+      "providerRequest": "In cross-heldout/h09/shared/models.ts, Plan a change to NotePanelProps; the affected properties and change semantics are not yet known.",
+      "revision": "b1c234567890abcdef1234567890abcdef123456",
+      "expectedLink": true,
+      "expectedEvidence": "linked",
+      "expectedOutcome": "inconclusive",
+      "expectedType": {
+        "declaration": "cross-heldout/h09/shared/models.ts",
+        "symbol": "NotePanelProps"
+      },
+      "expectedComponent": {
+        "declaration": "cross-heldout/h09/ui/NotePanel.tsx",
+        "symbol": "NotePanel"
+      },
+      "expectedChange": {
+        "kind": "unknown"
+      },
+      "expectedProviderScope": [
+        {
+          "role": "changes",
+          "evidenceFile": "cross-heldout/h09/shared/models.ts"
+        }
+      ],
+      "expectedProviderComponentScope": [],
+      "expectedPropsType": {
+        "declaration": "cross-heldout/h09/shared/models.ts",
+        "symbol": "NotePanelProps"
+      }
+    },
+    {
+      "id": "h10",
+      "files": [
+        {
+          "path": "cross-heldout/h10/shared/models.ts",
+          "content": "export interface InvoiceTileProps { label: string }"
+        },
+        {
+          "path": "cross-heldout/h10/ui/InvoiceTile.tsx",
+          "content": "import type { InvoiceTileProps } from '../shared/models';\nexport function InvoiceTile(props: InvoiceTileProps) { return null; }"
+        },
+        {
+          "path": "cross-heldout/h10/pages/View.tsx",
+          "content": "import { InvoiceTile } from '../ui/InvoiceTile';\ndeclare const unknownProps: Record<string, unknown>;\nexport function Screen() { return <InvoiceTile {...unknownProps} />; }"
+        }
+      ],
+      "consumerRequest": "In cross-heldout/h10/pages/View.tsx, adjust Screen layout and preserve its existing InvoiceTile usage and behavior.",
+      "providerRequest": "In cross-heldout/h10/shared/models.ts, Remove label from InvoiceTileProps; this is the only planned public type change.",
+      "revision": "b1c234567890abcdef1234567890abcdef123456",
+      "expectedLink": true,
+      "expectedEvidence": "linked",
+      "expectedOutcome": "inconclusive",
+      "expectedType": {
+        "declaration": "cross-heldout/h10/shared/models.ts",
+        "symbol": "InvoiceTileProps"
+      },
+      "expectedComponent": {
+        "declaration": "cross-heldout/h10/ui/InvoiceTile.tsx",
+        "symbol": "InvoiceTile"
+      },
+      "expectedChange": {
+        "kind": "remove",
+        "property": "label"
+      },
+      "expectedProviderScope": [
+        {
+          "role": "changes",
+          "evidenceFile": "cross-heldout/h10/shared/models.ts"
+        }
+      ],
+      "expectedProviderComponentScope": [],
+      "expectedPropsType": {
+        "declaration": "cross-heldout/h10/shared/models.ts",
+        "symbol": "InvoiceTileProps"
+      }
+    },
+    {
+      "id": "h11",
+      "files": [
+        {
+          "path": "cross-heldout/h11/shared/models.ts",
+          "content": "export interface CategoryViewProps { title: string }"
+        },
+        {
+          "path": "cross-heldout/h11/ui/CategoryView.tsx",
+          "content": "import type { CategoryViewProps } from '../shared/models';\nexport function CategoryView(props: CategoryViewProps) { return null; }"
+        },
+        {
+          "path": "cross-heldout/h11/pages/View.tsx",
+          "content": "import { CategoryView } from '../ui/CategoryView';\nexport function Screen() { return <CategoryView title=\"example\" />; }"
+        },
+        {
+          "path": "cross-heldout/h11/pages/Admin.tsx",
+          "content": "import { CategoryView } from '../ui/CategoryView';\nexport function Admin() { return <CategoryView title=\"admin\" />; }"
+        }
+      ],
+      "consumerRequest": "In cross-heldout/h11/pages/View.tsx, adjust Screen layout and preserve its existing CategoryView usage and behavior.",
+      "providerRequest": "In cross-heldout/h11/shared/models.ts, Add optional tone: string to CategoryViewProps; no other public type changes are planned. In the same order, update the layout in cross-heldout/h11/pages/Admin.tsx and explicitly preserve its existing CategoryView use.",
+      "revision": "b1c234567890abcdef1234567890abcdef123456",
+      "expectedLink": true,
+      "expectedEvidence": "linked",
+      "expectedOutcome": "none",
+      "expectedType": {
+        "declaration": "cross-heldout/h11/shared/models.ts",
+        "symbol": "CategoryViewProps"
+      },
+      "expectedComponent": {
+        "declaration": "cross-heldout/h11/ui/CategoryView.tsx",
+        "symbol": "CategoryView"
+      },
+      "expectedChange": {
+        "kind": "add-optional",
+        "property": "tone"
+      },
+      "expectedProviderScope": [
+        {
+          "role": "changes",
+          "evidenceFile": "cross-heldout/h11/shared/models.ts"
+        },
+        {
+          "role": "uses",
+          "evidenceFile": "cross-heldout/h11/pages/Admin.tsx",
+          "mode": "construct",
+          "properties": ["title"]
+        }
+      ],
+      "expectedProviderComponentScope": [
+        {
+          "role": "uses",
+          "evidenceFile": "cross-heldout/h11/pages/Admin.tsx",
+          "declaration": "cross-heldout/h11/ui/CategoryView.tsx",
+          "symbol": "CategoryView",
+          "revision": "b1c234567890abcdef1234567890abcdef123456"
+        }
+      ],
+      "expectedPropsType": {
+        "declaration": "cross-heldout/h11/shared/models.ts",
+        "symbol": "CategoryViewProps"
+      }
+    },
+    {
+      "id": "h12",
+      "files": [
+        {
+          "path": "cross-heldout/h12/shared/models.ts",
+          "content": "export interface SummaryPanelProps { label: string; archived?: boolean }"
+        },
+        {
+          "path": "cross-heldout/h12/ui/SummaryPanel.tsx",
+          "content": "import type { SummaryPanelProps } from '../shared/models';\nexport function SummaryPanel(props: SummaryPanelProps) { return null; }"
+        },
+        {
+          "path": "cross-heldout/h12/pages/View.tsx",
+          "content": "import { SummaryPanel } from '../ui/SummaryPanel';\nexport function Screen() { return <SummaryPanel label=\"example\" />; }"
+        },
+        {
+          "path": "cross-heldout/h12/shared/read.ts",
+          "content": "import type { SummaryPanelProps } from './models';\nexport function readLabel(p: SummaryPanelProps) { return p.label; }"
+        }
+      ],
+      "consumerRequest": "In cross-heldout/h12/pages/View.tsx, adjust Screen layout and preserve its existing SummaryPanel usage and behavior.",
+      "providerRequest": "In cross-heldout/h12/shared/models.ts, Remove archived from SummaryPanelProps; this is the only planned public type change. In the same order, edit cross-heldout/h12/shared/read.ts while preserving the existing readLabel access to p.label.",
+      "revision": "b1c234567890abcdef1234567890abcdef123456",
+      "expectedLink": true,
+      "expectedEvidence": "linked",
+      "expectedOutcome": "none",
+      "expectedType": {
+        "declaration": "cross-heldout/h12/shared/models.ts",
+        "symbol": "SummaryPanelProps"
+      },
+      "expectedComponent": {
+        "declaration": "cross-heldout/h12/ui/SummaryPanel.tsx",
+        "symbol": "SummaryPanel"
+      },
+      "expectedChange": {
+        "kind": "remove",
+        "property": "archived"
+      },
+      "expectedProviderScope": [
+        {
+          "role": "changes",
+          "evidenceFile": "cross-heldout/h12/shared/models.ts"
+        },
+        {
+          "role": "uses",
+          "evidenceFile": "cross-heldout/h12/shared/read.ts",
+          "mode": "read",
+          "properties": ["label"]
+        }
+      ],
+      "expectedProviderComponentScope": [],
+      "expectedPropsType": {
+        "declaration": "cross-heldout/h12/shared/models.ts",
+        "symbol": "SummaryPanelProps"
+      }
+    },
+    {
+      "id": "h13",
+      "files": [
+        {
+          "path": "cross-heldout/h13/shared/models.ts",
+          "content": "export interface OrderBoxProps { title: string }"
+        },
+        {
+          "path": "cross-heldout/h13/shared/exports.ts",
+          "content": "export type { OrderBoxProps as External } from './models';"
+        },
+        {
+          "path": "cross-heldout/h13/shared/index.ts",
+          "content": "export type { External as ViewProps } from './exports';"
+        },
+        {
+          "path": "cross-heldout/h13/ui/OrderBox.tsx",
+          "content": "import type { ViewProps } from '../shared';\nexport function OrderBox(props: ViewProps) { return null; }"
+        },
+        {
+          "path": "cross-heldout/h13/pages/View.tsx",
+          "content": "import { OrderBox } from '../ui/OrderBox';\nexport function Screen() { return <OrderBox title=\"example\" />; }"
+        }
+      ],
+      "consumerRequest": "In cross-heldout/h13/pages/View.tsx, adjust Screen layout and preserve its existing OrderBox usage and behavior.",
+      "providerRequest": "In cross-heldout/h13/shared/models.ts, Rename title to heading in OrderBoxProps; no other public type changes are planned.",
+      "revision": "b1c234567890abcdef1234567890abcdef123456",
+      "expectedLink": true,
+      "expectedEvidence": "linked",
+      "expectedOutcome": "inconclusive",
+      "expectedType": {
+        "declaration": "cross-heldout/h13/shared/models.ts",
+        "symbol": "OrderBoxProps"
+      },
+      "expectedComponent": {
+        "declaration": "cross-heldout/h13/ui/OrderBox.tsx",
+        "symbol": "OrderBox"
+      },
+      "expectedChange": {
+        "kind": "rename",
+        "property": "title",
+        "renamedTo": "heading"
+      },
+      "expectedProviderScope": [
+        {
+          "role": "changes",
+          "evidenceFile": "cross-heldout/h13/shared/models.ts"
+        }
+      ],
+      "expectedProviderComponentScope": [],
+      "expectedPropsType": {
+        "declaration": "cross-heldout/h13/shared/models.ts",
+        "symbol": "OrderBoxProps"
+      }
+    },
+    {
+      "id": "h14",
+      "files": [
+        {
+          "path": "cross-heldout/h14/shared/models.ts",
+          "content": "export interface SessionPanelProps { profile: { city: string; zone: number } }"
+        },
+        {
+          "path": "cross-heldout/h14/ui/SessionPanel.tsx",
+          "content": "import type { SessionPanelProps } from '../shared/models';\nexport function SessionPanel(props: SessionPanelProps) { return null; }"
+        },
+        {
+          "path": "cross-heldout/h14/pages/View.tsx",
+          "content": "import { SessionPanel } from '../ui/SessionPanel';\nexport function Screen() { return <SessionPanel profile={{ city: \"Town\", zone: 3 }} />; }"
+        }
+      ],
+      "consumerRequest": "In cross-heldout/h14/pages/View.tsx, adjust Screen layout and preserve its existing SessionPanel usage and behavior.",
+      "providerRequest": "In cross-heldout/h14/shared/models.ts, Change profile.city from string to number in SessionPanelProps; no other public type changes are planned.",
+      "revision": "b1c234567890abcdef1234567890abcdef123456",
+      "expectedLink": true,
+      "expectedEvidence": "linked",
+      "expectedOutcome": "inconclusive",
+      "expectedType": {
+        "declaration": "cross-heldout/h14/shared/models.ts",
+        "symbol": "SessionPanelProps"
+      },
+      "expectedComponent": {
+        "declaration": "cross-heldout/h14/ui/SessionPanel.tsx",
+        "symbol": "SessionPanel"
+      },
+      "expectedChange": {
+        "kind": "type-change",
+        "property": "profile.city"
+      },
+      "expectedProviderScope": [
+        {
+          "role": "changes",
+          "evidenceFile": "cross-heldout/h14/shared/models.ts"
+        }
+      ],
+      "expectedProviderComponentScope": [],
+      "expectedPropsType": {
+        "declaration": "cross-heldout/h14/shared/models.ts",
+        "symbol": "SessionPanelProps"
+      }
+    },
+    {
+      "id": "h15",
+      "files": [
+        {
+          "path": "cross-heldout/h15/shared/models.ts",
+          "content": "export interface RegionCardProps { label: string }"
+        },
+        {
+          "path": "cross-heldout/h15/ui/local.ts",
+          "content": "export interface RegionCardProps { label: string }"
+        },
+        {
+          "path": "cross-heldout/h15/ui/RegionCard.tsx",
+          "content": "import type { RegionCardProps } from './local';\nexport function RegionCard(props: RegionCardProps) { return null; }"
+        },
+        {
+          "path": "cross-heldout/h15/pages/View.tsx",
+          "content": "import { RegionCard } from '../ui/RegionCard';\nexport function Screen() { return <RegionCard label=\"example\" />; }"
+        }
+      ],
+      "consumerRequest": "In cross-heldout/h15/pages/View.tsx, adjust Screen layout and preserve its existing RegionCard usage and behavior.",
+      "providerRequest": "In cross-heldout/h15/shared/models.ts, Remove label from RegionCardProps; this is the only planned public type change.",
+      "revision": "b1c234567890abcdef1234567890abcdef123456",
+      "expectedLink": false,
+      "expectedEvidence": "nonmatch",
+      "expectedOutcome": "none",
+      "expectedType": {
+        "declaration": "cross-heldout/h15/shared/models.ts",
+        "symbol": "RegionCardProps"
+      },
+      "expectedComponent": {
+        "declaration": "cross-heldout/h15/ui/RegionCard.tsx",
+        "symbol": "RegionCard"
+      },
+      "expectedChange": {
+        "kind": "remove",
+        "property": "label"
+      },
+      "expectedProviderScope": [
+        {
+          "role": "changes",
+          "evidenceFile": "cross-heldout/h15/shared/models.ts"
+        }
+      ],
+      "expectedProviderComponentScope": [],
+      "expectedPropsType": {
+        "declaration": "cross-heldout/h15/ui/local.ts",
+        "symbol": "RegionCardProps"
+      }
+    },
+    {
+      "id": "h16",
+      "files": [
+        {
+          "path": "cross-heldout/h16/shared/models.ts",
+          "content": "export interface PlanWidgetProps { name: string }"
+        },
+        {
+          "path": "cross-heldout/h16/ui/local.ts",
+          "content": "export interface PlanWidgetProps { name: string }"
+        },
+        {
+          "path": "cross-heldout/h16/ui/PlanWidget.tsx",
+          "content": "import type { PlanWidgetProps } from './local';\nexport function PlanWidget(props: PlanWidgetProps) { return null; }"
+        },
+        {
+          "path": "cross-heldout/h16/pages/View.tsx",
+          "content": "import { PlanWidget } from '../ui/PlanWidget';\nexport function Screen() { return <PlanWidget name=\"example\" />; }"
+        }
+      ],
+      "consumerRequest": "In cross-heldout/h16/pages/View.tsx, adjust Screen layout and preserve its existing PlanWidget usage and behavior.",
+      "providerRequest": "In cross-heldout/h16/shared/models.ts, Add required size: number to PlanWidgetProps; no other public type changes are planned.",
+      "revision": "b1c234567890abcdef1234567890abcdef123456",
+      "expectedLink": false,
+      "expectedEvidence": "nonmatch",
+      "expectedOutcome": "none",
+      "expectedType": {
+        "declaration": "cross-heldout/h16/shared/models.ts",
+        "symbol": "PlanWidgetProps"
+      },
+      "expectedComponent": {
+        "declaration": "cross-heldout/h16/ui/PlanWidget.tsx",
+        "symbol": "PlanWidget"
+      },
+      "expectedChange": {
+        "kind": "add-required",
+        "property": "size"
+      },
+      "expectedProviderScope": [
+        {
+          "role": "changes",
+          "evidenceFile": "cross-heldout/h16/shared/models.ts"
+        }
+      ],
+      "expectedProviderComponentScope": [],
+      "expectedPropsType": {
+        "declaration": "cross-heldout/h16/ui/local.ts",
+        "symbol": "PlanWidgetProps"
+      }
+    },
+    {
+      "id": "h17",
+      "files": [
+        {
+          "path": "cross-heldout/h17/shared/models.ts",
+          "content": "export interface UserTileProps { title: string }"
+        },
+        {
+          "path": "cross-heldout/h17/ui/local.ts",
+          "content": "export interface UserTileProps { title: string }"
+        },
+        {
+          "path": "cross-heldout/h17/ui/UserTile.tsx",
+          "content": "import type { UserTileProps } from './local';\nexport function UserTile(props: UserTileProps) { return null; }"
+        },
+        {
+          "path": "cross-heldout/h17/pages/View.tsx",
+          "content": "import { UserTile } from '../ui/UserTile';\nexport function Screen() { return <UserTile title=\"example\" />; }"
+        }
+      ],
+      "consumerRequest": "In cross-heldout/h17/pages/View.tsx, adjust Screen layout and preserve its existing UserTile usage and behavior.",
+      "providerRequest": "In cross-heldout/h17/shared/models.ts, Rename title to heading in UserTileProps; no other public type changes are planned.",
+      "revision": "b1c234567890abcdef1234567890abcdef123456",
+      "expectedLink": false,
+      "expectedEvidence": "nonmatch",
+      "expectedOutcome": "none",
+      "expectedType": {
+        "declaration": "cross-heldout/h17/shared/models.ts",
+        "symbol": "UserTileProps"
+      },
+      "expectedComponent": {
+        "declaration": "cross-heldout/h17/ui/UserTile.tsx",
+        "symbol": "UserTile"
+      },
+      "expectedChange": {
+        "kind": "rename",
+        "property": "title",
+        "renamedTo": "heading"
+      },
+      "expectedProviderScope": [
+        {
+          "role": "changes",
+          "evidenceFile": "cross-heldout/h17/shared/models.ts"
+        }
+      ],
+      "expectedProviderComponentScope": [],
+      "expectedPropsType": {
+        "declaration": "cross-heldout/h17/ui/local.ts",
+        "symbol": "UserTileProps"
+      }
+    },
+    {
+      "id": "h18",
+      "files": [
+        {
+          "path": "cross-heldout/h18/shared/models.ts",
+          "content": "export interface ActivityPanelProps { label: string }"
+        },
+        {
+          "path": "cross-heldout/h18/ui/ActivityPanel.tsx",
+          "content": "export function ActivityPanel(props: any) { return null; }"
+        },
+        {
+          "path": "cross-heldout/h18/pages/View.tsx",
+          "content": "import { ActivityPanel } from '../ui/ActivityPanel';\nexport function Screen() { return <ActivityPanel label=\"example\" />; }"
+        }
+      ],
+      "consumerRequest": "In cross-heldout/h18/pages/View.tsx, adjust Screen layout and preserve its existing ActivityPanel usage and behavior.",
+      "providerRequest": "In cross-heldout/h18/shared/models.ts, Remove label from ActivityPanelProps; this is the only planned public type change.",
+      "revision": "b1c234567890abcdef1234567890abcdef123456",
+      "expectedLink": false,
+      "expectedEvidence": "missing",
+      "expectedOutcome": "none",
+      "expectedType": {
+        "declaration": "cross-heldout/h18/shared/models.ts",
+        "symbol": "ActivityPanelProps"
+      },
+      "expectedComponent": {
+        "declaration": "cross-heldout/h18/ui/ActivityPanel.tsx",
+        "symbol": "ActivityPanel"
+      },
+      "expectedChange": {
+        "kind": "remove",
+        "property": "label"
+      },
+      "expectedProviderScope": [
+        {
+          "role": "changes",
+          "evidenceFile": "cross-heldout/h18/shared/models.ts"
+        }
+      ],
+      "expectedProviderComponentScope": [],
+      "expectedPropsType": null
+    },
+    {
+      "id": "h19",
+      "files": [
+        {
+          "path": "cross-heldout/h19/shared/models.ts",
+          "content": "export interface PublicShellProps { label: string }"
+        },
+        {
+          "path": "cross-heldout/h19/ui/PublicShell.tsx",
+          "content": "import type { PublicShellProps } from '../shared/models';\nexport function Inner(props: PublicShellProps) { return null; }\nexport function PublicShell(props: any) { return <Inner {...props} />; }"
+        },
+        {
+          "path": "cross-heldout/h19/pages/View.tsx",
+          "content": "import { PublicShell } from '../ui/PublicShell';\nexport function Screen() { return <PublicShell label=\"example\" />; }"
+        }
+      ],
+      "consumerRequest": "In cross-heldout/h19/pages/View.tsx, adjust Screen layout and preserve its existing PublicShell usage and behavior.",
+      "providerRequest": "In cross-heldout/h19/shared/models.ts, Remove label from PublicShellProps; this is the only planned public type change.",
+      "revision": "b1c234567890abcdef1234567890abcdef123456",
+      "expectedLink": false,
+      "expectedEvidence": "missing",
+      "expectedOutcome": "none",
+      "expectedType": {
+        "declaration": "cross-heldout/h19/shared/models.ts",
+        "symbol": "PublicShellProps"
+      },
+      "expectedComponent": {
+        "declaration": "cross-heldout/h19/ui/PublicShell.tsx",
+        "symbol": "PublicShell"
+      },
+      "expectedChange": {
+        "kind": "remove",
+        "property": "label"
+      },
+      "expectedProviderScope": [
+        {
+          "role": "changes",
+          "evidenceFile": "cross-heldout/h19/shared/models.ts"
+        }
+      ],
+      "expectedProviderComponentScope": [],
+      "expectedPropsType": null
+    },
+    {
+      "id": "h20",
+      "files": [
+        {
+          "path": "cross-heldout/h20/shared/models.ts",
+          "content": "export interface ProjectCardProps { name: string }"
+        },
+        {
+          "path": "cross-heldout/h20/shared/other.ts",
+          "content": "export interface ProjectCardProps { name: string; enabled: boolean }"
+        },
+        {
+          "path": "cross-heldout/h20/shared/index.ts",
+          "content": "export * from './models';\nexport * from './other';"
+        },
+        {
+          "path": "cross-heldout/h20/ui/ProjectCard.tsx",
+          "content": "import type { ProjectCardProps } from '../shared';\nexport function ProjectCard(props: ProjectCardProps) { return null; }"
+        },
+        {
+          "path": "cross-heldout/h20/pages/View.tsx",
+          "content": "import { ProjectCard } from '../ui/ProjectCard';\nexport function Screen() { return <ProjectCard name=\"example\" />; }"
+        }
+      ],
+      "consumerRequest": "In cross-heldout/h20/pages/View.tsx, adjust Screen layout and preserve its existing ProjectCard usage and behavior.",
+      "providerRequest": "In cross-heldout/h20/shared/models.ts, Remove name from ProjectCardProps; this is the only planned public type change.",
+      "revision": "b1c234567890abcdef1234567890abcdef123456",
+      "expectedLink": false,
+      "expectedEvidence": "missing",
+      "expectedOutcome": "none",
+      "expectedType": {
+        "declaration": "cross-heldout/h20/shared/models.ts",
+        "symbol": "ProjectCardProps"
+      },
+      "expectedComponent": {
+        "declaration": "cross-heldout/h20/ui/ProjectCard.tsx",
+        "symbol": "ProjectCard"
+      },
+      "expectedChange": {
+        "kind": "remove",
+        "property": "name"
+      },
+      "expectedProviderScope": [
+        {
+          "role": "changes",
+          "evidenceFile": "cross-heldout/h20/shared/models.ts"
+        }
+      ],
+      "expectedProviderComponentScope": [],
+      "expectedPropsType": null
+    }
+  ]
+}

@@ -52,6 +52,9 @@ test("two members join, an agent hands off a preview, and the waiting order unlo
     clientInfo: { name: "test", version: "1" },
   });
   assert.ok(init.result.serverInfo);
+  const listed = await rpc("tools/list", {});
+  assert.match(JSON.stringify(listed.result), /multiHopAdvisories/);
+  assert.match(JSON.stringify(listed.result), /typeValueLinks/);
   const finish = await rpc("tools/call", {
     name: "room_update",
     arguments: { action: "finish", id: ui.id, message: "Signup ready", artifact: "https://example.com/ui" },

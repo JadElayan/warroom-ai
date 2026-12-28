@@ -1,0 +1,417 @@
+{
+  "cases": [
+    {
+      "id": "dbapi01",
+      "description": "mapped column removed",
+      "expected": "inconclusive",
+      "setup": {
+        "change": {
+          "kind": "drop-column",
+          "column": "amount"
+        }
+      }
+    },
+    {
+      "id": "dbapi02",
+      "description": "mapped column renamed",
+      "expected": "inconclusive",
+      "setup": {
+        "change": {
+          "kind": "rename-column",
+          "column": "amount",
+          "renamedTo": "total"
+        }
+      }
+    },
+    {
+      "id": "dbapi03",
+      "description": "renamed-to mapped column",
+      "expected": "inconclusive",
+      "setup": {
+        "change": {
+          "kind": "rename-column",
+          "column": "old_amount",
+          "renamedTo": "amount"
+        }
+      }
+    },
+    {
+      "id": "dbapi04",
+      "description": "mapped type change",
+      "expected": "inconclusive",
+      "setup": {
+        "change": {
+          "kind": "type-change",
+          "column": "amount"
+        }
+      }
+    },
+    {
+      "id": "dbapi05",
+      "description": "mapped becomes non-null",
+      "expected": "inconclusive",
+      "setup": {
+        "change": {
+          "kind": "set-not-null",
+          "column": "amount"
+        }
+      }
+    },
+    {
+      "id": "dbapi06",
+      "description": "mapped becomes nullable",
+      "expected": "inconclusive",
+      "setup": {
+        "change": {
+          "kind": "drop-not-null",
+          "column": "amount"
+        }
+      }
+    },
+    {
+      "id": "dbapi07",
+      "description": "table removed",
+      "expected": "inconclusive",
+      "setup": {
+        "change": {
+          "kind": "drop-table"
+        }
+      }
+    },
+    {
+      "id": "dbapi08",
+      "description": "table renamed",
+      "expected": "inconclusive",
+      "setup": {
+        "change": {
+          "kind": "rename-table",
+          "renamedTo": "purchases"
+        }
+      }
+    },
+    {
+      "id": "dbapi09",
+      "description": "unknown default change",
+      "expected": "inconclusive",
+      "setup": {
+        "change": {
+          "kind": "unknown"
+        }
+      }
+    },
+    {
+      "id": "dbapi10",
+      "description": "check constraint changed",
+      "expected": "inconclusive",
+      "setup": {
+        "change": {
+          "kind": "change-constraint",
+          "constraint": "check",
+          "column": "other"
+        }
+      }
+    },
+    {
+      "id": "dbapi11",
+      "description": "foreign key added",
+      "expected": "inconclusive",
+      "setup": {
+        "change": {
+          "kind": "add-constraint",
+          "constraint": "foreign-key",
+          "column": "customer_id"
+        }
+      }
+    },
+    {
+      "id": "dbapi12",
+      "description": "primary key removed",
+      "expected": "inconclusive",
+      "setup": {
+        "change": {
+          "kind": "drop-constraint",
+          "constraint": "primary-key"
+        }
+      }
+    },
+    {
+      "id": "dbapi13",
+      "description": "unchanged API still affected",
+      "expected": "inconclusive",
+      "setup": {
+        "impact": "unchanged"
+      }
+    },
+    {
+      "id": "dbapi14",
+      "description": "transformed mapping",
+      "expected": "inconclusive",
+      "setup": {
+        "relation": "transformed"
+      }
+    },
+    {
+      "id": "dbapi15",
+      "description": "unknown mapping",
+      "expected": "inconclusive",
+      "setup": {
+        "relation": "unknown"
+      }
+    },
+    {
+      "id": "dbapi16",
+      "description": "nested response mapping",
+      "expected": "inconclusive",
+      "setup": {
+        "response": "order.total.amount"
+      }
+    },
+    {
+      "id": "dbapi17",
+      "description": "filter column affects response rows",
+      "expected": "inconclusive",
+      "setup": {
+        "usage": "filter"
+      }
+    },
+    {
+      "id": "dbapi18",
+      "description": "join column affects response rows",
+      "expected": "inconclusive",
+      "setup": {
+        "usage": "join"
+      }
+    },
+    {
+      "id": "dbapi19",
+      "description": "unknown dependency use",
+      "expected": "inconclusive",
+      "setup": {
+        "usage": "unknown"
+      }
+    },
+    {
+      "id": "dbapi20",
+      "description": "partial projection",
+      "expected": "inconclusive",
+      "setup": {
+        "coverage": "partial",
+        "change": {
+          "kind": "drop-column",
+          "column": "other"
+        }
+      }
+    },
+    {
+      "id": "dbapi21",
+      "description": "wildcard projection",
+      "expected": "inconclusive",
+      "setup": {
+        "coverage": "wildcard",
+        "change": {
+          "kind": "drop-column",
+          "column": "other"
+        }
+      }
+    },
+    {
+      "id": "dbapi22",
+      "description": "incomplete mapping",
+      "expected": "inconclusive",
+      "setup": {
+        "linkComplete": false,
+        "change": {
+          "kind": "drop-column",
+          "column": "other"
+        }
+      }
+    },
+    {
+      "id": "dbapi23",
+      "description": "incomplete migration",
+      "expected": "inconclusive",
+      "setup": {
+        "changeComplete": false,
+        "change": {
+          "kind": "drop-column",
+          "column": "other"
+        }
+      }
+    },
+    {
+      "id": "dbapi24",
+      "description": "required addition without server value",
+      "expected": "inconclusive",
+      "setup": {
+        "change": {
+          "kind": "add-column",
+          "column": "other",
+          "nullability": "not-null",
+          "supplied": "absent"
+        }
+      }
+    },
+    {
+      "id": "dbapi25",
+      "description": "required addition with unknown server value",
+      "expected": "inconclusive",
+      "setup": {
+        "change": {
+          "kind": "add-column",
+          "column": "other",
+          "nullability": "not-null",
+          "supplied": "unknown"
+        }
+      }
+    },
+    {
+      "id": "dbapi26",
+      "description": "unknown operation semantics",
+      "expected": "inconclusive",
+      "setup": {
+        "operation": "unknown",
+        "change": {
+          "kind": "drop-column",
+          "column": "other"
+        }
+      }
+    },
+    {
+      "id": "dbapi27",
+      "description": "foreign key related table",
+      "expected": "inconclusive",
+      "setup": {
+        "dbTable": "customers",
+        "change": {
+          "kind": "add-constraint",
+          "constraint": "foreign-key",
+          "column": "customer_id",
+          "related": {
+            "resolution": "resolved",
+            "database": "app",
+            "schema": "public",
+            "table": "orders",
+            "revision": "abcdef1"
+          }
+        }
+      }
+    },
+    {
+      "id": "dbapi28",
+      "description": "complete disjoint removal",
+      "expected": "nonmatch",
+      "setup": {
+        "change": {
+          "kind": "drop-column",
+          "column": "other"
+        }
+      }
+    },
+    {
+      "id": "dbapi29",
+      "description": "compatible required addition",
+      "expected": "nonmatch",
+      "setup": {
+        "change": {
+          "kind": "add-column",
+          "column": "other",
+          "nullability": "not-null",
+          "supplied": "compatible"
+        }
+      }
+    },
+    {
+      "id": "dbapi30",
+      "description": "nullable addition disjoint",
+      "expected": "nonmatch",
+      "setup": {
+        "change": {
+          "kind": "add-column",
+          "column": "other",
+          "nullability": "nullable",
+          "supplied": "absent"
+        }
+      }
+    },
+    {
+      "id": "dbapi31",
+      "description": "other schema",
+      "expected": "nonmatch",
+      "setup": {
+        "dbSchema": "private"
+      }
+    },
+    {
+      "id": "dbapi32",
+      "description": "other table",
+      "expected": "nonmatch",
+      "setup": {
+        "dbTable": "customers"
+      }
+    },
+    {
+      "id": "dbapi33",
+      "description": "missing link",
+      "expected": "missing",
+      "setup": {
+        "noLink": true
+      }
+    },
+    {
+      "id": "dbapi34",
+      "description": "unresolved query database",
+      "expected": "missing",
+      "setup": {
+        "unresolvedLink": true
+      }
+    },
+    {
+      "id": "dbapi35",
+      "description": "unresolved changed database",
+      "expected": "missing",
+      "setup": {
+        "unresolvedChange": true
+      }
+    },
+    {
+      "id": "dbapi36",
+      "description": "different logical database aliases",
+      "expected": "missing",
+      "setup": {
+        "dbDatabase": "warehouse"
+      }
+    },
+    {
+      "id": "dbapi37",
+      "description": "missing endpoint service",
+      "expected": "missing",
+      "setup": {
+        "noService": true
+      }
+    },
+    {
+      "id": "dbapi38",
+      "description": "missing response status",
+      "expected": "missing",
+      "setup": {
+        "noStatus": true
+      }
+    },
+    {
+      "id": "dbapi39",
+      "description": "missing API revision",
+      "expected": "missing",
+      "setup": {
+        "noApiRevision": true
+      }
+    },
+    {
+      "id": "dbapi40",
+      "description": "mismatched change revision",
+      "expected": "missing",
+      "setup": {
+        "dbRevision": "abcdef2"
+      }
+    }
+  ]
+}

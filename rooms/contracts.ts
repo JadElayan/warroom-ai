@@ -1,6 +1,7 @@
 import * as z from "zod/v4";
 import { scrub } from "../src/privacy.ts";
 import type { Order } from "./types.ts";
+import { databaseIdentifier, databaseIdentity } from "./database-identity.ts";
 
 const safe = (s: string) =>
   scrub(s) === s && !Array.from(s).some((c) => c.charCodeAt(0) < 32 || c.charCodeAt(0) === 127);
@@ -23,7 +24,7 @@ export const evidencePath = z
         s,
       ),
   );
-const route = z
+export const route = z
   .string()
   .min(1)
   .max(100)
@@ -43,16 +44,46 @@ export const propertyPath = z
   .min(1)
   .max(100)
   .refine((s) => safe(s) && s.split(".").every((part) => identifier.test(part)));
+export const httpMethod = z.string().regex(/^(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)$/i);
+export const revision = z.string().regex(/^[a-f0-9]{7,64}$/);
+export const responseStatus = z.number().int().min(100).max(599);
+export const serviceIdentity = z
+  .string()
+  .min(1)
+  .max(64)
+  .refine((s) => safe(s) && identifier.test(s));
+const databaseDependency = z.discriminatedUnion("use", [
+  z.strictObject({
+    use: z.literal("output"),
+    column: databaseIdentifier,
+    response: propertyPath,
+    relation: z.enum(["direct", "transformed", "unknown"]),
+  }),
+  z.strictObject({
+    use: z.enum(["filter", "join", "unknown"]),
+    column: databaseIdentifier,
+    relation: z.enum(["direct", "transformed", "unknown"]),
+  }),
+]);
+const databaseLink = z
+  .strictObject({
+    identity: databaseIdentity,
+    operation: z.enum(["select", "unknown"]),
+    coverage: z.enum(["complete", "partial", "wildcard"]),
+    complete: z.boolean(),
+    dependencies: z.array(databaseDependency).max(10),
+    queryEvidenceFile: evidencePath,
+    mappingEvidenceFile: evidencePath,
+  })
+  .refine((link) => link.dependencies.length > 0 || (!link.complete && link.coverage !== "complete"));
 const contractReference = z
   .strictObject({
-    method: z.string().regex(/^(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)$/i),
+    method: httpMethod,
     route,
-    service: z
-      .string()
-      .min(1)
-      .max(64)
-      .refine((s) => safe(s) && identifier.test(s))
-      .optional(),
+    service: serviceIdentity.optional(),
+    revision: revision.optional(),
+    responseStatus: responseStatus.optional(),
+    databaseLinks: z.array(databaseLink).max(10).optional(),
     role: z.enum(["consumer", "provider"]),
     impact: z.enum(["breaking", "additive", "unchanged", "unknown"]),
     fields: z.array(propertyPath).max(10),
@@ -60,7 +91,14 @@ const contractReference = z
     request: z.array(propertyPath).max(10).optional(),
     evidenceFile: evidencePath,
   })
-  .refine((ref) => ref.role !== "consumer" || ref.impact === "unknown");
+  .refine((ref) => ref.role !== "consumer" || (ref.impact === "unknown" && !ref.databaseLinks?.length))
+  .refine(
+    (ref) =>
+      !ref.databaseLinks?.length ||
+      (ref.method.toUpperCase() !== "HEAD" &&
+        (ref.responseStatus === undefined ||
+          (ref.responseStatus >= 200 && ![204, 205, 304].includes(ref.responseStatus)))),
+  );
 export const contractReferences = z.array(contractReference).max(10).optional();
 export type ContractReference = z.infer<typeof contractReference>;
 
@@ -82,7 +120,7 @@ export type ContractAdvisory = {
   impact: ContractReference["impact"];
   evidence: string[];
 };
-function routeRelation(a: string, b: string): "same" | "different" | "unknown" {
+export function routeRelation(a: string, b: string): "same" | "different" | "unknown" {
   const left = a.split("/"),
     right = b.split("/");
   if (left.length !== right.length) return "different";

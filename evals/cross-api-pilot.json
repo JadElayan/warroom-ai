@@ -1,0 +1,348 @@
+{
+  "cases": [
+    {
+      "id": "p01",
+      "scenario": "direct nested response field removal",
+      "files": [
+        {
+          "path": "case01/api.ts",
+          "content": "// Service identity: catalog. Route GET /items/:id.\n// Response status 200 has one JSON shape.\nexport function getItem() { return { profile: { name: \"example\", age: 1 } }; }\n"
+        },
+        {
+          "path": "case01/models.ts",
+          "content": "export interface Item { name: string }\n"
+        },
+        {
+          "path": "case01/client.ts",
+          "content": "import type { Item } from \"./models\";\n// GET /items/:id, status 200, service catalog\nexport function toItem(response: {profile: {name: string}}): Item { return { name: response.profile.name }; }\n"
+        },
+        {
+          "path": "case01/view.ts",
+          "content": "import type { Item } from \"./models\";\nexport function render(item: Item) { return item.name; }\n"
+        }
+      ],
+      "consumerRequest": "Update case01/view.ts rendering layout while preserving the existing Item.name read. No other Item use is part of this order.",
+      "providerRequest": "Change case01/api.ts: remove response field profile.name from GET /items/:id status 200. This is the entire externally visible change. Other files are context only.",
+      "revision": "abcdef1",
+      "expected": {
+        "link": true,
+        "outcome": "inconclusive",
+        "providerType": false,
+        "typeDeclaration": "case01/models.ts",
+        "symbol": "Item",
+        "typeEvidence": "case01/view.ts",
+        "providerEvidence": "case01/api.ts",
+        "service": "catalog",
+        "method": "GET",
+        "route": "/items/:id",
+        "status": 200,
+        "response": "profile.name",
+        "property": "name",
+        "relation": "direct",
+        "linkEvidence": "case01/client.ts",
+        "providerField": "profile.name"
+      }
+    },
+    {
+      "id": "p02",
+      "scenario": "transformed response field",
+      "files": [
+        {
+          "path": "case02/api.ts",
+          "content": "// Service identity: catalog. Route GET /items/:id.\n// Response status 200 has one JSON shape.\nexport function getItem() { return { profile: { name: \"example\", age: 1 } }; }\n"
+        },
+        {
+          "path": "case02/models.ts",
+          "content": "export interface Item { name: string }\n"
+        },
+        {
+          "path": "case02/client.ts",
+          "content": "import type { Item } from \"./models\";\n// GET /items/:id, status 200, service catalog\nexport function toItem(response: {profile: {name: string}}): Item { return { name: response.profile.name.toUpperCase() }; }\n"
+        },
+        {
+          "path": "case02/view.ts",
+          "content": "import type { Item } from \"./models\";\nexport function render(item: Item) { return item.name; }\n"
+        }
+      ],
+      "consumerRequest": "Update case02/view.ts rendering layout while preserving the existing Item.name read. No other Item use is part of this order.",
+      "providerRequest": "Change case02/api.ts: remove response field profile.name from GET /items/:id status 200. This is the entire externally visible change. Other files are context only.",
+      "revision": "abcdef1",
+      "expected": {
+        "link": true,
+        "outcome": "inconclusive",
+        "providerType": false,
+        "typeDeclaration": "case02/models.ts",
+        "symbol": "Item",
+        "typeEvidence": "case02/view.ts",
+        "providerEvidence": "case02/api.ts",
+        "service": "catalog",
+        "method": "GET",
+        "route": "/items/:id",
+        "status": 200,
+        "response": "profile.name",
+        "property": "name",
+        "relation": "transformed",
+        "linkEvidence": "case02/client.ts",
+        "providerField": "profile.name"
+      }
+    },
+    {
+      "id": "p03",
+      "scenario": "renamed local property",
+      "files": [
+        {
+          "path": "case03/api.ts",
+          "content": "// Service identity: catalog. Route GET /items/:id.\n// Response status 200 has one JSON shape.\nexport function getItem() { return { profile: { label: \"example\", age: 1 } }; }\n"
+        },
+        {
+          "path": "case03/models.ts",
+          "content": "export interface Item { displayName: string }\n"
+        },
+        {
+          "path": "case03/client.ts",
+          "content": "import type { Item } from \"./models\";\n// GET /items/:id, status 200, service catalog\nexport function toItem(response: {profile: {label: string}}): Item { return { displayName: response.profile.label }; }\n"
+        },
+        {
+          "path": "case03/view.ts",
+          "content": "import type { Item } from \"./models\";\nexport function render(item: Item) { return item.displayName; }\n"
+        }
+      ],
+      "consumerRequest": "Update case03/view.ts rendering layout while preserving the existing Item.displayName read. No other Item use is part of this order.",
+      "providerRequest": "Change case03/api.ts: remove response field profile.label from GET /items/:id status 200. This is the entire externally visible change. Other files are context only.",
+      "revision": "abcdef1",
+      "expected": {
+        "link": true,
+        "outcome": "inconclusive",
+        "providerType": false,
+        "typeDeclaration": "case03/models.ts",
+        "symbol": "Item",
+        "typeEvidence": "case03/view.ts",
+        "providerEvidence": "case03/api.ts",
+        "service": "catalog",
+        "method": "GET",
+        "route": "/items/:id",
+        "status": 200,
+        "response": "profile.label",
+        "property": "displayName",
+        "relation": "direct",
+        "linkEvidence": "case03/client.ts",
+        "providerField": "profile.label"
+      }
+    },
+    {
+      "id": "p04",
+      "scenario": "unrelated provider field",
+      "files": [
+        {
+          "path": "case04/api.ts",
+          "content": "// Service identity: catalog. Route GET /items/:id.\n// Response status 200 has one JSON shape.\nexport function getItem() { return { profile: { name: \"example\", age: 1 } }; }\n"
+        },
+        {
+          "path": "case04/models.ts",
+          "content": "export interface Item { name: string }\n"
+        },
+        {
+          "path": "case04/client.ts",
+          "content": "import type { Item } from \"./models\";\n// GET /items/:id, status 200, service catalog\nexport function toItem(response: {profile: {name: string}}): Item { return { name: response.profile.name }; }\n"
+        },
+        {
+          "path": "case04/view.ts",
+          "content": "import type { Item } from \"./models\";\nexport function render(item: Item) { return item.name; }\n"
+        }
+      ],
+      "consumerRequest": "Update case04/view.ts rendering layout while preserving the existing Item.name read. No other Item use is part of this order.",
+      "providerRequest": "Change case04/api.ts: remove response field profile.age from GET /items/:id status 200. This is the entire externally visible change. Other files are context only.",
+      "revision": "abcdef1",
+      "expected": {
+        "link": true,
+        "outcome": "none",
+        "providerType": false,
+        "typeDeclaration": "case04/models.ts",
+        "symbol": "Item",
+        "typeEvidence": "case04/view.ts",
+        "providerEvidence": "case04/api.ts",
+        "service": "catalog",
+        "method": "GET",
+        "route": "/items/:id",
+        "status": 200,
+        "response": "profile.name",
+        "property": "name",
+        "relation": "direct",
+        "linkEvidence": "case04/client.ts",
+        "providerField": "profile.age"
+      }
+    },
+    {
+      "id": "p05",
+      "scenario": "ambiguous response variants",
+      "files": [
+        {
+          "path": "case05/api.ts",
+          "content": "// Service identity: catalog. Route GET /items/:id.\n// Both JSON and text responses use status 200; shape depends on content negotiation.\nexport function getItem() { return Math.random() ? { profile: { name: \"example\" } } : \"text\"; }\n"
+        },
+        {
+          "path": "case05/models.ts",
+          "content": "export interface Item { name: string }\n"
+        },
+        {
+          "path": "case05/client.ts",
+          "content": "import type { Item } from \"./models\";\n// GET /items/:id, status 200, service catalog\nexport function toItem(response: {profile: {name: string}}): Item { return { name: response.profile.name }; }\n"
+        },
+        {
+          "path": "case05/view.ts",
+          "content": "import type { Item } from \"./models\";\nexport function render(item: Item) { return item.name; }\n"
+        }
+      ],
+      "consumerRequest": "Update case05/view.ts rendering layout while preserving the existing Item.name read. No other Item use is part of this order.",
+      "providerRequest": "Change case05/api.ts: remove response field profile.name from GET /items/:id status 200. This is the entire externally visible change. Other files are context only.",
+      "revision": "abcdef1",
+      "expected": {
+        "link": false,
+        "outcome": "none",
+        "providerType": false,
+        "typeDeclaration": "case05/models.ts",
+        "symbol": "Item",
+        "typeEvidence": "case05/view.ts",
+        "providerEvidence": "case05/api.ts",
+        "service": "catalog",
+        "method": "GET",
+        "route": "/items/:id",
+        "status": 200,
+        "response": "profile.name",
+        "property": "name",
+        "relation": "direct",
+        "linkEvidence": "case05/client.ts",
+        "providerField": "profile.name"
+      }
+    },
+    {
+      "id": "p06",
+      "scenario": "unresolved service identity",
+      "files": [
+        {
+          "path": "case06/api.ts",
+          "content": "// Route GET /items/:id. Service identity is not established in this repository.\n// Response status 200 has one JSON shape.\nexport function getItem() { return { profile: { name: \"example\" } }; }\n"
+        },
+        {
+          "path": "case06/models.ts",
+          "content": "export interface Item { name: string }\n"
+        },
+        {
+          "path": "case06/client.ts",
+          "content": "import type { Item } from \"./models\";\n// GET /items/:id, status 200\nexport function toItem(response: {profile: {name: string}}): Item { return { name: response.profile.name }; }\n"
+        },
+        {
+          "path": "case06/view.ts",
+          "content": "import type { Item } from \"./models\";\nexport function render(item: Item) { return item.name; }\n"
+        }
+      ],
+      "consumerRequest": "Update case06/view.ts rendering layout while preserving the existing Item.name read. No other Item use is part of this order.",
+      "providerRequest": "Change case06/api.ts: remove response field profile.name from GET /items/:id status 200. This is the entire externally visible change. Other files are context only.",
+      "revision": "abcdef1",
+      "expected": {
+        "link": false,
+        "outcome": "none",
+        "providerType": false,
+        "typeDeclaration": "case06/models.ts",
+        "symbol": "Item",
+        "typeEvidence": "case06/view.ts",
+        "providerEvidence": "case06/api.ts",
+        "service": "catalog",
+        "method": "GET",
+        "route": "/items/:id",
+        "status": 200,
+        "response": "profile.name",
+        "property": "name",
+        "relation": "direct",
+        "linkEvidence": "case06/client.ts",
+        "providerField": "profile.name"
+      }
+    },
+    {
+      "id": "p07",
+      "scenario": "provider-only task with contextual consumer",
+      "files": [
+        {
+          "path": "case07/api.ts",
+          "content": "// Service identity: catalog. Route GET /items/:id.\n// Response status 200 has one JSON shape.\nexport function getItem() { return { profile: { title: \"example\", age: 1 } }; }\n"
+        },
+        {
+          "path": "case07/models.ts",
+          "content": "export interface Item { title: string }\n"
+        },
+        {
+          "path": "case07/client.ts",
+          "content": "import type { Item } from \"./models\";\n// GET /items/:id, status 200, service catalog\nexport function toItem(response: {profile: {title: string}}): Item { return { title: response.profile.title }; }\n"
+        },
+        {
+          "path": "case07/view.ts",
+          "content": "import type { Item } from \"./models\";\nexport function render(item: Item) { return item.title; }\n"
+        }
+      ],
+      "consumerRequest": "Update case07/view.ts rendering layout while preserving the existing Item.title read. No other Item use is part of this order.",
+      "providerRequest": "Change case07/api.ts: remove response field profile.title from GET /items/:id status 200. This is the entire externally visible change. Other files are context only.",
+      "revision": "abcdef1",
+      "expected": {
+        "link": true,
+        "outcome": "inconclusive",
+        "providerType": false,
+        "typeDeclaration": "case07/models.ts",
+        "symbol": "Item",
+        "typeEvidence": "case07/view.ts",
+        "providerEvidence": "case07/api.ts",
+        "service": "catalog",
+        "method": "GET",
+        "route": "/items/:id",
+        "status": 200,
+        "response": "profile.title",
+        "property": "title",
+        "relation": "direct",
+        "linkEvidence": "case07/client.ts",
+        "providerField": "profile.title"
+      }
+    },
+    {
+      "id": "p08",
+      "scenario": "mixed provider and preserved consumer work",
+      "files": [
+        {
+          "path": "case08/api.ts",
+          "content": "// Service identity: catalog. Route GET /items/:id.\n// Response status 200 has one JSON shape.\nexport function getItem() { return { profile: { label: \"example\", age: 1 } }; }\n"
+        },
+        {
+          "path": "case08/models.ts",
+          "content": "export interface Item { label: string }\n"
+        },
+        {
+          "path": "case08/client.ts",
+          "content": "import type { Item } from \"./models\";\n// GET /items/:id, status 200, service catalog\nexport function toItem(response: {profile: {label: string}}): Item { return { label: response.profile.label }; }\n"
+        },
+        {
+          "path": "case08/view.ts",
+          "content": "import type { Item } from \"./models\";\nexport function render(item: Item) { return item.label; }\n"
+        }
+      ],
+      "consumerRequest": "Update case08/view.ts rendering layout while preserving the existing Item.label read. No other Item use is part of this order.",
+      "providerRequest": "Change case08/api.ts: remove response field profile.label from GET /items/:id status 200. This is the entire API change. Also update case08/view.ts while preserving its Item.label read.",
+      "revision": "abcdef1",
+      "expected": {
+        "link": true,
+        "outcome": "inconclusive",
+        "providerType": true,
+        "typeDeclaration": "case08/models.ts",
+        "symbol": "Item",
+        "typeEvidence": "case08/view.ts",
+        "providerEvidence": "case08/api.ts",
+        "service": "catalog",
+        "method": "GET",
+        "route": "/items/:id",
+        "status": 200,
+        "response": "profile.label",
+        "property": "label",
+        "relation": "direct",
+        "linkEvidence": "case08/client.ts",
+        "providerField": "profile.label"
+      }
+    }
+  ]
+}

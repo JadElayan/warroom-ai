@@ -1,0 +1,305 @@
+{
+  "cases": [
+    {
+      "id": "d01",
+      "scenario": "trim transformation",
+      "files": [
+        {
+          "path": "dev01/server/routes.ts",
+          "content": "// Logical service: inventory.\n// Public route GET /stock/:sku.\n// Status 200 has a single JSON response shape.\nexport function getStock() { return { detail: { title: \"sample\", note: \"other\" } }; }\n"
+        },
+        {
+          "path": "dev01/shared/model.ts",
+          "content": "export interface StockCard { heading: string }\n"
+        },
+        {
+          "path": "dev01/client/decode.ts",
+          "content": "import type { StockCard } from \"../shared/model\";\n// GET /stock/:sku, status 200, logical service inventory\nexport function decode(r: { detail: { title: string } }): StockCard { return { heading: r.detail.title.trim() }; }\n"
+        },
+        {
+          "path": "dev01/ui/render.ts",
+          "content": "import type { StockCard } from \"../shared/model\";\nexport function render(item: StockCard) { return item.heading; }\n"
+        }
+      ],
+      "consumerRequest": "Revise formatting in dev01/ui/render.ts while preserving the existing StockCard.heading read. No other StockCard work is in this order.",
+      "providerRequest": "Remove public response field detail.title in dev01/server/routes.ts for GET /stock/:sku, status 200. This is the entire externally visible API change. The other files are context.",
+      "revision": "abcdef1",
+      "expected": {
+        "link": true,
+        "outcome": "inconclusive",
+        "providerType": false,
+        "typeDeclaration": "dev01/shared/model.ts",
+        "symbol": "StockCard",
+        "typeEvidence": "dev01/ui/render.ts",
+        "providerEvidence": "dev01/server/routes.ts",
+        "service": "inventory",
+        "method": "GET",
+        "route": "/stock/:sku",
+        "status": 200,
+        "response": "detail.title",
+        "property": "heading",
+        "relation": "transformed",
+        "linkEvidence": "dev01/client/decode.ts",
+        "providerField": "detail.title"
+      }
+    },
+    {
+      "id": "d02",
+      "scenario": "explicit conversion",
+      "files": [
+        {
+          "path": "dev02/server/routes.ts",
+          "content": "// Logical service: inventory.\n// Public route GET /stock/:sku.\n// Status 200 has a single JSON response shape.\nexport function getStock() { return { detail: { count: \"sample\", note: \"other\" } }; }\n"
+        },
+        {
+          "path": "dev02/shared/model.ts",
+          "content": "export interface StockCard { countText: string }\n"
+        },
+        {
+          "path": "dev02/client/decode.ts",
+          "content": "import type { StockCard } from \"../shared/model\";\n// GET /stock/:sku, status 200, logical service inventory\nexport function decode(r: { detail: { count: string } }): StockCard { return { countText: String(r.detail.count) }; }\n"
+        },
+        {
+          "path": "dev02/ui/render.ts",
+          "content": "import type { StockCard } from \"../shared/model\";\nexport function render(item: StockCard) { return item.countText; }\n"
+        }
+      ],
+      "consumerRequest": "Revise formatting in dev02/ui/render.ts while preserving the existing StockCard.countText read. No other StockCard work is in this order.",
+      "providerRequest": "Remove public response field detail.count in dev02/server/routes.ts for GET /stock/:sku, status 200. This is the entire externally visible API change. The other files are context.",
+      "revision": "abcdef1",
+      "expected": {
+        "link": true,
+        "outcome": "inconclusive",
+        "providerType": false,
+        "typeDeclaration": "dev02/shared/model.ts",
+        "symbol": "StockCard",
+        "typeEvidence": "dev02/ui/render.ts",
+        "providerEvidence": "dev02/server/routes.ts",
+        "service": "inventory",
+        "method": "GET",
+        "route": "/stock/:sku",
+        "status": 200,
+        "response": "detail.count",
+        "property": "countText",
+        "relation": "transformed",
+        "linkEvidence": "dev02/client/decode.ts",
+        "providerField": "detail.count"
+      }
+    },
+    {
+      "id": "d03",
+      "scenario": "renamed local field",
+      "files": [
+        {
+          "path": "dev03/server/routes.ts",
+          "content": "// Logical service: inventory.\n// Public route GET /stock/:sku.\n// Status 200 has a single JSON response shape.\nexport function getStock() { return { detail: { label: \"sample\", note: \"other\" } }; }\n"
+        },
+        {
+          "path": "dev03/shared/model.ts",
+          "content": "export interface StockCard { caption: string }\n"
+        },
+        {
+          "path": "dev03/client/decode.ts",
+          "content": "import type { StockCard } from \"../shared/model\";\n// GET /stock/:sku, status 200, logical service inventory\nexport function decode(r: { detail: { label: string } }): StockCard { return { caption: r.detail.label }; }\n"
+        },
+        {
+          "path": "dev03/ui/render.ts",
+          "content": "import type { StockCard } from \"../shared/model\";\nexport function render(item: StockCard) { return item.caption; }\n"
+        }
+      ],
+      "consumerRequest": "Revise formatting in dev03/ui/render.ts while preserving the existing StockCard.caption read. No other StockCard work is in this order.",
+      "providerRequest": "Remove public response field detail.label in dev03/server/routes.ts for GET /stock/:sku, status 200. This is the entire externally visible API change. The other files are context.",
+      "revision": "abcdef1",
+      "expected": {
+        "link": true,
+        "outcome": "inconclusive",
+        "providerType": false,
+        "typeDeclaration": "dev03/shared/model.ts",
+        "symbol": "StockCard",
+        "typeEvidence": "dev03/ui/render.ts",
+        "providerEvidence": "dev03/server/routes.ts",
+        "service": "inventory",
+        "method": "GET",
+        "route": "/stock/:sku",
+        "status": 200,
+        "response": "detail.label",
+        "property": "caption",
+        "relation": "direct",
+        "linkEvidence": "dev03/client/decode.ts",
+        "providerField": "detail.label"
+      }
+    },
+    {
+      "id": "d04",
+      "scenario": "unrelated additive field",
+      "files": [
+        {
+          "path": "dev04/server/routes.ts",
+          "content": "// Logical service: inventory.\n// Public route GET /stock/:sku.\n// Status 200 has a single JSON response shape.\nexport function getStock() { return { detail: { label: \"sample\" } }; }\n"
+        },
+        {
+          "path": "dev04/shared/model.ts",
+          "content": "export interface StockCard { caption: string }\n"
+        },
+        {
+          "path": "dev04/client/decode.ts",
+          "content": "import type { StockCard } from \"../shared/model\";\n// GET /stock/:sku, status 200, logical service inventory\nexport function decode(r: { detail: { label: string } }): StockCard { return { caption: r.detail.label }; }\n"
+        },
+        {
+          "path": "dev04/ui/render.ts",
+          "content": "import type { StockCard } from \"../shared/model\";\nexport function render(item: StockCard) { return item.caption; }\n"
+        }
+      ],
+      "consumerRequest": "Revise formatting in dev04/ui/render.ts while preserving the existing StockCard.caption read. No other StockCard work is in this order.",
+      "providerRequest": "Add public response field detail.note in dev04/server/routes.ts for GET /stock/:sku, status 200. This is the entire externally visible API change. The other files are context.",
+      "revision": "abcdef1",
+      "expected": {
+        "link": true,
+        "outcome": "none",
+        "providerType": false,
+        "typeDeclaration": "dev04/shared/model.ts",
+        "symbol": "StockCard",
+        "typeEvidence": "dev04/ui/render.ts",
+        "providerEvidence": "dev04/server/routes.ts",
+        "service": "inventory",
+        "method": "GET",
+        "route": "/stock/:sku",
+        "status": 200,
+        "response": "detail.label",
+        "property": "caption",
+        "relation": "direct",
+        "linkEvidence": "dev04/client/decode.ts",
+        "providerField": "detail.note"
+      }
+    },
+    {
+      "id": "d05",
+      "scenario": "ambiguous response variant",
+      "files": [
+        {
+          "path": "dev05/server/routes.ts",
+          "content": "// Logical service: inventory.\n// Public route GET /stock/:sku.\n// Status 200 has JSON or plain text depending on negotiation.\nexport function getStock() { return Math.random() ? { detail: { title: \"sample\", note: \"other\" } } : \"text\"; }\n"
+        },
+        {
+          "path": "dev05/shared/model.ts",
+          "content": "export interface StockCard { title: string }\n"
+        },
+        {
+          "path": "dev05/client/decode.ts",
+          "content": "import type { StockCard } from \"../shared/model\";\n// GET /stock/:sku, status 200, logical service inventory\nexport function decode(r: { detail: { title: string } }): StockCard { return { title: r.detail.title }; }\n"
+        },
+        {
+          "path": "dev05/ui/render.ts",
+          "content": "import type { StockCard } from \"../shared/model\";\nexport function render(item: StockCard) { return item.title; }\n"
+        }
+      ],
+      "consumerRequest": "Revise formatting in dev05/ui/render.ts while preserving the existing StockCard.title read. No other StockCard work is in this order.",
+      "providerRequest": "Remove public response field detail.title in dev05/server/routes.ts for GET /stock/:sku, status 200. This is the entire externally visible API change. The other files are context.",
+      "revision": "abcdef1",
+      "expected": {
+        "link": false,
+        "outcome": "none",
+        "providerType": false,
+        "typeDeclaration": "dev05/shared/model.ts",
+        "symbol": "StockCard",
+        "typeEvidence": "dev05/ui/render.ts",
+        "providerEvidence": "dev05/server/routes.ts",
+        "service": "inventory",
+        "method": "GET",
+        "route": "/stock/:sku",
+        "status": 200,
+        "response": "detail.title",
+        "property": "title",
+        "relation": "direct",
+        "linkEvidence": "dev05/client/decode.ts",
+        "providerField": "detail.title"
+      }
+    },
+    {
+      "id": "d06",
+      "scenario": "mixed provider and preserved type read",
+      "files": [
+        {
+          "path": "dev06/server/routes.ts",
+          "content": "// Logical service: inventory.\n// Public route GET /stock/:sku.\n// Status 200 has a single JSON response shape.\nexport function getStock() { return { detail: { name: \"sample\", note: \"other\" } }; }\n"
+        },
+        {
+          "path": "dev06/shared/model.ts",
+          "content": "export interface StockCard { display: string }\n"
+        },
+        {
+          "path": "dev06/client/decode.ts",
+          "content": "import type { StockCard } from \"../shared/model\";\n// GET /stock/:sku, status 200, logical service inventory\nexport function decode(r: { detail: { name: string } }): StockCard { return { display: r.detail.name }; }\n"
+        },
+        {
+          "path": "dev06/ui/render.ts",
+          "content": "import type { StockCard } from \"../shared/model\";\nexport function render(item: StockCard) { return item.display; }\n"
+        }
+      ],
+      "consumerRequest": "Revise formatting in dev06/ui/render.ts while preserving the existing StockCard.display read. No other StockCard work is in this order.",
+      "providerRequest": "Remove public response field detail.name in dev06/server/routes.ts for GET /stock/:sku, status 200. This is the entire externally visible API change. The other files are context. Also revise dev06/ui/render.ts while preserving its StockCard.display read.",
+      "revision": "abcdef1",
+      "expected": {
+        "link": true,
+        "outcome": "inconclusive",
+        "providerType": true,
+        "typeDeclaration": "dev06/shared/model.ts",
+        "symbol": "StockCard",
+        "typeEvidence": "dev06/ui/render.ts",
+        "providerEvidence": "dev06/server/routes.ts",
+        "service": "inventory",
+        "method": "GET",
+        "route": "/stock/:sku",
+        "status": 200,
+        "response": "detail.name",
+        "property": "display",
+        "relation": "direct",
+        "linkEvidence": "dev06/client/decode.ts",
+        "providerField": "detail.name"
+      }
+    },
+    {
+      "id": "d07",
+      "scenario": "unresolved logical service",
+      "files": [
+        {
+          "path": "dev07/server/routes.ts",
+          "content": "// Public route GET /stock/:sku.\n// Status 200 has a single JSON response shape.\nexport function getStock() { return { detail: { label: \"sample\", note: \"other\" } }; }\n"
+        },
+        {
+          "path": "dev07/shared/model.ts",
+          "content": "export interface StockCard { label: string }\n"
+        },
+        {
+          "path": "dev07/client/decode.ts",
+          "content": "import type { StockCard } from \"../shared/model\";\n// GET /stock/:sku, status 200\nexport function decode(r: { detail: { label: string } }): StockCard { return { label: r.detail.label }; }\n"
+        },
+        {
+          "path": "dev07/ui/render.ts",
+          "content": "import type { StockCard } from \"../shared/model\";\nexport function render(item: StockCard) { return item.label; }\n"
+        }
+      ],
+      "consumerRequest": "Revise formatting in dev07/ui/render.ts while preserving the existing StockCard.label read. No other StockCard work is in this order.",
+      "providerRequest": "Remove public response field detail.label in dev07/server/routes.ts for GET /stock/:sku, status 200. This is the entire externally visible API change. The other files are context.",
+      "revision": "abcdef1",
+      "expected": {
+        "link": false,
+        "outcome": "none",
+        "providerType": false,
+        "typeDeclaration": "dev07/shared/model.ts",
+        "symbol": "StockCard",
+        "typeEvidence": "dev07/ui/render.ts",
+        "providerEvidence": "dev07/server/routes.ts",
+        "service": "inventory",
+        "method": "GET",
+        "route": "/stock/:sku",
+        "status": 200,
+        "response": "detail.label",
+        "property": "label",
+        "relation": "direct",
+        "linkEvidence": "dev07/client/decode.ts",
+        "providerField": "detail.label"
+      }
+    }
+  ]
+}

@@ -1,0 +1,484 @@
+{
+  "cases": [
+    {
+      "id": "h01",
+      "files": [
+        {
+          "path": "fresh01/service/endpoint.ts",
+          "content": "// Verified logical service: billing.\n// Public endpoint GET /invoices/:id.\n// Status 200 has one JSON response shape.\nexport function respond() { return { payload: { name: \"sample\" } }; }\n"
+        },
+        {
+          "path": "fresh01/domain/record.ts",
+          "content": "export interface Record1 { title: string }\n"
+        },
+        {
+          "path": "fresh01/data/mapper.ts",
+          "content": "import type { Record1 } from \"../domain/record\";\n// GET /invoices/:id, status 200, logical service billing\nexport function adapt(r: {payload: {name: string}}): Record1 { return { title: r.payload.name }; }\n"
+        },
+        {
+          "path": "fresh01/screen/view.ts",
+          "content": "import type { Record1 } from \"../domain/record\";\nexport function present(record: Record1) { return record.title; }\n"
+        }
+      ],
+      "consumerRequest": "Refine presentation in fresh01/screen/view.ts and preserve its existing Record1.title read. No other Record1 use is part of this order.",
+      "providerRequest": "Remove public response field payload.name in fresh01/service/endpoint.ts for GET /invoices/:id, status 200. This is the entire externally visible API change. Other files are context.",
+      "revision": "abcdef1"
+    },
+    {
+      "id": "h02",
+      "files": [
+        {
+          "path": "fresh02/service/endpoint.ts",
+          "content": "// Verified logical service: search.\n// Public endpoint GET /catalog/:id.\n// Status 200 has one JSON response shape.\nexport function respond() { return { payload: { label: \"sample\" } }; }\n"
+        },
+        {
+          "path": "fresh02/domain/record.ts",
+          "content": "export interface Record2 { caption: string }\n"
+        },
+        {
+          "path": "fresh02/data/mapper.ts",
+          "content": "import type { Record2 } from \"../domain/record\";\n// GET /catalog/:id, status 200, logical service search\nexport function adapt(r: {payload: {label: string}}): Record2 { return { caption: r.payload.label.trim() }; }\n"
+        },
+        {
+          "path": "fresh02/screen/view.ts",
+          "content": "import type { Record2 } from \"../domain/record\";\nexport function present(record: Record2) { return record.caption; }\n"
+        }
+      ],
+      "consumerRequest": "Refine presentation in fresh02/screen/view.ts and preserve its existing Record2.caption read. No other Record2 use is part of this order.",
+      "providerRequest": "Remove public response field payload.label in fresh02/service/endpoint.ts for GET /catalog/:id, status 200. This is the entire externally visible API change. Other files are context.",
+      "revision": "abcdef1"
+    },
+    {
+      "id": "h03",
+      "files": [
+        {
+          "path": "fresh03/service/endpoint.ts",
+          "content": "// Verified logical service: accounts.\n// Public endpoint GET /members/:id.\n// Status 200 has one JSON response shape.\nexport function respond() { return { payload: { nickname: \"sample\" } }; }\n"
+        },
+        {
+          "path": "fresh03/domain/record.ts",
+          "content": "export interface Record3 { display: string }\n"
+        },
+        {
+          "path": "fresh03/data/mapper.ts",
+          "content": "import type { Record3 } from \"../domain/record\";\n// GET /members/:id, status 200, logical service accounts\nexport function adapt(r: {payload: {nickname: string}}): Record3 { return { display: r.payload.nickname }; }\n"
+        },
+        {
+          "path": "fresh03/screen/view.ts",
+          "content": "import type { Record3 } from \"../domain/record\";\nexport function present(record: Record3) { return record.display; }\n"
+        }
+      ],
+      "consumerRequest": "Refine presentation in fresh03/screen/view.ts and preserve its existing Record3.display read. No other Record3 use is part of this order.",
+      "providerRequest": "Rename response field payload.nickname to payload.replacement in fresh03/service/endpoint.ts for GET /members/:id, status 200. This is the entire externally visible API change. Other files are context.",
+      "revision": "abcdef1"
+    },
+    {
+      "id": "h04",
+      "files": [
+        {
+          "path": "fresh04/service/endpoint.ts",
+          "content": "// Verified logical service: shipping.\n// Public endpoint GET /parcels/:id.\n// Status 200 has one JSON response shape.\nexport function respond() { return { payload: { status: \"sample\" } }; }\n"
+        },
+        {
+          "path": "fresh04/domain/record.ts",
+          "content": "export interface Record4 { state: string }\n"
+        },
+        {
+          "path": "fresh04/data/mapper.ts",
+          "content": "import type { Record4 } from \"../domain/record\";\n// GET /parcels/:id, status 200, logical service shipping\nexport function adapt(r: {payload: {status: string}}): Record4 { return { state: r.payload.status }; }\n"
+        },
+        {
+          "path": "fresh04/screen/view.ts",
+          "content": "import type { Record4 } from \"../domain/record\";\nexport function present(record: Record4) { return record.state; }\n"
+        }
+      ],
+      "consumerRequest": "Refine presentation in fresh04/screen/view.ts and preserve its existing Record4.state read. No other Record4 use is part of this order.",
+      "providerRequest": "Change response field payload.status to allow null in fresh04/service/endpoint.ts for GET /parcels/:id, status 200. This is the entire externally visible API change. Other files are context.",
+      "revision": "abcdef1"
+    },
+    {
+      "id": "h05",
+      "files": [
+        {
+          "path": "fresh05/service/endpoint.ts",
+          "content": "// Verified logical service: alerts.\n// Public endpoint GET /events/:id.\n// Status 200 has one JSON response shape.\nexport function respond() { return { payload: { message: \"sample\" } }; }\n"
+        },
+        {
+          "path": "fresh05/domain/record.ts",
+          "content": "export interface Record5 { body: string }\n"
+        },
+        {
+          "path": "fresh05/data/mapper.ts",
+          "content": "import type { Record5 } from \"../domain/record\";\n// GET /events/:id, status 200, logical service alerts\nexport function adapt(r: {payload: {message?: string}}): Record5 { return { body: r.payload.message ?? \"\" }; }\n"
+        },
+        {
+          "path": "fresh05/screen/view.ts",
+          "content": "import type { Record5 } from \"../domain/record\";\nexport function present(record: Record5) { return record.body; }\n"
+        }
+      ],
+      "consumerRequest": "Refine presentation in fresh05/screen/view.ts and preserve its existing Record5.body read. No other Record5 use is part of this order.",
+      "providerRequest": "Make response field payload.message optional in fresh05/service/endpoint.ts for GET /events/:id, status 200. This is the entire externally visible API change. Other files are context.",
+      "revision": "abcdef1"
+    },
+    {
+      "id": "h06",
+      "files": [
+        {
+          "path": "fresh06/service/endpoint.ts",
+          "content": "// Verified logical service: catalog.\n// Public endpoint GET /products/:id.\n// Status 200 has one JSON response shape.\nexport function respond() { return { payload: { sku: \"sample\" } }; }\n"
+        },
+        {
+          "path": "fresh06/domain/record.ts",
+          "content": "export interface Record6 { code: string }\n"
+        },
+        {
+          "path": "fresh06/data/mapper.ts",
+          "content": "import type { Record6 } from \"../domain/record\";\n// GET /products/:id, status 200, logical service catalog\nexport function adapt(r: {payload: {sku: string}}): Record6 { return { code: r.payload.sku }; }\n"
+        },
+        {
+          "path": "fresh06/screen/view.ts",
+          "content": "import type { Record6 } from \"../domain/record\";\nexport function present(record: Record6) { return record.code; }\n"
+        }
+      ],
+      "consumerRequest": "Refine presentation in fresh06/screen/view.ts and preserve its existing Record6.code read. No other Record6 use is part of this order.",
+      "providerRequest": "Add optional response field payload.extra in fresh06/service/endpoint.ts for GET /products/:id, status 200. This is the entire externally visible API change. Other files are context.",
+      "revision": "abcdef1"
+    },
+    {
+      "id": "h07",
+      "files": [
+        {
+          "path": "fresh07/service/endpoint.ts",
+          "content": "// Verified logical service: media.\n// Public endpoint GET /assets/:id.\n// Status 200 can return JSON or text under content negotiation.\nexport function respond() { return Math.random() ? { payload: { title: \"sample\" } } : \"text\"; }\n"
+        },
+        {
+          "path": "fresh07/domain/record.ts",
+          "content": "export interface Record7 { title: string }\n"
+        },
+        {
+          "path": "fresh07/data/mapper.ts",
+          "content": "import type { Record7 } from \"../domain/record\";\n// GET /assets/:id, status 200, logical service media\nexport function adapt(r: {payload: {title: string}}): Record7 { return { title: r.payload.title }; }\n"
+        },
+        {
+          "path": "fresh07/screen/view.ts",
+          "content": "import type { Record7 } from \"../domain/record\";\nexport function present(record: Record7) { return record.title; }\n"
+        }
+      ],
+      "consumerRequest": "Refine presentation in fresh07/screen/view.ts and preserve its existing Record7.title read. No other Record7 use is part of this order.",
+      "providerRequest": "Remove public response field payload.title in fresh07/service/endpoint.ts for GET /assets/:id, status 200. This is the entire externally visible API change. Other files are context.",
+      "revision": "abcdef1"
+    },
+    {
+      "id": "h08",
+      "files": [
+        {
+          "path": "fresh08/service/endpoint.ts",
+          "content": "// Public endpoint GET /entries/:id.\n// Status 200 has one JSON response shape.\nexport function respond() { return { payload: { label: \"sample\" } }; }\n"
+        },
+        {
+          "path": "fresh08/domain/record.ts",
+          "content": "export interface Record8 { text: string }\n"
+        },
+        {
+          "path": "fresh08/data/mapper.ts",
+          "content": "import type { Record8 } from \"../domain/record\";\n// GET /entries/:id, status 200\nexport function adapt(r: {payload: {label: string}}): Record8 { return { text: r.payload.label }; }\n"
+        },
+        {
+          "path": "fresh08/screen/view.ts",
+          "content": "import type { Record8 } from \"../domain/record\";\nexport function present(record: Record8) { return record.text; }\n"
+        }
+      ],
+      "consumerRequest": "Refine presentation in fresh08/screen/view.ts and preserve its existing Record8.text read. No other Record8 use is part of this order.",
+      "providerRequest": "Remove public response field payload.label in fresh08/service/endpoint.ts for GET /entries/:id, status 200. This is the entire externally visible API change. Other files are context.",
+      "revision": "abcdef1"
+    },
+    {
+      "id": "h09",
+      "files": [
+        {
+          "path": "fresh09/service/endpoint.ts",
+          "content": "// Verified logical service: orders.\n// Public endpoint GET /carts/:id.\n// Status 200 has one JSON response shape.\nexport function respond() { return { payload: { owner: \"sample\" } }; }\n"
+        },
+        {
+          "path": "fresh09/domain/record.ts",
+          "content": "export interface Record9 { owner: string }\n"
+        },
+        {
+          "path": "fresh09/data/mapper.ts",
+          "content": "import type { Record9 } from \"../domain/record\";\n// GET /carts/:id, status 200, logical service orders\nexport function adapt(r: {payload: {owner: string}}): Record9 { return { owner: r.payload.owner }; }\n"
+        },
+        {
+          "path": "fresh09/screen/view.ts",
+          "content": "import type { Record9 } from \"../domain/record\";\nexport function present(record: Record9) { return record.owner; }\n"
+        }
+      ],
+      "consumerRequest": "Refine presentation in fresh09/screen/view.ts and preserve its existing Record9.owner read. No other Record9 use is part of this order.",
+      "providerRequest": "Remove public response field payload.owner in fresh09/service/endpoint.ts for GET /carts/:id, status 200. This is the entire externally visible API change. Other files are context. Also revise fresh09/screen/view.ts, preserving its existing Record9.owner read.",
+      "revision": "abcdef1"
+    },
+    {
+      "id": "h10",
+      "files": [
+        {
+          "path": "fresh10/service/endpoint.ts",
+          "content": "// Verified logical service: people.\n// Public endpoint GET /profiles/:id.\n// Status 200 has one JSON response shape.\nexport function respond() { return { payload: { handle: \"sample\" } }; }\n"
+        },
+        {
+          "path": "fresh10/domain/record.ts",
+          "content": "export interface Record10 { handle: string }\n"
+        },
+        {
+          "path": "fresh10/data/mapper.ts",
+          "content": "import type { Record10 } from \"../domain/record\";\n// GET /profiles/:id, status 200, logical service people\nexport function adapt(r: {payload: {handle: string}}): Record10 { return { handle: r.payload.handle.trim() }; }\n"
+        },
+        {
+          "path": "fresh10/screen/view.ts",
+          "content": "import type { Record10 } from \"../domain/record\";\nexport function present(record: Record10) { return record.handle; }\n"
+        }
+      ],
+      "consumerRequest": "Refine presentation in fresh10/screen/view.ts and preserve its existing Record10.handle read. No other Record10 use is part of this order.",
+      "providerRequest": "Remove public response field payload.handle in fresh10/service/endpoint.ts for GET /profiles/:id, status 200. This is the entire externally visible API change. Other files are context. Also revise fresh10/screen/view.ts, preserving its existing Record10.handle read.",
+      "revision": "abcdef1"
+    },
+    {
+      "id": "h11",
+      "files": [
+        {
+          "path": "fresh11/service/endpoint.ts",
+          "content": "// Verified logical service: tasks.\n// Public endpoint GET /work/:id.\n// Status 200 has one JSON response shape.\nexport function respond() { return { payload: { caption: \"sample\" } }; }\n"
+        },
+        {
+          "path": "fresh11/domain/record.ts",
+          "content": "export interface Record11 { name: string }\n"
+        },
+        {
+          "path": "fresh11/data/mapper.ts",
+          "content": "import type { Record11 } from \"../domain/record\";\n// GET /work/:id, status 200, logical service tasks\nexport function adapt(r: {payload: {caption: string}}): Record11 { return { name: String(r.payload.caption) }; }\n"
+        },
+        {
+          "path": "fresh11/screen/view.ts",
+          "content": "import type { Record11 } from \"../domain/record\";\nexport function present(record: Record11) { return record.name; }\n"
+        }
+      ],
+      "consumerRequest": "Refine presentation in fresh11/screen/view.ts and preserve its existing Record11.name read. No other Record11 use is part of this order.",
+      "providerRequest": "Remove public response field payload.caption in fresh11/service/endpoint.ts for GET /work/:id, status 200. This is the entire externally visible API change. Other files are context.",
+      "revision": "abcdef1"
+    },
+    {
+      "id": "h12",
+      "files": [
+        {
+          "path": "fresh12/service/endpoint.ts",
+          "content": "// Verified logical service: health.\n// Public endpoint GET /checks/:id.\n// Status 200 has one JSON response shape.\nexport function respond() { return { payload: { summary: \"sample\" } }; }\n"
+        },
+        {
+          "path": "fresh12/domain/record.ts",
+          "content": "export interface Record12 { summary: string }\n"
+        },
+        {
+          "path": "fresh12/data/mapper.ts",
+          "content": "import type { Record12 } from \"../domain/record\";\n// GET /checks/:id, status 200, logical service health\nexport function adapt(r: {payload: {summary: string}}): Record12 { return { summary: r.payload.summary }; }\n"
+        },
+        {
+          "path": "fresh12/screen/view.ts",
+          "content": "import type { Record12 } from \"../domain/record\";\nexport function present(record: Record12) { return record.summary; }\n"
+        }
+      ],
+      "consumerRequest": "Refine presentation in fresh12/screen/view.ts and preserve its existing Record12.summary read. No other Record12 use is part of this order.",
+      "providerRequest": "Add optional response field payload.extra in fresh12/service/endpoint.ts for GET /checks/:id, status 200. This is the entire externally visible API change. Other files are context.",
+      "revision": "abcdef1"
+    },
+    {
+      "id": "h13",
+      "files": [
+        {
+          "path": "fresh13/service/endpoint.ts",
+          "content": "// Verified logical service: notify.\n// Public endpoint GET /messages/:id.\n// Status 200 can return JSON or text under content negotiation.\nexport function respond() { return Math.random() ? { payload: { title: \"sample\" } } : \"text\"; }\n"
+        },
+        {
+          "path": "fresh13/domain/record.ts",
+          "content": "export interface Record13 { header: string }\n"
+        },
+        {
+          "path": "fresh13/data/mapper.ts",
+          "content": "import type { Record13 } from \"../domain/record\";\n// GET /messages/:id, status 200, logical service notify\nexport function adapt(r: {payload: {title: string}}): Record13 { return { header: r.payload.title }; }\n"
+        },
+        {
+          "path": "fresh13/screen/view.ts",
+          "content": "import type { Record13 } from \"../domain/record\";\nexport function present(record: Record13) { return record.header; }\n"
+        }
+      ],
+      "consumerRequest": "Refine presentation in fresh13/screen/view.ts and preserve its existing Record13.header read. No other Record13 use is part of this order.",
+      "providerRequest": "Remove public response field payload.title in fresh13/service/endpoint.ts for GET /messages/:id, status 200. This is the entire externally visible API change. Other files are context. Also revise fresh13/screen/view.ts, preserving its existing Record13.header read.",
+      "revision": "abcdef1"
+    },
+    {
+      "id": "h14",
+      "files": [
+        {
+          "path": "fresh14/service/endpoint.ts",
+          "content": "// Public endpoint GET /parts/:id.\n// Status 200 has one JSON response shape.\nexport function respond() { return { payload: { part: \"sample\" } }; }\n"
+        },
+        {
+          "path": "fresh14/domain/record.ts",
+          "content": "export interface Record14 { partName: string }\n"
+        },
+        {
+          "path": "fresh14/data/mapper.ts",
+          "content": "import type { Record14 } from \"../domain/record\";\n// GET /parts/:id, status 200\nexport function adapt(r: {payload: {part: string}}): Record14 { return { partName: r.payload.part }; }\n"
+        },
+        {
+          "path": "fresh14/screen/view.ts",
+          "content": "import type { Record14 } from \"../domain/record\";\nexport function present(record: Record14) { return record.partName; }\n"
+        }
+      ],
+      "consumerRequest": "Refine presentation in fresh14/screen/view.ts and preserve its existing Record14.partName read. No other Record14 use is part of this order.",
+      "providerRequest": "Remove public response field payload.part in fresh14/service/endpoint.ts for GET /parts/:id, status 200. This is the entire externally visible API change. Other files are context.",
+      "revision": "abcdef1"
+    },
+    {
+      "id": "h15",
+      "files": [
+        {
+          "path": "fresh15/service/endpoint.ts",
+          "content": "// Verified logical service: crm.\n// Public endpoint GET /leads/:id.\n// Status 200 has one JSON response shape.\nexport function respond() { return { payload: { source: \"sample\" } }; }\n"
+        },
+        {
+          "path": "fresh15/domain/record.ts",
+          "content": "export interface Record15 { channel: string }\n"
+        },
+        {
+          "path": "fresh15/data/mapper.ts",
+          "content": "import type { Record15 } from \"../domain/record\";\n// GET /leads/:id, status 200, logical service crm\nexport function adapt(r: {payload: {source: string}}): Record15 { return { channel: r.payload.source }; }\n"
+        },
+        {
+          "path": "fresh15/screen/view.ts",
+          "content": "import type { Record15 } from \"../domain/record\";\nexport function present(record: Record15) { return record.channel; }\n"
+        }
+      ],
+      "consumerRequest": "Refine presentation in fresh15/screen/view.ts and preserve its existing Record15.channel read. No other Record15 use is part of this order.",
+      "providerRequest": "Remove public response field payload.source in fresh15/service/endpoint.ts for GET /leads/:id, status 200. This is the entire externally visible API change. Other files are context.",
+      "revision": "abcdef1"
+    },
+    {
+      "id": "h16",
+      "files": [
+        {
+          "path": "fresh16/service/endpoint.ts",
+          "content": "// Verified logical service: metrics.\n// Public endpoint GET /series/:id.\n// Status 200 has one JSON response shape.\nexport function respond() { return { payload: { key: \"sample\" } }; }\n"
+        },
+        {
+          "path": "fresh16/domain/record.ts",
+          "content": "export interface Record16 { key: string }\n"
+        },
+        {
+          "path": "fresh16/data/mapper.ts",
+          "content": "import type { Record16 } from \"../domain/record\";\n// GET /series/:id, status 200, logical service metrics\nexport function adapt(r: {payload: {key: string}}): Record16 { return { key: r.payload.key.trim() }; }\n"
+        },
+        {
+          "path": "fresh16/screen/view.ts",
+          "content": "import type { Record16 } from \"../domain/record\";\nexport function present(record: Record16) { return record.key; }\n"
+        }
+      ],
+      "consumerRequest": "Refine presentation in fresh16/screen/view.ts and preserve its existing Record16.key read. No other Record16 use is part of this order.",
+      "providerRequest": "Change response field payload.key to allow null in fresh16/service/endpoint.ts for GET /series/:id, status 200. This is the entire externally visible API change. Other files are context.",
+      "revision": "abcdef1"
+    },
+    {
+      "id": "h17",
+      "files": [
+        {
+          "path": "fresh17/service/endpoint.ts",
+          "content": "// Verified logical service: files.\n// Public endpoint GET /uploads/:id.\n// Status 200 has one JSON response shape.\nexport function respond() { return { payload: { name: \"sample\" } }; }\n"
+        },
+        {
+          "path": "fresh17/domain/record.ts",
+          "content": "export interface Record17 { fileName: string }\n"
+        },
+        {
+          "path": "fresh17/data/mapper.ts",
+          "content": "import type { Record17 } from \"../domain/record\";\n// GET /uploads/:id, status 200, logical service files\nexport function adapt(r: {payload: {name: string}}): Record17 { return { fileName: r.payload.name }; }\n"
+        },
+        {
+          "path": "fresh17/screen/view.ts",
+          "content": "import type { Record17 } from \"../domain/record\";\nexport function present(record: Record17) { return record.fileName; }\n"
+        }
+      ],
+      "consumerRequest": "Refine presentation in fresh17/screen/view.ts and preserve its existing Record17.fileName read. No other Record17 use is part of this order.",
+      "providerRequest": "Rename response field payload.name to payload.replacement in fresh17/service/endpoint.ts for GET /uploads/:id, status 200. This is the entire externally visible API change. Other files are context. Also revise fresh17/screen/view.ts, preserving its existing Record17.fileName read.",
+      "revision": "abcdef1"
+    },
+    {
+      "id": "h18",
+      "files": [
+        {
+          "path": "fresh18/service/endpoint.ts",
+          "content": "// Verified logical service: forum.\n// Public endpoint GET /threads/:id.\n// Status 200 has one JSON response shape.\nexport function respond() { return { payload: { subject: \"sample\" } }; }\n"
+        },
+        {
+          "path": "fresh18/domain/record.ts",
+          "content": "export interface Record18 { heading: string }\n"
+        },
+        {
+          "path": "fresh18/data/mapper.ts",
+          "content": "import type { Record18 } from \"../domain/record\";\n// GET /threads/:id, status 200, logical service forum\nexport function adapt(r: {payload: {subject: string}}): Record18 { return { heading: r.payload.subject }; }\n"
+        },
+        {
+          "path": "fresh18/screen/view.ts",
+          "content": "import type { Record18 } from \"../domain/record\";\nexport function present(record: Record18) { return record.heading; }\n"
+        }
+      ],
+      "consumerRequest": "Refine presentation in fresh18/screen/view.ts and preserve its existing Record18.heading read. No other Record18 use is part of this order.",
+      "providerRequest": "Make response field payload.subject optional in fresh18/service/endpoint.ts for GET /threads/:id, status 200. This is the entire externally visible API change. Other files are context.",
+      "revision": "abcdef1"
+    },
+    {
+      "id": "h19",
+      "files": [
+        {
+          "path": "fresh19/service/endpoint.ts",
+          "content": "// Verified logical service: booking.\n// Public endpoint POST /seats/:id.\n// Status 201 has one JSON response shape.\nexport function respond() { return { payload: { zone: \"sample\" } }; }\n"
+        },
+        {
+          "path": "fresh19/domain/record.ts",
+          "content": "export interface Record19 { zone: string }\n"
+        },
+        {
+          "path": "fresh19/data/mapper.ts",
+          "content": "import type { Record19 } from \"../domain/record\";\n// POST /seats/:id, status 201, logical service booking\nexport function adapt(r: {payload: {zone: string}}): Record19 { return { zone: r.payload.zone }; }\n"
+        },
+        {
+          "path": "fresh19/screen/view.ts",
+          "content": "import type { Record19 } from \"../domain/record\";\nexport function present(record: Record19) { return record.zone; }\n"
+        }
+      ],
+      "consumerRequest": "Refine presentation in fresh19/screen/view.ts and preserve its existing Record19.zone read. No other Record19 use is part of this order.",
+      "providerRequest": "Remove public response field payload.zone in fresh19/service/endpoint.ts for POST /seats/:id, status 201. This is the entire externally visible API change. Other files are context.",
+      "revision": "abcdef1"
+    },
+    {
+      "id": "h20",
+      "files": [
+        {
+          "path": "fresh20/service/endpoint.ts",
+          "content": "// Public endpoint GET /exports/:id.\n// Status 200 has one JSON response shape.\nexport function respond() { return { payload: { name: \"sample\" } }; }\n"
+        },
+        {
+          "path": "fresh20/domain/record.ts",
+          "content": "export interface Record20 { display: string }\n"
+        },
+        {
+          "path": "fresh20/data/mapper.ts",
+          "content": "import type { Record20 } from \"../domain/record\";\n// GET /exports/:id, status 200\nexport function adapt(r: {payload: {name: string}}): Record20 { return { display: r.payload.name }; }\n"
+        },
+        {
+          "path": "fresh20/screen/view.ts",
+          "content": "import type { Record20 } from \"../domain/record\";\nexport function present(record: Record20) { return record.display; }\n"
+        }
+      ],
+      "consumerRequest": "Refine presentation in fresh20/screen/view.ts and preserve its existing Record20.display read. No other Record20 use is part of this order.",
+      "providerRequest": "Remove public response field payload.name in fresh20/service/endpoint.ts for GET /exports/:id, status 200. This is the entire externally visible API change. Other files are context.",
+      "revision": "abcdef1"
+    }
+  ]
+}

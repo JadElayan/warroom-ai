@@ -1,0 +1,10 @@
+{
+  "datasetSha256": "92337294a9f1a78de92019ff5fb505e5285fdd760a81c978db4a0ab5b4f98284",
+  "guidanceSha256": "14c546d0a97fb1a04deabb665088a76943d4e775b001e9e75465a5bc2a224a61",
+  "reviewPacketSha256": "388a3f4f8a0d87a0c2d30f208ef684fb1c0027606901cd2f90d6c583302929ad",
+  "reviewSha256": "fa3a04bb253b1d316705f045db06bc75e7aa863f88be2464272798059550288f",
+  "reviewAuditSha256": "7e41a30e8da39a957c3f27b016c064ee4e63f70af2cb8fd1a99dea6e154405c4",
+  "model": "gpt-6.1-terra",
+  "reasoningEffort": "medium",
+  "review": "Tool-disabled blinded AI review, not independent human validation"
+}

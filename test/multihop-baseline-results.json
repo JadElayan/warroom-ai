@@ -1,0 +1,348 @@
+{
+  "baseCommit": "4ca8d7044155d315ea5d7115602d8ace49b3bbb2",
+  "caseCount": 48,
+  "multiHopFindings": 0,
+  "expectedFindingCases": 22,
+  "expectedNonmatches": 11,
+  "expectedMissingEvidence": 13,
+  "expectedTruncation": 2,
+  "note": "The direct-only implementation has no multi-hop finding or missing-chain classification. JSX value bindings cannot be submitted to its schema and were omitted in the baseline run.",
+  "cases": [
+    {
+      "id": "p01",
+      "expected": "finding",
+      "multiHopFindings": 0,
+      "directFindings": 0,
+      "truncated": false
+    },
+    {
+      "id": "p02",
+      "expected": "finding",
+      "multiHopFindings": 0,
+      "directFindings": 0,
+      "truncated": false
+    },
+    {
+      "id": "p03",
+      "expected": "finding",
+      "multiHopFindings": 0,
+      "directFindings": 0,
+      "truncated": false
+    },
+    {
+      "id": "p04",
+      "expected": "finding",
+      "multiHopFindings": 0,
+      "directFindings": 0,
+      "truncated": false
+    },
+    {
+      "id": "p05",
+      "expected": "finding",
+      "multiHopFindings": 0,
+      "directFindings": 0,
+      "truncated": false
+    },
+    {
+      "id": "p06",
+      "expected": "finding",
+      "multiHopFindings": 0,
+      "directFindings": 0,
+      "truncated": false
+    },
+    {
+      "id": "p07",
+      "expected": "finding",
+      "multiHopFindings": 0,
+      "directFindings": 0,
+      "truncated": false
+    },
+    {
+      "id": "p08",
+      "expected": "finding",
+      "multiHopFindings": 0,
+      "directFindings": 0,
+      "truncated": false
+    },
+    {
+      "id": "p09",
+      "expected": "finding",
+      "multiHopFindings": 0,
+      "directFindings": 0,
+      "truncated": false
+    },
+    {
+      "id": "p10",
+      "expected": "finding",
+      "multiHopFindings": 0,
+      "directFindings": 0,
+      "truncated": false
+    },
+    {
+      "id": "p11",
+      "expected": "finding",
+      "multiHopFindings": 0,
+      "directFindings": 0,
+      "truncated": false
+    },
+    {
+      "id": "p12",
+      "expected": "finding",
+      "multiHopFindings": 0,
+      "directFindings": 0,
+      "truncated": false
+    },
+    {
+      "id": "p13",
+      "expected": "finding",
+      "multiHopFindings": 0,
+      "directFindings": 0,
+      "truncated": false
+    },
+    {
+      "id": "p14",
+      "expected": "finding",
+      "multiHopFindings": 0,
+      "directFindings": 0,
+      "truncated": false
+    },
+    {
+      "id": "p15",
+      "expected": "finding",
+      "multiHopFindings": 0,
+      "directFindings": 0,
+      "truncated": false
+    },
+    {
+      "id": "p16",
+      "expected": "finding",
+      "multiHopFindings": 0,
+      "directFindings": 0,
+      "truncated": false
+    },
+    {
+      "id": "p17",
+      "expected": "finding",
+      "multiHopFindings": 0,
+      "directFindings": 0,
+      "truncated": false
+    },
+    {
+      "id": "p18",
+      "expected": "finding",
+      "multiHopFindings": 0,
+      "directFindings": 0,
+      "truncated": false
+    },
+    {
+      "id": "p19",
+      "expected": "finding",
+      "multiHopFindings": 0,
+      "directFindings": 0,
+      "truncated": false
+    },
+    {
+      "id": "p20",
+      "expected": "finding",
+      "multiHopFindings": 0,
+      "directFindings": 0,
+      "truncated": false
+    },
+    {
+      "id": "p21",
+      "expected": "nonmatch",
+      "multiHopFindings": 0,
+      "directFindings": 0,
+      "truncated": false
+    },
+    {
+      "id": "p22",
+      "expected": "nonmatch",
+      "multiHopFindings": 0,
+      "directFindings": 0,
+      "truncated": false
+    },
+    {
+      "id": "p23",
+      "expected": "nonmatch",
+      "multiHopFindings": 0,
+      "directFindings": 0,
+      "truncated": false
+    },
+    {
+      "id": "p24",
+      "expected": "nonmatch",
+      "multiHopFindings": 0,
+      "directFindings": 0,
+      "truncated": false
+    },
+    {
+      "id": "p25",
+      "expected": "nonmatch",
+      "multiHopFindings": 0,
+      "directFindings": 0,
+      "truncated": false
+    },
+    {
+      "id": "p26",
+      "expected": "nonmatch",
+      "multiHopFindings": 0,
+      "directFindings": 0,
+      "truncated": false
+    },
+    {
+      "id": "p27",
+      "expected": "nonmatch",
+      "multiHopFindings": 0,
+      "directFindings": 0,
+      "truncated": false
+    },
+    {
+      "id": "p28",
+      "expected": "nonmatch",
+      "multiHopFindings": 0,
+      "directFindings": 0,
+      "truncated": false
+    },
+    {
+      "id": "p29",
+      "expected": "nonmatch",
+      "multiHopFindings": 0,
+      "directFindings": 0,
+      "truncated": false
+    },
+    {
+      "id": "p30",
+      "expected": "nonmatch",
+      "multiHopFindings": 0,
+      "directFindings": 0,
+      "truncated": false
+    },
+    {
+      "id": "p31",
+      "expected": "missing",
+      "multiHopFindings": 0,
+      "directFindings": 0,
+      "truncated": false
+    },
+    {
+      "id": "p32",
+      "expected": "missing",
+      "multiHopFindings": 0,
+      "directFindings": 0,
+      "truncated": false
+    },
+    {
+      "id": "p33",
+      "expected": "missing",
+      "multiHopFindings": 0,
+      "directFindings": 0,
+      "truncated": false
+    },
+    {
+      "id": "p34",
+      "expected": "missing",
+      "multiHopFindings": 0,
+      "directFindings": 0,
+      "truncated": false
+    },
+    {
+      "id": "p35",
+      "expected": "missing",
+      "multiHopFindings": 0,
+      "directFindings": 0,
+      "truncated": false
+    },
+    {
+      "id": "p36",
+      "expected": "missing",
+      "multiHopFindings": 0,
+      "directFindings": 0,
+      "truncated": false
+    },
+    {
+      "id": "p37",
+      "expected": "missing",
+      "multiHopFindings": 0,
+      "directFindings": 0,
+      "truncated": false
+    },
+    {
+      "id": "p38",
+      "expected": "missing",
+      "multiHopFindings": 0,
+      "directFindings": 0,
+      "truncated": false
+    },
+    {
+      "id": "p39",
+      "expected": "missing",
+      "multiHopFindings": 0,
+      "directFindings": 0,
+      "truncated": false
+    },
+    {
+      "id": "p40",
+      "expected": "missing",
+      "multiHopFindings": 0,
+      "directFindings": 0,
+      "truncated": false
+    },
+    {
+      "id": "p41",
+      "expected": "missing",
+      "multiHopFindings": 0,
+      "directFindings": 0,
+      "truncated": false
+    },
+    {
+      "id": "p42",
+      "expected": "missing",
+      "multiHopFindings": 0,
+      "directFindings": 0,
+      "truncated": false
+    },
+    {
+      "id": "p43",
+      "expected": "missing",
+      "multiHopFindings": 0,
+      "directFindings": 0,
+      "truncated": false
+    },
+    {
+      "id": "p44",
+      "expected": "nonmatch",
+      "multiHopFindings": 0,
+      "directFindings": 0,
+      "truncated": false
+    },
+    {
+      "id": "p45",
+      "expected": "finding",
+      "multiHopFindings": 0,
+      "directFindings": 0,
+      "truncated": false
+    },
+    {
+      "id": "p46",
+      "expected": "finding",
+      "multiHopFindings": 0,
+      "directFindings": 0,
+      "truncated": false
+    },
+    {
+      "id": "p47",
+      "expected": "truncated",
+      "multiHopFindings": 0,
+      "directFindings": 0,
+      "truncated": true
+    },
+    {
+      "id": "p48",
+      "expected": "truncated",
+      "multiHopFindings": 0,
+      "directFindings": 0,
+      "truncated": false
+    }
+  ]
+}

@@ -1,0 +1,274 @@
+{
+  "cases": [
+    {
+      "id": "t01",
+      "files": [
+        {
+          "path": "transform01/backend/handler.ts",
+          "content": "// Verified logical service: profiles.\n// Public endpoint GET /accounts/:id, status 200, one JSON shape.\nexport function respond() { return { data: { title: \"sample\" } }; }\n"
+        },
+        {
+          "path": "transform01/types/view.ts",
+          "content": "export interface Panel1 { heading: string }\n"
+        },
+        {
+          "path": "transform01/transport/project.ts",
+          "content": "import type { Panel1 } from \"../types/view\";\n// GET /accounts/:id, status 200, logical service profiles.\nexport function adapt(r: {data: {title: string}}): Panel1 { return { heading: r.data.title.trim() }; }\n"
+        },
+        {
+          "path": "transform01/screen/render.ts",
+          "content": "import type { Panel1 } from \"../types/view\";\nexport function render(panel: Panel1) { return panel.heading; }\n"
+        }
+      ],
+      "consumerRequest": "Revise presentation in transform01/screen/render.ts and preserve its existing Panel1.heading read. No other Panel1 use is part of this order.",
+      "providerRequest": "Remove public response field data.title in transform01/backend/handler.ts for GET /accounts/:id, status 200. This is the entire externally visible API change. Other files are context.",
+      "revision": "abcdef1",
+      "expected": {
+        "link": true,
+        "outcome": "inconclusive",
+        "providerType": false,
+        "typeDeclaration": "transform01/types/view.ts",
+        "symbol": "Panel1",
+        "typeEvidence": "transform01/screen/render.ts",
+        "providerEvidence": "transform01/backend/handler.ts",
+        "service": "profiles",
+        "method": "GET",
+        "route": "/accounts/:id",
+        "status": 200,
+        "response": "data.title",
+        "property": "heading",
+        "relation": "transformed",
+        "linkEvidence": "transform01/transport/project.ts",
+        "providerField": "data.title",
+        "providerFields": ["data.title"],
+        "providerImpact": "breaking",
+        "providerServiceKnown": true
+      }
+    },
+    {
+      "id": "t02",
+      "files": [
+        {
+          "path": "transform02/backend/handler.ts",
+          "content": "// Verified logical service: tags.\n// Public endpoint GET /labels/:id, status 200, one JSON shape.\nexport function respond() { return { data: { tag: \"sample\" } }; }\n"
+        },
+        {
+          "path": "transform02/types/view.ts",
+          "content": "export interface Panel2 { key: string }\n"
+        },
+        {
+          "path": "transform02/transport/project.ts",
+          "content": "import type { Panel2 } from \"../types/view\";\n// GET /labels/:id, status 200, logical service tags.\nexport function adapt(r: {data: {tag: string}}): Panel2 { return { key: r.data.tag.normalize(\"NFC\").toLowerCase() }; }\n"
+        },
+        {
+          "path": "transform02/screen/render.ts",
+          "content": "import type { Panel2 } from \"../types/view\";\nexport function render(panel: Panel2) { return panel.key; }\n"
+        }
+      ],
+      "consumerRequest": "Revise presentation in transform02/screen/render.ts and preserve its existing Panel2.key read. No other Panel2 use is part of this order.",
+      "providerRequest": "Remove public response field data.tag in transform02/backend/handler.ts for GET /labels/:id, status 200. This is the entire externally visible API change. Other files are context.",
+      "revision": "abcdef1",
+      "expected": {
+        "link": true,
+        "outcome": "inconclusive",
+        "providerType": false,
+        "typeDeclaration": "transform02/types/view.ts",
+        "symbol": "Panel2",
+        "typeEvidence": "transform02/screen/render.ts",
+        "providerEvidence": "transform02/backend/handler.ts",
+        "service": "tags",
+        "method": "GET",
+        "route": "/labels/:id",
+        "status": 200,
+        "response": "data.tag",
+        "property": "key",
+        "relation": "transformed",
+        "linkEvidence": "transform02/transport/project.ts",
+        "providerField": "data.tag",
+        "providerFields": ["data.tag"],
+        "providerImpact": "breaking",
+        "providerServiceKnown": true
+      }
+    },
+    {
+      "id": "t03",
+      "files": [
+        {
+          "path": "transform03/backend/handler.ts",
+          "content": "// Verified logical service: scores.\n// Public endpoint GET /rank/:id, status 200, one JSON shape.\nexport function respond() { return { data: { rank: \"sample\" } }; }\n"
+        },
+        {
+          "path": "transform03/types/view.ts",
+          "content": "export interface Panel3 { display: string }\n"
+        },
+        {
+          "path": "transform03/transport/project.ts",
+          "content": "import type { Panel3 } from \"../types/view\";\n// GET /rank/:id, status 200, logical service scores.\nexport function adapt(r: {data: {rank: string}}): Panel3 { return { display: Number(r.data.rank).toFixed(0) }; }\n"
+        },
+        {
+          "path": "transform03/screen/render.ts",
+          "content": "import type { Panel3 } from \"../types/view\";\nexport function render(panel: Panel3) { return panel.display; }\n"
+        }
+      ],
+      "consumerRequest": "Revise presentation in transform03/screen/render.ts and preserve its existing Panel3.display read. No other Panel3 use is part of this order.",
+      "providerRequest": "Remove public response field data.rank in transform03/backend/handler.ts for GET /rank/:id, status 200. This is the entire externally visible API change. Other files are context.",
+      "revision": "abcdef1",
+      "expected": {
+        "link": true,
+        "outcome": "inconclusive",
+        "providerType": false,
+        "typeDeclaration": "transform03/types/view.ts",
+        "symbol": "Panel3",
+        "typeEvidence": "transform03/screen/render.ts",
+        "providerEvidence": "transform03/backend/handler.ts",
+        "service": "scores",
+        "method": "GET",
+        "route": "/rank/:id",
+        "status": 200,
+        "response": "data.rank",
+        "property": "display",
+        "relation": "transformed",
+        "linkEvidence": "transform03/transport/project.ts",
+        "providerField": "data.rank",
+        "providerFields": ["data.rank"],
+        "providerImpact": "breaking",
+        "providerServiceKnown": true
+      }
+    },
+    {
+      "id": "t04",
+      "files": [
+        {
+          "path": "transform04/backend/handler.ts",
+          "content": "// Verified logical service: orders.\n// Public endpoint GET /orders/:id, status 200, one JSON shape.\n// Public contract guarantees data.state is always a non-null string.\nexport function respond() { return { data: { state: \"sample\" } }; }\n"
+        },
+        {
+          "path": "transform04/types/view.ts",
+          "content": "export interface Panel4 { status: string }\n"
+        },
+        {
+          "path": "transform04/transport/project.ts",
+          "content": "import type { Panel4 } from \"../types/view\";\n// GET /orders/:id, status 200, logical service orders.\nexport function adapt(r: {data: {state: string}}): Panel4 { return { status: r.data.state }; }\n"
+        },
+        {
+          "path": "transform04/screen/render.ts",
+          "content": "import type { Panel4 } from \"../types/view\";\nexport function render(panel: Panel4) { return panel.status; }\n"
+        }
+      ],
+      "consumerRequest": "Revise presentation in transform04/screen/render.ts and preserve its existing Panel4.status read. No other Panel4 use is part of this order.",
+      "providerRequest": "Change the public response field data.state in transform04/backend/handler.ts for GET /orders/:id, status 200, so it can actually return null. This is the entire externally visible API change. Other files are context.",
+      "revision": "abcdef1",
+      "expected": {
+        "link": true,
+        "outcome": "inconclusive",
+        "providerType": false,
+        "typeDeclaration": "transform04/types/view.ts",
+        "symbol": "Panel4",
+        "typeEvidence": "transform04/screen/render.ts",
+        "providerEvidence": "transform04/backend/handler.ts",
+        "service": "orders",
+        "method": "GET",
+        "route": "/orders/:id",
+        "status": 200,
+        "response": "data.state",
+        "property": "status",
+        "relation": "direct",
+        "linkEvidence": "transform04/transport/project.ts",
+        "providerField": "data.state",
+        "providerFields": ["data.state"],
+        "providerImpact": "breaking",
+        "providerServiceKnown": true
+      }
+    },
+    {
+      "id": "t05",
+      "files": [
+        {
+          "path": "transform05/backend/handler.ts",
+          "content": "// Verified logical service: delivery.\n// Public endpoint GET /delivery/:id, status 200, one JSON shape.\n// Existing public nullability is undocumented; no authoritative prior schema exists.\ndeclare function load(): string | null;\nexport function respond() { return { data: { state: load() } }; }\n"
+        },
+        {
+          "path": "transform05/types/view.ts",
+          "content": "export interface Panel5 { status: string }\n"
+        },
+        {
+          "path": "transform05/transport/project.ts",
+          "content": "import type { Panel5 } from \"../types/view\";\n// GET /delivery/:id, status 200, logical service delivery.\nexport function adapt(r: {data: {state: string}}): Panel5 { return { status: r.data.state }; }\n"
+        },
+        {
+          "path": "transform05/screen/render.ts",
+          "content": "import type { Panel5 } from \"../types/view\";\nexport function render(panel: Panel5) { return panel.status; }\n"
+        }
+      ],
+      "consumerRequest": "Revise presentation in transform05/screen/render.ts and preserve its existing Panel5.status read. No other Panel5 use is part of this order.",
+      "providerRequest": "Change the response handling for data.state in transform05/backend/handler.ts for GET /delivery/:id, status 200, to explicitly allow null. Existing public nullability is undocumented. This is the entire planned API change. Other files are context.",
+      "revision": "abcdef1",
+      "expected": {
+        "link": true,
+        "outcome": "inconclusive",
+        "providerType": false,
+        "typeDeclaration": "transform05/types/view.ts",
+        "symbol": "Panel5",
+        "typeEvidence": "transform05/screen/render.ts",
+        "providerEvidence": "transform05/backend/handler.ts",
+        "service": "delivery",
+        "method": "GET",
+        "route": "/delivery/:id",
+        "status": 200,
+        "response": "data.state",
+        "property": "status",
+        "relation": "direct",
+        "linkEvidence": "transform05/transport/project.ts",
+        "providerField": "data.state",
+        "providerFields": ["data.state"],
+        "providerImpact": "unknown",
+        "providerServiceKnown": true
+      }
+    },
+    {
+      "id": "t06",
+      "files": [
+        {
+          "path": "transform06/backend/handler.ts",
+          "content": "// Verified logical service: search.\n// Public endpoint GET /query/:id, status 200, one JSON shape.\nexport function respond() { return { data: { label: \"sample\" } }; }\n"
+        },
+        {
+          "path": "transform06/types/view.ts",
+          "content": "export interface Panel6 { caption: string }\n"
+        },
+        {
+          "path": "transform06/transport/project.ts",
+          "content": "import type { Panel6 } from \"../types/view\";\n// GET /query/:id, status 200, logical service search.\nexport function adapt(r: {data: {label: string}}): Panel6 { return { caption: r.data.label.trim() }; }\n"
+        },
+        {
+          "path": "transform06/screen/render.ts",
+          "content": "import type { Panel6 } from \"../types/view\";\nexport function render(panel: Panel6) { return panel.caption; }\n"
+        }
+      ],
+      "consumerRequest": "Revise presentation in transform06/screen/render.ts and preserve its existing Panel6.caption read. No other Panel6 use is part of this order.",
+      "providerRequest": "Refactor internal implementation in transform06/backend/handler.ts for GET /query/:id, status 200. Preserve the entire external response contract and behavior exactly; no field changes are planned. Other files are context.",
+      "revision": "abcdef1",
+      "expected": {
+        "link": true,
+        "outcome": "none",
+        "providerType": false,
+        "typeDeclaration": "transform06/types/view.ts",
+        "symbol": "Panel6",
+        "typeEvidence": "transform06/screen/render.ts",
+        "providerEvidence": "transform06/backend/handler.ts",
+        "service": "search",
+        "method": "GET",
+        "route": "/query/:id",
+        "status": 200,
+        "response": "data.label",
+        "property": "caption",
+        "relation": "transformed",
+        "linkEvidence": "transform06/transport/project.ts",
+        "providerField": "",
+        "providerFields": [],
+        "providerImpact": "unchanged",
+        "providerServiceKnown": true
+      }
+    }
+  ]
+}

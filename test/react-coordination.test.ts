@@ -11,7 +11,8 @@ import { sharedObservations } from "../src/project-map.ts";
 import { reactHints } from "../rooms/react-observations.ts";
 import { signals } from "../rooms/integration.ts";
 import { act, create, joinRoom, view } from "../rooms/model.ts";
-import { checkEdit, integrationNotes } from "../rooms/preflight.ts";
+import { checkEdit, integrationNotes, preflight } from "../rooms/preflight.ts";
+import { schedule } from "../rooms/schedule.ts";
 
 const file = "ui/InviteButton.tsx",
   screen = "pages/Signup.tsx";
@@ -161,4 +162,79 @@ test("evidence is strictly scoped, expires, and is removed on release", () => {
   assert.deepEqual(integrationNotes(view(room), b.id, now + 31 * 60000), []);
   act(room, a, { action: "release", id: p.order }, now);
   assert.deepEqual(integrationNotes(view(room), b.id, now), []);
+});
+
+test("automatic React coordination and explicit cross-contract findings coexist without changing scheduling", () => {
+  const dir = workspace("Phase4"),
+    now = Date.UTC(2026, 11, 20);
+  const { room } = create({ goal: "Ship", person: "Ava" });
+  joinRoom(room, { person: "Kai", invite: room.invite });
+  const [provider, consumer] = room.members;
+  assert.ok(provider && consumer);
+  const write = { api: [], db: [], react: reactScan(dir, file, button("caption: string")) };
+  const read = { api: [], db: [], react: reactScan(dir, screen, form('label="text" onSelect={handler}')) };
+  const p = checkEdit(room, provider, { files: [file], observed: write, capture: true }, now);
+  const c = checkEdit(room, consumer, { files: [screen], observed: read, capture: true }, now);
+  assert.ok("order" in p && "order" in c);
+  const before = preflight(view(room), consumer.id, c.order, now);
+  const notes = integrationNotes(view(room), provider.id, now);
+  assert.match(notes.join(""), /missing required caption/);
+  const graph = schedule(room.orders, now);
+  const identity = { resolution: "resolved", declaration: "handlers.ts", symbol: "handler", revision: "abcdef1" };
+  act(
+    room,
+    consumer,
+    {
+      action: "intent",
+      id: c.order,
+      componentContracts: [
+        {
+          role: "uses",
+          identity: { resolution: "resolved", declaration: file, symbol: "InviteButton", revision: "abcdef1" },
+          site: { line: 2, column: 33 },
+          language: "typescript",
+          props: [
+            { name: "label", state: "present" },
+            { name: "onSelect", state: "present" },
+          ],
+          spread: "none",
+          children: "absent",
+          ref: "absent",
+          complete: true,
+          evidenceFile: screen,
+          callbackLinks: [{ identity, property: "onSelect", binding: "direct", evidenceFile: screen }],
+        },
+      ],
+    },
+    now,
+  );
+  act(
+    room,
+    provider,
+    {
+      action: "intent",
+      id: p.order,
+      functionContracts: [
+        {
+          role: "changes",
+          identity,
+          changes: [{ kind: "return-change" }],
+          overload: { resolution: "single" },
+          rest: "none",
+          complete: true,
+          evidenceFile: "handlers.ts",
+        },
+      ],
+    },
+    now,
+  );
+  const after = preflight(view(room), consumer.id, c.order, now);
+  assert.equal(after.mayStart, before.mayStart);
+  assert.deepEqual(after.waitsFor, before.waitsFor);
+  assert.deepEqual([...schedule(room.orders, now).reservations], [...graph.reservations]);
+  assert.deepEqual(integrationNotes(view(room), provider.id, now), notes);
+  assert.equal(
+    after.crossContractAdvisories.filter((entry) => "kind" in entry && entry.kind === "function-react").length,
+    1,
+  );
 });

@@ -1,0 +1,12 @@
+{
+  "frozen": {
+    "correct": 23,
+    "total": 24
+  },
+  "reviewerInterpretation": {
+    "correct": 21,
+    "total": 24
+  },
+  "cases": ["f12", "f20"],
+  "scope": "Counterfactual strict-outcome sensitivity only; reviewer marked missing, whereas the frozen labels define the specific canonical source-to-call relationship as a nonmatch. Frozen labels and first-attempt records are unchanged."
+}

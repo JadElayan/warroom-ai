@@ -1,0 +1,45 @@
+{
+  "totals": {
+    "cases": 6,
+    "firstAttemptCompleted": 6,
+    "schemaValid": 6,
+    "pipelineAvailable": 6,
+    "strictCorrect": 6,
+    "advisoryCorrect": 6,
+    "sourceCorrect": 6,
+    "scopeCorrect": 6,
+    "evidenceCorrect": 30,
+    "evidenceTotal": 30,
+    "incorrectDefinite": 0,
+    "chain": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 0
+    },
+    "relationships": {
+      "sourceApi": {
+        "tp": 6,
+        "fp": 0,
+        "fn": 0
+      },
+      "apiType": {
+        "tp": 6,
+        "fp": 0,
+        "fn": 0
+      },
+      "typeReact": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0
+      }
+    },
+    "tokens": {
+      "input": 287008,
+      "cachedInput": 50048,
+      "output": 3371,
+      "reasoningOutput": 306
+    },
+    "latencyMs": [10896, 12586, 13302, 13341, 15950, 18082]
+  },
+  "discrepancies": []
+}

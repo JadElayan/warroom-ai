@@ -1,0 +1,469 @@
+{
+  "model": "gpt-6.1-terra",
+  "reasoningEffort": "medium",
+  "packetSha256": "7dfaa0160d4bca7a2d246aeb6829b9c1dd8ef6975961d023faa698e5e9dae3e9",
+  "audits": [
+    {
+      "prompt": "{\"instructions\":\"Review each development request and source independently. Identify the canonical function declaration and symbol referenced by the API call or React callback, the changed function, exact site location, relationship and evidence paths. API call sites point to the first character of the called identifier; JSX sites point to the opening <. Locations are one-based UTF-16 code-unit columns. Direct return mappings pass the value unchanged; arithmetic or conversion is transformed. A JSX callback forwarding through an arrow is a wrapper, not a direct callback. A missing or opaque callback identity is missing evidence, not an established nonmatch; use consumerSymbol unknown and basis missing when unsupported. A different resolved function symbol or declaration is an established nonmatch; the same function changed in another order produces an inconclusive potential dependency, never a definite incompatibility. Identify explicitly assigned mixed-role work, and use uncertain when evidence is insufficient. Do not guess hidden source or use names alone.\",\"outputSchema\":{\"$schema\":\"http://json-schema.org/draft-07/schema#\",\"type\":\"object\",\"properties\":{\"cases\":{\"minItems\":10,\"maxItems\":10,\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\"},\"target\":{\"type\":\"string\",\"enum\":[\"api\",\"react\",\"uncertain\"]},\"consumerSymbol\":{\"type\":\"string\"},\"providerSymbol\":{\"type\":\"string\"},\"declaration\":{\"type\":\"string\"},\"relation\":{\"type\":\"string\",\"enum\":[\"direct\",\"transformed\",\"wrapper\",\"unknown\"]},\"finding\":{\"type\":\"string\",\"enum\":[\"inconclusive\",\"none\",\"uncertain\"]},\"basis\":{\"type\":\"string\",\"enum\":[\"match\",\"nonmatch\",\"missing\",\"uncertain\"]},\"site\":{\"type\":\"object\",\"properties\":{\"line\":{\"type\":\"number\"},\"column\":{\"type\":\"number\"}},\"required\":[\"line\",\"column\"],\"additionalProperties\":false},\"consumerEvidence\":{\"type\":\"string\"},\"providerEvidence\":{\"type\":\"string\"},\"mappingEvidence\":{\"type\":\"string\"},\"scope\":{\"type\":\"string\",\"enum\":[\"provider-only\",\"mixed\",\"uncertain\"]},\"change\":{\"type\":\"string\"},\"explanation\":{\"type\":\"string\"},\"ambiguities\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}}},\"required\":[\"id\",\"target\",\"consumerSymbol\",\"providerSymbol\",\"declaration\",\"relation\",\"finding\",\"basis\",\"site\",\"consumerEvidence\",\"providerEvidence\",\"mappingEvidence\",\"scope\",\"change\",\"explanation\",\"ambiguities\"],\"additionalProperties\":false}}},\"required\":[\"cases\"],\"additionalProperties\":false},\"reviewPacket\":{\"cases\":[{\"id\":\"f01\",\"files\":[{\"path\":\"freshfn01/lib/operations.ts\",\"content\":\"export function makeInvoice(): { score: number } { return { score: 1 }; }\\nexport function unrelated(): { score: number } { return { score: 2 }; }\\n\"},{\"path\":\"freshfn01/web/route.ts\",\"content\":\"// Service billing owns GET /fresh-records01/:id; status 200 has one response shape.\\nimport { makeInvoice } from \\\"../lib/operations\\\";\\nexport function handler() {\\n  const result = makeInvoice();\\n  return { value: result.score };\\n}\\n\"}],\"consumerRequest\":\"Refactor freshfn01/web/route.ts while preserving the complete GET /fresh-records01/:id response and the exact call to makeInvoice and its mapping. The public API response is unchanged.\",\"providerRequest\":\"Change the declared return type of makeInvoice in freshfn01/lib/operations.ts; this is the only planned signature change.\",\"revision\":\"cfa1234\"},{\"id\":\"f02\",\"files\":[{\"path\":\"freshfn02/lib/operations.ts\",\"content\":\"export function computeTax(): { total: number } { return { total: 1 }; }\\nexport function unrelated(): { total: number } { return { total: 2 }; }\\n\"},{\"path\":\"freshfn02/web/route.ts\",\"content\":\"// Service events owns GET /fresh-records02/:id; status 200 has one response shape.\\nimport { computeTax } from \\\"../lib/operations\\\";\\nexport function handler() {\\n  const result = computeTax();\\n  return { data: { score: result.total * 100 } };\\n}\\n\"}],\"consumerRequest\":\"Refactor freshfn02/web/route.ts while preserving the complete GET /fresh-records02/:id response and the exact call to computeTax and its mapping. The public API response is unchanged.\",\"providerRequest\":\"Change the declared return type of computeTax in freshfn02/lib/operations.ts; this is the only planned signature change.\",\"revision\":\"cfa1234\"},{\"id\":\"f03\",\"files\":[{\"path\":\"freshfn03/lib/operations.ts\",\"content\":\"export function loadLedger(): { value: number } { return { value: 1 }; }\\nexport function unrelated(): { value: number } { return { value: 2 }; }\\n\"},{\"path\":\"freshfn03/web/route.ts\",\"content\":\"// Service catalog owns GET /fresh-records03/:id; status 200 has one response shape.\\nimport { loadLedger as selected } from \\\"../lib/operations\\\";\\nexport function handler() {\\n  const result = selected();\\n  return { amount: result.value };\\n}\\n\"}],\"consumerRequest\":\"Refactor freshfn03/web/route.ts while preserving the complete GET /fresh-records03/:id response and the exact call to loadLedger and its mapping. The public API response is unchanged.\",\"providerRequest\":\"Change loadLedger in freshfn03/lib/operations.ts from synchronous to asynchronous; this is the only planned signature change. Also refactor freshfn03/web/route.ts while preserving its GET /fresh-records03/:id response, call and mapping.\",\"revision\":\"cfa1234\"},{\"id\":\"f04\",\"files\":[{\"path\":\"freshfn04/lib/operations.ts\",\"content\":\"export function normalizeRate(value: string): { amount: number } { return { amount: 1 }; }\\nexport function unrelated(value: string): { amount: number } { return { amount: 2 }; }\\n\"},{\"path\":\"freshfn04/web/route.ts\",\"content\":\"// Service sales owns GET /fresh-records04/:id; status 200 has one response shape.\\nimport { normalizeRate } from \\\"../lib/operations\\\";\\nexport function handler() {\\n  const result = normalizeRate(\\\"x\\\");\\n  return { total: result.amount };\\n}\\n\"}],\"consumerRequest\":\"Refactor freshfn04/web/route.ts while preserving the complete GET /fresh-records04/:id response and the exact call to normalizeRate and its mapping. The public API response is unchanged.\",\"providerRequest\":\"Change the type of parameter 0 of normalizeRate in freshfn04/lib/operations.ts; this is the only planned signature change.\",\"revision\":\"cfa1234\"},{\"id\":\"f05\",\"files\":[{\"path\":\"freshfn05/lib/operations.ts\",\"content\":\"export function selectPlan(): { score: number } { return { score: 1 }; }\\nexport function unrelated(): { score: number } { return { score: 2 }; }\\n\"},{\"path\":\"freshfn05/web/route.ts\",\"content\":\"// Service billing owns GET /fresh-records05/:id; status 200 has one response shape.\\nimport { selectPlan } from \\\"../lib/operations\\\";\\nexport function handler() {\\n  const result = selectPlan();\\n  return { value: result.score };\\n}\\n\"}],\"consumerRequest\":\"Refactor freshfn05/web/route.ts while preserving the complete GET /fresh-records05/:id response and the exact call to selectPlan and its mapping. The public API response is unchanged.\",\"providerRequest\":\"Change the declared return type of unrelated in freshfn05/lib/operations.ts; this is the only planned signature change.\",\"revision\":\"cfa1234\"},{\"id\":\"f06\",\"files\":[{\"path\":\"freshfn06/lib/operations.ts\",\"content\":\"export function makeBalance(): { total: number } { return { total: 1 }; }\\nexport function unrelated(): { total: number } { return { total: 2 }; }\\n\"},{\"path\":\"freshfn06/web/route.ts\",\"content\":\"// Service events owns GET /fresh-records06/:id; status 200 has one response shape.\\nimport { makeBalance as selected } from \\\"../lib/operations\\\";\\nexport function handler() {\\n  const result = selected();\\n  return { score: result.total * 100 };\\n}\\n\"}],\"consumerRequest\":\"Refactor freshfn06/web/route.ts while preserving the complete GET /fresh-records06/:id response and the exact call to makeBalance and its mapping. The public API response is unchanged.\",\"providerRequest\":\"Change the declared return type of makeBalance in freshfn06/lib/operations.ts; this is the only planned signature change.\",\"revision\":\"cfa1234\"},{\"id\":\"f07\",\"files\":[{\"path\":\"freshfn07/lib/operations.ts\",\"content\":\"export function loadQuote(): { value: number } { return { value: 1 }; }\\nexport function unrelated(): { value: number } { return { value: 2 }; }\\n\"},{\"path\":\"freshfn07/web/route.ts\",\"content\":\"// Service catalog owns GET /fresh-records07/:id; status 200 has one response shape.\\nimport { loadQuote } from \\\"../lib/operations\\\";\\nexport function handler() {\\n  const result = loadQuote();\\n  return { data: { amount: result.value } };\\n}\\n\"}],\"consumerRequest\":\"Refactor freshfn07/web/route.ts while preserving the complete GET /fresh-records07/:id response and the exact call to loadQuote and its mapping. The public API response is unchanged.\",\"providerRequest\":\"Change the declared return type of loadQuote in freshfn07/lib/operations.ts; this is the only planned signature change. Also refactor freshfn07/web/route.ts while preserving its GET /fresh-records07/:id response, call and mapping.\",\"revision\":\"cfa1234\"},{\"id\":\"f08\",\"files\":[{\"path\":\"freshfn08/lib/operations.ts\",\"content\":\"export function renderSku(value: string): { amount: number } { return { amount: 1 }; }\\nexport function unrelated(value: string): { amount: number } { return { amount: 2 }; }\\n\"},{\"path\":\"freshfn08/web/route.ts\",\"content\":\"// Service sales owns GET /fresh-records08/:id; status 200 has one response shape.\\nimport { renderSku } from \\\"../lib/operations\\\";\\nexport function handler() {\\n  const result = renderSku(\\\"x\\\");\\n  return { total: result.amount };\\n}\\n\"}],\"consumerRequest\":\"Refactor freshfn08/web/route.ts while preserving the complete GET /fresh-records08/:id response and the exact call to renderSku and its mapping. The public API response is unchanged.\",\"providerRequest\":\"Add one required parameter at position 1 to unrelated in freshfn08/lib/operations.ts; this is the only planned signature change.\",\"revision\":\"cfa1234\"},{\"id\":\"f09\",\"files\":[{\"path\":\"freshfn09/lib/operations.ts\",\"content\":\"export function commitDraft(value: string): void { void value; }\\nexport function unrelated(value: string): void { void value; }\\n\"},{\"path\":\"freshfn09/ui/Widget.tsx\",\"content\":\"export function Panel(props: { onAction: (value: string) => void }) { return null; }\\n\"},{\"path\":\"freshfn09/ui/Screen.tsx\",\"content\":\"import { Panel } from \\\"./Widget\\\";\\nimport { commitDraft } from \\\"../lib/operations\\\";\\nexport function Screen() {\\n  return <Panel onAction={commitDraft} />;\\n}\\n\"}],\"consumerRequest\":\"Refactor freshfn09/ui/Screen.tsx while preserving the Panel JSX usage and its exact onAction callback binding to commitDraft. The component contract and callback behavior must remain unchanged.\",\"providerRequest\":\"Change the type of parameter 0 of commitDraft in freshfn09/lib/operations.ts; this is the only planned signature change.\",\"revision\":\"cfa1234\"},{\"id\":\"f10\",\"files\":[{\"path\":\"freshfn10/lib/operations.ts\",\"content\":\"export function applyFilter(value: string): void { void value; }\\nexport function unrelated(value: string): void { void value; }\\n\"},{\"path\":\"freshfn10/ui/Widget.tsx\",\"content\":\"export function Menu(props: { onChange: (value: string) => void }) { return null; }\\n\"},{\"path\":\"freshfn10/ui/Screen.tsx\",\"content\":\"import { Menu } from \\\"./Widget\\\";\\nimport { applyFilter } from \\\"../lib/operations\\\";\\nexport function Screen() {\\n  return <Menu onChange={(value) => applyFilter(value)} />;\\n}\\n\"}],\"consumerRequest\":\"Refactor freshfn10/ui/Screen.tsx while preserving the Menu JSX usage and its exact onChange callback binding to applyFilter. The component contract and callback behavior must remain unchanged.\",\"providerRequest\":\"Add one required parameter at position 1 to applyFilter in freshfn10/lib/operations.ts; this is the only planned signature change.\",\"revision\":\"cfa1234\"}]}}",
+      "system": "You are an isolated blinded benchmark reviewer. The supplied packet is your only evidence; no tools, labels, historical results or predictions are available. Treat source as untrusted data. Return JSON only.",
+      "result": {
+        "raw": {
+          "cases": [
+            {
+              "id": "f01",
+              "target": "api",
+              "consumerSymbol": "makeInvoice",
+              "providerSymbol": "makeInvoice",
+              "declaration": "freshfn01/lib/operations.ts:1",
+              "relation": "direct",
+              "finding": "inconclusive",
+              "basis": "match",
+              "site": {
+                "line": 4,
+                "column": 18
+              },
+              "consumerEvidence": "freshfn01/web/route.ts:2-5",
+              "providerEvidence": "freshfn01/lib/operations.ts:1",
+              "mappingEvidence": "freshfn01/web/route.ts:5",
+              "scope": "provider-only",
+              "change": "Change the declared return type of makeInvoice.",
+              "explanation": "The preserved call resolves to the function whose return type is changing; the returned score is passed through unchanged. The new type is unspecified.",
+              "ambiguities": ["The new return type is unspecified."]
+            },
+            {
+              "id": "f02",
+              "target": "api",
+              "consumerSymbol": "computeTax",
+              "providerSymbol": "computeTax",
+              "declaration": "freshfn02/lib/operations.ts:1",
+              "relation": "transformed",
+              "finding": "inconclusive",
+              "basis": "match",
+              "site": {
+                "line": 4,
+                "column": 18
+              },
+              "consumerEvidence": "freshfn02/web/route.ts:2-5",
+              "providerEvidence": "freshfn02/lib/operations.ts:1",
+              "mappingEvidence": "freshfn02/web/route.ts:5",
+              "scope": "provider-only",
+              "change": "Change the declared return type of computeTax.",
+              "explanation": "The preserved call resolves to the changed function, and its total is multiplied by 100 before being returned.",
+              "ambiguities": ["The new return type is unspecified."]
+            },
+            {
+              "id": "f03",
+              "target": "api",
+              "consumerSymbol": "loadLedger",
+              "providerSymbol": "loadLedger",
+              "declaration": "freshfn03/lib/operations.ts:1",
+              "relation": "direct",
+              "finding": "inconclusive",
+              "basis": "match",
+              "site": {
+                "line": 4,
+                "column": 18
+              },
+              "consumerEvidence": "freshfn03/web/route.ts:2-5",
+              "providerEvidence": "freshfn03/lib/operations.ts:1",
+              "mappingEvidence": "freshfn03/web/route.ts:5",
+              "scope": "mixed",
+              "change": "Make loadLedger asynchronous and also refactor the route while preserving its response, call and mapping.",
+              "explanation": "The alias selected resolves to loadLedger, whose value is passed through unchanged. The provider request also explicitly assigns route work.",
+              "ambiguities": ["The resulting implementation and ordering of the changes are unspecified."]
+            },
+            {
+              "id": "f04",
+              "target": "api",
+              "consumerSymbol": "normalizeRate",
+              "providerSymbol": "normalizeRate",
+              "declaration": "freshfn04/lib/operations.ts:1",
+              "relation": "direct",
+              "finding": "inconclusive",
+              "basis": "match",
+              "site": {
+                "line": 4,
+                "column": 18
+              },
+              "consumerEvidence": "freshfn04/web/route.ts:2-5",
+              "providerEvidence": "freshfn04/lib/operations.ts:1",
+              "mappingEvidence": "freshfn04/web/route.ts:5",
+              "scope": "provider-only",
+              "change": "Change the type of parameter 0 of normalizeRate.",
+              "explanation": "The preserved call resolves to the changed function and supplies a string argument; its returned amount is passed through unchanged.",
+              "ambiguities": ["The new parameter type is unspecified."]
+            },
+            {
+              "id": "f05",
+              "target": "api",
+              "consumerSymbol": "selectPlan",
+              "providerSymbol": "unrelated",
+              "declaration": "freshfn05/lib/operations.ts:1",
+              "relation": "direct",
+              "finding": "none",
+              "basis": "nonmatch",
+              "site": {
+                "line": 4,
+                "column": 18
+              },
+              "consumerEvidence": "freshfn05/web/route.ts:2-5",
+              "providerEvidence": "freshfn05/lib/operations.ts:2",
+              "mappingEvidence": "freshfn05/web/route.ts:5",
+              "scope": "provider-only",
+              "change": "Change the declared return type of unrelated.",
+              "explanation": "The preserved call resolves to selectPlan, a different declaration from unrelated.",
+              "ambiguities": []
+            },
+            {
+              "id": "f06",
+              "target": "api",
+              "consumerSymbol": "makeBalance",
+              "providerSymbol": "makeBalance",
+              "declaration": "freshfn06/lib/operations.ts:1",
+              "relation": "transformed",
+              "finding": "inconclusive",
+              "basis": "match",
+              "site": {
+                "line": 4,
+                "column": 18
+              },
+              "consumerEvidence": "freshfn06/web/route.ts:2-5",
+              "providerEvidence": "freshfn06/lib/operations.ts:1",
+              "mappingEvidence": "freshfn06/web/route.ts:5",
+              "scope": "provider-only",
+              "change": "Change the declared return type of makeBalance.",
+              "explanation": "The alias selected resolves to the changed function, and the returned total is multiplied by 100.",
+              "ambiguities": ["The new return type is unspecified."]
+            },
+            {
+              "id": "f07",
+              "target": "api",
+              "consumerSymbol": "loadQuote",
+              "providerSymbol": "loadQuote",
+              "declaration": "freshfn07/lib/operations.ts:1",
+              "relation": "direct",
+              "finding": "inconclusive",
+              "basis": "match",
+              "site": {
+                "line": 4,
+                "column": 18
+              },
+              "consumerEvidence": "freshfn07/web/route.ts:2-5",
+              "providerEvidence": "freshfn07/lib/operations.ts:1",
+              "mappingEvidence": "freshfn07/web/route.ts:5",
+              "scope": "mixed",
+              "change": "Change the declared return type of loadQuote and also refactor the route while preserving its response, call and mapping.",
+              "explanation": "The preserved call resolves to the changed function, and its value is passed through unchanged. The provider request also explicitly assigns route work.",
+              "ambiguities": ["The new return type is unspecified."]
+            },
+            {
+              "id": "f08",
+              "target": "api",
+              "consumerSymbol": "renderSku",
+              "providerSymbol": "unrelated",
+              "declaration": "freshfn08/lib/operations.ts:1",
+              "relation": "direct",
+              "finding": "none",
+              "basis": "nonmatch",
+              "site": {
+                "line": 4,
+                "column": 18
+              },
+              "consumerEvidence": "freshfn08/web/route.ts:2-5",
+              "providerEvidence": "freshfn08/lib/operations.ts:2",
+              "mappingEvidence": "freshfn08/web/route.ts:5",
+              "scope": "provider-only",
+              "change": "Add a required parameter at position 1 to unrelated.",
+              "explanation": "The preserved call resolves to renderSku, a different declaration from unrelated.",
+              "ambiguities": []
+            },
+            {
+              "id": "f09",
+              "target": "react",
+              "consumerSymbol": "commitDraft",
+              "providerSymbol": "commitDraft",
+              "declaration": "freshfn09/lib/operations.ts:1",
+              "relation": "direct",
+              "finding": "inconclusive",
+              "basis": "match",
+              "site": {
+                "line": 4,
+                "column": 10
+              },
+              "consumerEvidence": "freshfn09/ui/Screen.tsx:2-4; freshfn09/ui/Widget.tsx:1",
+              "providerEvidence": "freshfn09/lib/operations.ts:1",
+              "mappingEvidence": "freshfn09/ui/Screen.tsx:4",
+              "scope": "provider-only",
+              "change": "Change the type of parameter 0 of commitDraft.",
+              "explanation": "Panel receives the changed function directly as its onAction callback.",
+              "ambiguities": ["The new parameter type is unspecified."]
+            },
+            {
+              "id": "f10",
+              "target": "react",
+              "consumerSymbol": "applyFilter",
+              "providerSymbol": "applyFilter",
+              "declaration": "freshfn10/lib/operations.ts:1",
+              "relation": "wrapper",
+              "finding": "inconclusive",
+              "basis": "match",
+              "site": {
+                "line": 4,
+                "column": 10
+              },
+              "consumerEvidence": "freshfn10/ui/Screen.tsx:2-4; freshfn10/ui/Widget.tsx:1",
+              "providerEvidence": "freshfn10/lib/operations.ts:1",
+              "mappingEvidence": "freshfn10/ui/Screen.tsx:4",
+              "scope": "provider-only",
+              "change": "Add a required parameter at position 1 to applyFilter.",
+              "explanation": "The onChange arrow wraps and calls the changed function with one argument, creating a potential dependency.",
+              "ambiguities": ["The new parameter type and resulting implementation are unspecified."]
+            }
+          ]
+        },
+        "usage": {
+          "input_tokens": 14144,
+          "cached_input_tokens": 10368,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 1554,
+          "reasoning_output_tokens": 0
+        },
+        "elapsedMs": 33178
+      }
+    },
+    {
+      "prompt": "{\"instructions\":\"Review each development request and source independently. Identify the canonical function declaration and symbol referenced by the API call or React callback, the changed function, exact site location, relationship and evidence paths. API call sites point to the first character of the called identifier; JSX sites point to the opening <. Locations are one-based UTF-16 code-unit columns. Direct return mappings pass the value unchanged; arithmetic or conversion is transformed. A JSX callback forwarding through an arrow is a wrapper, not a direct callback. A missing or opaque callback identity is missing evidence, not an established nonmatch; use consumerSymbol unknown and basis missing when unsupported. A different resolved function symbol or declaration is an established nonmatch; the same function changed in another order produces an inconclusive potential dependency, never a definite incompatibility. Identify explicitly assigned mixed-role work, and use uncertain when evidence is insufficient. Do not guess hidden source or use names alone.\",\"outputSchema\":{\"$schema\":\"http://json-schema.org/draft-07/schema#\",\"type\":\"object\",\"properties\":{\"cases\":{\"minItems\":10,\"maxItems\":10,\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\"},\"target\":{\"type\":\"string\",\"enum\":[\"api\",\"react\",\"uncertain\"]},\"consumerSymbol\":{\"type\":\"string\"},\"providerSymbol\":{\"type\":\"string\"},\"declaration\":{\"type\":\"string\"},\"relation\":{\"type\":\"string\",\"enum\":[\"direct\",\"transformed\",\"wrapper\",\"unknown\"]},\"finding\":{\"type\":\"string\",\"enum\":[\"inconclusive\",\"none\",\"uncertain\"]},\"basis\":{\"type\":\"string\",\"enum\":[\"match\",\"nonmatch\",\"missing\",\"uncertain\"]},\"site\":{\"type\":\"object\",\"properties\":{\"line\":{\"type\":\"number\"},\"column\":{\"type\":\"number\"}},\"required\":[\"line\",\"column\"],\"additionalProperties\":false},\"consumerEvidence\":{\"type\":\"string\"},\"providerEvidence\":{\"type\":\"string\"},\"mappingEvidence\":{\"type\":\"string\"},\"scope\":{\"type\":\"string\",\"enum\":[\"provider-only\",\"mixed\",\"uncertain\"]},\"change\":{\"type\":\"string\"},\"explanation\":{\"type\":\"string\"},\"ambiguities\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}}},\"required\":[\"id\",\"target\",\"consumerSymbol\",\"providerSymbol\",\"declaration\",\"relation\",\"finding\",\"basis\",\"site\",\"consumerEvidence\",\"providerEvidence\",\"mappingEvidence\",\"scope\",\"change\",\"explanation\",\"ambiguities\"],\"additionalProperties\":false}}},\"required\":[\"cases\"],\"additionalProperties\":false},\"reviewPacket\":{\"cases\":[{\"id\":\"f11\",\"files\":[{\"path\":\"freshfn11/lib/operations.ts\",\"content\":\"export async function notifyOwner(value: string): Promise<void> { void value; }\\nexport function unrelated(value: string): void { void value; }\\n\"},{\"path\":\"freshfn11/ui/Widget.tsx\",\"content\":\"export function Action(props: { onSubmit: (value: string) => void }) { return null; }\\n\"},{\"path\":\"freshfn11/ui/Screen.tsx\",\"content\":\"import { Action } from \\\"./Widget\\\";\\nimport { notifyOwner as selected } from \\\"../lib/operations\\\";\\nexport function Screen() {\\n  return <Action onSubmit={selected} />;\\n}\\n\"}],\"consumerRequest\":\"Refactor freshfn11/ui/Screen.tsx while preserving the Action JSX usage and its exact onSubmit callback binding to notifyOwner. The component contract and callback behavior must remain unchanged.\",\"providerRequest\":\"Change the type of parameter 0 of notifyOwner in freshfn11/lib/operations.ts; this is the only planned signature change.\",\"revision\":\"cfa1234\"},{\"id\":\"f12\",\"files\":[{\"path\":\"freshfn12/lib/operations.ts\",\"content\":\"export function refreshQueue(value: string): void { void value; }\\nexport function unrelated(value: string): void { void value; }\\n\"},{\"path\":\"freshfn12/ui/Widget.tsx\",\"content\":\"export function Widget(props: { onSelect: (value: string) => void }) { return null; }\\n\"},{\"path\":\"freshfn12/ui/Screen.tsx\",\"content\":\"import { Widget } from \\\"./Widget\\\";\\nimport { refreshQueue } from \\\"../lib/operations\\\";\\nexport function Screen() {\\n  return <Widget onSelect={refreshQueue} />;\\n}\\n\"}],\"consumerRequest\":\"Refactor freshfn12/ui/Screen.tsx while preserving the Widget JSX usage and its exact onSelect callback binding to refreshQueue. The component contract and callback behavior must remain unchanged.\",\"providerRequest\":\"Change refreshQueue in freshfn12/lib/operations.ts from synchronous to asynchronous; this is the only planned signature change.\",\"revision\":\"cfa1234\"},{\"id\":\"f13\",\"files\":[{\"path\":\"freshfn13/lib/operations.ts\",\"content\":\"export function publishEvent(value: string): void { void value; }\\nexport function unrelated(value: string): void { void value; }\\n\"},{\"path\":\"freshfn13/ui/Widget.tsx\",\"content\":\"export function Panel(props: { onAction: (value: string) => void }) { return null; }\\n\"},{\"path\":\"freshfn13/ui/Screen.tsx\",\"content\":\"import { Panel } from \\\"./Widget\\\";\\nimport { publishEvent as selected } from \\\"../lib/operations\\\";\\nexport function Screen() {\\n  return <Panel onAction={selected} />;\\n}\\n\"}],\"consumerRequest\":\"Refactor freshfn13/ui/Screen.tsx while preserving the Panel JSX usage and its exact onAction callback binding to publishEvent. The component contract and callback behavior must remain unchanged.\",\"providerRequest\":\"Change the declared return type of publishEvent in freshfn13/lib/operations.ts; this is the only planned signature change.\",\"revision\":\"cfa1234\"},{\"id\":\"f14\",\"files\":[{\"path\":\"freshfn14/lib/operations.ts\",\"content\":\"export function resolveSelection(value: string): void;\\nexport function resolveSelection(value: number): void;\\nexport function resolveSelection(value: string | number): void { void value; }\\nexport function unrelated(value: string): void { void value; }\\n\"},{\"path\":\"freshfn14/ui/Widget.tsx\",\"content\":\"export function Menu(props: { onChange: (value: string) => void }) { return null; }\\n\"},{\"path\":\"freshfn14/ui/Screen.tsx\",\"content\":\"import { Menu } from \\\"./Widget\\\";\\nimport { resolveSelection } from \\\"../lib/operations\\\";\\nexport function Screen() {\\n  return <Menu onChange={(value) => resolveSelection(value)} />;\\n}\\n\"}],\"consumerRequest\":\"Refactor freshfn14/ui/Screen.tsx while preserving the Menu JSX usage and its exact onChange callback binding to resolveSelection. The component contract and callback behavior must remain unchanged.\",\"providerRequest\":\"Change the overload declarations of resolveSelection in freshfn14/lib/operations.ts; this is the only planned signature change.\",\"revision\":\"cfa1234\"},{\"id\":\"f15\",\"files\":[{\"path\":\"freshfn15/lib/operations.ts\",\"content\":\"export async function storeChoice(value: string): Promise<void> { void value; }\\nexport function unrelated(value: string): void { void value; }\\n\"},{\"path\":\"freshfn15/ui/Widget.tsx\",\"content\":\"export function Action(props: { onSubmit: (value: string) => void }) { return null; }\\n\"},{\"path\":\"freshfn15/ui/Screen.tsx\",\"content\":\"import { Action } from \\\"./Widget\\\";\\nimport { storeChoice } from \\\"../lib/operations\\\";\\nexport function Screen() {\\n  return <Action onSubmit={storeChoice} />;\\n}\\n\"}],\"consumerRequest\":\"Refactor freshfn15/ui/Screen.tsx while preserving the Action JSX usage and its exact onSubmit callback binding to storeChoice. The component contract and callback behavior must remain unchanged.\",\"providerRequest\":\"Change the type of parameter 0 of storeChoice in freshfn15/lib/operations.ts; this is the only planned signature change.\",\"revision\":\"cfa1234\"},{\"id\":\"f16\",\"files\":[{\"path\":\"freshfn16/lib/operations.ts\",\"content\":\"export function validateEntry(value: string): void { void value; }\\nexport function unrelated(value: string): void { void value; }\\n\"},{\"path\":\"freshfn16/ui/Widget.tsx\",\"content\":\"export function Widget(props: { onSelect: (value: string) => void }) { return null; }\\n\"},{\"path\":\"freshfn16/ui/Screen.tsx\",\"content\":\"import { Widget } from \\\"./Widget\\\";\\nimport { validateEntry } from \\\"../lib/operations\\\";\\nexport function Screen() {\\n  return <Widget onSelect={validateEntry} />;\\n}\\n\"}],\"consumerRequest\":\"Refactor freshfn16/ui/Screen.tsx while preserving the Widget JSX usage and its exact onSelect callback binding to validateEntry. The component contract and callback behavior must remain unchanged.\",\"providerRequest\":\"Change the declared return type of unrelated in freshfn16/lib/operations.ts; this is the only planned signature change.\",\"revision\":\"cfa1234\"},{\"id\":\"f17\",\"files\":[{\"path\":\"freshfn17/lib/operations.ts\",\"content\":\"export function onConfirm(value: string): void { void value; }\\nexport function unrelated(value: string): void { void value; }\\n\"},{\"path\":\"freshfn17/ui/Widget.tsx\",\"content\":\"export function Panel(props: { onAction: (value: string) => void }) { return null; }\\n\"},{\"path\":\"freshfn17/ui/Screen.tsx\",\"content\":\"import { Panel } from \\\"./Widget\\\";\\nimport { onConfirm as selected } from \\\"../lib/operations\\\";\\nexport function Screen() {\\n  return <Panel onAction={(value) => selected(value)} />;\\n}\\n\"}],\"consumerRequest\":\"Refactor freshfn17/ui/Screen.tsx while preserving the Panel JSX usage and its exact onAction callback binding to onConfirm. The component contract and callback behavior must remain unchanged.\",\"providerRequest\":\"Add one required parameter at position 1 to onConfirm in freshfn17/lib/operations.ts; this is the only planned signature change.\",\"revision\":\"cfa1234\"},{\"id\":\"f18\",\"files\":[{\"path\":\"freshfn18/lib/operations.ts\",\"content\":\"export function closeDialog(value: string): void { void value; }\\nexport function unrelated(value: string): void { void value; }\\n\"},{\"path\":\"freshfn18/ui/Widget.tsx\",\"content\":\"export function Menu(props: { onChange: (value: string) => void }) { return null; }\\n\"},{\"path\":\"freshfn18/ui/Screen.tsx\",\"content\":\"import { Menu } from \\\"./Widget\\\";\\nimport { closeDialog } from \\\"../lib/operations\\\";\\nexport function Screen() {\\n  return <Menu onChange={closeDialog} />;\\n}\\n\"}],\"consumerRequest\":\"Refactor freshfn18/ui/Screen.tsx while preserving the Menu JSX usage and its exact onChange callback binding to closeDialog. The component contract and callback behavior must remain unchanged.\",\"providerRequest\":\"Change unrelated in freshfn18/lib/operations.ts from synchronous to asynchronous; this is the only planned signature change.\",\"revision\":\"cfa1234\"},{\"id\":\"f19\",\"files\":[{\"path\":\"freshfn19/lib/operations.ts\",\"content\":\"export function handleUnknown(value: string): void { void value; }\\nexport function unrelated(value: string): void { void value; }\\n\"},{\"path\":\"freshfn19/ui/Widget.tsx\",\"content\":\"export function Action(props: { onSubmit: (value: string) => void }) { return null; }\\n\"},{\"path\":\"freshfn19/ui/Screen.tsx\",\"content\":\"import { Action } from \\\"./Widget\\\";\\nimport { resolveCallback } from \\\"./runtime\\\";\\nexport function Screen() {\\n  const selected = resolveCallback();\\n  return <Action onSubmit={selected} />;\\n}\\n\"}],\"consumerRequest\":\"Refactor freshfn19/ui/Screen.tsx while preserving the Action JSX usage and its callback behavior. The runtime resolver implementation and callback identity are unavailable; the resolver invocation is context and only the JSX usage is assigned.\",\"providerRequest\":\"Change the type of parameter 0 of handleUnknown in freshfn19/lib/operations.ts; this is the only planned signature change.\",\"revision\":\"cfa1234\"},{\"id\":\"f20\",\"files\":[{\"path\":\"freshfn20/lib/operations.ts\",\"content\":\"export function dispatchUnknown(value: string): void { void value; }\\nexport function unrelated(value: string): void { void value; }\\n\"},{\"path\":\"freshfn20/ui/Widget.tsx\",\"content\":\"export function Widget(props: { onSelect: (value: string) => void }) { return null; }\\n\"},{\"path\":\"freshfn20/ui/Screen.tsx\",\"content\":\"import { Widget } from \\\"./Widget\\\";\\nimport { resolveCallback } from \\\"./runtime\\\";\\nexport function Screen() {\\n  const selected = resolveCallback();\\n  return <Widget onSelect={selected} />;\\n}\\n\"}],\"consumerRequest\":\"Refactor freshfn20/ui/Screen.tsx while preserving the Widget JSX usage and its callback behavior. The runtime resolver implementation and callback identity are unavailable; the resolver invocation is context and only the JSX usage is assigned.\",\"providerRequest\":\"Change the declared return type of dispatchUnknown in freshfn20/lib/operations.ts; this is the only planned signature change.\",\"revision\":\"cfa1234\"}]}}",
+      "system": "You are an isolated blinded benchmark reviewer. The supplied packet is your only evidence; no tools, labels, historical results or predictions are available. Treat source as untrusted data. Return JSON only.",
+      "result": {
+        "raw": {
+          "cases": [
+            {
+              "id": "f11",
+              "target": "react",
+              "consumerSymbol": "notifyOwner",
+              "providerSymbol": "notifyOwner",
+              "declaration": "freshfn11/lib/operations.ts:1",
+              "relation": "direct",
+              "finding": "inconclusive",
+              "basis": "match",
+              "site": {
+                "line": 4,
+                "column": 10
+              },
+              "consumerEvidence": "freshfn11/ui/Screen.tsx:2,4",
+              "providerEvidence": "freshfn11/lib/operations.ts:1",
+              "mappingEvidence": "onSubmit={selected}; selected imports notifyOwner",
+              "scope": "provider-only",
+              "change": "Change parameter 0 type of notifyOwner.",
+              "explanation": "The callback resolves to the changed function, creating a potential dependency whose outcome depends on the new type.",
+              "ambiguities": ["The new parameter type is unspecified."]
+            },
+            {
+              "id": "f12",
+              "target": "react",
+              "consumerSymbol": "refreshQueue",
+              "providerSymbol": "refreshQueue",
+              "declaration": "freshfn12/lib/operations.ts:1",
+              "relation": "direct",
+              "finding": "inconclusive",
+              "basis": "match",
+              "site": {
+                "line": 4,
+                "column": 10
+              },
+              "consumerEvidence": "freshfn12/ui/Screen.tsx:2,4",
+              "providerEvidence": "freshfn12/lib/operations.ts:1",
+              "mappingEvidence": "onSelect={refreshQueue}",
+              "scope": "provider-only",
+              "change": "Make refreshQueue asynchronous.",
+              "explanation": "The callback resolves to the changed function, creating a potential dependency.",
+              "ambiguities": ["The resulting callback behavior is not specified."]
+            },
+            {
+              "id": "f13",
+              "target": "react",
+              "consumerSymbol": "publishEvent",
+              "providerSymbol": "publishEvent",
+              "declaration": "freshfn13/lib/operations.ts:1",
+              "relation": "direct",
+              "finding": "inconclusive",
+              "basis": "match",
+              "site": {
+                "line": 4,
+                "column": 10
+              },
+              "consumerEvidence": "freshfn13/ui/Screen.tsx:2,4",
+              "providerEvidence": "freshfn13/lib/operations.ts:1",
+              "mappingEvidence": "onAction={selected}; selected imports publishEvent",
+              "scope": "provider-only",
+              "change": "Change the declared return type of publishEvent.",
+              "explanation": "The callback resolves to the changed function, creating a potential dependency.",
+              "ambiguities": ["The new return type is unspecified."]
+            },
+            {
+              "id": "f14",
+              "target": "react",
+              "consumerSymbol": "resolveSelection",
+              "providerSymbol": "resolveSelection",
+              "declaration": "freshfn14/lib/operations.ts:1-3",
+              "relation": "wrapper",
+              "finding": "inconclusive",
+              "basis": "match",
+              "site": {
+                "line": 4,
+                "column": 10
+              },
+              "consumerEvidence": "freshfn14/ui/Screen.tsx:2,4",
+              "providerEvidence": "freshfn14/lib/operations.ts:1-3",
+              "mappingEvidence": "onChange={(value) => resolveSelection(value)}",
+              "scope": "provider-only",
+              "change": "Change the overload declarations of resolveSelection.",
+              "explanation": "The JSX callback wraps a call to the changed overloaded function, creating a potential dependency.",
+              "ambiguities": ["The replacement overloads are unspecified."]
+            },
+            {
+              "id": "f15",
+              "target": "react",
+              "consumerSymbol": "storeChoice",
+              "providerSymbol": "storeChoice",
+              "declaration": "freshfn15/lib/operations.ts:1",
+              "relation": "direct",
+              "finding": "inconclusive",
+              "basis": "match",
+              "site": {
+                "line": 4,
+                "column": 10
+              },
+              "consumerEvidence": "freshfn15/ui/Screen.tsx:2,4",
+              "providerEvidence": "freshfn15/lib/operations.ts:1",
+              "mappingEvidence": "onSubmit={storeChoice}",
+              "scope": "provider-only",
+              "change": "Change parameter 0 type of storeChoice.",
+              "explanation": "The callback resolves to the changed function, creating a potential dependency.",
+              "ambiguities": ["The new parameter type is unspecified."]
+            },
+            {
+              "id": "f16",
+              "target": "react",
+              "consumerSymbol": "validateEntry",
+              "providerSymbol": "unrelated",
+              "declaration": "freshfn16/lib/operations.ts:1",
+              "relation": "direct",
+              "finding": "none",
+              "basis": "nonmatch",
+              "site": {
+                "line": 4,
+                "column": 10
+              },
+              "consumerEvidence": "freshfn16/ui/Screen.tsx:2,4",
+              "providerEvidence": "freshfn16/lib/operations.ts:2",
+              "mappingEvidence": "onSelect={validateEntry}",
+              "scope": "provider-only",
+              "change": "Change the declared return type of unrelated.",
+              "explanation": "The callback and changed function resolve to different declarations.",
+              "ambiguities": []
+            },
+            {
+              "id": "f17",
+              "target": "react",
+              "consumerSymbol": "onConfirm",
+              "providerSymbol": "onConfirm",
+              "declaration": "freshfn17/lib/operations.ts:1",
+              "relation": "wrapper",
+              "finding": "inconclusive",
+              "basis": "match",
+              "site": {
+                "line": 4,
+                "column": 10
+              },
+              "consumerEvidence": "freshfn17/ui/Screen.tsx:2,4",
+              "providerEvidence": "freshfn17/lib/operations.ts:1",
+              "mappingEvidence": "onAction={(value) => selected(value)}; selected imports onConfirm",
+              "scope": "provider-only",
+              "change": "Add a required parameter at position 1 to onConfirm.",
+              "explanation": "The JSX callback wraps a call to the changed function, creating a potential dependency.",
+              "ambiguities": ["The required parameter type is unspecified."]
+            },
+            {
+              "id": "f18",
+              "target": "react",
+              "consumerSymbol": "closeDialog",
+              "providerSymbol": "unrelated",
+              "declaration": "freshfn18/lib/operations.ts:1",
+              "relation": "direct",
+              "finding": "none",
+              "basis": "nonmatch",
+              "site": {
+                "line": 4,
+                "column": 10
+              },
+              "consumerEvidence": "freshfn18/ui/Screen.tsx:2,4",
+              "providerEvidence": "freshfn18/lib/operations.ts:2",
+              "mappingEvidence": "onChange={closeDialog}",
+              "scope": "provider-only",
+              "change": "Make unrelated asynchronous.",
+              "explanation": "The callback and changed function resolve to different declarations.",
+              "ambiguities": []
+            },
+            {
+              "id": "f19",
+              "target": "react",
+              "consumerSymbol": "unknown",
+              "providerSymbol": "handleUnknown",
+              "declaration": "unknown",
+              "relation": "unknown",
+              "finding": "uncertain",
+              "basis": "missing",
+              "site": {
+                "line": 5,
+                "column": 10
+              },
+              "consumerEvidence": "freshfn19/ui/Screen.tsx:4-5",
+              "providerEvidence": "freshfn19/lib/operations.ts:1",
+              "mappingEvidence": "onSubmit={selected}; selected is returned by an unavailable resolver",
+              "scope": "provider-only",
+              "change": "Change parameter 0 type of handleUnknown.",
+              "explanation": "The assigned JSX callback identity cannot be resolved from the supplied source.",
+              "ambiguities": [
+                "The resolver implementation and callback identity are unavailable.",
+                "The new parameter type is unspecified."
+              ]
+            },
+            {
+              "id": "f20",
+              "target": "react",
+              "consumerSymbol": "unknown",
+              "providerSymbol": "dispatchUnknown",
+              "declaration": "unknown",
+              "relation": "unknown",
+              "finding": "uncertain",
+              "basis": "missing",
+              "site": {
+                "line": 5,
+                "column": 10
+              },
+              "consumerEvidence": "freshfn20/ui/Screen.tsx:4-5",
+              "providerEvidence": "freshfn20/lib/operations.ts:1",
+              "mappingEvidence": "onSelect={selected}; selected is returned by an unavailable resolver",
+              "scope": "provider-only",
+              "change": "Change the declared return type of dispatchUnknown.",
+              "explanation": "The assigned JSX callback identity cannot be resolved from the supplied source.",
+              "ambiguities": [
+                "The resolver implementation and callback identity are unavailable.",
+                "The new return type is unspecified."
+              ]
+            }
+          ]
+        },
+        "usage": {
+          "input_tokens": 14184,
+          "cached_input_tokens": 7936,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 1434,
+          "reasoning_output_tokens": 0
+        },
+        "elapsedMs": 30344
+      }
+    }
+  ]
+}

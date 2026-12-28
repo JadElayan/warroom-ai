@@ -1,0 +1,9 @@
+{
+  "originalResultsSha256": "bba48af1152853ad54f77b691f5d60d2bf19a0e17da3c9f9ae52817b204bdfd5",
+  "originalAuditSha256": "2a30942d4669b195aa00635f1d27490f2880d271a5266c3cc5ed38af2d537bd0",
+  "retryResultsSha256": "6df4b22e5b202b79f6c3d50cb86df20b5a643b00d342dd993ea75d487520cd00",
+  "retryAuditSha256": "7498eccccd88679f0cdedd89bfd82dcc1b466ad185bedc744fba5e0e2f3543e2",
+  "combinedResultsSha256": "64dddd5f2e96d43211a63bee952651be2b725f5a8758fd3295c68e38eb432dbb",
+  "combinedAuditSha256": "ae86a836d0d9521dedda6932689fbd48746a067c6a4ee14a7d59a9baa93986c5",
+  "retried": ["e05", "e06"]
+}

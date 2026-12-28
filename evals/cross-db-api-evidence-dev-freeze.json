@@ -1,0 +1,6 @@
+{
+  "dataset": "cross-db-api-evidence-dev.json",
+  "sha256": "88ff3d633c7287ab1e9eca39e2a9b14c1a6f2e8121c68d38ca31d672e43d0bc0",
+  "guidanceSha256": "caf71ee6b75eecdee3d4fbe5dfd0009282fe2f6d9f18fcd12385e838459456b4",
+  "note": "Six development cases frozen before execution; manual labels, no independent review."
+}

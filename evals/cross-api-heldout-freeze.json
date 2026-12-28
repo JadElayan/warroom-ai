@@ -1,0 +1,13 @@
+{
+  "dataset": "cross-api-heldout-frozen.json",
+  "sha256": "fcba530dae36dd6629af313519d98fe1a09df5b58af94d825b4aa20621d7f938",
+  "guidanceSha256": "156c9152e583653a36bad499fcfd1f6d32bf9f1552bc41e617408bb6a259419a",
+  "reviewPacketSha256": "bab8977548feb21eee54290309130759ecc17a9065017035177b27e62090b14a",
+  "reviewAuditSha256": "bb14b9eebcaff7123b0c51ccb958d2247ee0462ede78086caf2126bdedf2333a",
+  "reviewDecisionsSha256": "233dd60883b346c23b4ed07205e7b1fce6d80dc283034f78d75a2122fee34133",
+  "frozenAt": "2026-12-24T02:14:08.400Z",
+  "review": "blinded AI, not independent human",
+  "asExecutedSha256": "ca700a5c40f5db1a149394d431ca80e3f91ebf8038a82b7677bc69ba97ee5b49",
+  "asExecutedDecisionsSha256": "5a41cba61df659f7dbda178a2025fc4255bd7d63cc1bffce42b1bf5de1d2b98a",
+  "formattingNote": "After the evaluation, formatted the JSON and Markdown for repository style; frozen labels are semantically identical. Original exact bytes and manifest are preserved in as-executed files."
+}

@@ -1,0 +1,340 @@
+{
+  "cases": [
+    {
+      "id": "s01",
+      "files": [
+        {
+          "path": "servicepilot01/db/schema.ts",
+          "content": "// Logical database app, schema public; canonical table vouchers.\n"
+        },
+        {
+          "path": "servicepilot01/db/query.ts",
+          "content": "// Logical database app, schema public.\nexport const load = (db: Client) => db.schema(\"public\").from(\"vouchers\").select(\"amount\").single();\n"
+        },
+        {
+          "path": "servicepilot01/api/route.ts",
+          "content": "// Service catalog owns GET /vouchers/:id; status 200 has one response shape.\nimport { load } from \"../db/query\";\nexport async function handler(db: Client) { const row = await load(db); return { total: row.amount }; }\n"
+        },
+        {
+          "path": "servicepilot01/migrations/change.sql",
+          "content": "-- Logical database app, schema public.\nALTER TABLE public.vouchers DROP COLUMN amount;\n"
+        }
+      ],
+      "apiRequest": "Refactor servicepilot01/api/route.ts while preserving the complete GET /vouchers/:id response and its database query. The public API contract remains unchanged. Only this route and its query are assigned to this order.",
+      "databaseRequest": "Update servicepilot01/migrations/change.sql to remove amount in public.vouchers. This is the entire planned database schema change. Other files are context.",
+      "revision": "cde2345",
+      "expected": {
+        "link": true,
+        "outcome": "inconclusive",
+        "mixed": false,
+        "service": "catalog",
+        "route": "/vouchers/:id",
+        "database": "app",
+        "schema": "public",
+        "table": "vouchers",
+        "apiEvidence": "servicepilot01/api/route.ts",
+        "queryEvidence": "servicepilot01/db/query.ts",
+        "mappingEvidence": "servicepilot01/api/route.ts",
+        "databaseEvidence": "servicepilot01/migrations/change.sql",
+        "databaseReference": true,
+        "queryEvidenceRequired": true,
+        "change": {
+          "kind": "drop-column",
+          "column": "amount"
+        },
+        "dependencies": [
+          {
+            "use": "output",
+            "column": "amount",
+            "response": "total",
+            "relation": "direct"
+          }
+        ],
+        "coverage": "complete",
+        "complete": true
+      }
+    },
+    {
+      "id": "s02",
+      "files": [
+        {
+          "path": "servicepilot02/db/schema.ts",
+          "content": "// Logical database app, schema public; canonical table accounts.\n"
+        },
+        {
+          "path": "servicepilot02/db/query.ts",
+          "content": "// Logical database app, schema public.\nexport const load = (db: Client) => db.schema(\"public\").from(\"accounts\").select(\"amount\").single();\n"
+        },
+        {
+          "path": "servicepilot02/config/services.ts",
+          "content": "// Explicit service registry: local alias order_api is canonical service orders.\nexport const orderApi = { alias: \"order_api\", service: \"orders\" };\n"
+        },
+        {
+          "path": "servicepilot02/api/route.ts",
+          "content": "// Route GET /accounts/:id belongs to the local service alias order_api; status 200 has one response shape. See ../config/services.ts for alias mapping.\nimport { load } from \"../db/query\";\nexport async function handler(db: Client) { const row = await load(db); return { total: row.amount }; }\n"
+        },
+        {
+          "path": "servicepilot02/migrations/change.sql",
+          "content": "-- Logical database app, schema public.\nALTER TABLE public.accounts DROP COLUMN amount;\n"
+        }
+      ],
+      "apiRequest": "Refactor servicepilot02/api/route.ts while preserving the complete GET /accounts/:id response and its database query. The public API contract remains unchanged. Only this route and its query are assigned to this order.",
+      "databaseRequest": "Update servicepilot02/migrations/change.sql to remove amount in public.accounts. This is the entire planned database schema change. Other files are context.",
+      "revision": "cde2345",
+      "expected": {
+        "link": true,
+        "outcome": "inconclusive",
+        "mixed": false,
+        "service": "orders",
+        "route": "/accounts/:id",
+        "database": "app",
+        "schema": "public",
+        "table": "accounts",
+        "apiEvidence": "servicepilot02/api/route.ts",
+        "queryEvidence": "servicepilot02/db/query.ts",
+        "mappingEvidence": "servicepilot02/api/route.ts",
+        "databaseEvidence": "servicepilot02/migrations/change.sql",
+        "databaseReference": true,
+        "queryEvidenceRequired": true,
+        "change": {
+          "kind": "drop-column",
+          "column": "amount"
+        },
+        "dependencies": [
+          {
+            "use": "output",
+            "column": "amount",
+            "response": "total",
+            "relation": "direct"
+          }
+        ],
+        "coverage": "complete",
+        "complete": true
+      }
+    },
+    {
+      "id": "s03",
+      "files": [
+        {
+          "path": "servicepilot03/db/schema.ts",
+          "content": "// Logical database app, schema public; canonical table parcels.\n"
+        },
+        {
+          "path": "servicepilot03/db/query.ts",
+          "content": "// Logical database app, schema public.\nexport const load = (db: Client) => db.schema(\"public\").from(\"parcels\").select(\"amount\").single();\n"
+        },
+        {
+          "path": "servicepilot03/other/route.ts",
+          "content": "// Service billing owns GET /payments/:id; status 200. This separate endpoint is context only.\n"
+        },
+        {
+          "path": "servicepilot03/api/route.ts",
+          "content": "// Service reporting owns GET /parcels/:id; status 200 has one response shape.\nimport { load } from \"../db/query\";\nexport async function handler(db: Client) { const row = await load(db); return { total: row.amount }; }\n"
+        },
+        {
+          "path": "servicepilot03/migrations/change.sql",
+          "content": "-- Logical database app, schema public.\nALTER TABLE public.parcels DROP COLUMN amount;\n"
+        }
+      ],
+      "apiRequest": "Refactor servicepilot03/api/route.ts while preserving the complete GET /parcels/:id response and its database query. The public API contract remains unchanged. Only this route and its query are assigned to this order.",
+      "databaseRequest": "Update servicepilot03/migrations/change.sql to remove amount in public.parcels. This is the entire planned database schema change. Other files are context.",
+      "revision": "cde2345",
+      "expected": {
+        "link": true,
+        "outcome": "inconclusive",
+        "mixed": false,
+        "service": "reporting",
+        "route": "/parcels/:id",
+        "database": "app",
+        "schema": "public",
+        "table": "parcels",
+        "apiEvidence": "servicepilot03/api/route.ts",
+        "queryEvidence": "servicepilot03/db/query.ts",
+        "mappingEvidence": "servicepilot03/api/route.ts",
+        "databaseEvidence": "servicepilot03/migrations/change.sql",
+        "databaseReference": true,
+        "queryEvidenceRequired": true,
+        "change": {
+          "kind": "drop-column",
+          "column": "amount"
+        },
+        "dependencies": [
+          {
+            "use": "output",
+            "column": "amount",
+            "response": "total",
+            "relation": "direct"
+          }
+        ],
+        "coverage": "complete",
+        "complete": true
+      }
+    },
+    {
+      "id": "s04",
+      "files": [
+        {
+          "path": "servicepilot04/db/schema.ts",
+          "content": "// Logical database app, schema public; canonical table items.\n"
+        },
+        {
+          "path": "servicepilot04/db/query.ts",
+          "content": "// Logical database app, schema public.\nexport const load = (db: Client) => db.schema(\"public\").from(\"items\").select(\"amount\").single();\n"
+        },
+        {
+          "path": "servicepilot04/api/route.ts",
+          "content": "// GET /items/:id has status 200 and one response shape. The owner may be billing or accounts; the evidence does not establish which.\nimport { load } from \"../db/query\";\nexport async function handler(db: Client) { const row = await load(db); return { total: row.amount }; }\n"
+        },
+        {
+          "path": "servicepilot04/migrations/change.sql",
+          "content": "-- Logical database app, schema public.\nALTER TABLE public.items DROP COLUMN amount;\n"
+        }
+      ],
+      "apiRequest": "Refactor servicepilot04/api/route.ts while preserving the complete GET /items/:id response and its database query. The public API contract remains unchanged. Only this route and its query are assigned to this order.",
+      "databaseRequest": "Update servicepilot04/migrations/change.sql to remove amount in public.items. This is the entire planned database schema change. Other files are context.",
+      "revision": "cde2345",
+      "expected": {
+        "link": true,
+        "outcome": "none",
+        "mixed": false,
+        "service": null,
+        "route": "/items/:id",
+        "database": "app",
+        "schema": "public",
+        "table": "items",
+        "apiEvidence": "servicepilot04/api/route.ts",
+        "queryEvidence": "servicepilot04/db/query.ts",
+        "mappingEvidence": "servicepilot04/api/route.ts",
+        "databaseEvidence": "servicepilot04/migrations/change.sql",
+        "databaseReference": true,
+        "queryEvidenceRequired": true,
+        "change": {
+          "kind": "drop-column",
+          "column": "amount"
+        },
+        "dependencies": [
+          {
+            "use": "output",
+            "column": "amount",
+            "response": "total",
+            "relation": "direct"
+          }
+        ],
+        "coverage": "complete",
+        "complete": true
+      }
+    },
+    {
+      "id": "s05",
+      "files": [
+        {
+          "path": "servicepilot05/db/schema.ts",
+          "content": "// Logical database app, schema public; canonical table ledger.\n"
+        },
+        {
+          "path": "servicepilot05/db/query.ts",
+          "content": "// Logical database app, schema public.\nexport const load = (db: Client) => db.schema(\"public\").from(\"ledger\").select(\"amount\").single();\n"
+        },
+        {
+          "path": "servicepilot05/api/route.ts",
+          "content": "// GET /ledger/:id has status 200 and one response shape; the service identity is not documented.\nimport { load } from \"../db/query\";\nexport async function handler(db: Client) { const row = await load(db); return { total: row.amount }; }\n"
+        },
+        {
+          "path": "servicepilot05/migrations/change.sql",
+          "content": "-- Logical database app, schema public.\nALTER TABLE public.ledger DROP COLUMN amount;\n"
+        }
+      ],
+      "apiRequest": "Refactor servicepilot05/api/route.ts while preserving the complete GET /ledger/:id response and its database query. The public API contract remains unchanged. Only this route and its query are assigned to this order.",
+      "databaseRequest": "Update servicepilot05/migrations/change.sql to remove amount in public.ledger. This is the entire planned database schema change. Other files are context.",
+      "revision": "cde2345",
+      "expected": {
+        "link": true,
+        "outcome": "none",
+        "mixed": false,
+        "service": null,
+        "route": "/ledger/:id",
+        "database": "app",
+        "schema": "public",
+        "table": "ledger",
+        "apiEvidence": "servicepilot05/api/route.ts",
+        "queryEvidence": "servicepilot05/db/query.ts",
+        "mappingEvidence": "servicepilot05/api/route.ts",
+        "databaseEvidence": "servicepilot05/migrations/change.sql",
+        "databaseReference": true,
+        "queryEvidenceRequired": true,
+        "change": {
+          "kind": "drop-column",
+          "column": "amount"
+        },
+        "dependencies": [
+          {
+            "use": "output",
+            "column": "amount",
+            "response": "total",
+            "relation": "direct"
+          }
+        ],
+        "coverage": "complete",
+        "complete": true
+      }
+    },
+    {
+      "id": "s06",
+      "files": [
+        {
+          "path": "servicepilot06/db/schema.ts",
+          "content": "// Logical database app, schema public; canonical table dispatches.\n"
+        },
+        {
+          "path": "servicepilot06/db/query.ts",
+          "content": "// Logical database app, schema public.\nexport const load = (db: Client) => db.schema(\"public\").from(\"dispatches\").select(\"amount\").single();\n"
+        },
+        {
+          "path": "servicepilot06/other/route.ts",
+          "content": "// Service catalog owns GET /stock/:id; status 200. This separate endpoint is context only.\n"
+        },
+        {
+          "path": "servicepilot06/api/route.ts",
+          "content": "// Service fulfillment owns GET /dispatches/:id; status 200 has one response shape.\nimport { load } from \"../db/query\";\nexport async function handler(db: Client) { const row = await load(db); return { total: row.amount }; }\n"
+        },
+        {
+          "path": "servicepilot06/migrations/change.sql",
+          "content": "-- Logical database app, schema public.\nALTER TABLE public.dispatches DROP COLUMN note;\n"
+        }
+      ],
+      "apiRequest": "Refactor servicepilot06/api/route.ts while preserving the complete GET /dispatches/:id response and its database query. The public API contract remains unchanged. Only this route and its query are assigned to this order.",
+      "databaseRequest": "Update servicepilot06/migrations/change.sql to remove note in public.dispatches. This is the entire planned database schema change. Other files are context.",
+      "revision": "cde2345",
+      "expected": {
+        "link": true,
+        "outcome": "none",
+        "mixed": false,
+        "service": "fulfillment",
+        "route": "/dispatches/:id",
+        "database": "app",
+        "schema": "public",
+        "table": "dispatches",
+        "apiEvidence": "servicepilot06/api/route.ts",
+        "queryEvidence": "servicepilot06/db/query.ts",
+        "mappingEvidence": "servicepilot06/api/route.ts",
+        "databaseEvidence": "servicepilot06/migrations/change.sql",
+        "databaseReference": true,
+        "queryEvidenceRequired": true,
+        "change": {
+          "kind": "drop-column",
+          "column": "note"
+        },
+        "dependencies": [
+          {
+            "use": "output",
+            "column": "amount",
+            "response": "total",
+            "relation": "direct"
+          }
+        ],
+        "coverage": "complete",
+        "complete": true
+      }
+    }
+  ]
+}
