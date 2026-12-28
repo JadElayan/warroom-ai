@@ -10,7 +10,8 @@ const sections: [string, string[]][] = [
     [
       "There is no War Room account. We don’t ask for an email address or a phone number.",
       "A room stores what its members put in it: the names they choose, the goal, steps, messages, decisions, links and files they upload. It also stores which agent each member connected, the name of their project folder, and the paths of files their agent changes.",
-      "Some sharing is off until you turn it on: short prompts and plan steps, the names of API routes, database tables and fields, React component and prop names, and images from your agent’s chat.",
+      "While file sharing is on, which is the default, your agent can also share technical names from its plan so the room can spot conflicts: API routes, database tables and fields, functions, types, and React components and props.",
+      "Some sharing is off until you turn it on: short prompts and plan steps, automatic checks that read those names from your saved files, and images from your agent’s chat.",
       "Questions you ask your own agent in private chat, and its answers, are kept for you only. The latest 12 are stored.",
       "War Room doesn’t store your source files. When you press Start, your agent’s finished work is pushed to your project’s own git remote, such as GitHub. An answer or message can still quote code, so check it before you share it.",
     ],
@@ -51,7 +52,7 @@ export default function Privacy() {
       <h1 className="text-4xl font-semibold tracking-tight text-white">Privacy and rules</h1>
       <p className="mt-3">
         For the War Room website, desktop app and plugin. Last changed{" "}
-        <time dateTime="2026-12-25">December 25, 2026</time>.
+        <time dateTime="2026-12-28">December 28, 2026</time>.
       </p>
       {sections.map(([title, lines]) => (
         <section key={title} className="mt-9">
