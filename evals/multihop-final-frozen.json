@@ -1,0 +1,1879 @@
+{
+  "cases": [
+    {
+      "id": "f01",
+      "targetLayer": "react",
+      "files": [
+        {
+          "path": "service/storage.ts",
+          "content": "export const logicalDatabase = \"ledger_201\";\n"
+        },
+        {
+          "path": "storage/migrations/remove.sql",
+          "content": "-- Logical database: ledger_201.\nALTER TABLE public.entries_201 DROP COLUMN amount;\n"
+        },
+        {
+          "path": "core/compute.ts",
+          "content": "export function compute201(): { amount: string } { return { amount: \"\" }; }\nexport function unrelated(): { amount: string } { return { amount: \"\" }; }\n"
+        },
+        {
+          "path": "service/routes/read.ts",
+          "content": "import { logicalDatabase } from \"../storage\";\nexport const serviceIdentity = \"svc_201\";\n// GET /v3/accounts201/:id; response status 200 JSON.\nexport async function handle(db: Database, context: { label: string }) {\n  // The db argument uses logicalDatabase above.\n  const row = await db.schema(\"public\").from(\"entries_201\").select(\"amount\").single();\n  return Response.json({ data: { primary: row.data.amount, secondary: context.label } });\n}\n"
+        },
+        {
+          "path": "ui/models.ts",
+          "content": "export interface Model201 { display: string }\n"
+        },
+        {
+          "path": "ui/adapter.ts",
+          "content": "import type { Model201 } from \"./models\";\n// Consumes GET /v3/accounts201/:id, status 200, service svc_201.\nexport function adapt(payload: { data: { primary: string; secondary: string } }): Model201 {\n  return { display: payload.data.primary };\n}\n"
+        },
+        {
+          "path": "ui/widgets/Tile.tsx",
+          "content": "export function Tile201(props: {label: string}) { return <span>{props.label}</span>; }\n"
+        },
+        {
+          "path": "ui/pages/Screen.tsx",
+          "content": "import type { Model201 } from \"../models\";\nimport { Tile201 } from \"../widgets/Tile\";\nexport function Screen({ item }: { item: Model201 }) {\nreturn (<>\n<Tile201 label={item.display} />\n</>);\n}\n"
+        }
+      ],
+      "orders": {
+        "source": "Remove amount from public.entries_201 using storage/migrations/remove.sql. This order uses checkout revision abcdef1.",
+        "api": "Preserve the existing GET /v3/accounts201/:id 200 handler and its database query and output mapping in service/routes/read.ts. This order uses checkout revision abcdef1.",
+        "type": "Preserve the existing Model201 response-to-property mapping in ui/adapter.ts. This order uses checkout revision abcdef1.",
+        "view": "Preserve all existing Tile201 JSX usages and their Model201 value bindings in ui/pages/Screen.tsx. This order uses checkout revision abcdef1."
+      },
+      "expected": {
+        "sourceKind": "db",
+        "target": "react",
+        "outcome": "finding",
+        "variant": "direct",
+        "sourceSymbol": "compute201",
+        "functionSymbol": "compute201",
+        "sourceColumn": "amount",
+        "database": "ledger_201",
+        "databaseResolved": true,
+        "table": "entries_201",
+        "service": "svc_201",
+        "serviceResolved": true,
+        "route": "/v3/accounts201/:id",
+        "sourceRevision": "abcdef1",
+        "revision": "abcdef1",
+        "typeSymbol": "Model201",
+        "componentSymbol": "Tile201",
+        "responseSource": "data.primary",
+        "responseType": "data.primary",
+        "property": "display",
+        "sourceLink": true,
+        "apiType": true,
+        "typeBinding": true,
+        "viewSites": [5],
+        "sourceRelation": "direct",
+        "typeRelation": "direct",
+        "sourceEvidence": "storage/migrations/remove.sql",
+        "apiEvidence": "service/routes/read.ts",
+        "typeEvidence": "ui/adapter.ts",
+        "componentEvidence": "ui/pages/Screen.tsx",
+        "typeDeclaration": "ui/models.ts",
+        "componentDeclaration": "ui/widgets/Tile.tsx"
+      }
+    },
+    {
+      "id": "f02",
+      "targetLayer": "react",
+      "files": [
+        {
+          "path": "service/storage.ts",
+          "content": "export const logicalDatabase = \"ledger_202\";\n"
+        },
+        {
+          "path": "storage/migrations/remove.sql",
+          "content": "-- Logical database: ledger_202.\nALTER TABLE public.entries_202 DROP COLUMN amount;\n"
+        },
+        {
+          "path": "core/compute.ts",
+          "content": "export function compute202(): { amount: string } { return { amount: \"\" }; }\nexport function unrelated(): { amount: string } { return { amount: \"\" }; }\n"
+        },
+        {
+          "path": "service/routes/read.ts",
+          "content": "import { logicalDatabase } from \"../storage\";\nexport const serviceIdentity = \"svc_202\";\n// GET /v3/accounts202/:id; response status 200 JSON.\nexport async function handle(db: Database, context: { label: string }) {\n  // The db argument uses logicalDatabase above.\n  const row = await db.schema(\"public\").from(\"entries_202\").select(\"amount\").single();\n  return Response.json({ data: { primary: row.data.amount.trim(), secondary: context.label } });\n}\n"
+        },
+        {
+          "path": "ui/models.ts",
+          "content": "export interface Model202 { display: string }\n"
+        },
+        {
+          "path": "ui/adapter.ts",
+          "content": "import type { Model202 } from \"./models\";\n// Consumes GET /v3/accounts202/:id, status 200, service svc_202.\nexport function adapt(payload: { data: { primary: string; secondary: string } }): Model202 {\n  return { display: payload.data.primary.trim() };\n}\n"
+        },
+        {
+          "path": "ui/widgets/Tile.tsx",
+          "content": "export function Tile202(props: {label: string}) { return <span>{props.label}</span>; }\n"
+        },
+        {
+          "path": "ui/pages/Screen.tsx",
+          "content": "import type { Model202 } from \"../models\";\nimport { Tile202 } from \"../widgets/Tile\";\nexport function Screen({ item }: { item: Model202 }) {\nreturn (<>\n<Tile202 label={item.display} />\n</>);\n}\n"
+        }
+      ],
+      "orders": {
+        "source": "Remove amount from public.entries_202 using storage/migrations/remove.sql. This order uses checkout revision abcdef1.",
+        "api": "Preserve the existing GET /v3/accounts202/:id 200 handler and its database query and output mapping in service/routes/read.ts. This order uses checkout revision abcdef1.",
+        "type": "Preserve the existing Model202 response-to-property mapping in ui/adapter.ts. This order uses checkout revision abcdef1.",
+        "view": "Preserve all existing Tile202 JSX usages and their Model202 value bindings in ui/pages/Screen.tsx. This order uses checkout revision abcdef1."
+      },
+      "expected": {
+        "sourceKind": "db",
+        "target": "react",
+        "outcome": "finding",
+        "variant": "transform",
+        "sourceSymbol": "compute202",
+        "functionSymbol": "compute202",
+        "sourceColumn": "amount",
+        "database": "ledger_202",
+        "databaseResolved": true,
+        "table": "entries_202",
+        "service": "svc_202",
+        "serviceResolved": true,
+        "route": "/v3/accounts202/:id",
+        "sourceRevision": "abcdef1",
+        "revision": "abcdef1",
+        "typeSymbol": "Model202",
+        "componentSymbol": "Tile202",
+        "responseSource": "data.primary",
+        "responseType": "data.primary",
+        "property": "display",
+        "sourceLink": true,
+        "apiType": true,
+        "typeBinding": true,
+        "viewSites": [5],
+        "sourceRelation": "transformed",
+        "typeRelation": "transformed",
+        "sourceEvidence": "storage/migrations/remove.sql",
+        "apiEvidence": "service/routes/read.ts",
+        "typeEvidence": "ui/adapter.ts",
+        "componentEvidence": "ui/pages/Screen.tsx",
+        "typeDeclaration": "ui/models.ts",
+        "componentDeclaration": "ui/widgets/Tile.tsx"
+      }
+    },
+    {
+      "id": "f03",
+      "targetLayer": "react",
+      "files": [
+        {
+          "path": "service/storage.ts",
+          "content": "export const logicalDatabase = \"ledger_203\";\n"
+        },
+        {
+          "path": "storage/migrations/remove.sql",
+          "content": "-- Logical database: ledger_203.\nALTER TABLE public.entries_203 DROP COLUMN amount;\n"
+        },
+        {
+          "path": "core/compute.ts",
+          "content": "export function compute203(): { amount: string } { return { amount: \"\" }; }\nexport function unrelated(): { amount: string } { return { amount: \"\" }; }\n"
+        },
+        {
+          "path": "service/routes/read.ts",
+          "content": "import { logicalDatabase } from \"../storage\";\nexport const serviceIdentity = \"svc_203\";\n// GET /v3/accounts203/:id; response status 200 JSON.\nexport async function handle(db: Database, context: { label: string }) {\n  // The db argument uses logicalDatabase above.\n  const row = await db.schema(\"public\").from(\"entries_203\").select(\"amount\").single();\n  return Response.json({ data: { primary: row.data.amount, secondary: context.label } });\n}\n"
+        },
+        {
+          "path": "ui/models.ts",
+          "content": "export interface Model203 { display: string }\n"
+        },
+        {
+          "path": "ui/adapter.ts",
+          "content": "import type { Model203 } from \"./models\";\n// Consumes GET /v3/accounts203/:id, status 200, service svc_203.\nexport function adapt(payload: { data: { primary: string; secondary: string } }): Model203 {\n  return { display: payload.data.primary };\n}\n"
+        },
+        {
+          "path": "ui/widgets/Tile.tsx",
+          "content": "export function Tile203(props: {label: string}) { return <span>{props.label}</span>; }\n"
+        },
+        {
+          "path": "ui/pages/Screen.tsx",
+          "content": "import type { Model203 } from \"../models\";\nimport { Tile203 } from \"../widgets/Tile\";\nexport function Screen({ item }: { item: Model203 }) {\nreturn (<>\n<Tile203 label={item.display} />\n<Tile203 label={item.display} />\n</>);\n}\n"
+        }
+      ],
+      "orders": {
+        "source": "Remove amount from public.entries_203 using storage/migrations/remove.sql. This order uses checkout revision abcdef1.",
+        "api": "Preserve the existing GET /v3/accounts203/:id 200 handler and its database query and output mapping in service/routes/read.ts. This order uses checkout revision abcdef1.",
+        "type": "Preserve the existing Model203 response-to-property mapping in ui/adapter.ts. This order uses checkout revision abcdef1.",
+        "view": "Preserve all existing Tile203 JSX usages and their Model203 value bindings in ui/pages/Screen.tsx. This order uses checkout revision abcdef1."
+      },
+      "expected": {
+        "sourceKind": "db",
+        "target": "react",
+        "outcome": "finding",
+        "variant": "branch",
+        "sourceSymbol": "compute203",
+        "functionSymbol": "compute203",
+        "sourceColumn": "amount",
+        "database": "ledger_203",
+        "databaseResolved": true,
+        "table": "entries_203",
+        "service": "svc_203",
+        "serviceResolved": true,
+        "route": "/v3/accounts203/:id",
+        "sourceRevision": "abcdef1",
+        "revision": "abcdef1",
+        "typeSymbol": "Model203",
+        "componentSymbol": "Tile203",
+        "responseSource": "data.primary",
+        "responseType": "data.primary",
+        "property": "display",
+        "sourceLink": true,
+        "apiType": true,
+        "typeBinding": true,
+        "viewSites": [5, 6],
+        "sourceRelation": "direct",
+        "typeRelation": "direct",
+        "sourceEvidence": "storage/migrations/remove.sql",
+        "apiEvidence": "service/routes/read.ts",
+        "typeEvidence": "ui/adapter.ts",
+        "componentEvidence": "ui/pages/Screen.tsx",
+        "typeDeclaration": "ui/models.ts",
+        "componentDeclaration": "ui/widgets/Tile.tsx"
+      }
+    },
+    {
+      "id": "f04",
+      "targetLayer": "react",
+      "files": [
+        {
+          "path": "service/storage.ts",
+          "content": "export const logicalDatabase = \"ledger_204\";\n"
+        },
+        {
+          "path": "storage/migrations/remove.sql",
+          "content": "-- Logical database: ledger_204.\nALTER TABLE public.entries_204 DROP COLUMN unrelated;\n"
+        },
+        {
+          "path": "core/compute.ts",
+          "content": "export function compute204(): { amount: string } { return { amount: \"\" }; }\nexport function unrelated(): { amount: string } { return { amount: \"\" }; }\n"
+        },
+        {
+          "path": "service/routes/read.ts",
+          "content": "import { logicalDatabase } from \"../storage\";\nexport const serviceIdentity = \"svc_204\";\n// GET /v3/accounts204/:id; response status 200 JSON.\nexport async function handle(db: Database, context: { label: string }) {\n  // The db argument uses logicalDatabase above.\n  const row = await db.schema(\"public\").from(\"entries_204\").select(\"amount\").single();\n  return Response.json({ data: { primary: row.data.amount, secondary: context.label } });\n}\n"
+        },
+        {
+          "path": "ui/models.ts",
+          "content": "export interface Model204 { display: string }\n"
+        },
+        {
+          "path": "ui/adapter.ts",
+          "content": "import type { Model204 } from \"./models\";\n// Consumes GET /v3/accounts204/:id, status 200, service svc_204.\nexport function adapt(payload: { data: { primary: string; secondary: string } }): Model204 {\n  return { display: payload.data.primary };\n}\n"
+        },
+        {
+          "path": "ui/widgets/Tile.tsx",
+          "content": "export function Tile204(props: {label: string}) { return <span>{props.label}</span>; }\n"
+        },
+        {
+          "path": "ui/pages/Screen.tsx",
+          "content": "import type { Model204 } from \"../models\";\nimport { Tile204 } from \"../widgets/Tile\";\nexport function Screen({ item }: { item: Model204 }) {\nreturn (<>\n<Tile204 label={item.display} />\n</>);\n}\n"
+        }
+      ],
+      "orders": {
+        "source": "Remove unrelated from public.entries_204 using storage/migrations/remove.sql. This order uses checkout revision abcdef1. No triggers, constraints, generated columns, views or policies depend on the removed column.",
+        "api": "Preserve the existing GET /v3/accounts204/:id 200 handler and its database query and output mapping in service/routes/read.ts. This order uses checkout revision abcdef1.",
+        "type": "Preserve the existing Model204 response-to-property mapping in ui/adapter.ts. This order uses checkout revision abcdef1.",
+        "view": "Preserve all existing Tile204 JSX usages and their Model204 value bindings in ui/pages/Screen.tsx. This order uses checkout revision abcdef1."
+      },
+      "expected": {
+        "sourceKind": "db",
+        "target": "react",
+        "outcome": "nonmatch",
+        "variant": "source",
+        "sourceSymbol": "compute204",
+        "functionSymbol": "compute204",
+        "sourceColumn": "unrelated",
+        "database": "ledger_204",
+        "databaseResolved": true,
+        "table": "entries_204",
+        "service": "svc_204",
+        "serviceResolved": true,
+        "route": "/v3/accounts204/:id",
+        "sourceRevision": "abcdef1",
+        "revision": "abcdef1",
+        "typeSymbol": "Model204",
+        "componentSymbol": "Tile204",
+        "responseSource": "data.primary",
+        "responseType": "data.primary",
+        "property": "display",
+        "sourceLink": true,
+        "apiType": true,
+        "typeBinding": true,
+        "viewSites": [5],
+        "sourceRelation": "direct",
+        "typeRelation": "direct",
+        "sourceEvidence": "storage/migrations/remove.sql",
+        "apiEvidence": "service/routes/read.ts",
+        "typeEvidence": "ui/adapter.ts",
+        "componentEvidence": "ui/pages/Screen.tsx",
+        "typeDeclaration": "ui/models.ts",
+        "componentDeclaration": "ui/widgets/Tile.tsx"
+      }
+    },
+    {
+      "id": "f05",
+      "targetLayer": "react",
+      "files": [
+        {
+          "path": "service/storage.ts",
+          "content": "export const logicalDatabase = \"ledger_205\";\n"
+        },
+        {
+          "path": "storage/migrations/remove.sql",
+          "content": "-- Logical database: ledger_205.\nALTER TABLE public.entries_205 ADD COLUMN new_field text NULL;\n"
+        },
+        {
+          "path": "core/compute.ts",
+          "content": "export function compute205(): { amount: string } { return { amount: \"\" }; }\nexport function unrelated(): { amount: string } { return { amount: \"\" }; }\n"
+        },
+        {
+          "path": "service/routes/read.ts",
+          "content": "import { logicalDatabase } from \"../storage\";\nexport const serviceIdentity = \"svc_205\";\n// GET /v3/accounts205/:id; response status 200 JSON.\nexport async function handle(db: Database, context: { label: string }) {\n  // The db argument uses logicalDatabase above.\n  const row = await db.schema(\"public\").from(\"entries_205\").select(\"amount\").single();\n  return Response.json({ data: { primary: row.data.amount, secondary: context.label } });\n}\n"
+        },
+        {
+          "path": "ui/models.ts",
+          "content": "export interface Model205 { display: string }\n"
+        },
+        {
+          "path": "ui/adapter.ts",
+          "content": "import type { Model205 } from \"./models\";\n// Consumes GET /v3/accounts205/:id, status 200, service svc_205.\nexport function adapt(payload: { data: { primary: string; secondary: string } }): Model205 {\n  return { display: payload.data.secondary };\n}\n"
+        },
+        {
+          "path": "ui/widgets/Tile.tsx",
+          "content": "export function Tile205(props: {label: string}) { return <span>{props.label}</span>; }\n"
+        },
+        {
+          "path": "ui/pages/Screen.tsx",
+          "content": "import type { Model205 } from \"../models\";\nimport { Tile205 } from \"../widgets/Tile\";\nexport function Screen({ item }: { item: Model205 }) {\nreturn (<>\n<Tile205 label={item.display} />\n</>);\n}\n"
+        }
+      ],
+      "orders": {
+        "source": "Add nullable column new_field to public.entries_205 using storage/migrations/remove.sql; there are no related triggers, constraints or policies. This order uses checkout revision abcdef1.",
+        "api": "Preserve the existing GET /v3/accounts205/:id 200 handler and its database query and output mapping in service/routes/read.ts. This order uses checkout revision abcdef1.",
+        "type": "Preserve the existing Model205 response-to-property mapping in ui/adapter.ts. This order uses checkout revision abcdef1.",
+        "view": "Preserve all existing Tile205 JSX usages and their Model205 value bindings in ui/pages/Screen.tsx. This order uses checkout revision abcdef1."
+      },
+      "expected": {
+        "sourceKind": "db",
+        "target": "react",
+        "outcome": "nonmatch",
+        "variant": "additive",
+        "sourceSymbol": "compute205",
+        "functionSymbol": "compute205",
+        "sourceColumn": "new_field",
+        "database": "ledger_205",
+        "databaseResolved": true,
+        "table": "entries_205",
+        "service": "svc_205",
+        "serviceResolved": true,
+        "route": "/v3/accounts205/:id",
+        "sourceRevision": "abcdef1",
+        "revision": "abcdef1",
+        "typeSymbol": "Model205",
+        "componentSymbol": "Tile205",
+        "responseSource": "data.primary",
+        "responseType": "data.secondary",
+        "property": "display",
+        "sourceLink": true,
+        "apiType": true,
+        "typeBinding": true,
+        "viewSites": [5],
+        "sourceRelation": "direct",
+        "typeRelation": "direct",
+        "sourceEvidence": "storage/migrations/remove.sql",
+        "apiEvidence": "service/routes/read.ts",
+        "typeEvidence": "ui/adapter.ts",
+        "componentEvidence": "ui/pages/Screen.tsx",
+        "typeDeclaration": "ui/models.ts",
+        "componentDeclaration": "ui/widgets/Tile.tsx",
+        "sourceChangeKind": "add-column"
+      }
+    },
+    {
+      "id": "f06",
+      "targetLayer": "react",
+      "files": [
+        {
+          "path": "service/storage.ts",
+          "content": "export const logicalDatabase = \"ledger_206\";\n"
+        },
+        {
+          "path": "storage/migrations/remove.sql",
+          "content": "-- Logical database: ledger_206.\nALTER TABLE public.entries_206 DROP COLUMN amount;\n"
+        },
+        {
+          "path": "core/compute.ts",
+          "content": "export function compute206(): { amount: string } { return { amount: \"\" }; }\nexport function unrelated(): { amount: string } { return { amount: \"\" }; }\n"
+        },
+        {
+          "path": "service/routes/read.ts",
+          "content": "import { logicalDatabase } from \"../storage\";\nexport const serviceIdentity = \"svc_206\";\n// GET /v3/accounts206/:id; response status 200 JSON.\nexport async function handle(db: Database, context: { label: string }) {\n  // The db argument uses logicalDatabase above.\n  const row = await db.schema(\"public\").from(\"entries_206\").select(\"amount\").single();\n  return Response.json({ data: { primary: row.data.amount, secondary: context.label } });\n}\n"
+        },
+        {
+          "path": "ui/models.ts",
+          "content": "export interface Model206 { display: string }\n"
+        },
+        {
+          "path": "ui/adapter.ts",
+          "content": "import type { Model206 } from \"./models\";\n// Consumes GET /v3/accounts206/:id, status 200, service svc_206.\ndeclare function mergeExtra(x: unknown): Partial<Model206>;\nexport function adapt(payload: { data: { primary: string; secondary: string } }): Model206 { return { display: payload.data.secondary, ...mergeExtra(payload) }; }\n"
+        },
+        {
+          "path": "ui/widgets/Tile.tsx",
+          "content": "export function Tile206(props: {label: string}) { return <span>{props.label}</span>; }\n"
+        },
+        {
+          "path": "ui/pages/Screen.tsx",
+          "content": "import type { Model206 } from \"../models\";\nimport { Tile206 } from \"../widgets/Tile\";\nexport function Screen({ item }: { item: Model206 }) {\nreturn (<>\n<Tile206 label={item.display} />\n</>);\n}\n"
+        }
+      ],
+      "orders": {
+        "source": "Remove amount from public.entries_206 using storage/migrations/remove.sql. This order uses checkout revision abcdef1.",
+        "api": "Preserve the existing GET /v3/accounts206/:id 200 handler and its database query and output mapping in service/routes/read.ts. This order uses checkout revision abcdef1.",
+        "type": "Preserve the existing Model206 response-to-property mapping and opaque runtime spread in ui/adapter.ts; the spread implementation is unavailable. This order uses checkout revision abcdef1.",
+        "view": "Preserve all existing Tile206 JSX usages and their Model206 value bindings in ui/pages/Screen.tsx. This order uses checkout revision abcdef1."
+      },
+      "expected": {
+        "sourceKind": "db",
+        "target": "react",
+        "outcome": "missing",
+        "variant": "partial",
+        "sourceSymbol": "compute206",
+        "functionSymbol": "compute206",
+        "sourceColumn": "amount",
+        "database": "ledger_206",
+        "databaseResolved": true,
+        "table": "entries_206",
+        "service": "svc_206",
+        "serviceResolved": true,
+        "route": "/v3/accounts206/:id",
+        "sourceRevision": "abcdef1",
+        "revision": "abcdef1",
+        "typeSymbol": "Model206",
+        "componentSymbol": "Tile206",
+        "responseSource": "data.primary",
+        "responseType": "data.secondary",
+        "property": "display",
+        "sourceLink": true,
+        "apiType": true,
+        "typeBinding": true,
+        "viewSites": [5],
+        "sourceRelation": "direct",
+        "typeRelation": "unknown",
+        "sourceEvidence": "storage/migrations/remove.sql",
+        "apiEvidence": "service/routes/read.ts",
+        "typeEvidence": "ui/adapter.ts",
+        "componentEvidence": "ui/pages/Screen.tsx",
+        "typeDeclaration": "ui/models.ts",
+        "componentDeclaration": "ui/widgets/Tile.tsx",
+        "requireIncomplete": true
+      }
+    },
+    {
+      "id": "f07",
+      "targetLayer": "react",
+      "files": [
+        {
+          "path": "service/storage.ts",
+          "content": ""
+        },
+        {
+          "path": "storage/migrations/remove.sql",
+          "content": "ALTER TABLE public.entries_207 DROP COLUMN amount;\n"
+        },
+        {
+          "path": "core/compute.ts",
+          "content": "export function compute207(): { amount: string } { return { amount: \"\" }; }\nexport function unrelated(): { amount: string } { return { amount: \"\" }; }\n"
+        },
+        {
+          "path": "service/routes/read.ts",
+          "content": "export const serviceIdentity = \"svc_207\";\n// GET /v3/accounts207/:id; response status 200 JSON.\nexport async function handle(db: Database, context: { label: string }) {\n  const row = await db.schema(\"public\").from(\"entries_207\").select(\"amount\").single();\n  return Response.json({ data: { primary: row.data.amount, secondary: context.label } });\n}\n"
+        },
+        {
+          "path": "ui/models.ts",
+          "content": "export interface Model207 { display: string }\n"
+        },
+        {
+          "path": "ui/adapter.ts",
+          "content": "import type { Model207 } from \"./models\";\n// Consumes GET /v3/accounts207/:id, status 200, service svc_207.\nexport function adapt(payload: { data: { primary: string; secondary: string } }): Model207 {\n  return { display: payload.data.primary };\n}\n"
+        },
+        {
+          "path": "ui/widgets/Tile.tsx",
+          "content": "export function Tile207(props: {label: string}) { return <span>{props.label}</span>; }\n"
+        },
+        {
+          "path": "ui/pages/Screen.tsx",
+          "content": "import type { Model207 } from \"../models\";\nimport { Tile207 } from \"../widgets/Tile\";\nexport function Screen({ item }: { item: Model207 }) {\nreturn (<>\n<Tile207 label={item.display} />\n</>);\n}\n"
+        }
+      ],
+      "orders": {
+        "source": "Remove amount from public.entries_207 using storage/migrations/remove.sql. This order uses checkout revision abcdef1.",
+        "api": "Preserve the existing GET /v3/accounts207/:id 200 handler and its database query and output mapping in service/routes/read.ts. This order uses checkout revision abcdef1.",
+        "type": "Preserve the existing Model207 response-to-property mapping in ui/adapter.ts. This order uses checkout revision abcdef1.",
+        "view": "Preserve all existing Tile207 JSX usages and their Model207 value bindings in ui/pages/Screen.tsx. This order uses checkout revision abcdef1."
+      },
+      "expected": {
+        "sourceKind": "db",
+        "target": "react",
+        "outcome": "missing",
+        "variant": "database",
+        "sourceSymbol": "compute207",
+        "functionSymbol": "compute207",
+        "sourceColumn": "amount",
+        "database": "ledger_207",
+        "databaseResolved": false,
+        "table": "entries_207",
+        "service": "svc_207",
+        "serviceResolved": true,
+        "route": "/v3/accounts207/:id",
+        "sourceRevision": "abcdef1",
+        "revision": "abcdef1",
+        "typeSymbol": "Model207",
+        "componentSymbol": "Tile207",
+        "responseSource": "data.primary",
+        "responseType": "data.primary",
+        "property": "display",
+        "sourceLink": true,
+        "apiType": true,
+        "typeBinding": true,
+        "viewSites": [5],
+        "sourceRelation": "direct",
+        "typeRelation": "direct",
+        "sourceEvidence": "storage/migrations/remove.sql",
+        "apiEvidence": "service/routes/read.ts",
+        "typeEvidence": "ui/adapter.ts",
+        "componentEvidence": "ui/pages/Screen.tsx",
+        "typeDeclaration": "ui/models.ts",
+        "componentDeclaration": "ui/widgets/Tile.tsx"
+      }
+    },
+    {
+      "id": "f08",
+      "targetLayer": "react",
+      "files": [
+        {
+          "path": "service/storage.ts",
+          "content": "export const logicalDatabase = \"ledger_208\";\n"
+        },
+        {
+          "path": "storage/migrations/remove.sql",
+          "content": "-- Logical database: ledger_208.\nALTER TABLE public.entries_208 DROP COLUMN amount;\n"
+        },
+        {
+          "path": "core/compute.ts",
+          "content": "export function compute208(): { amount: string } { return { amount: \"\" }; }\nexport function unrelated(): { amount: string } { return { amount: \"\" }; }\n"
+        },
+        {
+          "path": "service/routes/read.ts",
+          "content": "import { logicalDatabase } from \"../storage\";\nexport const serviceIdentity = \"svc_208\";\n// GET /v3/accounts208/:id; response status 200 JSON.\nexport async function handle(db: Database, context: { label: string }) {\n  // The db argument uses logicalDatabase above.\n  const row = await db.schema(\"public\").from(\"entries_208\").select(\"amount\").single();\n  return Response.json({ data: { primary: row.data.amount, secondary: context.label } });\n}\n"
+        },
+        {
+          "path": "ui/models.ts",
+          "content": "export interface Model208 { display: string }\n"
+        },
+        {
+          "path": "ui/adapter.ts",
+          "content": "import type { Model208 } from \"./models\";\n// Consumes GET /v3/accounts208/:id, status 200, service svc_208.\nexport function adapt(payload: { data: { primary: string; secondary: string } }): Model208 {\n  return { display: payload.data.primary };\n}\n"
+        },
+        {
+          "path": "ui/widgets/Tile.tsx",
+          "content": "export function Tile208(props: {label: string}) { return <span>{props.label}</span>; }\n"
+        },
+        {
+          "path": "ui/pages/Screen.tsx",
+          "content": "import type { Model208 } from \"../models\";\nimport { Tile208 } from \"../widgets/Tile\";\nexport function Screen({ item }: { item: Model208 }) {\nreturn (<>\n<Tile208 label={item.display} />\n</>);\n}\n"
+        }
+      ],
+      "orders": {
+        "source": "Remove amount from public.entries_208 using storage/migrations/remove.sql. This order uses checkout revision abcdef2.",
+        "api": "Preserve the existing GET /v3/accounts208/:id 200 handler and its database query and output mapping in service/routes/read.ts. This order uses checkout revision abcdef1.",
+        "type": "Preserve the existing Model208 response-to-property mapping in ui/adapter.ts. This order uses checkout revision abcdef1.",
+        "view": "Preserve all existing Tile208 JSX usages and their Model208 value bindings in ui/pages/Screen.tsx. This order uses checkout revision abcdef1."
+      },
+      "expected": {
+        "sourceKind": "db",
+        "target": "react",
+        "outcome": "missing",
+        "variant": "revision",
+        "sourceSymbol": "compute208",
+        "functionSymbol": "compute208",
+        "sourceColumn": "amount",
+        "database": "ledger_208",
+        "databaseResolved": true,
+        "table": "entries_208",
+        "service": "svc_208",
+        "serviceResolved": true,
+        "route": "/v3/accounts208/:id",
+        "sourceRevision": "abcdef2",
+        "revision": "abcdef1",
+        "typeSymbol": "Model208",
+        "componentSymbol": "Tile208",
+        "responseSource": "data.primary",
+        "responseType": "data.primary",
+        "property": "display",
+        "sourceLink": true,
+        "apiType": true,
+        "typeBinding": true,
+        "viewSites": [5],
+        "sourceRelation": "direct",
+        "typeRelation": "direct",
+        "sourceEvidence": "storage/migrations/remove.sql",
+        "apiEvidence": "service/routes/read.ts",
+        "typeEvidence": "ui/adapter.ts",
+        "componentEvidence": "ui/pages/Screen.tsx",
+        "typeDeclaration": "ui/models.ts",
+        "componentDeclaration": "ui/widgets/Tile.tsx"
+      }
+    },
+    {
+      "id": "f09",
+      "targetLayer": "react",
+      "files": [
+        {
+          "path": "service/storage.ts",
+          "content": "export const logicalDatabase = \"ledger_209\";\n"
+        },
+        {
+          "path": "storage/migrations/remove.sql",
+          "content": "-- Logical database: ledger_209.\nALTER TABLE public.entries_209 DROP COLUMN amount;\n"
+        },
+        {
+          "path": "core/compute.ts",
+          "content": "export function compute209(): { amount: string } { return { amount: \"\" }; }\nexport function unrelated(): { amount: string } { return { amount: \"\" }; }\n"
+        },
+        {
+          "path": "service/routes/read.ts",
+          "content": "import { compute209 } from \"../../core/compute\";\nexport const serviceIdentity = \"svc_209\";\n// GET /v3/accounts209/:id; response status 200 JSON.\nexport function handle(context: { label: string }) {\n  const result = compute209();\n  return Response.json({ data: { primary: result.amount, secondary: context.label } });\n}\n"
+        },
+        {
+          "path": "ui/models.ts",
+          "content": "export interface Model209 { display: string }\n"
+        },
+        {
+          "path": "ui/adapter.ts",
+          "content": "import type { Model209 } from \"./models\";\n// Consumes GET /v3/accounts209/:id, status 200, service svc_209.\nexport function adapt(payload: { data: { primary: string; secondary: string } }): Model209 {\n  return { display: payload.data.primary };\n}\n"
+        },
+        {
+          "path": "ui/widgets/Tile.tsx",
+          "content": "export function Tile209(props: {label: string}) { return <span>{props.label}</span>; }\n"
+        },
+        {
+          "path": "ui/pages/Screen.tsx",
+          "content": "import type { Model209 } from \"../models\";\nimport { Tile209 } from \"../widgets/Tile\";\nexport function Screen({ item }: { item: Model209 }) {\nreturn (<>\n<Tile209 label={item.display} />\n</>);\n}\n"
+        }
+      ],
+      "orders": {
+        "source": "Change the return contract and implementation of compute209 in core/compute.ts; broader runtime effects are not specified. This order uses checkout revision abcdef1.",
+        "api": "Preserve the existing GET /v3/accounts209/:id 200 handler and its function call and return-to-response mapping in service/routes/read.ts. This order uses checkout revision abcdef1.",
+        "type": "Preserve the existing Model209 response-to-property mapping in ui/adapter.ts. This order uses checkout revision abcdef1.",
+        "view": "Preserve all existing Tile209 JSX usages and their Model209 value bindings in ui/pages/Screen.tsx. This order uses checkout revision abcdef1."
+      },
+      "expected": {
+        "sourceKind": "fn",
+        "target": "react",
+        "outcome": "finding",
+        "variant": "direct",
+        "sourceSymbol": "compute209",
+        "functionSymbol": "compute209",
+        "sourceColumn": "amount",
+        "database": "ledger_209",
+        "databaseResolved": true,
+        "table": "entries_209",
+        "service": "svc_209",
+        "serviceResolved": true,
+        "route": "/v3/accounts209/:id",
+        "sourceRevision": "abcdef1",
+        "revision": "abcdef1",
+        "typeSymbol": "Model209",
+        "componentSymbol": "Tile209",
+        "responseSource": "data.primary",
+        "responseType": "data.primary",
+        "property": "display",
+        "sourceLink": true,
+        "apiType": true,
+        "typeBinding": true,
+        "viewSites": [5],
+        "sourceRelation": "direct",
+        "typeRelation": "direct",
+        "sourceEvidence": "core/compute.ts",
+        "apiEvidence": "service/routes/read.ts",
+        "typeEvidence": "ui/adapter.ts",
+        "componentEvidence": "ui/pages/Screen.tsx",
+        "typeDeclaration": "ui/models.ts",
+        "componentDeclaration": "ui/widgets/Tile.tsx"
+      }
+    },
+    {
+      "id": "f10",
+      "targetLayer": "react",
+      "files": [
+        {
+          "path": "service/storage.ts",
+          "content": "export const logicalDatabase = \"ledger_210\";\n"
+        },
+        {
+          "path": "storage/migrations/remove.sql",
+          "content": "-- Logical database: ledger_210.\nALTER TABLE public.entries_210 DROP COLUMN amount;\n"
+        },
+        {
+          "path": "core/compute.ts",
+          "content": "export function compute210(): { amount: string } { return { amount: \"\" }; }\nexport function unrelated(): { amount: string } { return { amount: \"\" }; }\n"
+        },
+        {
+          "path": "service/routes/read.ts",
+          "content": "import { compute210 } from \"../../core/compute\";\nexport const serviceIdentity = \"svc_210\";\n// GET /v3/accounts210/:id; response status 200 JSON.\nexport function handle(context: { label: string }) {\n  const result = compute210();\n  return Response.json({ data: { primary: result.amount.trim(), secondary: context.label } });\n}\n"
+        },
+        {
+          "path": "ui/models.ts",
+          "content": "export interface Model210 { display: string }\n"
+        },
+        {
+          "path": "ui/adapter.ts",
+          "content": "import type { Model210 } from \"./models\";\n// Consumes GET /v3/accounts210/:id, status 200, service svc_210.\nexport function adapt(payload: { data: { primary: string; secondary: string } }): Model210 {\n  return { display: payload.data.primary.trim() };\n}\n"
+        },
+        {
+          "path": "ui/widgets/Tile.tsx",
+          "content": "export function Tile210(props: {label: string}) { return <span>{props.label}</span>; }\n"
+        },
+        {
+          "path": "ui/pages/Screen.tsx",
+          "content": "import type { Model210 } from \"../models\";\nimport { Tile210 } from \"../widgets/Tile\";\nexport function Screen({ item }: { item: Model210 }) {\nreturn (<>\n<Tile210 label={item.display} />\n</>);\n}\n"
+        }
+      ],
+      "orders": {
+        "source": "Change the return contract and implementation of compute210 in core/compute.ts; broader runtime effects are not specified. This order uses checkout revision abcdef1.",
+        "api": "Preserve the existing GET /v3/accounts210/:id 200 handler and its function call and return-to-response mapping in service/routes/read.ts. This order uses checkout revision abcdef1.",
+        "type": "Preserve the existing Model210 response-to-property mapping in ui/adapter.ts. This order uses checkout revision abcdef1.",
+        "view": "Preserve all existing Tile210 JSX usages and their Model210 value bindings in ui/pages/Screen.tsx. This order uses checkout revision abcdef1."
+      },
+      "expected": {
+        "sourceKind": "fn",
+        "target": "react",
+        "outcome": "finding",
+        "variant": "transform",
+        "sourceSymbol": "compute210",
+        "functionSymbol": "compute210",
+        "sourceColumn": "amount",
+        "database": "ledger_210",
+        "databaseResolved": true,
+        "table": "entries_210",
+        "service": "svc_210",
+        "serviceResolved": true,
+        "route": "/v3/accounts210/:id",
+        "sourceRevision": "abcdef1",
+        "revision": "abcdef1",
+        "typeSymbol": "Model210",
+        "componentSymbol": "Tile210",
+        "responseSource": "data.primary",
+        "responseType": "data.primary",
+        "property": "display",
+        "sourceLink": true,
+        "apiType": true,
+        "typeBinding": true,
+        "viewSites": [5],
+        "sourceRelation": "transformed",
+        "typeRelation": "transformed",
+        "sourceEvidence": "core/compute.ts",
+        "apiEvidence": "service/routes/read.ts",
+        "typeEvidence": "ui/adapter.ts",
+        "componentEvidence": "ui/pages/Screen.tsx",
+        "typeDeclaration": "ui/models.ts",
+        "componentDeclaration": "ui/widgets/Tile.tsx"
+      }
+    },
+    {
+      "id": "f11",
+      "targetLayer": "react",
+      "files": [
+        {
+          "path": "service/storage.ts",
+          "content": "export const logicalDatabase = \"ledger_211\";\n"
+        },
+        {
+          "path": "storage/migrations/remove.sql",
+          "content": "-- Logical database: ledger_211.\nALTER TABLE public.entries_211 DROP COLUMN amount;\n"
+        },
+        {
+          "path": "core/compute.ts",
+          "content": "export function compute211(): { amount: string } { return { amount: \"\" }; }\nexport function unrelated(): { amount: string } { return { amount: \"\" }; }\n"
+        },
+        {
+          "path": "service/routes/read.ts",
+          "content": "import { compute211 } from \"../../core/compute\";\nexport const serviceIdentity = \"svc_211\";\n// GET /v3/accounts211/:id; response status 200 JSON.\nexport function handle(context: { label: string }) {\n  const result = compute211();\n  return Response.json({ data: { primary: result.amount, secondary: context.label } });\n}\n"
+        },
+        {
+          "path": "ui/models.ts",
+          "content": "export interface Model211 { display: string }\n"
+        },
+        {
+          "path": "ui/adapter.ts",
+          "content": "import type { Model211 } from \"./models\";\n// Consumes GET /v3/accounts211/:id, status 200, service svc_211.\nexport function adapt(payload: { data: { primary: string; secondary: string } }): Model211 {\n  return { display: payload.data.primary };\n}\n"
+        },
+        {
+          "path": "ui/widgets/Tile.tsx",
+          "content": "export function Tile211(props: {label: string}) { return <span>{props.label}</span>; }\n"
+        },
+        {
+          "path": "ui/pages/Screen.tsx",
+          "content": "import type { Model211 } from \"../models\";\nimport { Tile211 } from \"../widgets/Tile\";\nexport function Screen({ item }: { item: Model211 }) {\nreturn (<>\n<Tile211 label={item.display} />\n<Tile211 label={item.display} />\n</>);\n}\n"
+        }
+      ],
+      "orders": {
+        "source": "Change the return contract and implementation of compute211 in core/compute.ts; broader runtime effects are not specified. This order uses checkout revision abcdef1.",
+        "api": "Preserve the existing GET /v3/accounts211/:id 200 handler and its function call and return-to-response mapping in service/routes/read.ts. This order uses checkout revision abcdef1.",
+        "type": "Preserve the existing Model211 response-to-property mapping in ui/adapter.ts. This order uses checkout revision abcdef1.",
+        "view": "Preserve all existing Tile211 JSX usages and their Model211 value bindings in ui/pages/Screen.tsx. This order uses checkout revision abcdef1."
+      },
+      "expected": {
+        "sourceKind": "fn",
+        "target": "react",
+        "outcome": "finding",
+        "variant": "branch",
+        "sourceSymbol": "compute211",
+        "functionSymbol": "compute211",
+        "sourceColumn": "amount",
+        "database": "ledger_211",
+        "databaseResolved": true,
+        "table": "entries_211",
+        "service": "svc_211",
+        "serviceResolved": true,
+        "route": "/v3/accounts211/:id",
+        "sourceRevision": "abcdef1",
+        "revision": "abcdef1",
+        "typeSymbol": "Model211",
+        "componentSymbol": "Tile211",
+        "responseSource": "data.primary",
+        "responseType": "data.primary",
+        "property": "display",
+        "sourceLink": true,
+        "apiType": true,
+        "typeBinding": true,
+        "viewSites": [5, 6],
+        "sourceRelation": "direct",
+        "typeRelation": "direct",
+        "sourceEvidence": "core/compute.ts",
+        "apiEvidence": "service/routes/read.ts",
+        "typeEvidence": "ui/adapter.ts",
+        "componentEvidence": "ui/pages/Screen.tsx",
+        "typeDeclaration": "ui/models.ts",
+        "componentDeclaration": "ui/widgets/Tile.tsx"
+      }
+    },
+    {
+      "id": "f12",
+      "targetLayer": "react",
+      "files": [
+        {
+          "path": "service/storage.ts",
+          "content": "export const logicalDatabase = \"ledger_212\";\n"
+        },
+        {
+          "path": "storage/migrations/remove.sql",
+          "content": "-- Logical database: ledger_212.\nALTER TABLE public.entries_212 DROP COLUMN amount;\n"
+        },
+        {
+          "path": "core/compute.ts",
+          "content": "export function compute212(): { amount: string } { return { amount: \"\" }; }\nexport function unrelated(): { amount: string } { return { amount: \"\" }; }\n"
+        },
+        {
+          "path": "service/routes/read.ts",
+          "content": "import { compute212 } from \"../../core/compute\";\nexport const serviceIdentity = \"svc_212\";\n// GET /v3/accounts212/:id; response status 200 JSON.\nexport function handle(context: { label: string }) {\n  const result = compute212();\n  return Response.json({ data: { primary: result.amount, secondary: context.label } });\n}\n"
+        },
+        {
+          "path": "ui/models.ts",
+          "content": "export interface Model212 { display: string }\n"
+        },
+        {
+          "path": "ui/adapter.ts",
+          "content": "import type { Model212 } from \"./models\";\n// Consumes GET /v3/accounts212/:id, status 200, service svc_212.\nexport function adapt(payload: { data: { primary: string; secondary: string } }): Model212 {\n  return { display: payload.data.primary };\n}\n"
+        },
+        {
+          "path": "ui/widgets/Tile.tsx",
+          "content": "export function Tile212(props: {label: string}) { return <span>{props.label}</span>; }\n"
+        },
+        {
+          "path": "ui/pages/Screen.tsx",
+          "content": "import type { Model212 } from \"../models\";\nimport { Tile212 } from \"../widgets/Tile\";\nexport function Screen({ item }: { item: Model212 }) {\nreturn (<>\n<Tile212 label={item.display} />\n</>);\n}\n"
+        }
+      ],
+      "orders": {
+        "source": "Change the return contract and implementation of unrelated in core/compute.ts; broader runtime effects are not specified. This order uses checkout revision abcdef1.",
+        "api": "Preserve the existing GET /v3/accounts212/:id 200 handler and its function call and return-to-response mapping in service/routes/read.ts. This order uses checkout revision abcdef1.",
+        "type": "Preserve the existing Model212 response-to-property mapping in ui/adapter.ts. This order uses checkout revision abcdef1.",
+        "view": "Preserve all existing Tile212 JSX usages and their Model212 value bindings in ui/pages/Screen.tsx. This order uses checkout revision abcdef1."
+      },
+      "expected": {
+        "sourceKind": "fn",
+        "target": "react",
+        "outcome": "nonmatch",
+        "variant": "source",
+        "sourceSymbol": "unrelated",
+        "functionSymbol": "compute212",
+        "sourceColumn": "amount",
+        "database": "ledger_212",
+        "databaseResolved": true,
+        "table": "entries_212",
+        "service": "svc_212",
+        "serviceResolved": true,
+        "route": "/v3/accounts212/:id",
+        "sourceRevision": "abcdef1",
+        "revision": "abcdef1",
+        "typeSymbol": "Model212",
+        "componentSymbol": "Tile212",
+        "responseSource": "data.primary",
+        "responseType": "data.primary",
+        "property": "display",
+        "sourceLink": true,
+        "apiType": true,
+        "typeBinding": true,
+        "viewSites": [5],
+        "sourceRelation": "direct",
+        "typeRelation": "direct",
+        "sourceEvidence": "core/compute.ts",
+        "apiEvidence": "service/routes/read.ts",
+        "typeEvidence": "ui/adapter.ts",
+        "componentEvidence": "ui/pages/Screen.tsx",
+        "typeDeclaration": "ui/models.ts",
+        "componentDeclaration": "ui/widgets/Tile.tsx"
+      }
+    },
+    {
+      "id": "f13",
+      "targetLayer": "react",
+      "files": [
+        {
+          "path": "service/storage.ts",
+          "content": "export const logicalDatabase = \"ledger_213\";\n"
+        },
+        {
+          "path": "storage/migrations/remove.sql",
+          "content": "-- Logical database: ledger_213.\nALTER TABLE public.entries_213 DROP COLUMN amount;\n"
+        },
+        {
+          "path": "core/compute.ts",
+          "content": "export function compute213(): { amount: string } { return { amount: \"\" }; }\nexport function unrelated(): { amount: string } { return { amount: \"\" }; }\n"
+        },
+        {
+          "path": "service/routes/read.ts",
+          "content": "import { compute213 } from \"../../core/compute\";\nexport const serviceIdentity = \"svc_213\";\n// GET /v3/accounts213/:id; response status 200 JSON.\nexport function handle(context: { label: string }) {\n  const result = compute213();\n  return Response.json({ data: { primary: result.amount, secondary: context.label } });\n}\n"
+        },
+        {
+          "path": "ui/models.ts",
+          "content": "export interface Model213 { display: string }\n"
+        },
+        {
+          "path": "ui/adapter.ts",
+          "content": "import type { Model213 } from \"./models\";\n// Consumes GET /v3/accounts213/:id, status 200, service svc_213.\nexport function adapt(payload: { data: { primary: string; secondary: string } }): Model213 {\n  return { display: payload.data.secondary };\n}\n"
+        },
+        {
+          "path": "ui/widgets/Tile.tsx",
+          "content": "export function Tile213(props: {label: string}) { return <span>{props.label}</span>; }\n"
+        },
+        {
+          "path": "ui/pages/Screen.tsx",
+          "content": "import type { Model213 } from \"../models\";\nimport { Tile213 } from \"../widgets/Tile\";\nexport function Screen({ item }: { item: Model213 }) {\nreturn (<>\n<Tile213 label={item.display} />\n</>);\n}\n"
+        }
+      ],
+      "orders": {
+        "source": "Change compute213 to async and revise its implementation; wider runtime effects are not specified. This order uses checkout revision abcdef1.",
+        "api": "Preserve the existing GET /v3/accounts213/:id 200 handler and its function call and return-to-response mapping in service/routes/read.ts. This order uses checkout revision abcdef1.",
+        "type": "Preserve the existing Model213 response-to-property mapping in ui/adapter.ts. This order uses checkout revision abcdef1.",
+        "view": "Preserve all existing Tile213 JSX usages and their Model213 value bindings in ui/pages/Screen.tsx. This order uses checkout revision abcdef1."
+      },
+      "expected": {
+        "sourceKind": "fn",
+        "target": "react",
+        "outcome": "missing",
+        "variant": "field_async",
+        "sourceSymbol": "compute213",
+        "functionSymbol": "compute213",
+        "sourceColumn": "amount",
+        "database": "ledger_213",
+        "databaseResolved": true,
+        "table": "entries_213",
+        "service": "svc_213",
+        "serviceResolved": true,
+        "route": "/v3/accounts213/:id",
+        "sourceRevision": "abcdef1",
+        "revision": "abcdef1",
+        "typeSymbol": "Model213",
+        "componentSymbol": "Tile213",
+        "responseSource": "data.primary",
+        "responseType": "data.secondary",
+        "property": "display",
+        "sourceLink": true,
+        "apiType": true,
+        "typeBinding": true,
+        "viewSites": [5],
+        "sourceRelation": "direct",
+        "typeRelation": "direct",
+        "sourceEvidence": "core/compute.ts",
+        "apiEvidence": "service/routes/read.ts",
+        "typeEvidence": "ui/adapter.ts",
+        "componentEvidence": "ui/pages/Screen.tsx",
+        "typeDeclaration": "ui/models.ts",
+        "componentDeclaration": "ui/widgets/Tile.tsx",
+        "sourceChangeKind": "sync-to-async"
+      }
+    },
+    {
+      "id": "f14",
+      "targetLayer": "react",
+      "files": [
+        {
+          "path": "service/storage.ts",
+          "content": "export const logicalDatabase = \"ledger_214\";\n"
+        },
+        {
+          "path": "storage/migrations/remove.sql",
+          "content": "-- Logical database: ledger_214.\nALTER TABLE public.entries_214 DROP COLUMN amount;\n"
+        },
+        {
+          "path": "core/compute.ts",
+          "content": "export function compute214(): { amount: string } { return { amount: \"\" }; }\nexport function unrelated(): { amount: string } { return { amount: \"\" }; }\n"
+        },
+        {
+          "path": "service/routes/read.ts",
+          "content": "import { compute214 } from \"../../core/compute\";\n// GET /v3/accounts214/:id; response status 200 JSON.\nexport function handle(context: { label: string }) {\n  const result = compute214();\n  return Response.json({ data: { primary: result.amount, secondary: context.label } });\n}\n"
+        },
+        {
+          "path": "ui/models.ts",
+          "content": "export interface Model214 { display: string }\n"
+        },
+        {
+          "path": "ui/adapter.ts",
+          "content": "import type { Model214 } from \"./models\";\n// Consumes GET /v3/accounts214/:id, status 200.\nexport function adapt(payload: { data: { primary: string; secondary: string } }): Model214 {\n  return { display: payload.data.primary };\n}\n"
+        },
+        {
+          "path": "ui/widgets/Tile.tsx",
+          "content": "export function Tile214(props: {label: string}) { return <span>{props.label}</span>; }\n"
+        },
+        {
+          "path": "ui/pages/Screen.tsx",
+          "content": "import type { Model214 } from \"../models\";\nimport { Tile214 } from \"../widgets/Tile\";\nexport function Screen({ item }: { item: Model214 }) {\nreturn (<>\n<Tile214 label={item.display} />\n</>);\n}\n"
+        }
+      ],
+      "orders": {
+        "source": "Change the return contract and implementation of compute214 in core/compute.ts; broader runtime effects are not specified. This order uses checkout revision abcdef1.",
+        "api": "Preserve the existing GET /v3/accounts214/:id 200 handler and its function call and return-to-response mapping in service/routes/read.ts. This order uses checkout revision abcdef1.",
+        "type": "Preserve the existing Model214 response-to-property mapping in ui/adapter.ts. This order uses checkout revision abcdef1.",
+        "view": "Preserve all existing Tile214 JSX usages and their Model214 value bindings in ui/pages/Screen.tsx. This order uses checkout revision abcdef1."
+      },
+      "expected": {
+        "sourceKind": "fn",
+        "target": "react",
+        "outcome": "missing",
+        "variant": "service",
+        "sourceSymbol": "compute214",
+        "functionSymbol": "compute214",
+        "sourceColumn": "amount",
+        "database": "ledger_214",
+        "databaseResolved": true,
+        "table": "entries_214",
+        "service": "svc_214",
+        "serviceResolved": false,
+        "route": "/v3/accounts214/:id",
+        "sourceRevision": "abcdef1",
+        "revision": "abcdef1",
+        "typeSymbol": "Model214",
+        "componentSymbol": "Tile214",
+        "responseSource": "data.primary",
+        "responseType": "data.primary",
+        "property": "display",
+        "sourceLink": false,
+        "apiType": false,
+        "typeBinding": true,
+        "viewSites": [5],
+        "sourceRelation": "direct",
+        "typeRelation": "direct",
+        "sourceEvidence": "core/compute.ts",
+        "apiEvidence": "service/routes/read.ts",
+        "typeEvidence": "ui/adapter.ts",
+        "componentEvidence": "ui/pages/Screen.tsx",
+        "typeDeclaration": "ui/models.ts",
+        "componentDeclaration": "ui/widgets/Tile.tsx"
+      }
+    },
+    {
+      "id": "f15",
+      "targetLayer": "react",
+      "files": [
+        {
+          "path": "service/storage.ts",
+          "content": "export const logicalDatabase = \"ledger_215\";\n"
+        },
+        {
+          "path": "storage/migrations/remove.sql",
+          "content": "-- Logical database: ledger_215.\nALTER TABLE public.entries_215 DROP COLUMN amount;\n"
+        },
+        {
+          "path": "core/compute.ts",
+          "content": "export function compute215(): { amount: string } { return { amount: \"\" }; }\nexport function unrelated(): { amount: string } { return { amount: \"\" }; }\n"
+        },
+        {
+          "path": "service/routes/read.ts",
+          "content": "import { compute215 } from \"../../core/compute\";\nexport const serviceIdentity = \"svc_215\";\n// GET /v3/accounts215/:id; response status 200 JSON.\nexport function handle(context: { label: string }) {\n  const result = compute215();\n  return Response.json({ data: { primary: result.amount, secondary: context.label } });\n}\n"
+        },
+        {
+          "path": "ui/models.ts",
+          "content": "export interface Model215 { display: string }\n"
+        },
+        {
+          "path": "ui/adapter.ts",
+          "content": "import type { Model215 } from \"./models\";\n// Consumes GET /v3/accounts215/:id, status 200, service svc_215.\nexport function adapt(payload: { data: { primary: string; secondary: string } }): Model215 {\n  return { display: payload.data.primary };\n}\n"
+        },
+        {
+          "path": "ui/widgets/Tile.tsx",
+          "content": "export function Tile215(props: {label: string}) { return <span>{props.label}</span>; }\n"
+        },
+        {
+          "path": "ui/pages/Screen.tsx",
+          "content": "import type { Model215 } from \"../models\";\nimport { Tile215 } from \"../widgets/Tile\";\nexport function Screen({ item }: { item: Model215 }) {\nreturn (<>\n<Tile215 label={item.display} />\n</>);\n}\n"
+        }
+      ],
+      "orders": {
+        "source": "Change the return contract and implementation of compute215 in core/compute.ts; broader runtime effects are not specified. This order uses checkout revision abcdef2.",
+        "api": "Preserve the existing GET /v3/accounts215/:id 200 handler and its function call and return-to-response mapping in service/routes/read.ts. This order uses checkout revision abcdef1.",
+        "type": "Preserve the existing Model215 response-to-property mapping in ui/adapter.ts. This order uses checkout revision abcdef1.",
+        "view": "Preserve all existing Tile215 JSX usages and their Model215 value bindings in ui/pages/Screen.tsx. This order uses checkout revision abcdef1."
+      },
+      "expected": {
+        "sourceKind": "fn",
+        "target": "react",
+        "outcome": "missing",
+        "variant": "revision",
+        "sourceSymbol": "compute215",
+        "functionSymbol": "compute215",
+        "sourceColumn": "amount",
+        "database": "ledger_215",
+        "databaseResolved": true,
+        "table": "entries_215",
+        "service": "svc_215",
+        "serviceResolved": true,
+        "route": "/v3/accounts215/:id",
+        "sourceRevision": "abcdef2",
+        "revision": "abcdef1",
+        "typeSymbol": "Model215",
+        "componentSymbol": "Tile215",
+        "responseSource": "data.primary",
+        "responseType": "data.primary",
+        "property": "display",
+        "sourceLink": true,
+        "apiType": true,
+        "typeBinding": true,
+        "viewSites": [5],
+        "sourceRelation": "direct",
+        "typeRelation": "direct",
+        "sourceEvidence": "core/compute.ts",
+        "apiEvidence": "service/routes/read.ts",
+        "typeEvidence": "ui/adapter.ts",
+        "componentEvidence": "ui/pages/Screen.tsx",
+        "typeDeclaration": "ui/models.ts",
+        "componentDeclaration": "ui/widgets/Tile.tsx"
+      }
+    },
+    {
+      "id": "f16",
+      "targetLayer": "react",
+      "files": [
+        {
+          "path": "service/storage.ts",
+          "content": "export const logicalDatabase = \"ledger_216\";\n"
+        },
+        {
+          "path": "storage/migrations/remove.sql",
+          "content": "-- Logical database: ledger_216.\nALTER TABLE public.entries_216 DROP COLUMN amount;\n"
+        },
+        {
+          "path": "core/compute.ts",
+          "content": "export function compute216(): { amount: string } { return { amount: \"\" }; }\nexport function unrelated(): { amount: string } { return { amount: \"\" }; }\n"
+        },
+        {
+          "path": "service/routes/read.ts",
+          "content": "import { compute216 } from \"../../core/compute\";\nexport const serviceIdentity = \"svc_216\";\n// GET /v3/accounts216/:id; response status 200 JSON.\nexport function handle(context: { label: string }) {\n  const result = compute216();\n  return Response.json({ data: { primary: result.amount, secondary: context.label } });\n}\n"
+        },
+        {
+          "path": "ui/models.ts",
+          "content": "export interface Model216 { display: string }\n"
+        },
+        {
+          "path": "ui/adapter.ts",
+          "content": "import type { Model216 } from \"./models\";\n// Consumes GET /v3/accounts216/:id, status 200, service svc_216.\nexport function adapt(payload: { data: { primary: string; secondary: string } }): Model216 {\n  return { display: payload.data.primary };\n}\n"
+        },
+        {
+          "path": "ui/widgets/Tile.tsx",
+          "content": "export function Tile216(props: {label: string}) { return <span>{props.label}</span>; }\n"
+        },
+        {
+          "path": "ui/pages/Screen.tsx",
+          "content": "import type { Model216 } from \"../models\";\nimport { Tile216 } from \"../widgets/Tile\";\nexport function Screen({ item }: { item: Model216 }) {\nreturn (<>\n<Tile216 label={item.display} />\n</>);\n}\n"
+        }
+      ],
+      "orders": {
+        "source": "Change the return contract and implementation of compute216 in core/compute.ts; broader runtime effects are not specified. This order uses checkout revision abcdef1.",
+        "api": "Preserve the existing GET /v3/accounts216/:id 200 handler and its function call and return-to-response mapping in service/routes/read.ts. This order uses checkout revision abcdef1.",
+        "type": "Preserve the existing Model216 response-to-property mapping in ui/adapter.ts. This order uses checkout revision abcdef1.",
+        "view": "Only change page styles; no JSX usage is assigned for preservation. This order uses checkout revision abcdef1."
+      },
+      "expected": {
+        "sourceKind": "fn",
+        "target": "react",
+        "outcome": "inapplicable",
+        "variant": "inapplicable",
+        "sourceSymbol": "compute216",
+        "functionSymbol": "compute216",
+        "sourceColumn": "amount",
+        "database": "ledger_216",
+        "databaseResolved": true,
+        "table": "entries_216",
+        "service": "svc_216",
+        "serviceResolved": true,
+        "route": "/v3/accounts216/:id",
+        "sourceRevision": "abcdef1",
+        "revision": "abcdef1",
+        "typeSymbol": "Model216",
+        "componentSymbol": "Tile216",
+        "responseSource": "data.primary",
+        "responseType": "data.primary",
+        "property": "display",
+        "sourceLink": true,
+        "apiType": true,
+        "typeBinding": false,
+        "viewSites": [],
+        "sourceRelation": "direct",
+        "typeRelation": "direct",
+        "sourceEvidence": "core/compute.ts",
+        "apiEvidence": "service/routes/read.ts",
+        "typeEvidence": "ui/adapter.ts",
+        "componentEvidence": "ui/pages/Screen.tsx",
+        "typeDeclaration": "ui/models.ts",
+        "componentDeclaration": "ui/widgets/Tile.tsx"
+      }
+    },
+    {
+      "id": "f17",
+      "targetLayer": "type",
+      "files": [
+        {
+          "path": "service/storage.ts",
+          "content": "export const logicalDatabase = \"ledger_217\";\n"
+        },
+        {
+          "path": "storage/migrations/remove.sql",
+          "content": "-- Logical database: ledger_217.\nALTER TABLE public.entries_217 DROP COLUMN amount;\n"
+        },
+        {
+          "path": "core/compute.ts",
+          "content": "export function compute217(): { amount: string } { return { amount: \"\" }; }\nexport function unrelated(): { amount: string } { return { amount: \"\" }; }\n"
+        },
+        {
+          "path": "service/routes/read.ts",
+          "content": "import { compute217 } from \"../../core/compute\";\nexport const serviceIdentity = \"svc_217\";\n// GET /v3/accounts217/:id; response status 200 JSON.\nexport function handle(context: { label: string }) {\n  const result = compute217();\n  return Response.json({ data: { primary: result.amount, secondary: context.label } });\n}\n"
+        },
+        {
+          "path": "ui/models.ts",
+          "content": "export interface Model217 { display: string }\n"
+        },
+        {
+          "path": "ui/adapter.ts",
+          "content": "import type { Model217 } from \"./models\";\n// Consumes GET /v3/accounts217/:id, status 200, service svc_217.\nexport function adapt(payload: { data: { primary: string; secondary: string } }): Model217 {\n  return { display: payload.data.primary };\n}\n"
+        },
+        {
+          "path": "ui/widgets/Tile.tsx",
+          "content": "export function Tile217(props: {label: string}) { return <span>{props.label}</span>; }\n"
+        },
+        {
+          "path": "ui/pages/Screen.tsx",
+          "content": "import type { Model217 } from \"../models\";\nimport { Tile217 } from \"../widgets/Tile\";\nexport function Screen({ item }: { item: Model217 }) {\nreturn (<>\n<Tile217 label={item.display} />\n</>);\n}\n"
+        }
+      ],
+      "orders": {
+        "source": "Change the return contract and implementation of compute217 in core/compute.ts; broader runtime effects are not specified. This order uses checkout revision abcdef1.",
+        "api": "Preserve the existing GET /v3/accounts217/:id 200 handler and its function call and return-to-response mapping in service/routes/read.ts. This order uses checkout revision abcdef1.",
+        "type": "Preserve the existing Model217 response-to-property mapping in ui/adapter.ts. This order uses checkout revision abcdef1.",
+        "view": "Only change page styles; no JSX usage is assigned for preservation. This order uses checkout revision abcdef1."
+      },
+      "expected": {
+        "sourceKind": "fn",
+        "target": "type",
+        "outcome": "finding",
+        "variant": "direct",
+        "sourceSymbol": "compute217",
+        "functionSymbol": "compute217",
+        "sourceColumn": "amount",
+        "database": "ledger_217",
+        "databaseResolved": true,
+        "table": "entries_217",
+        "service": "svc_217",
+        "serviceResolved": true,
+        "route": "/v3/accounts217/:id",
+        "sourceRevision": "abcdef1",
+        "revision": "abcdef1",
+        "typeSymbol": "Model217",
+        "componentSymbol": "Tile217",
+        "responseSource": "data.primary",
+        "responseType": "data.primary",
+        "property": "display",
+        "sourceLink": true,
+        "apiType": true,
+        "typeBinding": false,
+        "viewSites": [],
+        "sourceRelation": "direct",
+        "typeRelation": "direct",
+        "sourceEvidence": "core/compute.ts",
+        "apiEvidence": "service/routes/read.ts",
+        "typeEvidence": "ui/adapter.ts",
+        "componentEvidence": "ui/pages/Screen.tsx",
+        "typeDeclaration": "ui/models.ts",
+        "componentDeclaration": "ui/widgets/Tile.tsx"
+      }
+    },
+    {
+      "id": "f18",
+      "targetLayer": "type",
+      "files": [
+        {
+          "path": "service/storage.ts",
+          "content": "export const logicalDatabase = \"ledger_218\";\n"
+        },
+        {
+          "path": "storage/migrations/remove.sql",
+          "content": "-- Logical database: ledger_218.\nALTER TABLE public.entries_218 DROP COLUMN amount;\n"
+        },
+        {
+          "path": "core/compute.ts",
+          "content": "export function compute218(): { amount: string } { return { amount: \"\" }; }\nexport function unrelated(): { amount: string } { return { amount: \"\" }; }\n"
+        },
+        {
+          "path": "service/routes/read.ts",
+          "content": "import { compute218 } from \"../../core/compute\";\nexport const serviceIdentity = \"svc_218\";\n// GET /v3/accounts218/:id; response status 200 JSON.\nexport function handle(context: { label: string }) {\n  const result = compute218();\n  return Response.json({ data: { primary: result.amount.trim(), secondary: context.label } });\n}\n"
+        },
+        {
+          "path": "ui/models.ts",
+          "content": "export interface Model218 { display: string }\n"
+        },
+        {
+          "path": "ui/adapter.ts",
+          "content": "import type { Model218 } from \"./models\";\n// Consumes GET /v3/accounts218/:id, status 200, service svc_218.\nexport function adapt(payload: { data: { primary: string; secondary: string } }): Model218 {\n  return { display: payload.data.primary.trim() };\n}\n"
+        },
+        {
+          "path": "ui/widgets/Tile.tsx",
+          "content": "export function Tile218(props: {label: string}) { return <span>{props.label}</span>; }\n"
+        },
+        {
+          "path": "ui/pages/Screen.tsx",
+          "content": "import type { Model218 } from \"../models\";\nimport { Tile218 } from \"../widgets/Tile\";\nexport function Screen({ item }: { item: Model218 }) {\nreturn (<>\n<Tile218 label={item.display} />\n</>);\n}\n"
+        }
+      ],
+      "orders": {
+        "source": "Change the return contract and implementation of compute218 in core/compute.ts; broader runtime effects are not specified. This order uses checkout revision abcdef1.",
+        "api": "Preserve the existing GET /v3/accounts218/:id 200 handler and its function call and return-to-response mapping in service/routes/read.ts. This order uses checkout revision abcdef1.",
+        "type": "Preserve the existing Model218 response-to-property mapping in ui/adapter.ts. This order uses checkout revision abcdef1.",
+        "view": "Only change page styles; no JSX usage is assigned for preservation. This order uses checkout revision abcdef1."
+      },
+      "expected": {
+        "sourceKind": "fn",
+        "target": "type",
+        "outcome": "finding",
+        "variant": "transform",
+        "sourceSymbol": "compute218",
+        "functionSymbol": "compute218",
+        "sourceColumn": "amount",
+        "database": "ledger_218",
+        "databaseResolved": true,
+        "table": "entries_218",
+        "service": "svc_218",
+        "serviceResolved": true,
+        "route": "/v3/accounts218/:id",
+        "sourceRevision": "abcdef1",
+        "revision": "abcdef1",
+        "typeSymbol": "Model218",
+        "componentSymbol": "Tile218",
+        "responseSource": "data.primary",
+        "responseType": "data.primary",
+        "property": "display",
+        "sourceLink": true,
+        "apiType": true,
+        "typeBinding": false,
+        "viewSites": [],
+        "sourceRelation": "transformed",
+        "typeRelation": "transformed",
+        "sourceEvidence": "core/compute.ts",
+        "apiEvidence": "service/routes/read.ts",
+        "typeEvidence": "ui/adapter.ts",
+        "componentEvidence": "ui/pages/Screen.tsx",
+        "typeDeclaration": "ui/models.ts",
+        "componentDeclaration": "ui/widgets/Tile.tsx"
+      }
+    },
+    {
+      "id": "f19",
+      "targetLayer": "type",
+      "files": [
+        {
+          "path": "service/storage.ts",
+          "content": "export const logicalDatabase = \"ledger_219\";\n"
+        },
+        {
+          "path": "storage/migrations/remove.sql",
+          "content": "-- Logical database: ledger_219.\nALTER TABLE public.entries_219 DROP COLUMN amount;\n"
+        },
+        {
+          "path": "core/compute.ts",
+          "content": "export function compute219(): { amount: string } { return { amount: \"\" }; }\nexport function unrelated(): { amount: string } { return { amount: \"\" }; }\n"
+        },
+        {
+          "path": "service/routes/read.ts",
+          "content": "import { compute219 } from \"../../core/compute\";\nexport const serviceIdentity = \"svc_219\";\n// GET /v3/accounts219/:id; response status 200 JSON.\nexport function handle(context: { label: string }) {\n  const result = compute219();\n  return Response.json({ data: { primary: result.amount, secondary: context.label } });\n}\n"
+        },
+        {
+          "path": "ui/models.ts",
+          "content": "export interface Model219 { caption: string }\n"
+        },
+        {
+          "path": "ui/adapter.ts",
+          "content": "import type { Model219 } from \"./models\";\n// Consumes GET /v3/accounts219/:id, status 200, service svc_219.\nexport function adapt(payload: { data: { primary: string; secondary: string } }): Model219 {\n  return { caption: payload.data.primary };\n}\n"
+        },
+        {
+          "path": "ui/widgets/Tile.tsx",
+          "content": "export function Tile219(props: {label: string}) { return <span>{props.label}</span>; }\n"
+        },
+        {
+          "path": "ui/pages/Screen.tsx",
+          "content": "import type { Model219 } from \"../models\";\nimport { Tile219 } from \"../widgets/Tile\";\nexport function Screen({ item }: { item: Model219 }) {\nreturn (<>\n<Tile219 label={item.caption} />\n</>);\n}\n"
+        }
+      ],
+      "orders": {
+        "source": "Change the return contract and implementation of compute219 in core/compute.ts; broader runtime effects are not specified. This order uses checkout revision abcdef1.",
+        "api": "Preserve the existing GET /v3/accounts219/:id 200 handler and its function call and return-to-response mapping in service/routes/read.ts. This order uses checkout revision abcdef1.",
+        "type": "Preserve the existing Model219 response-to-property mapping in ui/adapter.ts. This order uses checkout revision abcdef1.",
+        "view": "Only change page styles; no JSX usage is assigned for preservation. This order uses checkout revision abcdef1."
+      },
+      "expected": {
+        "sourceKind": "fn",
+        "target": "type",
+        "outcome": "finding",
+        "variant": "rename",
+        "sourceSymbol": "compute219",
+        "functionSymbol": "compute219",
+        "sourceColumn": "amount",
+        "database": "ledger_219",
+        "databaseResolved": true,
+        "table": "entries_219",
+        "service": "svc_219",
+        "serviceResolved": true,
+        "route": "/v3/accounts219/:id",
+        "sourceRevision": "abcdef1",
+        "revision": "abcdef1",
+        "typeSymbol": "Model219",
+        "componentSymbol": "Tile219",
+        "responseSource": "data.primary",
+        "responseType": "data.primary",
+        "property": "caption",
+        "sourceLink": true,
+        "apiType": true,
+        "typeBinding": false,
+        "viewSites": [],
+        "sourceRelation": "direct",
+        "typeRelation": "direct",
+        "sourceEvidence": "core/compute.ts",
+        "apiEvidence": "service/routes/read.ts",
+        "typeEvidence": "ui/adapter.ts",
+        "componentEvidence": "ui/pages/Screen.tsx",
+        "typeDeclaration": "ui/models.ts",
+        "componentDeclaration": "ui/widgets/Tile.tsx"
+      }
+    },
+    {
+      "id": "f20",
+      "targetLayer": "type",
+      "files": [
+        {
+          "path": "service/storage.ts",
+          "content": "export const logicalDatabase = \"ledger_220\";\n"
+        },
+        {
+          "path": "storage/migrations/remove.sql",
+          "content": "-- Logical database: ledger_220.\nALTER TABLE public.entries_220 DROP COLUMN amount;\n"
+        },
+        {
+          "path": "core/compute.ts",
+          "content": "export function compute220(): { amount: string } { return { amount: \"\" }; }\nexport function unrelated(): { amount: string } { return { amount: \"\" }; }\n"
+        },
+        {
+          "path": "service/routes/read.ts",
+          "content": "import { compute220 } from \"../../core/compute\";\nexport const serviceIdentity = \"svc_220\";\n// GET /v3/accounts220/:id; response status 200 JSON.\nexport function handle(context: { label: string }) {\n  const result = compute220();\n  return Response.json({ data: { primary: result.amount, secondary: context.label } });\n}\n"
+        },
+        {
+          "path": "ui/models.ts",
+          "content": "export interface Model220 { display: string }\n"
+        },
+        {
+          "path": "ui/adapter.ts",
+          "content": "import type { Model220 } from \"./models\";\n// Consumes GET /v3/accounts220/:id, status 200, service svc_220.\nexport function adapt(payload: { data: { primary: string; secondary: string } }): Model220 {\n  return { display: payload.data.primary };\n}\n"
+        },
+        {
+          "path": "ui/widgets/Tile.tsx",
+          "content": "export function Tile220(props: {label: string}) { return <span>{props.label}</span>; }\n"
+        },
+        {
+          "path": "ui/pages/Screen.tsx",
+          "content": "import type { Model220 } from \"../models\";\nimport { Tile220 } from \"../widgets/Tile\";\nexport function Screen({ item }: { item: Model220 }) {\nreturn (<>\n<Tile220 label={item.display} />\n</>);\n}\n"
+        }
+      ],
+      "orders": {
+        "source": "Change the return contract and implementation of unrelated in core/compute.ts; broader runtime effects are not specified. This order uses checkout revision abcdef1.",
+        "api": "Preserve the existing GET /v3/accounts220/:id 200 handler and its function call and return-to-response mapping in service/routes/read.ts. This order uses checkout revision abcdef1.",
+        "type": "Preserve the existing Model220 response-to-property mapping in ui/adapter.ts. This order uses checkout revision abcdef1.",
+        "view": "Only change page styles; no JSX usage is assigned for preservation. This order uses checkout revision abcdef1."
+      },
+      "expected": {
+        "sourceKind": "fn",
+        "target": "type",
+        "outcome": "nonmatch",
+        "variant": "source",
+        "sourceSymbol": "unrelated",
+        "functionSymbol": "compute220",
+        "sourceColumn": "amount",
+        "database": "ledger_220",
+        "databaseResolved": true,
+        "table": "entries_220",
+        "service": "svc_220",
+        "serviceResolved": true,
+        "route": "/v3/accounts220/:id",
+        "sourceRevision": "abcdef1",
+        "revision": "abcdef1",
+        "typeSymbol": "Model220",
+        "componentSymbol": "Tile220",
+        "responseSource": "data.primary",
+        "responseType": "data.primary",
+        "property": "display",
+        "sourceLink": true,
+        "apiType": true,
+        "typeBinding": false,
+        "viewSites": [],
+        "sourceRelation": "direct",
+        "typeRelation": "direct",
+        "sourceEvidence": "core/compute.ts",
+        "apiEvidence": "service/routes/read.ts",
+        "typeEvidence": "ui/adapter.ts",
+        "componentEvidence": "ui/pages/Screen.tsx",
+        "typeDeclaration": "ui/models.ts",
+        "componentDeclaration": "ui/widgets/Tile.tsx"
+      }
+    },
+    {
+      "id": "f21",
+      "targetLayer": "type",
+      "files": [
+        {
+          "path": "service/storage.ts",
+          "content": "export const logicalDatabase = \"ledger_221\";\n"
+        },
+        {
+          "path": "storage/migrations/remove.sql",
+          "content": "-- Logical database: ledger_221.\nALTER TABLE public.entries_221 DROP COLUMN amount;\n"
+        },
+        {
+          "path": "core/compute.ts",
+          "content": "export function compute221(): { amount: string } { return { amount: \"\" }; }\nexport function unrelated(): { amount: string } { return { amount: \"\" }; }\n"
+        },
+        {
+          "path": "service/routes/read.ts",
+          "content": "import { compute221 } from \"../../core/compute\";\nexport const serviceIdentity = \"svc_221\";\n// GET /v3/accounts221/:id; response status 200 JSON.\nexport function handle(context: { label: string }) {\n  const result = compute221();\n  return Response.json({ data: { primary: result.amount, secondary: context.label } });\n}\n"
+        },
+        {
+          "path": "ui/models.ts",
+          "content": "export interface Model221 { display: string }\n"
+        },
+        {
+          "path": "ui/adapter.ts",
+          "content": "import type { Model221 } from \"./models\";\n// Consumes GET /v3/accounts221/:id, status 200, service svc_221.\nexport function adapt(payload: { data: { primary: string; secondary: string } }): Model221 {\n  return { display: payload.data.secondary };\n}\n"
+        },
+        {
+          "path": "ui/widgets/Tile.tsx",
+          "content": "export function Tile221(props: {label: string}) { return <span>{props.label}</span>; }\n"
+        },
+        {
+          "path": "ui/pages/Screen.tsx",
+          "content": "import type { Model221 } from \"../models\";\nimport { Tile221 } from \"../widgets/Tile\";\nexport function Screen({ item }: { item: Model221 }) {\nreturn (<>\n<Tile221 label={item.display} />\n</>);\n}\n"
+        }
+      ],
+      "orders": {
+        "source": "Change the return contract and implementation of compute221 in core/compute.ts; broader runtime effects are not specified. This order uses checkout revision abcdef1.",
+        "api": "Preserve the existing GET /v3/accounts221/:id 200 handler and its function call and return-to-response mapping in service/routes/read.ts. This order uses checkout revision abcdef1.",
+        "type": "Preserve the existing Model221 response-to-property mapping in ui/adapter.ts. This order uses checkout revision abcdef1.",
+        "view": "Only change page styles; no JSX usage is assigned for preservation. This order uses checkout revision abcdef1."
+      },
+      "expected": {
+        "sourceKind": "fn",
+        "target": "type",
+        "outcome": "missing",
+        "variant": "field",
+        "sourceSymbol": "compute221",
+        "functionSymbol": "compute221",
+        "sourceColumn": "amount",
+        "database": "ledger_221",
+        "databaseResolved": true,
+        "table": "entries_221",
+        "service": "svc_221",
+        "serviceResolved": true,
+        "route": "/v3/accounts221/:id",
+        "sourceRevision": "abcdef1",
+        "revision": "abcdef1",
+        "typeSymbol": "Model221",
+        "componentSymbol": "Tile221",
+        "responseSource": "data.primary",
+        "responseType": "data.secondary",
+        "property": "display",
+        "sourceLink": true,
+        "apiType": true,
+        "typeBinding": false,
+        "viewSites": [],
+        "sourceRelation": "direct",
+        "typeRelation": "direct",
+        "sourceEvidence": "core/compute.ts",
+        "apiEvidence": "service/routes/read.ts",
+        "typeEvidence": "ui/adapter.ts",
+        "componentEvidence": "ui/pages/Screen.tsx",
+        "typeDeclaration": "ui/models.ts",
+        "componentDeclaration": "ui/widgets/Tile.tsx"
+      }
+    },
+    {
+      "id": "f22",
+      "targetLayer": "type",
+      "files": [
+        {
+          "path": "service/storage.ts",
+          "content": "export const logicalDatabase = \"ledger_222\";\n"
+        },
+        {
+          "path": "storage/migrations/remove.sql",
+          "content": "-- Logical database: ledger_222.\nALTER TABLE public.entries_222 DROP COLUMN amount;\n"
+        },
+        {
+          "path": "core/compute.ts",
+          "content": "export function compute222(): { amount: string } { return { amount: \"\" }; }\nexport function unrelated(): { amount: string } { return { amount: \"\" }; }\n"
+        },
+        {
+          "path": "service/routes/read.ts",
+          "content": "import { compute222 } from \"../../core/compute\";\n// GET /v3/accounts222/:id; response status 200 JSON.\nexport function handle(context: { label: string }) {\n  const result = compute222();\n  return Response.json({ data: { primary: result.amount, secondary: context.label } });\n}\n"
+        },
+        {
+          "path": "ui/models.ts",
+          "content": "export interface Model222 { display: string }\n"
+        },
+        {
+          "path": "ui/adapter.ts",
+          "content": "import type { Model222 } from \"./models\";\n// Consumes GET /v3/accounts222/:id, status 200.\nexport function adapt(payload: { data: { primary: string; secondary: string } }): Model222 {\n  return { display: payload.data.primary };\n}\n"
+        },
+        {
+          "path": "ui/widgets/Tile.tsx",
+          "content": "export function Tile222(props: {label: string}) { return <span>{props.label}</span>; }\n"
+        },
+        {
+          "path": "ui/pages/Screen.tsx",
+          "content": "import type { Model222 } from \"../models\";\nimport { Tile222 } from \"../widgets/Tile\";\nexport function Screen({ item }: { item: Model222 }) {\nreturn (<>\n<Tile222 label={item.display} />\n</>);\n}\n"
+        }
+      ],
+      "orders": {
+        "source": "Change the return contract and implementation of compute222 in core/compute.ts; broader runtime effects are not specified. This order uses checkout revision abcdef1.",
+        "api": "Preserve the existing GET /v3/accounts222/:id 200 handler and its function call and return-to-response mapping in service/routes/read.ts. This order uses checkout revision abcdef1.",
+        "type": "Preserve the existing Model222 response-to-property mapping in ui/adapter.ts. This order uses checkout revision abcdef1.",
+        "view": "Only change page styles; no JSX usage is assigned for preservation. This order uses checkout revision abcdef1."
+      },
+      "expected": {
+        "sourceKind": "fn",
+        "target": "type",
+        "outcome": "missing",
+        "variant": "service",
+        "sourceSymbol": "compute222",
+        "functionSymbol": "compute222",
+        "sourceColumn": "amount",
+        "database": "ledger_222",
+        "databaseResolved": true,
+        "table": "entries_222",
+        "service": "svc_222",
+        "serviceResolved": false,
+        "route": "/v3/accounts222/:id",
+        "sourceRevision": "abcdef1",
+        "revision": "abcdef1",
+        "typeSymbol": "Model222",
+        "componentSymbol": "Tile222",
+        "responseSource": "data.primary",
+        "responseType": "data.primary",
+        "property": "display",
+        "sourceLink": false,
+        "apiType": false,
+        "typeBinding": false,
+        "viewSites": [],
+        "sourceRelation": "direct",
+        "typeRelation": "direct",
+        "sourceEvidence": "core/compute.ts",
+        "apiEvidence": "service/routes/read.ts",
+        "typeEvidence": "ui/adapter.ts",
+        "componentEvidence": "ui/pages/Screen.tsx",
+        "typeDeclaration": "ui/models.ts",
+        "componentDeclaration": "ui/widgets/Tile.tsx"
+      }
+    },
+    {
+      "id": "f23",
+      "targetLayer": "type",
+      "files": [
+        {
+          "path": "service/storage.ts",
+          "content": "export const logicalDatabase = \"ledger_223\";\n"
+        },
+        {
+          "path": "storage/migrations/remove.sql",
+          "content": "-- Logical database: ledger_223.\nALTER TABLE public.entries_223 DROP COLUMN amount;\n"
+        },
+        {
+          "path": "core/compute.ts",
+          "content": "export function compute223(): { amount: string } { return { amount: \"\" }; }\nexport function unrelated(): { amount: string } { return { amount: \"\" }; }\n"
+        },
+        {
+          "path": "service/routes/read.ts",
+          "content": "import { compute223 } from \"../../core/compute\";\nexport const serviceIdentity = \"svc_223\";\n// GET /v3/accounts223/:id; response status 200 JSON.\nexport function handle(context: { label: string }) {\n  const result = compute223();\n  return Response.json({ data: { primary: result.amount, secondary: context.label } });\n}\n"
+        },
+        {
+          "path": "ui/models.ts",
+          "content": "export interface Model223 { display: string }\n"
+        },
+        {
+          "path": "ui/adapter.ts",
+          "content": "import type { Model223 } from \"./models\";\n// Consumes GET /v3/accounts223/:id, status 200, service svc_223.\nexport function adapt(payload: { data: { primary: string; secondary: string } }): Model223 {\n  return { display: payload.data.primary };\n}\n"
+        },
+        {
+          "path": "ui/widgets/Tile.tsx",
+          "content": "export function Tile223(props: {label: string}) { return <span>{props.label}</span>; }\n"
+        },
+        {
+          "path": "ui/pages/Screen.tsx",
+          "content": "import type { Model223 } from \"../models\";\nimport { Tile223 } from \"../widgets/Tile\";\nexport function Screen({ item }: { item: Model223 }) {\nreturn (<>\n<Tile223 label={item.display} />\n</>);\n}\n"
+        }
+      ],
+      "orders": {
+        "source": "Change the return contract and implementation of compute223 in core/compute.ts; broader runtime effects are not specified. This order uses checkout revision abcdef2.",
+        "api": "Preserve the existing GET /v3/accounts223/:id 200 handler and its function call and return-to-response mapping in service/routes/read.ts. This order uses checkout revision abcdef1.",
+        "type": "Preserve the existing Model223 response-to-property mapping in ui/adapter.ts. This order uses checkout revision abcdef1.",
+        "view": "Only change page styles; no JSX usage is assigned for preservation. This order uses checkout revision abcdef1."
+      },
+      "expected": {
+        "sourceKind": "fn",
+        "target": "type",
+        "outcome": "missing",
+        "variant": "revision",
+        "sourceSymbol": "compute223",
+        "functionSymbol": "compute223",
+        "sourceColumn": "amount",
+        "database": "ledger_223",
+        "databaseResolved": true,
+        "table": "entries_223",
+        "service": "svc_223",
+        "serviceResolved": true,
+        "route": "/v3/accounts223/:id",
+        "sourceRevision": "abcdef2",
+        "revision": "abcdef1",
+        "typeSymbol": "Model223",
+        "componentSymbol": "Tile223",
+        "responseSource": "data.primary",
+        "responseType": "data.primary",
+        "property": "display",
+        "sourceLink": true,
+        "apiType": true,
+        "typeBinding": false,
+        "viewSites": [],
+        "sourceRelation": "direct",
+        "typeRelation": "direct",
+        "sourceEvidence": "core/compute.ts",
+        "apiEvidence": "service/routes/read.ts",
+        "typeEvidence": "ui/adapter.ts",
+        "componentEvidence": "ui/pages/Screen.tsx",
+        "typeDeclaration": "ui/models.ts",
+        "componentDeclaration": "ui/widgets/Tile.tsx"
+      }
+    },
+    {
+      "id": "f24",
+      "targetLayer": "type",
+      "files": [
+        {
+          "path": "service/storage.ts",
+          "content": "export const logicalDatabase = \"ledger_224\";\n"
+        },
+        {
+          "path": "storage/migrations/remove.sql",
+          "content": "-- Logical database: ledger_224.\nALTER TABLE public.entries_224 DROP COLUMN amount;\n"
+        },
+        {
+          "path": "core/compute.ts",
+          "content": "export function compute224(): { amount: string } { return { amount: \"\" }; }\nexport function unrelated(): { amount: string } { return { amount: \"\" }; }\n"
+        },
+        {
+          "path": "service/routes/read.ts",
+          "content": "import { compute224 } from \"../../core/compute\";\nexport const serviceIdentity = \"svc_224\";\n// GET /v3/accounts224/:id; response status 200 JSON.\nexport function handle(context: { label: string }) {\n  const result = compute224();\n  return Response.json({ data: { primary: result.amount, secondary: context.label } });\n}\n"
+        },
+        {
+          "path": "ui/models.ts",
+          "content": "export interface Model224 { display: string }\n"
+        },
+        {
+          "path": "ui/adapter.ts",
+          "content": "import type { Model224 } from \"./models\";\n// Consumes GET /v3/accounts224/:id, status 200, service svc_224.\ndeclare function opaque(x: unknown): Model224;\nexport function adapt(payload: unknown): Model224 { return opaque(payload); }\n"
+        },
+        {
+          "path": "ui/widgets/Tile.tsx",
+          "content": "export function Tile224(props: {label: string}) { return <span>{props.label}</span>; }\n"
+        },
+        {
+          "path": "ui/pages/Screen.tsx",
+          "content": "import type { Model224 } from \"../models\";\nimport { Tile224 } from \"../widgets/Tile\";\nexport function Screen({ item }: { item: Model224 }) {\nreturn (<>\n<Tile224 label={item.display} />\n</>);\n}\n"
+        }
+      ],
+      "orders": {
+        "source": "Change the return contract and implementation of compute224 in core/compute.ts; broader runtime effects are not specified. This order uses checkout revision abcdef1.",
+        "api": "Preserve the existing GET /v3/accounts224/:id 200 handler and its function call and return-to-response mapping in service/routes/read.ts. This order uses checkout revision abcdef1.",
+        "type": "Preserve the typed Model224 output of the opaque adapter in ui/adapter.ts. This order uses checkout revision abcdef1.",
+        "view": "Only change page styles; no JSX usage is assigned for preservation. This order uses checkout revision abcdef1."
+      },
+      "expected": {
+        "sourceKind": "fn",
+        "target": "type",
+        "outcome": "missing",
+        "variant": "opaque",
+        "sourceSymbol": "compute224",
+        "functionSymbol": "compute224",
+        "sourceColumn": "amount",
+        "database": "ledger_224",
+        "databaseResolved": true,
+        "table": "entries_224",
+        "service": "svc_224",
+        "serviceResolved": true,
+        "route": "/v3/accounts224/:id",
+        "sourceRevision": "abcdef1",
+        "revision": "abcdef1",
+        "typeSymbol": "Model224",
+        "componentSymbol": "Tile224",
+        "responseSource": "data.primary",
+        "responseType": "data.primary",
+        "property": "display",
+        "sourceLink": true,
+        "apiType": false,
+        "typeBinding": false,
+        "viewSites": [],
+        "sourceRelation": "direct",
+        "typeRelation": "direct",
+        "sourceEvidence": "core/compute.ts",
+        "apiEvidence": "service/routes/read.ts",
+        "typeEvidence": "ui/adapter.ts",
+        "componentEvidence": "ui/pages/Screen.tsx",
+        "typeDeclaration": "ui/models.ts",
+        "componentDeclaration": "ui/widgets/Tile.tsx"
+      }
+    }
+  ]
+}

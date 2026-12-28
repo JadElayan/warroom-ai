@@ -4,6 +4,7 @@ import type { TypeReference } from "./type-contracts.ts";
 import type { DatabaseReference } from "./database-contracts.ts";
 import type { Order } from "./types.ts";
 import { functionCrossAdvisories, type FunctionCrossAdvisory } from "./cross-function.ts";
+import { propagationAdvisories, type PropagationAdvisory } from "./cross-propagation.ts";
 
 type Use = Extract<ComponentReference, { role: "uses" }>;
 type Change = Extract<TypeReference, { role: "changes" }>;
@@ -211,18 +212,22 @@ export function crossContractAdvisories(
   current: Order,
 ): {
   findings: (CrossContractAdvisory | ApiTypeAdvisory | DatabaseApiAdvisory | FunctionCrossAdvisory)[];
+  propagationFindings: PropagationAdvisory[];
   truncated: boolean;
   apiEvidence: { missing: number; nonmatch: number };
   databaseEvidence: { missing: number; nonmatch: number };
   functionEvidence: { missing: number; nonmatch: number };
+  propagationEvidence: { missing: number; nonmatch: number };
 } {
   if (current.done)
     return {
       findings: [],
+      propagationFindings: [],
       truncated: false,
       apiEvidence: { missing: 0, nonmatch: 0 },
       databaseEvidence: { missing: 0, nonmatch: 0 },
       functionEvidence: { missing: 0, nonmatch: 0 },
+      propagationEvidence: { missing: 0, nonmatch: 0 },
     };
   const findings = new Map<string, CrossContractAdvisory | ApiTypeAdvisory>();
   const apiEvidence = { missing: 0, nonmatch: 0 };
@@ -385,15 +390,28 @@ export function crossContractAdvisories(
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([, entry]) => entry);
   const functionResult = truncated
-    ? { findings: [], truncated: false, evidence: { missing: 0, nonmatch: 0 } }
+    ? { findings: [], comparisons: 0, truncated: false, evidence: { missing: 0, nonmatch: 0 } }
     : functionCrossAdvisories(orders, current, comparisonLimit - comparisons);
   truncated ||= functionResult.truncated;
+  comparisons += functionResult.comparisons;
+  const propagation = truncated
+    ? { findings: [], truncated: false, evidence: { missing: 0, nonmatch: 0 } }
+    : propagationAdvisories(
+        orders,
+        current,
+        comparisonLimit - comparisons,
+        databaseApiRelation,
+        Math.max(0, findingLimit - ordered.length - databaseOrdered.length - functionResult.findings.length),
+      );
+  truncated ||= propagation.truncated;
   const all = [...ordered, ...databaseOrdered, ...functionResult.findings];
   return {
     findings: all.slice(0, findingLimit),
-    truncated: truncated || all.length > findingLimit,
+    propagationFindings: propagation.findings.slice(0, Math.max(0, findingLimit - all.length)),
+    truncated: truncated || all.length + propagation.findings.length > findingLimit,
     apiEvidence,
     databaseEvidence,
     functionEvidence: functionResult.evidence,
+    propagationEvidence: propagation.evidence,
   };
 }

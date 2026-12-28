@@ -1,0 +1,7 @@
+# Phase 5 final held-out review
+
+Before extraction, a tool-disabled local Codex review received only the synthetic review packet, general classification criteria and the requested target layer. It did not receive provisional labels, prior outputs or scores. The reviewer was AI, not a human, and used the same model family as the extraction run.
+
+The reviewer agreed with 22 of 24 provisional classifications. It marked f12 and f20 missing because broader runtime effects were unspecified. Both tasks change the canonical `unrelated` function, while the handler imports and calls a different canonical `compute` function; the supplied files show no direct call or value mapping from the changed function to that handler. The reviewed non-match label is retained only for that specific evidenced source-to-call relationship. It is not a claim that global side effects, unobserved callers or runtime behavior are impossible. All other reviewer outcomes and target layers agree with the frozen labels. In particular, f13 and f21 remain missing evidence for broad changes to the function that is actually called; disjoint mapped response values alone do not establish non-interference. The partial opaque spread in f06 is also missing evidence.
+
+No model extraction output was available during this review. Synthetic source and order tasks are repetitive, and the review is not independent human validation.

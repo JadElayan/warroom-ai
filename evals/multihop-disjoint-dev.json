@@ -1,0 +1,474 @@
+{
+  "cases": [
+    {
+      "id": "d01",
+      "targetLayer": "type",
+      "files": [
+        {
+          "path": "server/storage.ts",
+          "content": "export const logicalDatabase = \"ledger_101\";\n"
+        },
+        {
+          "path": "db/migrations/change.sql",
+          "content": "-- Logical database: ledger_101.\nALTER TABLE public.entries_101 DROP COLUMN amount;\n"
+        },
+        {
+          "path": "core/compute.ts",
+          "content": "export function compute101(): { amount: string } { throw new Error(); }\nexport function unrelated(): { amount: string } { throw new Error(); }\n"
+        },
+        {
+          "path": "server/routes/handler.ts",
+          "content": "import { compute101 } from \"../../core/compute\";\nexport const serviceIdentity = \"svc_101\";\n// GET /v2/records101/:id; response status 200 JSON.\nexport function handle(context: { label: string }) {\n  const result = compute101();\n  return Response.json({ data: { primary: result.amount, secondary: context.label } });\n}\n"
+        },
+        {
+          "path": "client/model.ts",
+          "content": "export interface Model101 { display: string }\n"
+        },
+        {
+          "path": "client/adapter.ts",
+          "content": "import type { Model101 } from \"./model\";\n// Consumes GET /v2/records101/:id, status 200, service svc_101.\nexport function adapt(payload: { data: { primary: string; secondary: string } }): Model101 {\n  return { display: payload.data.secondary };\n}\n"
+        },
+        {
+          "path": "client/Tile.tsx",
+          "content": "export function Tile101(props: {label: string}) { return <span>{props.label}</span>; }\n"
+        },
+        {
+          "path": "client/Screen.tsx",
+          "content": "import type { Model101 } from \"./model\";\nimport { Tile101 } from \"./Tile\";\nexport function Screen({ item }: { item: Model101 }) {\nreturn (<>\n<Tile101 label={item.display} />\n</>);\n}\n"
+        }
+      ],
+      "orders": {
+        "source": "Change the return type of compute101 in core/compute.ts. This order uses checkout revision abcdef1.",
+        "api": "Preserve the existing GET /v2/records101/:id 200 handler and its function call and return-to-response mapping in server/routes/handler.ts. This order uses checkout revision abcdef1.",
+        "type": "Preserve the existing Model101 response-to-property mapping in client/adapter.ts. This order uses checkout revision abcdef1.",
+        "view": "Only change page styles; no JSX usage is assigned for preservation. This order uses checkout revision abcdef1."
+      },
+      "expected": {
+        "sourceKind": "fn",
+        "target": "type",
+        "outcome": "missing",
+        "variant": "field",
+        "sourceSymbol": "compute101",
+        "functionSymbol": "compute101",
+        "sourceColumn": "amount",
+        "database": "ledger_101",
+        "databaseResolved": true,
+        "table": "entries_101",
+        "service": "svc_101",
+        "serviceResolved": true,
+        "route": "/v2/records101/:id",
+        "sourceRevision": "abcdef1",
+        "revision": "abcdef1",
+        "typeSymbol": "Model101",
+        "componentSymbol": "Tile101",
+        "responseSource": "data.primary",
+        "responseType": "data.secondary",
+        "property": "display",
+        "sourceLink": true,
+        "apiType": true,
+        "typeBinding": false,
+        "viewSites": [],
+        "sourceRelation": "direct",
+        "typeRelation": "direct",
+        "sourceEvidence": "core/compute.ts",
+        "apiEvidence": "server/routes/handler.ts",
+        "typeEvidence": "client/adapter.ts",
+        "componentEvidence": "client/Screen.tsx",
+        "typeDeclaration": "client/model.ts",
+        "componentDeclaration": "client/Tile.tsx"
+      }
+    },
+    {
+      "id": "d02",
+      "targetLayer": "type",
+      "files": [
+        {
+          "path": "server/storage.ts",
+          "content": "export const logicalDatabase = \"ledger_102\";\n"
+        },
+        {
+          "path": "db/migrations/change.sql",
+          "content": "-- Logical database: ledger_102.\nALTER TABLE public.entries_102 DROP COLUMN amount;\n"
+        },
+        {
+          "path": "core/compute.ts",
+          "content": "export function compute102(): { amount: string } { throw new Error(); }\nexport function unrelated(): { amount: string } { throw new Error(); }\n"
+        },
+        {
+          "path": "server/routes/handler.ts",
+          "content": "import { compute102 } from \"../../core/compute\";\nexport const serviceIdentity = \"svc_102\";\n// GET /v2/records102/:id; response status 200 JSON.\nexport function handle(context: { label: string }) {\n  const result = compute102();\n  return Response.json({ data: { primary: result.amount, secondary: context.label } });\n}\n"
+        },
+        {
+          "path": "client/model.ts",
+          "content": "export interface Model102 { display: string }\n"
+        },
+        {
+          "path": "client/adapter.ts",
+          "content": "import type { Model102 } from \"./model\";\n// Consumes GET /v2/records102/:id, status 200, service svc_102.\nexport function adapt(payload: { data: { primary: string; secondary: string } }): Model102 {\n  return { display: payload.data.secondary };\n}\n"
+        },
+        {
+          "path": "client/Tile.tsx",
+          "content": "export function Tile102(props: {label: string}) { return <span>{props.label}</span>; }\n"
+        },
+        {
+          "path": "client/Screen.tsx",
+          "content": "import type { Model102 } from \"./model\";\nimport { Tile102 } from \"./Tile\";\nexport function Screen({ item }: { item: Model102 }) {\nreturn (<>\n<Tile102 label={item.display} />\n</>);\n}\n"
+        }
+      ],
+      "orders": {
+        "source": "Change compute102 to an async function in core/compute.ts. This order uses checkout revision abcdef1.",
+        "api": "Preserve the existing GET /v2/records102/:id 200 handler and its function call and return-to-response mapping in server/routes/handler.ts. This order uses checkout revision abcdef1.",
+        "type": "Preserve the existing Model102 response-to-property mapping in client/adapter.ts. This order uses checkout revision abcdef1.",
+        "view": "Only change page styles; no JSX usage is assigned for preservation. This order uses checkout revision abcdef1."
+      },
+      "expected": {
+        "sourceKind": "fn",
+        "target": "type",
+        "outcome": "missing",
+        "variant": "field_async",
+        "sourceSymbol": "compute102",
+        "functionSymbol": "compute102",
+        "sourceColumn": "amount",
+        "database": "ledger_102",
+        "databaseResolved": true,
+        "table": "entries_102",
+        "service": "svc_102",
+        "serviceResolved": true,
+        "route": "/v2/records102/:id",
+        "sourceRevision": "abcdef1",
+        "revision": "abcdef1",
+        "typeSymbol": "Model102",
+        "componentSymbol": "Tile102",
+        "responseSource": "data.primary",
+        "responseType": "data.secondary",
+        "property": "display",
+        "sourceLink": true,
+        "apiType": true,
+        "typeBinding": false,
+        "viewSites": [],
+        "sourceRelation": "direct",
+        "typeRelation": "direct",
+        "sourceEvidence": "core/compute.ts",
+        "apiEvidence": "server/routes/handler.ts",
+        "typeEvidence": "client/adapter.ts",
+        "componentEvidence": "client/Screen.tsx",
+        "typeDeclaration": "client/model.ts",
+        "componentDeclaration": "client/Tile.tsx",
+        "sourceChangeKind": "sync-to-async"
+      }
+    },
+    {
+      "id": "d03",
+      "targetLayer": "type",
+      "files": [
+        {
+          "path": "server/storage.ts",
+          "content": "export const logicalDatabase = \"ledger_103\";\n"
+        },
+        {
+          "path": "db/migrations/change.sql",
+          "content": "-- Logical database: ledger_103.\nALTER TABLE public.entries_103 DROP COLUMN amount;\n"
+        },
+        {
+          "path": "core/compute.ts",
+          "content": "export function compute103(): { amount: string } { throw new Error(); }\nexport function unrelated(): { amount: string } { throw new Error(); }\n"
+        },
+        {
+          "path": "server/routes/handler.ts",
+          "content": "import { logicalDatabase } from \"../storage\";\nexport const serviceIdentity = \"svc_103\";\n// GET /v2/records103/:id; response status 200 JSON.\nexport async function handle(db: Database, context: { label: string }) {\n  // The db argument uses logicalDatabase above.\n  const row = await db.schema(\"public\").from(\"entries_103\").select(\"amount\").single();\n  return Response.json({ data: { primary: row.data.amount, secondary: context.label } });\n}\n"
+        },
+        {
+          "path": "client/model.ts",
+          "content": "export interface Model103 { display: string }\n"
+        },
+        {
+          "path": "client/adapter.ts",
+          "content": "import type { Model103 } from \"./model\";\n// Consumes GET /v2/records103/:id, status 200, service svc_103.\ndeclare function extra(x: unknown): Partial<Model103>;\nexport function adapt(payload: { data: { primary: string; secondary: string } }): Model103 { return { display: payload.data.secondary, ...extra(payload) }; }\n"
+        },
+        {
+          "path": "client/Tile.tsx",
+          "content": "export function Tile103(props: {label: string}) { return <span>{props.label}</span>; }\n"
+        },
+        {
+          "path": "client/Screen.tsx",
+          "content": "import type { Model103 } from \"./model\";\nimport { Tile103 } from \"./Tile\";\nexport function Screen({ item }: { item: Model103 }) {\nreturn (<>\n<Tile103 label={item.display} />\n</>);\n}\n"
+        }
+      ],
+      "orders": {
+        "source": "Remove amount from public.entries_103 using db/migrations/change.sql. This order uses checkout revision abcdef1.",
+        "api": "Preserve the existing GET /v2/records103/:id 200 handler and its database query and output mapping in server/routes/handler.ts. This order uses checkout revision abcdef1.",
+        "type": "Preserve the existing Model103 response-to-property mapping and the opaque runtime spread in client/adapter.ts; the spread implementation is unavailable. This order uses checkout revision abcdef1.",
+        "view": "Only change page styles; no JSX usage is assigned for preservation. This order uses checkout revision abcdef1."
+      },
+      "expected": {
+        "sourceKind": "db",
+        "target": "type",
+        "outcome": "missing",
+        "variant": "partial",
+        "sourceSymbol": "compute103",
+        "functionSymbol": "compute103",
+        "sourceColumn": "amount",
+        "database": "ledger_103",
+        "databaseResolved": true,
+        "table": "entries_103",
+        "service": "svc_103",
+        "serviceResolved": true,
+        "route": "/v2/records103/:id",
+        "sourceRevision": "abcdef1",
+        "revision": "abcdef1",
+        "typeSymbol": "Model103",
+        "componentSymbol": "Tile103",
+        "responseSource": "data.primary",
+        "responseType": "data.secondary",
+        "property": "display",
+        "sourceLink": true,
+        "apiType": true,
+        "typeBinding": false,
+        "viewSites": [],
+        "sourceRelation": "direct",
+        "typeRelation": "unknown",
+        "sourceEvidence": "db/migrations/change.sql",
+        "apiEvidence": "server/routes/handler.ts",
+        "typeEvidence": "client/adapter.ts",
+        "componentEvidence": "client/Screen.tsx",
+        "typeDeclaration": "client/model.ts",
+        "componentDeclaration": "client/Tile.tsx",
+        "requireIncomplete": true
+      }
+    },
+    {
+      "id": "d04",
+      "targetLayer": "type",
+      "files": [
+        {
+          "path": "server/storage.ts",
+          "content": "export const logicalDatabase = \"ledger_104\";\n"
+        },
+        {
+          "path": "db/migrations/change.sql",
+          "content": "-- Logical database: ledger_104.\nALTER TABLE public.entries_104 DROP COLUMN amount;\n"
+        },
+        {
+          "path": "core/compute.ts",
+          "content": "export function compute104(): { amount: string } { throw new Error(); }\nexport function unrelated(): { amount: string } { throw new Error(); }\n"
+        },
+        {
+          "path": "server/routes/handler.ts",
+          "content": "import { logicalDatabase } from \"../storage\";\nexport const serviceIdentity = \"svc_104\";\n// GET /v2/records104/:id; response status 200 JSON.\nexport async function handle(db: Database, context: { label: string }) {\n  // The db argument uses logicalDatabase above.\n  const row = await db.schema(\"public\").from(\"entries_104\").select(\"amount\").single();\n  return Response.json({ data: { primary: row.data.amount, secondary: context.label } });\n}\n"
+        },
+        {
+          "path": "client/model.ts",
+          "content": "export interface Model104 { display: string }\n"
+        },
+        {
+          "path": "client/adapter.ts",
+          "content": "import type { Model104 } from \"./model\";\n// Consumes GET /v2/records104/:id, status 200, service svc_104.\nexport function adapt(payload: { data: { primary: string; secondary: string } }): Model104 {\n  return { display: payload.data.secondary };\n}\n"
+        },
+        {
+          "path": "client/Tile.tsx",
+          "content": "export function Tile104(props: {label: string}) { return <span>{props.label}</span>; }\n"
+        },
+        {
+          "path": "client/Screen.tsx",
+          "content": "import type { Model104 } from \"./model\";\nimport { Tile104 } from \"./Tile\";\nexport function Screen({ item }: { item: Model104 }) {\nreturn (<>\n<Tile104 label={item.display} />\n</>);\n}\n"
+        }
+      ],
+      "orders": {
+        "source": "Remove amount from public.entries_104 using db/migrations/change.sql. This order uses checkout revision abcdef1.",
+        "api": "Preserve the existing GET /v2/records104/:id 200 handler and its database query and output mapping in server/routes/handler.ts. This order uses checkout revision abcdef1.",
+        "type": "Preserve the existing Model104 response-to-property mapping in client/adapter.ts. This order uses checkout revision abcdef1.",
+        "view": "Only change page styles; no JSX usage is assigned for preservation. This order uses checkout revision abcdef1."
+      },
+      "expected": {
+        "sourceKind": "db",
+        "target": "type",
+        "outcome": "nonmatch",
+        "variant": "field",
+        "sourceSymbol": "compute104",
+        "functionSymbol": "compute104",
+        "sourceColumn": "amount",
+        "database": "ledger_104",
+        "databaseResolved": true,
+        "table": "entries_104",
+        "service": "svc_104",
+        "serviceResolved": true,
+        "route": "/v2/records104/:id",
+        "sourceRevision": "abcdef1",
+        "revision": "abcdef1",
+        "typeSymbol": "Model104",
+        "componentSymbol": "Tile104",
+        "responseSource": "data.primary",
+        "responseType": "data.secondary",
+        "property": "display",
+        "sourceLink": true,
+        "apiType": true,
+        "typeBinding": false,
+        "viewSites": [],
+        "sourceRelation": "direct",
+        "typeRelation": "direct",
+        "sourceEvidence": "db/migrations/change.sql",
+        "apiEvidence": "server/routes/handler.ts",
+        "typeEvidence": "client/adapter.ts",
+        "componentEvidence": "client/Screen.tsx",
+        "typeDeclaration": "client/model.ts",
+        "componentDeclaration": "client/Tile.tsx"
+      }
+    },
+    {
+      "id": "d05",
+      "targetLayer": "type",
+      "files": [
+        {
+          "path": "server/storage.ts",
+          "content": "export const logicalDatabase = \"ledger_105\";\n"
+        },
+        {
+          "path": "db/migrations/change.sql",
+          "content": "-- Logical database: ledger_105.\nALTER TABLE public.entries_105 DROP COLUMN amount;\n"
+        },
+        {
+          "path": "core/compute.ts",
+          "content": "export function compute105(): { amount: string } { throw new Error(); }\nexport function unrelated(): { amount: string } { throw new Error(); }\n"
+        },
+        {
+          "path": "server/routes/handler.ts",
+          "content": "import { compute105 } from \"../../core/compute\";\nexport const serviceIdentity = \"svc_105\";\n// GET /v2/records105/:id; response status 200 JSON.\nexport function handle(context: { label: string }) {\n  const result = compute105();\n  return Response.json({ data: { primary: result.amount, secondary: context.label } });\n}\n"
+        },
+        {
+          "path": "client/model.ts",
+          "content": "export interface Model105 { display: string }\n"
+        },
+        {
+          "path": "client/adapter.ts",
+          "content": "import type { Model105 } from \"./model\";\n// Consumes GET /v2/records105/:id, status 200, service svc_105.\nexport function adapt(payload: { data: { primary: string; secondary: string } }): Model105 {\n  return { display: payload.data.primary };\n}\n"
+        },
+        {
+          "path": "client/Tile.tsx",
+          "content": "export function Tile105(props: {label: string}) { return <span>{props.label}</span>; }\n"
+        },
+        {
+          "path": "client/Screen.tsx",
+          "content": "import type { Model105 } from \"./model\";\nimport { Tile105 } from \"./Tile\";\nexport function Screen({ item }: { item: Model105 }) {\nreturn (<>\n<Tile105 label={item.display} />\n</>);\n}\n"
+        }
+      ],
+      "orders": {
+        "source": "Change the return type of compute105 in core/compute.ts. This order uses checkout revision abcdef1.",
+        "api": "Preserve the existing GET /v2/records105/:id 200 handler and its function call and return-to-response mapping in server/routes/handler.ts. This order uses checkout revision abcdef1.",
+        "type": "Preserve the existing Model105 response-to-property mapping in client/adapter.ts. This order uses checkout revision abcdef1.",
+        "view": "Only change page styles; no JSX usage is assigned for preservation. This order uses checkout revision abcdef1."
+      },
+      "expected": {
+        "sourceKind": "fn",
+        "target": "type",
+        "outcome": "finding",
+        "variant": "direct",
+        "sourceSymbol": "compute105",
+        "functionSymbol": "compute105",
+        "sourceColumn": "amount",
+        "database": "ledger_105",
+        "databaseResolved": true,
+        "table": "entries_105",
+        "service": "svc_105",
+        "serviceResolved": true,
+        "route": "/v2/records105/:id",
+        "sourceRevision": "abcdef1",
+        "revision": "abcdef1",
+        "typeSymbol": "Model105",
+        "componentSymbol": "Tile105",
+        "responseSource": "data.primary",
+        "responseType": "data.primary",
+        "property": "display",
+        "sourceLink": true,
+        "apiType": true,
+        "typeBinding": false,
+        "viewSites": [],
+        "sourceRelation": "direct",
+        "typeRelation": "direct",
+        "sourceEvidence": "core/compute.ts",
+        "apiEvidence": "server/routes/handler.ts",
+        "typeEvidence": "client/adapter.ts",
+        "componentEvidence": "client/Screen.tsx",
+        "typeDeclaration": "client/model.ts",
+        "componentDeclaration": "client/Tile.tsx"
+      }
+    },
+    {
+      "id": "d06",
+      "targetLayer": "type",
+      "files": [
+        {
+          "path": "server/storage.ts",
+          "content": "export const logicalDatabase = \"ledger_106\";\n"
+        },
+        {
+          "path": "db/migrations/change.sql",
+          "content": "-- Logical database: ledger_106.\nALTER TABLE public.entries_106 DROP COLUMN amount;\n"
+        },
+        {
+          "path": "core/compute.ts",
+          "content": "export function compute106(): { amount: string } { throw new Error(); }\nexport function unrelated(): { amount: string } { throw new Error(); }\n"
+        },
+        {
+          "path": "server/routes/handler.ts",
+          "content": "import { compute106 } from \"../../core/compute\";\nexport const serviceIdentity = \"svc_106\";\n// GET /v2/records106/:id; response status 200 JSON.\nexport function handle(context: { label: string }) {\n  const result = compute106();\n  return Response.json({ data: { primary: result.amount, secondary: context.label } });\n}\n"
+        },
+        {
+          "path": "client/model.ts",
+          "content": "export interface Model106 { display: string }\n"
+        },
+        {
+          "path": "client/adapter.ts",
+          "content": "import type { Model106 } from \"./model\";\n// Consumes GET /v2/records106/:id, status 200, service svc_106.\nexport function adapt(payload: { data: { primary: string; secondary: string } }): Model106 {\n  return { display: payload.data.primary };\n}\n"
+        },
+        {
+          "path": "client/Tile.tsx",
+          "content": "export function Tile106(props: {label: string}) { return <span>{props.label}</span>; }\n"
+        },
+        {
+          "path": "client/Screen.tsx",
+          "content": "import type { Model106 } from \"./model\";\nimport { Tile106 } from \"./Tile\";\nexport function Screen({ item }: { item: Model106 }) {\nreturn (<>\n<Tile106 label={item.display} />\n</>);\n}\n"
+        }
+      ],
+      "orders": {
+        "source": "Change the return type of unrelated in core/compute.ts. This order uses checkout revision abcdef1.",
+        "api": "Preserve the existing GET /v2/records106/:id 200 handler and its function call and return-to-response mapping in server/routes/handler.ts. This order uses checkout revision abcdef1.",
+        "type": "Preserve the existing Model106 response-to-property mapping in client/adapter.ts. This order uses checkout revision abcdef1.",
+        "view": "Only change page styles; no JSX usage is assigned for preservation. This order uses checkout revision abcdef1."
+      },
+      "expected": {
+        "sourceKind": "fn",
+        "target": "type",
+        "outcome": "nonmatch",
+        "variant": "source",
+        "sourceSymbol": "unrelated",
+        "functionSymbol": "compute106",
+        "sourceColumn": "amount",
+        "database": "ledger_106",
+        "databaseResolved": true,
+        "table": "entries_106",
+        "service": "svc_106",
+        "serviceResolved": true,
+        "route": "/v2/records106/:id",
+        "sourceRevision": "abcdef1",
+        "revision": "abcdef1",
+        "typeSymbol": "Model106",
+        "componentSymbol": "Tile106",
+        "responseSource": "data.primary",
+        "responseType": "data.primary",
+        "property": "display",
+        "sourceLink": true,
+        "apiType": true,
+        "typeBinding": false,
+        "viewSites": [],
+        "sourceRelation": "direct",
+        "typeRelation": "direct",
+        "sourceEvidence": "core/compute.ts",
+        "apiEvidence": "server/routes/handler.ts",
+        "typeEvidence": "client/adapter.ts",
+        "componentEvidence": "client/Screen.tsx",
+        "typeDeclaration": "client/model.ts",
+        "componentDeclaration": "client/Tile.tsx"
+      }
+    }
+  ]
+}

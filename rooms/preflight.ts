@@ -140,10 +140,12 @@ export function preflight(room: Board, member: string, id: unknown, now = Date.n
     componentAdvisories: components.findings,
     componentAdvisoriesTruncated: components.truncated,
     crossContractAdvisories: crossContracts.findings,
+    multiHopAdvisories: crossContracts.propagationFindings,
     crossContractAdvisoriesTruncated: crossContracts.truncated,
     crossContractApiEvidence: crossContracts.apiEvidence,
     crossContractDatabaseEvidence: crossContracts.databaseEvidence,
     crossContractFunctionEvidence: crossContracts.functionEvidence,
+    crossContractPropagationEvidence: crossContracts.propagationEvidence,
     alternatives: available,
     context: recall(room, [
       ...(o.intent?.topics ?? []),

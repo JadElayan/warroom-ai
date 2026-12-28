@@ -78,6 +78,7 @@ test(
     assert.match(start, /If no task covers it, add one with room_update action add/);
     assert.match(start, /Your room name .*"Ben"/);
     assert.match(start, /Claim the matching order with room_update action claim/);
+    assert.match(start, /multiHopAdvisories/);
 
     // Nothing new: no context added.
     assert.equal(await runHook(ben, "UserPromptSubmit", { prompt: "and keep going with that please" }), "");

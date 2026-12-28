@@ -78,6 +78,18 @@ const ref = z.discriminatedUnion("role", [
       role: z.literal("uses"),
       identity,
       propsType: identity.optional(),
+      typeValueLinks: z
+        .array(
+          z.strictObject({
+            type: identity,
+            property: propertyPath,
+            prop: propertyPath,
+            relation: z.enum(["direct", "transformed", "unknown"]),
+            evidenceFile: evidencePath,
+          }),
+        )
+        .max(10)
+        .optional(),
       callbackLinks: z
         .array(
           z.strictObject({
@@ -104,6 +116,15 @@ const ref = z.discriminatedUnion("role", [
           ref: v.ref,
           complete: v.complete,
         }).success &&
+        (v.typeValueLinks ?? []).every((link) => {
+          if (link.prop === "children" || link.prop === "ref") {
+            const presence = link.prop === "children" ? v.children : v.ref;
+            return presence !== "absent" && presence !== "undefined";
+          }
+          const prop = v.props.find((item) => pathsOverlap(item.name, link.prop));
+          if (prop?.state === "undefined") return false;
+          return Boolean(prop) || !v.complete || v.spread === "unknown" || v.spread === "partial";
+        }) &&
         (v.callbackLinks ?? []).every((link) => {
           if (link.property === "children" || link.property === "ref") {
             const presence = link.property === "children" ? v.children : v.ref;
