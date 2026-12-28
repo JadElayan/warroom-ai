@@ -2,6 +2,7 @@ import * as z from "zod/v4";
 import { contractReferences, evidencePath, pathsOverlap, type ContractReference } from "./contracts.ts";
 import { reactObservation } from "./react-observations.ts";
 import { databaseReferences, type DatabaseReference } from "./database-contracts.ts";
+import { databaseFix, endpointFix, missingColumnFix } from "./resolutions.ts";
 import type { Order } from "./types.ts";
 
 const safeName = (s: string) => !/password|secret|credential|token|api_?key|^__|^prototype$|^constructor$/i.test(s);
@@ -160,7 +161,12 @@ export function routeHint({ use, source, missing, renamed }: Pair) {
   return apiName(source) + " · " + use.evidenceFile + " ↔ " + source.evidenceFile + ". " + check + request;
 }
 
-export function databaseNote(use: DatabaseReference, change: DatabaseReference) {
+export function routeFix({ use, source, missing, renamed }: Pair) {
+  return endpointFix(use.evidenceFile, source.evidenceFile, missing, renamed);
+}
+
+/** What changed in the database, who reads it, which endpoints that file serves, and a fix for either side. */
+export function databaseNote(use: DatabaseReference, change: DatabaseReference, reader: Signals, applied: boolean) {
   if (
     use.role !== "uses" ||
     change.role !== "changes" ||
@@ -172,7 +178,8 @@ export function databaseNote(use: DatabaseReference, change: DatabaseReference) 
     (c) => !("column" in c) || !c.column || !use.columns.length || use.columns.includes(c.column),
   );
   if (!c) return;
-  return (
+  const served = reader.api.filter((a) => a.role === "provider" && a.evidenceFile === use.evidenceFile).map(apiName);
+  const hint =
     "Database · " +
     use.identity.table +
     ("column" in c && c.column ? "." + c.column : "") +
@@ -181,15 +188,18 @@ export function databaseNote(use: DatabaseReference, change: DatabaseReference) 
     " · " +
     use.evidenceFile +
     " ↔ " +
-    change.evidenceFile
-  );
+    change.evidenceFile +
+    (served.length ? " · serves " + [...new Set(served)].slice(0, 3).join(", ") : "");
+  const fix = databaseFix(c, shown(use.identity.table), use.evidenceFile, applied);
+  // A query that names no columns may not use the changed one.
+  return { hint, fix: use.columns.length ? fix : "Check whether " + use.evidenceFile + " uses it. If so: " + fix };
 }
 
 const shown = (table: string) => table.replace(/^prisma_/, "");
 /** Columns one side names that no current definition of the table has. */
 export function missingColumns(use: Signals, definition: Signals, everyone: Signals[]) {
   const tables = everyone.flatMap((s) => s.tables ?? []);
-  const notes: string[] = [];
+  const notes: { hint: string; fix: string }[] = [];
   for (const defined of definition.tables ?? []) {
     if (defined.role !== "defines") continue;
     const known = new Set(
@@ -206,8 +216,9 @@ export function missingColumns(use: Signals, definition: Signals, everyone: Sign
     for (const read of reads) {
       const absent = read.columns.filter((c) => !known.has(c));
       if (read.table === defined.table && absent.length)
-        notes.push(
-          "Table " +
+        notes.push({
+          hint:
+            "Table " +
             shown(defined.table) +
             " has no " +
             absent.join(", ") +
@@ -215,7 +226,8 @@ export function missingColumns(use: Signals, definition: Signals, everyone: Sign
             read.evidenceFile +
             " ↔ " +
             defined.evidenceFile,
-        );
+          fix: missingColumnFix(shown(defined.table), absent, read.evidenceFile, defined.evidenceFile),
+        });
     }
   }
   return notes;

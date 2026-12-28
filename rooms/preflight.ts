@@ -4,6 +4,7 @@ import { componentAdvisories, uniqueComponentAdvisories } from "./component-cont
 import { databaseAdvisories } from "./database-contracts.ts";
 import { typeAdvisories } from "./type-contracts.ts";
 import { contractAdvisories } from "./contracts.ts";
+import { databaseFix, declaredCodeFix, declaredDatabaseFix, declaredEndpointFix, withFix } from "./resolutions.ts";
 import { workflow } from "./workflow.ts";
 import { recall } from "./memory.ts";
 import { schedule, type Note } from "./schedule.ts";
@@ -18,7 +19,9 @@ function compare(orders: Order[], o: Order) {
   const databases = databaseAdvisories(orders, o);
   const functions = functionAdvisories(orders, o);
   const components = componentAdvisories(orders, o);
+  const crossContracts = crossContractAdvisories(orders, o);
   return {
+    crossContracts,
     contracts,
     types,
     databases,
@@ -31,33 +34,83 @@ function compare(orders: Order[], o: Order) {
 }
 
 type Team = Pick<Board, "orders" | "members">;
+/** A declared database change that names a column or table an endpoint is known to read. */
+function endpointRisks(team: Team, checks: ReturnType<typeof compare>) {
+  const reported = new Set(
+    checks.databases.findings.filter((f) => f.result === "advisory").map((f) => JSON.stringify([f.order, f.changes])),
+  );
+  return checks.crossContracts.findings.flatMap((f) => {
+    if (!("kind" in f) || f.kind !== "database-api" || reported.has(JSON.stringify([f.order, f.changes]))) return [];
+    const columns = f.dependencies.map((d) => d.column);
+    const change = f.changes.find((c) =>
+      "column" in c && c.column ? columns.includes(c.column) : c.kind === "drop-table" || c.kind === "rename-table",
+    );
+    const [, query, mapping, migration] = f.evidence;
+    if (!change || !query || !mapping || !migration) return [];
+    const table = f.database.table ?? "the table";
+    const column = "column" in change && change.column ? "." + change.column : "";
+    const files = [...new Set([migration, query, mapping])].join(" ↔ ");
+    return [
+      withFix(
+        `Possible API impact (${change.kind.replaceAll("-", " ")} ${table}${column}) · ${f.endpoint.method} ${f.endpoint.route} reads it · Check ${files} with ${ownerName(team, f.order)} before integrating.`,
+        databaseFix(change, table, query),
+      ),
+    ];
+  });
+}
+
+const ownerName = (team: Team, order: string) =>
+  team.members.find((m) => m.id === team.orders.find((o) => o.id === order)?.owner)?.name ?? "the team";
+
 function describe(team: Team, checks: ReturnType<typeof compare>) {
-  const notes = new Set<string>();
-  const categories = {
-    API: checks.contracts,
-    Type: checks.types,
-    Database: checks.databases,
-    Function: checks.functions,
-    React: checks.components,
-  };
-  for (const [kind, group] of Object.entries(categories)) {
-    const issue = group.findings.find((f) => f.result === "advisory");
-    if (!issue) continue;
-    const other = team.orders.find((o) => o.id === issue.order);
-    const who = team.members.find((m) => m.id === other?.owner)?.name ?? "the team";
-    const detail = "method" in issue ? issue.method + " " + issue.route : issue.changes[0]?.kind.replaceAll("-", " ");
-    notes.add(
-      kind +
-        " change (" +
-        (detail ?? "review") +
-        ") · Check " +
-        issue.evidence.join(" ↔ ") +
-        " with " +
-        who +
-        " before integrating.",
+  const { orders } = team;
+  const found = [
+    ...checks.contracts.findings.map((f) => ({
+      kind: "API",
+      f,
+      detail: f.method + " " + f.route,
+      fix: () => declaredEndpointFix(orders, f),
+    })),
+    ...checks.types.findings.map((f) => ({
+      kind: "Type",
+      f,
+      detail: f.changes[0]?.kind,
+      fix: () => declaredCodeFix(orders, "typeContracts", f),
+    })),
+    ...checks.databases.findings.map((f) => ({
+      kind: "Database",
+      f,
+      detail: f.changes[0]?.kind,
+      fix: () => declaredDatabaseFix(orders, f),
+    })),
+    ...checks.functions.findings.map((f) => ({
+      kind: "Function",
+      f,
+      detail: f.changes[0]?.kind,
+      fix: () => declaredCodeFix(orders, "functionContracts", f),
+    })),
+    ...checks.components.findings.map((f) => ({
+      kind: "React",
+      f,
+      detail: f.changes[0]?.kind,
+      fix: () => declaredCodeFix(orders, "componentContracts", f),
+    })),
+  ].filter(({ f }) => f.result === "advisory");
+  // One note per kind and teammate, so a change that affects two people names both.
+  const notes = new Map<string, string>();
+  for (const { kind, f, detail, fix } of found) {
+    const key = kind + " " + f.order;
+    if (notes.has(key)) continue;
+    const change = kind === "API" ? detail : detail?.replaceAll("-", " ");
+    notes.set(
+      key,
+      withFix(
+        `${kind} change (${change ?? "review"}) · Check ${f.evidence.join(" ↔ ")} with ${ownerName(team, f.order)} before integrating.`,
+        fix(),
+      ),
     );
   }
-  return [...notes];
+  return [...new Set([...notes.values(), ...endpointRisks(team, checks)])].slice(0, 6);
 }
 
 const personal = (team: Team, notes: Note[]) =>
@@ -65,23 +118,23 @@ const personal = (team: Team, notes: Note[]) =>
     const name = team.members.find((m) => m.id === n.owner)?.name;
     return n.text + (name ? " Talk to " + name + "." : "");
   });
-/** Mismatches in this member's open work that a person should settle with a teammate now. */
+/** Open work first. Finished work only has notes while a teammate's open change affects it. */
+const ownWork = (team: Team, member: string) =>
+  team.orders.filter((o) => o.owner === member).sort((a, b) => Number(a.done) - Number(b.done));
+
+/** Mismatches in this member's work that a person should settle with a teammate now. */
 export function clashes(team: Team, member: string, now = Date.now()) {
   const graph = schedule(team.orders, now);
   return [
     ...new Set(
-      team.orders
-        .filter((o) => !o.done && o.owner === member)
-        .flatMap((o) => personal(team, graph.integration.get(o.id)?.filter((n) => n.clash) ?? [])),
+      ownWork(team, member).flatMap((o) => personal(team, graph.integration.get(o.id)?.filter((n) => n.clash) ?? [])),
     ),
   ];
 }
 
 export function integrationNotes(team: Team, member: string, now = Date.now()) {
   const graph = schedule(team.orders, now);
-  const automatic = team.orders
-    .filter((o) => !o.done && o.owner === member)
-    .flatMap((o) => personal(team, graph.integration.get(o.id) ?? []));
+  const automatic = ownWork(team, member).flatMap((o) => personal(team, graph.integration.get(o.id) ?? []));
   const owned = team.orders.filter(
     (o) =>
       !o.done &&
@@ -121,7 +174,7 @@ export function preflight(room: Board, member: string, id: unknown, now = Date.n
   const checks = compare(room.orders, o);
   const { contracts, types, databases, functions } = checks;
   const { components } = checks;
-  const crossContracts = crossContractAdvisories(room.orders, o);
+  const { crossContracts } = checks;
   return {
     order: o.id,
     mayStart: item.status === "Working now",

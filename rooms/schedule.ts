@@ -3,10 +3,12 @@ import {
   databaseNote,
   duplicates,
   missingColumns,
+  routeFix,
   routeHint,
   sharedEndpoints,
 } from "./integration.ts";
 import { reactHints } from "./react-observations.ts";
+import { duplicateFix, reactFix, withFix } from "./resolutions.ts";
 import { holdsFile } from "./work.ts";
 import type { Order } from "./types.ts";
 
@@ -100,7 +102,10 @@ export function schedule(orders: Order[], now: number) {
     }
   }
   const integration = new Map<string, Note[]>();
-  function note(o: Order, text: string, other: Order, clash = false) {
+  /** A fix makes the note a clash. Both owners get the same evidence and advice, even when one has finished. */
+  function note(o: Order, message: string, other: Order, fix = "") {
+    const clash = !!fix;
+    const text = clash ? withFix(message, fix) : message;
     const notes = integration.get(o.id) ?? [];
     if (!notes.some((n) => n.text === text)) {
       const entry = { text, owner: other.owner, clash };
@@ -126,12 +131,12 @@ export function schedule(orders: Order[], now: number) {
     for (const { order: provider, signals: writes } of active) {
       if (provider.owner === consumer.owner || (provider.done && consumer.done)) continue;
       for (const hint of reactHints(reads.react, writes.react)) {
-        if (!consumer.done) note(consumer, hint + " Check the props against " + provider.title + ".", provider, true);
-        if (!provider.done) note(provider, hint + " Check the caller in " + consumer.title + ".", consumer, true);
+        note(consumer, hint + " Check the props against " + provider.title + ".", provider, reactFix);
+        note(provider, hint + " Check the caller in " + consumer.title + ".", consumer, reactFix);
       }
       for (const pair of sharedEndpoints(reads, writes)) {
         const hint = routeHint(pair);
-        const clash = !!(pair.missing.length || pair.renamed);
+        const fix = routeFix(pair);
         if (!provider.done) {
           for (const next of following.get(consumer.id) ?? []) {
             if (provider.id === next.id || ancestors(provider).has(next.id)) continue;
@@ -144,13 +149,12 @@ export function schedule(orders: Order[], now: number) {
           }
         }
         if (provider.done || consumer.done) {
-          if (clash)
-            note(
-              provider.done ? consumer : provider,
-              hint + " " + (provider.done ? provider : consumer).title + " is already finished.",
-              provider.done ? provider : consumer,
-              true,
-            );
+          if (fix) {
+            const finished = provider.done ? provider : consumer;
+            const text = hint + " " + finished.title + " is already finished.";
+            note(consumer, text, provider, fix);
+            note(provider, text, consumer, fix);
+          }
           continue;
         }
         const final = integrationStep.test(consumer.title);
@@ -161,33 +165,40 @@ export function schedule(orders: Order[], now: number) {
           : final
             ? "Waiting for " + provider.title + "."
             : "Build with sample data while " + provider.title + " is in progress.";
-        note(consumer, hint + " " + action, provider, clash);
-        note(provider, hint + " Coordinate with " + consumer.title + ".", consumer, clash);
+        note(consumer, hint + " " + action, provider, fix);
+        note(provider, hint + " Coordinate with " + consumer.title + ".", consumer, fix);
       }
       for (const read of reads.db)
         for (const write of writes.db) {
-          const hint = databaseNote(read, write);
-          if (!hint) continue;
-          if (!consumer.done)
-            note(
-              consumer,
-              hint +
-                (provider.done
-                  ? ". Already changed in " + provider.title + ". Update this query."
-                  : ". Verify against " + provider.title + " before integration."),
-              provider,
-              true,
-            );
-          if (!provider.done) note(provider, hint + ". Check " + consumer.title + " before migration.", consumer, true);
+          const found = databaseNote(read, write, reads, provider.done);
+          if (!found) continue;
+          const { hint, fix } = found;
+          note(
+            consumer,
+            hint +
+              (provider.done
+                ? ". Already changed in " + provider.title + "."
+                : ". Verify against " + provider.title + " before integration."),
+            provider,
+            fix,
+          );
+          note(
+            provider,
+            hint +
+              (provider.done
+                ? ". Affects " + consumer.title + "."
+                : ". Check " + consumer.title + " before migration."),
+            consumer,
+            fix,
+          );
         }
       const everyone = active.map((a) => a.signals);
-      for (const text of missingColumns(reads, writes, everyone)) {
-        if (!consumer.done) note(consumer, text + ". Agree on the column with " + provider.title + ".", provider, true);
-        if (!provider.done) note(provider, text + ". Agree on the column with " + consumer.title + ".", consumer, true);
+      for (const { hint, fix } of missingColumns(reads, writes, everyone)) {
+        note(consumer, hint + ". Agree on the column with " + provider.title + ".", provider, fix);
+        note(provider, hint + ". Agree on the column with " + consumer.title + ".", consumer, fix);
       }
-      if (!consumer.done)
-        for (const text of duplicates(reads, writes))
-          note(consumer, text + ". Keep one with " + provider.title + ".", provider, true);
+      for (const text of duplicates(reads, writes))
+        note(consumer, text + ". Keep one with " + provider.title + ".", provider, duplicateFix);
     }
   const children = new Map<string, Order[]>();
   for (const o of open)

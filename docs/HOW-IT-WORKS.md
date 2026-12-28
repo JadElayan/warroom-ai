@@ -88,6 +88,14 @@ The local request parser also handles polite requests, conversational lead-ins a
 
 The clock estimate sums the longest remaining dependency chain assuming parallel capacity. It excludes review delays and workload contention. Teams enter remaining minutes manually. Use an offset timestamp such as `2026-12-20T16:00-08:00` for a reproducible deadline. Class or organization labels group projects on the dashboard without changing permissions. Membership remains per room.
 
+### Suggested fixes
+
+When two people's work conflicts, both agents get the same note with the evidence files, a suggested fix and the teammate to talk to. For example, Ana drops `users.email` while Ben's `GET /api/users` reads it. Both see `Update app/api/users/route.ts to stop using users.email, or keep users.email until it does.` The person sees the conflict too when code detection found it. The notes appear in hook context, `room_brief`, `room_update`, `room_integration` and the web Workflow.
+
+`rooms/resolutions.ts` writes the wording from the type of change, without a model call. It covers conflicts found by code detection and `advisory` findings from declared references. A declared database change that names a column or table an endpoint is linked to is shown as **Possible API impact**. Other inconclusive findings keep their evidence in preflight and get no suggested fix. The owner of a finished step is told while a teammate's open change affects it.
+
+These are recommendations only. War Room never edits code to apply one, and a suggestion does not change `mayStart`, prerequisites or reservations. Agents are asked to check the evidence and tell their user before making a fix outside their task. File holds and the order of integration steps are separate and work as described above.
+
 ## One authenticated room
 
 The Projects page, active room and setup guide share the Next.js app. Web requests and local stdio agents call the same route in web/app/api/rooms. The HTTP MCP handler for separately paired clients uses the same permissions and model. The former standalone dashboards, Worker, Git synchronization, independent relay and second skill are retired. The [earlier design](design/orchestrator-and-live-agents.md) records proposals, including features that have not shipped.

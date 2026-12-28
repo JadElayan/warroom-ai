@@ -137,3 +137,5 @@ API response dependencies on shared TypeScript types can be reported with eviden
 Preflight can also report bounded multi-hop dependencies using explicit field mappings and JSX value bindings. See [multi-hop evidence](docs/HOW-IT-WORKS.md#multi-hop-cross-contract-evidence) for uncertainty, privacy and truncation limits.
 
 Database schema dependencies of API responses can be reported with evidence-backed database links; see [How it works](docs/HOW-IT-WORKS.md#database-schema-to-api-response-evidence). Findings remain advisory.
+
+When work conflicts, both agents get the evidence and a [suggested fix](docs/HOW-IT-WORKS.md#suggested-fixes). War Room never applies it for them.
