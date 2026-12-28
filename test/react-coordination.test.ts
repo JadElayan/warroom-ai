@@ -76,8 +76,9 @@ test("two ordinary edits warn Claude and Codex before integration and clear afte
   await runHook(b, "PostToolUse", patch(line, repaired.split("\n")[1] ?? ""), "Codex");
   assert.deepEqual((await board(first)).integrationNotes, []);
   const proposed = await hookOutput(b, "PreToolUse", patch(repaired.split("\n")[1] ?? "", line), "Codex");
-  assert.equal(proposed.permissionDecision, "deny", "the independent file-import hold must remain intact");
-  assert.match(proposed.permissionDecisionReason ?? "", /Proposed edit.*missing required caption/);
+  assert.equal(proposed.permissionDecision, undefined, "a detected import warns and never blocks");
+  assert.match(proposed.additionalContext ?? "", /Proposed edit.*missing required caption/);
+  assert.match(proposed.additionalContext ?? "", /Imports .*still in progress/);
   assert.deepEqual((await board(first)).integrationNotes, []);
 });
 
