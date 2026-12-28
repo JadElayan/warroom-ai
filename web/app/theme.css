@@ -26,11 +26,6 @@
   gap: 9px;
   flex-wrap: wrap;
 }
-.desktop-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
 .desktop-link {
   display: inline-flex;
   align-items: center;
