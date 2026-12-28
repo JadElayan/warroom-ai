@@ -1,4 +1,4 @@
-import { preflight } from "./preflight.ts";
+import { integrationNotes, preflight } from "./preflight.ts";
 import { visibleFunctionReviewCandidates } from "./function-review.ts";
 import { visibleComponentReviewCandidates } from "./component-review.ts";
 import { planningFields } from "./intent.ts";
@@ -36,6 +36,7 @@ export async function handleAgent(request: Request, db: Store, id: string, token
         {
           type: "text" as const,
           text: JSON.stringify({
+            integrationNotes: integrationNotes(room, member.id),
             ...(body?.action === "intent" ? preflight(view(room), member.id, body.id) : {}),
             you: member.id,
             workflowAlerts: agentNotices(room, member.id),
