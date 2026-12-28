@@ -3,19 +3,20 @@
 import { app, BrowserWindow, dialog, ipcMain, Menu, nativeImage, Notification, shell, Tray } from "electron";
 import type { IpcMainInvokeEvent } from "electron";
 import { existsSync } from "node:fs";
-import { basename, join } from "node:path";
+import { basename, delimiter, join } from "node:path";
 import * as z from "zod/v4";
 import type { DesktopRequest } from "../rooms/bridge.ts";
 import { parsePlan } from "../rooms/plan.ts";
 import { claudeReply, codexReply } from "../src/adapters.ts";
 import { readRoom } from "../src/connection.ts";
-import { accounts, addPlugin, cancelSignIn, installedAgents, searchPath, signIn } from "./agents.ts";
+import { accounts, addPlugin, cancelSignIn, installedAgents, searchPath, signIn, terminalPath } from "./agents.ts";
 import { createConnection, requestSchema, type Edit } from "./connection.ts";
 
 const origin = new URL(process.env.WARROOM_ORIGIN || "https://warroom-ai-flax.vercel.app").origin;
 const files = import.meta.dirname;
 const icon = nativeImage.createFromPath(join(files, "icon.png"));
-process.env.PATH = searchPath(process.env.PATH);
+const mac = process.platform === "darwin";
+process.env.PATH = searchPath([mac && terminalPath(), process.env.PATH].filter(Boolean).join(delimiter));
 
 let window: BrowserWindow | undefined;
 let tray: Tray | undefined;
@@ -253,10 +254,21 @@ else {
   void app.whenReady().then(() => {
     // The Store gives its package an identity of its own.
     if (!process.windowsStore) app.setAppUserModelId("ai.warroom.desktop");
-    if (process.platform !== "darwin") Menu.setApplicationMenu(null);
+    // Mac shortcuts such as copy, paste and quit come from the menu bar.
+    Menu.setApplicationMenu(
+      mac
+        ? Menu.buildFromTemplate([
+            { role: "appMenu" },
+            { role: "editMenu" },
+            { role: "viewMenu" },
+            { role: "windowMenu" },
+          ])
+        : null,
+    );
     tray = new Tray(icon.resize({ width: 18, height: 18 }));
     tray.setToolTip("War Room");
-    tray.on("click", show);
+    // On a Mac, clicking the icon opens its menu.
+    if (!mac) tray.on("click", show);
     tray.setContextMenu(
       Menu.buildFromTemplate([
         { label: "Open War Room", click: show },
