@@ -1,0 +1,6 @@
+{
+  "dataset": "cross-db-api-mixed-dev.json",
+  "sha256": "1f412da569df017c641a02cd13d8383e104388360f1a4085ecbbc6bf50eac611",
+  "guidanceSha256": "b16851b31904b6431ad0ac3513879e7171875fab425280a9f1d9a40bfba4d748",
+  "note": "Four mixed-role development cases frozen before execution; labels not independently reviewed."
+}

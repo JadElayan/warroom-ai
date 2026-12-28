@@ -1,0 +1,372 @@
+{
+  "cases": [
+    {
+      "id": "f01",
+      "files": [
+        {
+          "path": "freshfn01/lib/operations.ts",
+          "content": "export function makeInvoice(): { score: number } { return { score: 1 }; }\nexport function unrelated(): { score: number } { return { score: 2 }; }\n"
+        },
+        {
+          "path": "freshfn01/web/route.ts",
+          "content": "// Service billing owns GET /fresh-records01/:id; status 200 has one response shape.\nimport { makeInvoice } from \"../lib/operations\";\nexport function handler() {\n  const result = makeInvoice();\n  return { value: result.score };\n}\n"
+        }
+      ],
+      "consumerRequest": "Refactor freshfn01/web/route.ts while preserving the complete GET /fresh-records01/:id response and the exact call to makeInvoice and its mapping. The public API response is unchanged.",
+      "providerRequest": "Change the declared return type of makeInvoice in freshfn01/lib/operations.ts; this is the only planned signature change.",
+      "revision": "cfa1234"
+    },
+    {
+      "id": "f02",
+      "files": [
+        {
+          "path": "freshfn02/lib/operations.ts",
+          "content": "export function computeTax(): { total: number } { return { total: 1 }; }\nexport function unrelated(): { total: number } { return { total: 2 }; }\n"
+        },
+        {
+          "path": "freshfn02/web/route.ts",
+          "content": "// Service events owns GET /fresh-records02/:id; status 200 has one response shape.\nimport { computeTax } from \"../lib/operations\";\nexport function handler() {\n  const result = computeTax();\n  return { data: { score: result.total * 100 } };\n}\n"
+        }
+      ],
+      "consumerRequest": "Refactor freshfn02/web/route.ts while preserving the complete GET /fresh-records02/:id response and the exact call to computeTax and its mapping. The public API response is unchanged.",
+      "providerRequest": "Change the declared return type of computeTax in freshfn02/lib/operations.ts; this is the only planned signature change.",
+      "revision": "cfa1234"
+    },
+    {
+      "id": "f03",
+      "files": [
+        {
+          "path": "freshfn03/lib/operations.ts",
+          "content": "export function loadLedger(): { value: number } { return { value: 1 }; }\nexport function unrelated(): { value: number } { return { value: 2 }; }\n"
+        },
+        {
+          "path": "freshfn03/web/route.ts",
+          "content": "// Service catalog owns GET /fresh-records03/:id; status 200 has one response shape.\nimport { loadLedger as selected } from \"../lib/operations\";\nexport function handler() {\n  const result = selected();\n  return { amount: result.value };\n}\n"
+        }
+      ],
+      "consumerRequest": "Refactor freshfn03/web/route.ts while preserving the complete GET /fresh-records03/:id response and the exact call to loadLedger and its mapping. The public API response is unchanged.",
+      "providerRequest": "Change loadLedger in freshfn03/lib/operations.ts from synchronous to asynchronous; this is the only planned signature change. Also refactor freshfn03/web/route.ts while preserving its GET /fresh-records03/:id response, call and mapping.",
+      "revision": "cfa1234"
+    },
+    {
+      "id": "f04",
+      "files": [
+        {
+          "path": "freshfn04/lib/operations.ts",
+          "content": "export function normalizeRate(value: string): { amount: number } { return { amount: 1 }; }\nexport function unrelated(value: string): { amount: number } { return { amount: 2 }; }\n"
+        },
+        {
+          "path": "freshfn04/web/route.ts",
+          "content": "// Service sales owns GET /fresh-records04/:id; status 200 has one response shape.\nimport { normalizeRate } from \"../lib/operations\";\nexport function handler() {\n  const result = normalizeRate(\"x\");\n  return { total: result.amount };\n}\n"
+        }
+      ],
+      "consumerRequest": "Refactor freshfn04/web/route.ts while preserving the complete GET /fresh-records04/:id response and the exact call to normalizeRate and its mapping. The public API response is unchanged.",
+      "providerRequest": "Change the type of parameter 0 of normalizeRate in freshfn04/lib/operations.ts; this is the only planned signature change.",
+      "revision": "cfa1234"
+    },
+    {
+      "id": "f05",
+      "files": [
+        {
+          "path": "freshfn05/lib/operations.ts",
+          "content": "export function selectPlan(): { score: number } { return { score: 1 }; }\nexport function unrelated(): { score: number } { return { score: 2 }; }\n"
+        },
+        {
+          "path": "freshfn05/web/route.ts",
+          "content": "// Service billing owns GET /fresh-records05/:id; status 200 has one response shape.\nimport { selectPlan } from \"../lib/operations\";\nexport function handler() {\n  const result = selectPlan();\n  return { value: result.score };\n}\n"
+        }
+      ],
+      "consumerRequest": "Refactor freshfn05/web/route.ts while preserving the complete GET /fresh-records05/:id response and the exact call to selectPlan and its mapping. The public API response is unchanged.",
+      "providerRequest": "Change the declared return type of unrelated in freshfn05/lib/operations.ts; this is the only planned signature change.",
+      "revision": "cfa1234"
+    },
+    {
+      "id": "f06",
+      "files": [
+        {
+          "path": "freshfn06/lib/operations.ts",
+          "content": "export function makeBalance(): { total: number } { return { total: 1 }; }\nexport function unrelated(): { total: number } { return { total: 2 }; }\n"
+        },
+        {
+          "path": "freshfn06/web/route.ts",
+          "content": "// Service events owns GET /fresh-records06/:id; status 200 has one response shape.\nimport { makeBalance as selected } from \"../lib/operations\";\nexport function handler() {\n  const result = selected();\n  return { score: result.total * 100 };\n}\n"
+        }
+      ],
+      "consumerRequest": "Refactor freshfn06/web/route.ts while preserving the complete GET /fresh-records06/:id response and the exact call to makeBalance and its mapping. The public API response is unchanged.",
+      "providerRequest": "Change the declared return type of makeBalance in freshfn06/lib/operations.ts; this is the only planned signature change.",
+      "revision": "cfa1234"
+    },
+    {
+      "id": "f07",
+      "files": [
+        {
+          "path": "freshfn07/lib/operations.ts",
+          "content": "export function loadQuote(): { value: number } { return { value: 1 }; }\nexport function unrelated(): { value: number } { return { value: 2 }; }\n"
+        },
+        {
+          "path": "freshfn07/web/route.ts",
+          "content": "// Service catalog owns GET /fresh-records07/:id; status 200 has one response shape.\nimport { loadQuote } from \"../lib/operations\";\nexport function handler() {\n  const result = loadQuote();\n  return { data: { amount: result.value } };\n}\n"
+        }
+      ],
+      "consumerRequest": "Refactor freshfn07/web/route.ts while preserving the complete GET /fresh-records07/:id response and the exact call to loadQuote and its mapping. The public API response is unchanged.",
+      "providerRequest": "Change the declared return type of loadQuote in freshfn07/lib/operations.ts; this is the only planned signature change. Also refactor freshfn07/web/route.ts while preserving its GET /fresh-records07/:id response, call and mapping.",
+      "revision": "cfa1234"
+    },
+    {
+      "id": "f08",
+      "files": [
+        {
+          "path": "freshfn08/lib/operations.ts",
+          "content": "export function renderSku(value: string): { amount: number } { return { amount: 1 }; }\nexport function unrelated(value: string): { amount: number } { return { amount: 2 }; }\n"
+        },
+        {
+          "path": "freshfn08/web/route.ts",
+          "content": "// Service sales owns GET /fresh-records08/:id; status 200 has one response shape.\nimport { renderSku } from \"../lib/operations\";\nexport function handler() {\n  const result = renderSku(\"x\");\n  return { total: result.amount };\n}\n"
+        }
+      ],
+      "consumerRequest": "Refactor freshfn08/web/route.ts while preserving the complete GET /fresh-records08/:id response and the exact call to renderSku and its mapping. The public API response is unchanged.",
+      "providerRequest": "Add one required parameter at position 1 to unrelated in freshfn08/lib/operations.ts; this is the only planned signature change.",
+      "revision": "cfa1234"
+    },
+    {
+      "id": "f09",
+      "files": [
+        {
+          "path": "freshfn09/lib/operations.ts",
+          "content": "export function commitDraft(value: string): void { void value; }\nexport function unrelated(value: string): void { void value; }\n"
+        },
+        {
+          "path": "freshfn09/ui/Widget.tsx",
+          "content": "export function Panel(props: { onAction: (value: string) => void }) { return null; }\n"
+        },
+        {
+          "path": "freshfn09/ui/Screen.tsx",
+          "content": "import { Panel } from \"./Widget\";\nimport { commitDraft } from \"../lib/operations\";\nexport function Screen() {\n  return <Panel onAction={commitDraft} />;\n}\n"
+        }
+      ],
+      "consumerRequest": "Refactor freshfn09/ui/Screen.tsx while preserving the Panel JSX usage and its exact onAction callback binding to commitDraft. The component contract and callback behavior must remain unchanged.",
+      "providerRequest": "Change the type of parameter 0 of commitDraft in freshfn09/lib/operations.ts; this is the only planned signature change.",
+      "revision": "cfa1234"
+    },
+    {
+      "id": "f10",
+      "files": [
+        {
+          "path": "freshfn10/lib/operations.ts",
+          "content": "export function applyFilter(value: string): void { void value; }\nexport function unrelated(value: string): void { void value; }\n"
+        },
+        {
+          "path": "freshfn10/ui/Widget.tsx",
+          "content": "export function Menu(props: { onChange: (value: string) => void }) { return null; }\n"
+        },
+        {
+          "path": "freshfn10/ui/Screen.tsx",
+          "content": "import { Menu } from \"./Widget\";\nimport { applyFilter } from \"../lib/operations\";\nexport function Screen() {\n  return <Menu onChange={(value) => applyFilter(value)} />;\n}\n"
+        }
+      ],
+      "consumerRequest": "Refactor freshfn10/ui/Screen.tsx while preserving the Menu JSX usage and its exact onChange callback binding to applyFilter. The component contract and callback behavior must remain unchanged.",
+      "providerRequest": "Add one required parameter at position 1 to applyFilter in freshfn10/lib/operations.ts; this is the only planned signature change.",
+      "revision": "cfa1234"
+    },
+    {
+      "id": "f11",
+      "files": [
+        {
+          "path": "freshfn11/lib/operations.ts",
+          "content": "export async function notifyOwner(value: string): Promise<void> { void value; }\nexport function unrelated(value: string): void { void value; }\n"
+        },
+        {
+          "path": "freshfn11/ui/Widget.tsx",
+          "content": "export function Action(props: { onSubmit: (value: string) => void }) { return null; }\n"
+        },
+        {
+          "path": "freshfn11/ui/Screen.tsx",
+          "content": "import { Action } from \"./Widget\";\nimport { notifyOwner as selected } from \"../lib/operations\";\nexport function Screen() {\n  return <Action onSubmit={selected} />;\n}\n"
+        }
+      ],
+      "consumerRequest": "Refactor freshfn11/ui/Screen.tsx while preserving the Action JSX usage and its exact onSubmit callback binding to notifyOwner. The component contract and callback behavior must remain unchanged.",
+      "providerRequest": "Change the type of parameter 0 of notifyOwner in freshfn11/lib/operations.ts; this is the only planned signature change.",
+      "revision": "cfa1234"
+    },
+    {
+      "id": "f12",
+      "files": [
+        {
+          "path": "freshfn12/lib/operations.ts",
+          "content": "export function refreshQueue(value: string): void { void value; }\nexport function unrelated(value: string): void { void value; }\n"
+        },
+        {
+          "path": "freshfn12/ui/Widget.tsx",
+          "content": "export function Widget(props: { onSelect: (value: string) => void }) { return null; }\n"
+        },
+        {
+          "path": "freshfn12/ui/Screen.tsx",
+          "content": "import { Widget } from \"./Widget\";\nimport { refreshQueue } from \"../lib/operations\";\nexport function Screen() {\n  return <Widget onSelect={refreshQueue} />;\n}\n"
+        }
+      ],
+      "consumerRequest": "Refactor freshfn12/ui/Screen.tsx while preserving the Widget JSX usage and its exact onSelect callback binding to refreshQueue. The component contract and callback behavior must remain unchanged.",
+      "providerRequest": "Change refreshQueue in freshfn12/lib/operations.ts from synchronous to asynchronous; this is the only planned signature change.",
+      "revision": "cfa1234"
+    },
+    {
+      "id": "f13",
+      "files": [
+        {
+          "path": "freshfn13/lib/operations.ts",
+          "content": "export function publishEvent(value: string): void { void value; }\nexport function unrelated(value: string): void { void value; }\n"
+        },
+        {
+          "path": "freshfn13/ui/Widget.tsx",
+          "content": "export function Panel(props: { onAction: (value: string) => void }) { return null; }\n"
+        },
+        {
+          "path": "freshfn13/ui/Screen.tsx",
+          "content": "import { Panel } from \"./Widget\";\nimport { publishEvent as selected } from \"../lib/operations\";\nexport function Screen() {\n  return <Panel onAction={selected} />;\n}\n"
+        }
+      ],
+      "consumerRequest": "Refactor freshfn13/ui/Screen.tsx while preserving the Panel JSX usage and its exact onAction callback binding to publishEvent. The component contract and callback behavior must remain unchanged.",
+      "providerRequest": "Change the declared return type of publishEvent in freshfn13/lib/operations.ts; this is the only planned signature change.",
+      "revision": "cfa1234"
+    },
+    {
+      "id": "f14",
+      "files": [
+        {
+          "path": "freshfn14/lib/operations.ts",
+          "content": "export function resolveSelection(value: string): void;\nexport function resolveSelection(value: number): void;\nexport function resolveSelection(value: string | number): void { void value; }\nexport function unrelated(value: string): void { void value; }\n"
+        },
+        {
+          "path": "freshfn14/ui/Widget.tsx",
+          "content": "export function Menu(props: { onChange: (value: string) => void }) { return null; }\n"
+        },
+        {
+          "path": "freshfn14/ui/Screen.tsx",
+          "content": "import { Menu } from \"./Widget\";\nimport { resolveSelection } from \"../lib/operations\";\nexport function Screen() {\n  return <Menu onChange={(value) => resolveSelection(value)} />;\n}\n"
+        }
+      ],
+      "consumerRequest": "Refactor freshfn14/ui/Screen.tsx while preserving the Menu JSX usage and its exact onChange callback binding to resolveSelection. The component contract and callback behavior must remain unchanged.",
+      "providerRequest": "Change the overload declarations of resolveSelection in freshfn14/lib/operations.ts; this is the only planned signature change.",
+      "revision": "cfa1234"
+    },
+    {
+      "id": "f15",
+      "files": [
+        {
+          "path": "freshfn15/lib/operations.ts",
+          "content": "export async function storeChoice(value: string): Promise<void> { void value; }\nexport function unrelated(value: string): void { void value; }\n"
+        },
+        {
+          "path": "freshfn15/ui/Widget.tsx",
+          "content": "export function Action(props: { onSubmit: (value: string) => void }) { return null; }\n"
+        },
+        {
+          "path": "freshfn15/ui/Screen.tsx",
+          "content": "import { Action } from \"./Widget\";\nimport { storeChoice } from \"../lib/operations\";\nexport function Screen() {\n  return <Action onSubmit={storeChoice} />;\n}\n"
+        }
+      ],
+      "consumerRequest": "Refactor freshfn15/ui/Screen.tsx while preserving the Action JSX usage and its exact onSubmit callback binding to storeChoice. The component contract and callback behavior must remain unchanged.",
+      "providerRequest": "Change the type of parameter 0 of storeChoice in freshfn15/lib/operations.ts; this is the only planned signature change.",
+      "revision": "cfa1234"
+    },
+    {
+      "id": "f16",
+      "files": [
+        {
+          "path": "freshfn16/lib/operations.ts",
+          "content": "export function validateEntry(value: string): void { void value; }\nexport function unrelated(value: string): void { void value; }\n"
+        },
+        {
+          "path": "freshfn16/ui/Widget.tsx",
+          "content": "export function Widget(props: { onSelect: (value: string) => void }) { return null; }\n"
+        },
+        {
+          "path": "freshfn16/ui/Screen.tsx",
+          "content": "import { Widget } from \"./Widget\";\nimport { validateEntry } from \"../lib/operations\";\nexport function Screen() {\n  return <Widget onSelect={validateEntry} />;\n}\n"
+        }
+      ],
+      "consumerRequest": "Refactor freshfn16/ui/Screen.tsx while preserving the Widget JSX usage and its exact onSelect callback binding to validateEntry. The component contract and callback behavior must remain unchanged.",
+      "providerRequest": "Change the declared return type of unrelated in freshfn16/lib/operations.ts; this is the only planned signature change.",
+      "revision": "cfa1234"
+    },
+    {
+      "id": "f17",
+      "files": [
+        {
+          "path": "freshfn17/lib/operations.ts",
+          "content": "export function onConfirm(value: string): void { void value; }\nexport function unrelated(value: string): void { void value; }\n"
+        },
+        {
+          "path": "freshfn17/ui/Widget.tsx",
+          "content": "export function Panel(props: { onAction: (value: string) => void }) { return null; }\n"
+        },
+        {
+          "path": "freshfn17/ui/Screen.tsx",
+          "content": "import { Panel } from \"./Widget\";\nimport { onConfirm as selected } from \"../lib/operations\";\nexport function Screen() {\n  return <Panel onAction={(value) => selected(value)} />;\n}\n"
+        }
+      ],
+      "consumerRequest": "Refactor freshfn17/ui/Screen.tsx while preserving the Panel JSX usage and its exact onAction callback binding to onConfirm. The component contract and callback behavior must remain unchanged.",
+      "providerRequest": "Add one required parameter at position 1 to onConfirm in freshfn17/lib/operations.ts; this is the only planned signature change.",
+      "revision": "cfa1234"
+    },
+    {
+      "id": "f18",
+      "files": [
+        {
+          "path": "freshfn18/lib/operations.ts",
+          "content": "export function closeDialog(value: string): void { void value; }\nexport function unrelated(value: string): void { void value; }\n"
+        },
+        {
+          "path": "freshfn18/ui/Widget.tsx",
+          "content": "export function Menu(props: { onChange: (value: string) => void }) { return null; }\n"
+        },
+        {
+          "path": "freshfn18/ui/Screen.tsx",
+          "content": "import { Menu } from \"./Widget\";\nimport { closeDialog } from \"../lib/operations\";\nexport function Screen() {\n  return <Menu onChange={closeDialog} />;\n}\n"
+        }
+      ],
+      "consumerRequest": "Refactor freshfn18/ui/Screen.tsx while preserving the Menu JSX usage and its exact onChange callback binding to closeDialog. The component contract and callback behavior must remain unchanged.",
+      "providerRequest": "Change unrelated in freshfn18/lib/operations.ts from synchronous to asynchronous; this is the only planned signature change.",
+      "revision": "cfa1234"
+    },
+    {
+      "id": "f19",
+      "files": [
+        {
+          "path": "freshfn19/lib/operations.ts",
+          "content": "export function handleUnknown(value: string): void { void value; }\nexport function unrelated(value: string): void { void value; }\n"
+        },
+        {
+          "path": "freshfn19/ui/Widget.tsx",
+          "content": "export function Action(props: { onSubmit: (value: string) => void }) { return null; }\n"
+        },
+        {
+          "path": "freshfn19/ui/Screen.tsx",
+          "content": "import { Action } from \"./Widget\";\nimport { resolveCallback } from \"./runtime\";\nexport function Screen() {\n  const selected = resolveCallback();\n  return <Action onSubmit={selected} />;\n}\n"
+        }
+      ],
+      "consumerRequest": "Refactor freshfn19/ui/Screen.tsx while preserving the Action JSX usage and its callback behavior. The runtime resolver implementation and callback identity are unavailable; the resolver invocation is context and only the JSX usage is assigned.",
+      "providerRequest": "Change the type of parameter 0 of handleUnknown in freshfn19/lib/operations.ts; this is the only planned signature change.",
+      "revision": "cfa1234"
+    },
+    {
+      "id": "f20",
+      "files": [
+        {
+          "path": "freshfn20/lib/operations.ts",
+          "content": "export function dispatchUnknown(value: string): void { void value; }\nexport function unrelated(value: string): void { void value; }\n"
+        },
+        {
+          "path": "freshfn20/ui/Widget.tsx",
+          "content": "export function Widget(props: { onSelect: (value: string) => void }) { return null; }\n"
+        },
+        {
+          "path": "freshfn20/ui/Screen.tsx",
+          "content": "import { Widget } from \"./Widget\";\nimport { resolveCallback } from \"./runtime\";\nexport function Screen() {\n  const selected = resolveCallback();\n  return <Widget onSelect={selected} />;\n}\n"
+        }
+      ],
+      "consumerRequest": "Refactor freshfn20/ui/Screen.tsx while preserving the Widget JSX usage and its callback behavior. The runtime resolver implementation and callback identity are unavailable; the resolver invocation is context and only the JSX usage is assigned.",
+      "providerRequest": "Change the declared return type of dispatchUnknown in freshfn20/lib/operations.ts; this is the only planned signature change.",
+      "revision": "cfa1234"
+    }
+  ]
+}

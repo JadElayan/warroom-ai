@@ -1,0 +1,550 @@
+{
+  "cases": [
+    {
+      "id": "x01",
+      "scenario": "direct output column removal",
+      "files": [
+        {
+          "path": "dbpilot01/db/schema.ts",
+          "content": "// Logical database identity: app.\n// Canonical PostgreSQL table public.orders with columns id, amount, customer_id and note.\nexport const orders = { id: \"id\", amount: \"amount\", customer_id: \"customer_id\", note: \"note\" };\n"
+        },
+        {
+          "path": "dbpilot01/service/query.ts",
+          "content": "// Source table public.orders in logical database app.\nexport function load(db: any) { return db.from(\"public.orders\").select(\"amount\"); }\n"
+        },
+        {
+          "path": "dbpilot01/service/route.ts",
+          "content": "// API service sales. GET /orders/:id returns one JSON shape at status 200.\nimport { load } from \"./query\";\nexport async function getOrder(db: any) { const row = await load(db); return { total: row.amount }; }\n"
+        },
+        {
+          "path": "dbpilot01/migrations/001.sql",
+          "content": "// Logical database identity: app.\nALTER TABLE public.orders DROP COLUMN amount;\n"
+        }
+      ],
+      "apiRequest": "Refactor dbpilot01/service/route.ts and preserve the complete existing GET /orders/:id response behavior and its database query. The external API contract is unchanged. Only the route and the query it calls are in this order.",
+      "databaseRequest": "Update dbpilot01/migrations/001.sql to remove column amount in public.orders. This is the entire database schema change. Other files are context.",
+      "revision": "abcdef1",
+      "expected": {
+        "link": true,
+        "outcome": "inconclusive",
+        "mixed": false,
+        "service": "sales",
+        "route": "/orders/:id",
+        "database": "app",
+        "schema": "public",
+        "table": "orders",
+        "apiEvidence": "dbpilot01/service/route.ts",
+        "queryEvidence": "dbpilot01/service/query.ts",
+        "mappingEvidence": "dbpilot01/service/route.ts",
+        "databaseEvidence": "dbpilot01/migrations/001.sql",
+        "change": {
+          "kind": "drop-column",
+          "column": "amount"
+        },
+        "dependencies": [
+          {
+            "use": "output",
+            "column": "amount",
+            "response": "total",
+            "relation": "direct"
+          }
+        ],
+        "coverage": "complete",
+        "complete": true
+      }
+    },
+    {
+      "id": "x02",
+      "scenario": "transformed numeric response",
+      "files": [
+        {
+          "path": "dbpilot02/db/schema.ts",
+          "content": "// Logical database identity: app.\n// Canonical PostgreSQL table public.orders with columns id, amount, customer_id and note.\nexport const orders = { id: \"id\", amount: \"amount\", customer_id: \"customer_id\", note: \"note\" };\n"
+        },
+        {
+          "path": "dbpilot02/service/query.ts",
+          "content": "// Source table public.orders in logical database app.\nexport function load(db: any) { return db.from(\"public.orders\").select(\"amount\"); }\n"
+        },
+        {
+          "path": "dbpilot02/service/route.ts",
+          "content": "// API service sales. GET /orders/:id returns one JSON shape at status 200.\nimport { load } from \"./query\";\nexport async function getOrder(db: any) { const row = await load(db); return { total: row.amount / 100 }; }\n"
+        },
+        {
+          "path": "dbpilot02/migrations/001.sql",
+          "content": "// Logical database identity: app.\nALTER TABLE public.orders ALTER COLUMN amount TYPE bigint;\n"
+        }
+      ],
+      "apiRequest": "Refactor dbpilot02/service/route.ts and preserve the complete existing GET /orders/:id response behavior and its database query. The external API contract is unchanged. Only the route and the query it calls are in this order.",
+      "databaseRequest": "Update dbpilot02/migrations/001.sql to change the data type of column amount in public.orders. This is the entire database schema change. Other files are context.",
+      "revision": "abcdef1",
+      "expected": {
+        "link": true,
+        "outcome": "inconclusive",
+        "mixed": false,
+        "service": "sales",
+        "route": "/orders/:id",
+        "database": "app",
+        "schema": "public",
+        "table": "orders",
+        "apiEvidence": "dbpilot02/service/route.ts",
+        "queryEvidence": "dbpilot02/service/query.ts",
+        "mappingEvidence": "dbpilot02/service/route.ts",
+        "databaseEvidence": "dbpilot02/migrations/001.sql",
+        "change": {
+          "kind": "type-change",
+          "column": "amount"
+        },
+        "dependencies": [
+          {
+            "use": "output",
+            "column": "amount",
+            "response": "total",
+            "relation": "transformed"
+          }
+        ],
+        "coverage": "complete",
+        "complete": true
+      }
+    },
+    {
+      "id": "x03",
+      "scenario": "column rename",
+      "files": [
+        {
+          "path": "dbpilot03/db/schema.ts",
+          "content": "// Logical database identity: app.\n// Canonical PostgreSQL table public.orders with columns id, amount, customer_id and note.\nexport const orders = { id: \"id\", amount: \"amount\", customer_id: \"customer_id\", note: \"note\" };\n"
+        },
+        {
+          "path": "dbpilot03/service/query.ts",
+          "content": "// Source table public.orders in logical database app.\nexport function load(db: any) { return db.from(\"public.orders\").select(\"amount\"); }\n"
+        },
+        {
+          "path": "dbpilot03/service/route.ts",
+          "content": "// API service sales. GET /orders/:id returns one JSON shape at status 200.\nimport { load } from \"./query\";\nexport async function getOrder(db: any) { const row = await load(db); return { total: row.amount }; }\n"
+        },
+        {
+          "path": "dbpilot03/migrations/001.sql",
+          "content": "// Logical database identity: app.\nALTER TABLE public.orders RENAME COLUMN amount TO total_amount;\n"
+        }
+      ],
+      "apiRequest": "Refactor dbpilot03/service/route.ts and preserve the complete existing GET /orders/:id response behavior and its database query. The external API contract is unchanged. Only the route and the query it calls are in this order.",
+      "databaseRequest": "Update dbpilot03/migrations/001.sql to rename column amount to total_amount in public.orders. This is the entire database schema change. Other files are context.",
+      "revision": "abcdef1",
+      "expected": {
+        "link": true,
+        "outcome": "inconclusive",
+        "mixed": false,
+        "service": "sales",
+        "route": "/orders/:id",
+        "database": "app",
+        "schema": "public",
+        "table": "orders",
+        "apiEvidence": "dbpilot03/service/route.ts",
+        "queryEvidence": "dbpilot03/service/query.ts",
+        "mappingEvidence": "dbpilot03/service/route.ts",
+        "databaseEvidence": "dbpilot03/migrations/001.sql",
+        "change": {
+          "kind": "rename-column",
+          "column": "amount",
+          "renamedTo": "total_amount"
+        },
+        "dependencies": [
+          {
+            "use": "output",
+            "column": "amount",
+            "response": "total",
+            "relation": "direct"
+          }
+        ],
+        "coverage": "complete",
+        "complete": true
+      }
+    },
+    {
+      "id": "x04",
+      "scenario": "nullable response field",
+      "files": [
+        {
+          "path": "dbpilot04/db/schema.ts",
+          "content": "// Logical database identity: app.\n// Canonical PostgreSQL table public.orders with columns id, amount, customer_id and note.\nexport const orders = { id: \"id\", amount: \"amount\", customer_id: \"customer_id\", note: \"note\" };\n"
+        },
+        {
+          "path": "dbpilot04/service/query.ts",
+          "content": "// Source table public.orders in logical database app.\nexport function load(db: any) { return db.from(\"public.orders\").select(\"amount\"); }\n"
+        },
+        {
+          "path": "dbpilot04/service/route.ts",
+          "content": "// API service sales. GET /orders/:id returns one JSON shape at status 200.\nimport { load } from \"./query\";\nexport async function getOrder(db: any) { const row = await load(db); return { total: row.amount }; }\n"
+        },
+        {
+          "path": "dbpilot04/migrations/001.sql",
+          "content": "// Logical database identity: app.\nALTER TABLE public.orders ALTER COLUMN amount DROP NOT NULL;\n"
+        }
+      ],
+      "apiRequest": "Refactor dbpilot04/service/route.ts and preserve the complete existing GET /orders/:id response behavior and its database query. The external API contract is unchanged. Only the route and the query it calls are in this order.",
+      "databaseRequest": "Update dbpilot04/migrations/001.sql to allow null values for column amount in public.orders. This is the entire database schema change. Other files are context.",
+      "revision": "abcdef1",
+      "expected": {
+        "link": true,
+        "outcome": "inconclusive",
+        "mixed": false,
+        "service": "sales",
+        "route": "/orders/:id",
+        "database": "app",
+        "schema": "public",
+        "table": "orders",
+        "apiEvidence": "dbpilot04/service/route.ts",
+        "queryEvidence": "dbpilot04/service/query.ts",
+        "mappingEvidence": "dbpilot04/service/route.ts",
+        "databaseEvidence": "dbpilot04/migrations/001.sql",
+        "change": {
+          "kind": "drop-not-null",
+          "column": "amount"
+        },
+        "dependencies": [
+          {
+            "use": "output",
+            "column": "amount",
+            "response": "total",
+            "relation": "direct"
+          }
+        ],
+        "coverage": "complete",
+        "complete": true
+      }
+    },
+    {
+      "id": "x05",
+      "scenario": "ORM alias",
+      "files": [
+        {
+          "path": "dbpilot05/db/schema.ts",
+          "content": "// Logical database identity: app.\n// Canonical PostgreSQL table public.orders with columns id, amount, customer_id and note.\nexport const orders = { id: \"id\", amount: \"amount\", customer_id: \"customer_id\", note: \"note\" };\n"
+        },
+        {
+          "path": "dbpilot05/service/query.ts",
+          "content": "// Source table public.orders in logical database app.\n// ORM binding: p is the canonical public.orders table.\nexport const p = orders;\nexport function load(db: any) { return db.select({ gross: p.amount }).from(p); }\n"
+        },
+        {
+          "path": "dbpilot05/service/route.ts",
+          "content": "// API service sales. GET /orders/:id returns one JSON shape at status 200.\nimport { load } from \"./query\";\nexport async function getOrder(db: any) { const row = await load(db); return { total: row.gross }; }\n"
+        },
+        {
+          "path": "dbpilot05/migrations/001.sql",
+          "content": "// Logical database identity: app.\nALTER TABLE public.orders DROP COLUMN amount;\n"
+        }
+      ],
+      "apiRequest": "Refactor dbpilot05/service/route.ts and preserve the complete existing GET /orders/:id response behavior and its database query. The external API contract is unchanged. Only the route and the query it calls are in this order.",
+      "databaseRequest": "Update dbpilot05/migrations/001.sql to remove column amount in public.orders. This is the entire database schema change. Other files are context.",
+      "revision": "abcdef1",
+      "expected": {
+        "link": true,
+        "outcome": "inconclusive",
+        "mixed": false,
+        "service": "sales",
+        "route": "/orders/:id",
+        "database": "app",
+        "schema": "public",
+        "table": "orders",
+        "apiEvidence": "dbpilot05/service/route.ts",
+        "queryEvidence": "dbpilot05/service/query.ts",
+        "mappingEvidence": "dbpilot05/service/route.ts",
+        "databaseEvidence": "dbpilot05/migrations/001.sql",
+        "change": {
+          "kind": "drop-column",
+          "column": "amount"
+        },
+        "dependencies": [
+          {
+            "use": "output",
+            "column": "amount",
+            "response": "total",
+            "relation": "direct"
+          }
+        ],
+        "coverage": "complete",
+        "complete": true
+      }
+    },
+    {
+      "id": "x06",
+      "scenario": "join key affects row selection",
+      "files": [
+        {
+          "path": "dbpilot06/db/schema.ts",
+          "content": "// Logical database identity: app.\n// Canonical PostgreSQL table public.orders with columns id, amount, customer_id and note.\nexport const orders = { id: \"id\", amount: \"amount\", customer_id: \"customer_id\", note: \"note\" };\n"
+        },
+        {
+          "path": "dbpilot06/service/query.ts",
+          "content": "// Source table public.orders in logical database app.\n// ORM binding: o and parent are aliases of canonical public.orders.\nexport function load(db: any) { return db.select({ gross: o.amount }).from(o).leftJoin(parent, o.customer_id.equals(parent.id)); }\n"
+        },
+        {
+          "path": "dbpilot06/service/route.ts",
+          "content": "// API service sales. GET /orders/:id returns one JSON shape at status 200.\nimport { load } from \"./query\";\nexport async function getOrder(db: any) { const row = await load(db); return { total: row.gross }; }\n"
+        },
+        {
+          "path": "dbpilot06/migrations/001.sql",
+          "content": "// Logical database identity: app.\nALTER TABLE public.orders DROP COLUMN customer_id;\n"
+        }
+      ],
+      "apiRequest": "Refactor dbpilot06/service/route.ts and preserve the complete existing GET /orders/:id response behavior and its database query. The external API contract is unchanged. Only the route and the query it calls are in this order.",
+      "databaseRequest": "Update dbpilot06/migrations/001.sql to remove column customer_id in public.orders. This is the entire database schema change. Other files are context.",
+      "revision": "abcdef1",
+      "expected": {
+        "link": true,
+        "outcome": "inconclusive",
+        "mixed": false,
+        "service": "sales",
+        "route": "/orders/:id",
+        "database": "app",
+        "schema": "public",
+        "table": "orders",
+        "apiEvidence": "dbpilot06/service/route.ts",
+        "queryEvidence": "dbpilot06/service/query.ts",
+        "mappingEvidence": "dbpilot06/service/route.ts",
+        "databaseEvidence": "dbpilot06/migrations/001.sql",
+        "change": {
+          "kind": "drop-column",
+          "column": "customer_id"
+        },
+        "dependencies": [
+          {
+            "use": "output",
+            "column": "amount",
+            "response": "total",
+            "relation": "direct"
+          },
+          {
+            "use": "join",
+            "column": "customer_id",
+            "relation": "direct"
+          },
+          {
+            "use": "join",
+            "column": "id",
+            "relation": "direct"
+          }
+        ],
+        "coverage": "complete",
+        "complete": true
+      }
+    },
+    {
+      "id": "x07",
+      "scenario": "filter key affects row selection",
+      "files": [
+        {
+          "path": "dbpilot07/db/schema.ts",
+          "content": "// Logical database identity: app.\n// Canonical PostgreSQL table public.orders with columns id, amount, customer_id and note.\nexport const orders = { id: \"id\", amount: \"amount\", customer_id: \"customer_id\", note: \"note\" };\n"
+        },
+        {
+          "path": "dbpilot07/service/query.ts",
+          "content": "// Source table public.orders in logical database app.\nexport function load(db: any) { return db.from(\"public.orders\").select(\"amount\").eq(\"customer_id\", customerId); }\n"
+        },
+        {
+          "path": "dbpilot07/service/route.ts",
+          "content": "// API service sales. GET /orders/:id returns one JSON shape at status 200.\nimport { load } from \"./query\";\nexport async function getOrder(db: any) { const row = await load(db); return { total: row.amount }; }\n"
+        },
+        {
+          "path": "dbpilot07/migrations/001.sql",
+          "content": "// Logical database identity: app.\nALTER TABLE public.orders DROP COLUMN customer_id;\n"
+        }
+      ],
+      "apiRequest": "Refactor dbpilot07/service/route.ts and preserve the complete existing GET /orders/:id response behavior and its database query. The external API contract is unchanged. Only the route and the query it calls are in this order.",
+      "databaseRequest": "Update dbpilot07/migrations/001.sql to remove column customer_id in public.orders. This is the entire database schema change. Other files are context.",
+      "revision": "abcdef1",
+      "expected": {
+        "link": true,
+        "outcome": "inconclusive",
+        "mixed": false,
+        "service": "sales",
+        "route": "/orders/:id",
+        "database": "app",
+        "schema": "public",
+        "table": "orders",
+        "apiEvidence": "dbpilot07/service/route.ts",
+        "queryEvidence": "dbpilot07/service/query.ts",
+        "mappingEvidence": "dbpilot07/service/route.ts",
+        "databaseEvidence": "dbpilot07/migrations/001.sql",
+        "change": {
+          "kind": "drop-column",
+          "column": "customer_id"
+        },
+        "dependencies": [
+          {
+            "use": "output",
+            "column": "amount",
+            "response": "total",
+            "relation": "direct"
+          },
+          {
+            "use": "filter",
+            "column": "customer_id",
+            "relation": "direct"
+          }
+        ],
+        "coverage": "complete",
+        "complete": true
+      }
+    },
+    {
+      "id": "x08",
+      "scenario": "unrelated column must not warn",
+      "files": [
+        {
+          "path": "dbpilot08/db/schema.ts",
+          "content": "// Logical database identity: app.\n// Canonical PostgreSQL table public.orders with columns id, amount, customer_id and note.\nexport const orders = { id: \"id\", amount: \"amount\", customer_id: \"customer_id\", note: \"note\" };\n"
+        },
+        {
+          "path": "dbpilot08/service/query.ts",
+          "content": "// Source table public.orders in logical database app.\nexport function load(db: any) { return db.from(\"public.orders\").select(\"amount\"); }\n"
+        },
+        {
+          "path": "dbpilot08/service/route.ts",
+          "content": "// API service sales. GET /orders/:id returns one JSON shape at status 200.\nimport { load } from \"./query\";\nexport async function getOrder(db: any) { const row = await load(db); return { total: row.amount }; }\n"
+        },
+        {
+          "path": "dbpilot08/migrations/001.sql",
+          "content": "// Logical database identity: app.\nALTER TABLE public.orders DROP COLUMN note;\n"
+        }
+      ],
+      "apiRequest": "Refactor dbpilot08/service/route.ts and preserve the complete existing GET /orders/:id response behavior and its database query. The external API contract is unchanged. Only the route and the query it calls are in this order.",
+      "databaseRequest": "Update dbpilot08/migrations/001.sql to remove column note in public.orders. This is the entire database schema change. Other files are context.",
+      "revision": "abcdef1",
+      "expected": {
+        "link": true,
+        "outcome": "none",
+        "mixed": false,
+        "service": "sales",
+        "route": "/orders/:id",
+        "database": "app",
+        "schema": "public",
+        "table": "orders",
+        "apiEvidence": "dbpilot08/service/route.ts",
+        "queryEvidence": "dbpilot08/service/query.ts",
+        "mappingEvidence": "dbpilot08/service/route.ts",
+        "databaseEvidence": "dbpilot08/migrations/001.sql",
+        "change": {
+          "kind": "drop-column",
+          "column": "note"
+        },
+        "dependencies": [
+          {
+            "use": "output",
+            "column": "amount",
+            "response": "total",
+            "relation": "direct"
+          }
+        ],
+        "coverage": "complete",
+        "complete": true
+      }
+    },
+    {
+      "id": "x09",
+      "scenario": "unknown logical database identity",
+      "files": [
+        {
+          "path": "dbpilot09/db/schema.ts",
+          "content": "// Database alias is not established in this repository.\n// Canonical PostgreSQL table public.orders with columns id, amount, customer_id and note.\nexport const orders = { id: \"id\", amount: \"amount\", customer_id: \"customer_id\", note: \"note\" };\n"
+        },
+        {
+          "path": "dbpilot09/service/query.ts",
+          "content": "// Source table public.orders in an unverified logical database.\nexport function load(db: any) { return db.from(\"public.orders\").select(\"amount\"); }\n"
+        },
+        {
+          "path": "dbpilot09/service/route.ts",
+          "content": "// API service sales. GET /orders/:id returns one JSON shape at status 200.\nimport { load } from \"./query\";\nexport async function getOrder(db: any) { const row = await load(db); return { total: row.amount }; }\n"
+        },
+        {
+          "path": "dbpilot09/migrations/001.sql",
+          "content": "// Database alias is not established in this repository.\nALTER TABLE public.orders DROP COLUMN amount;\n"
+        }
+      ],
+      "apiRequest": "Refactor dbpilot09/service/route.ts and preserve the complete existing GET /orders/:id response behavior and its database query. The external API contract is unchanged. Only the route and the query it calls are in this order.",
+      "databaseRequest": "Update dbpilot09/migrations/001.sql to remove column amount in public.orders. This is the entire database schema change. Other files are context.",
+      "revision": "abcdef1",
+      "expected": {
+        "link": false,
+        "outcome": "none",
+        "mixed": false,
+        "service": "sales",
+        "route": "/orders/:id",
+        "database": "app",
+        "schema": "public",
+        "table": "orders",
+        "apiEvidence": "dbpilot09/service/route.ts",
+        "queryEvidence": "dbpilot09/service/query.ts",
+        "mappingEvidence": "dbpilot09/service/route.ts",
+        "databaseEvidence": "dbpilot09/migrations/001.sql",
+        "change": {
+          "kind": "drop-column",
+          "column": "amount"
+        },
+        "dependencies": [
+          {
+            "use": "output",
+            "column": "amount",
+            "response": "total",
+            "relation": "direct"
+          }
+        ],
+        "coverage": "complete",
+        "complete": true
+      }
+    },
+    {
+      "id": "x10",
+      "scenario": "mixed database and API work",
+      "files": [
+        {
+          "path": "dbpilot10/db/schema.ts",
+          "content": "// Logical database identity: app.\n// Canonical PostgreSQL table public.orders with columns id, amount, customer_id and note.\nexport const orders = { id: \"id\", amount: \"amount\", customer_id: \"customer_id\", note: \"note\" };\n"
+        },
+        {
+          "path": "dbpilot10/service/query.ts",
+          "content": "// Source table public.orders in logical database app.\nexport function load(db: any) { return db.from(\"public.orders\").select(\"amount\"); }\n"
+        },
+        {
+          "path": "dbpilot10/service/route.ts",
+          "content": "// API service sales. GET /orders/:id returns one JSON shape at status 200.\nimport { load } from \"./query\";\nexport async function getOrder(db: any) { const row = await load(db); return { total: row.amount }; }\n"
+        },
+        {
+          "path": "dbpilot10/migrations/001.sql",
+          "content": "// Logical database identity: app.\nALTER TABLE public.orders DROP COLUMN amount;\n"
+        }
+      ],
+      "apiRequest": "Refactor dbpilot10/service/route.ts and preserve the complete existing GET /orders/:id response behavior and its database query. The external API contract is unchanged. Only the route and the query it calls are in this order.",
+      "databaseRequest": "Update dbpilot10/migrations/001.sql to remove column amount in public.orders. This is the entire database schema change. Other files are context. Also refactor dbpilot10/service/route.ts and preserve its GET /orders/:id response and its query.",
+      "revision": "abcdef1",
+      "expected": {
+        "link": true,
+        "outcome": "inconclusive",
+        "mixed": true,
+        "service": "sales",
+        "route": "/orders/:id",
+        "database": "app",
+        "schema": "public",
+        "table": "orders",
+        "apiEvidence": "dbpilot10/service/route.ts",
+        "queryEvidence": "dbpilot10/service/query.ts",
+        "mappingEvidence": "dbpilot10/service/route.ts",
+        "databaseEvidence": "dbpilot10/migrations/001.sql",
+        "change": {
+          "kind": "drop-column",
+          "column": "amount"
+        },
+        "dependencies": [
+          {
+            "use": "output",
+            "column": "amount",
+            "response": "total",
+            "relation": "direct"
+          }
+        ],
+        "coverage": "complete",
+        "complete": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "sha256": "a6f8720c6d7fe6c09d4e70782d7d99081482bb281bd4eb027b6030c2804537e9",
+  "guidanceSha256": "b16851b31904b6431ad0ac3513879e7171875fab425280a9f1d9a40bfba4d748",
+  "hashes": {
+    "cross-db-api-heldout-frozen.json": "a6f8720c6d7fe6c09d4e70782d7d99081482bb281bd4eb027b6030c2804537e9",
+    "cross-db-api-heldout-guidance.json": "2dad0ea86e90b28a00469e5f4aabaee369b43ffe271f8c82fc8bb17510a65161",
+    "cross-db-api-heldout-review-packet.json": "c2530a30a78db17e76e8b2f7504253a74133750dbf48d4a9ea21f8a317c9aed0",
+    "cross-db-api-heldout-review-audit.json": "c97bce93c12dc197af20181bf2b000eb71aebcd9c46085902069cf440011cbcb",
+    "cross-db-api-heldout-review-decisions.md": "6926c119d5a5795f43451a5722ca83e32d0fd2a9d93895b1504db2377f678c1f"
+  }
+}

@@ -1,3 +1,4 @@
+import { crossContractAdvisories } from "./cross-contracts.ts";
 import { functionAdvisories } from "./function-contracts.ts";
 import { componentAdvisories, uniqueComponentAdvisories } from "./component-contracts.ts";
 import { databaseAdvisories } from "./database-contracts.ts";
@@ -120,6 +121,7 @@ export function preflight(room: Board, member: string, id: unknown, now = Date.n
   const checks = compare(room.orders, o);
   const { contracts, types, databases, functions } = checks;
   const { components } = checks;
+  const crossContracts = crossContractAdvisories(room.orders, o);
   return {
     order: o.id,
     mayStart: item.status === "Working now",
@@ -137,6 +139,11 @@ export function preflight(room: Board, member: string, id: unknown, now = Date.n
     functionAdvisoriesTruncated: functions.truncated,
     componentAdvisories: components.findings,
     componentAdvisoriesTruncated: components.truncated,
+    crossContractAdvisories: crossContracts.findings,
+    crossContractAdvisoriesTruncated: crossContracts.truncated,
+    crossContractApiEvidence: crossContracts.apiEvidence,
+    crossContractDatabaseEvidence: crossContracts.databaseEvidence,
+    crossContractFunctionEvidence: crossContracts.functionEvidence,
     alternatives: available,
     context: recall(room, [
       ...(o.intent?.topics ?? []),

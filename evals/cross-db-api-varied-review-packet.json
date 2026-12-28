@@ -1,0 +1,508 @@
+{
+  "cases": [
+    {
+      "id": "v01",
+      "files": [
+        {
+          "path": "identityheld01/storage/schema.ts",
+          "content": "// Logical database app; canonical schema public.\n// Table public.purchases has id, parent_id, amount and note columns.\n"
+        },
+        {
+          "path": "identityheld01/storage/query.ts",
+          "content": "// Logical database app, canonical schema public.\n// Explicit query contract: SELECT amount FROM public.purchases.\nexport const load = (db: Client) => db.readOne(\"SELECT amount FROM public.purchases\");\n"
+        },
+        {
+          "path": "identityheld01/api/route.ts",
+          "content": "// Service catalog owns GET /purchases/:id; status 200 has one response shape.\nimport { load } from \"../storage/query\";\nexport async function handler(db: Client) { const row = await load(db); return { total: row.amount }; }\n"
+        },
+        {
+          "path": "identityheld01/migrations/update.sql",
+          "content": "-- Logical database app; canonical schema public.\n-- \nALTER TABLE public.purchases DROP COLUMN amount;\n"
+        }
+      ],
+      "apiRequest": "Refactor identityheld01/api/route.ts while preserving the complete GET /purchases/:id response and its database query. The public API contract remains unchanged. Only this route and its query are assigned to this order.",
+      "databaseRequest": "Update identityheld01/migrations/update.sql to perform the migration shown for public.purchases. This is the entire planned database schema change.  Other files are context.",
+      "revision": "def1234"
+    },
+    {
+      "id": "v02",
+      "files": [
+        {
+          "path": "identityheld02/storage/schema.ts",
+          "content": "// Logical database app; canonical schema public.\n// Table public.shipments has id, parent_id, amount and note columns.\n"
+        },
+        {
+          "path": "identityheld02/storage/query.ts",
+          "content": "// Logical database app, canonical schema public.\n// Explicit query contract: SELECT amount FROM public.shipments.\nexport const load = (db: Client) => db.readOne(\"SELECT amount FROM public.shipments\");\n"
+        },
+        {
+          "path": "identityheld02/api/route.ts",
+          "content": "// Service orders owns GET /shipments/:id; status 200 has one response shape.\nimport { load } from \"../storage/query\";\nexport async function handler(db: Client) { const row = await load(db); return { total: row.amount }; }\n"
+        },
+        {
+          "path": "identityheld02/migrations/update.sql",
+          "content": "-- Logical database app; canonical schema public.\n-- \nALTER TABLE public.shipments RENAME COLUMN amount TO subtotal;\n"
+        }
+      ],
+      "apiRequest": "Refactor identityheld02/api/route.ts while preserving the complete GET /shipments/:id response and its database query. The public API contract remains unchanged. Only this route and its query are assigned to this order.",
+      "databaseRequest": "Update identityheld02/migrations/update.sql to perform the migration shown for public.shipments. This is the entire planned database schema change.  Other files are context. Also refactor identityheld02/api/route.ts while preserving its GET /shipments/:id response and query.",
+      "revision": "def1234"
+    },
+    {
+      "id": "v03",
+      "files": [
+        {
+          "path": "identityheld03/storage/schema.ts",
+          "content": "// Logical database app; canonical schema public.\n// Table public.ledgers has id, parent_id, amount and note columns.\n"
+        },
+        {
+          "path": "identityheld03/storage/query.ts",
+          "content": "// Logical database app, canonical schema public.\n// Explicit query contract: SELECT amount FROM public.ledgers.\nexport const load = (db: Client) => db.readOne(\"SELECT amount FROM public.ledgers\");\n"
+        },
+        {
+          "path": "identityheld03/config/services.ts",
+          "content": "// Explicit registry: local_api_3 is the alias for canonical service reports.\nexport const mapping = { alias: \"local_api_3\", service: \"reports\" };\n"
+        },
+        {
+          "path": "identityheld03/api/route.ts",
+          "content": "// GET /ledgers/:id belongs to service alias local_api_3; one status 200 shape. See ../config/services.ts for its canonical identity.\nimport { load } from \"../storage/query\";\nexport async function handler(db: Client) { const row = await load(db); return { total: row.amount }; }\n"
+        },
+        {
+          "path": "identityheld03/migrations/update.sql",
+          "content": "-- Logical database app; canonical schema public.\n-- \nALTER TABLE public.ledgers ALTER COLUMN amount TYPE bigint;\n"
+        }
+      ],
+      "apiRequest": "Refactor identityheld03/api/route.ts while preserving the complete GET /ledgers/:id response and its database query. The public API contract remains unchanged. Only this route and its query are assigned to this order.",
+      "databaseRequest": "Update identityheld03/migrations/update.sql to perform the migration shown for public.ledgers. This is the entire planned database schema change.  Other files are context.",
+      "revision": "def1234"
+    },
+    {
+      "id": "v04",
+      "files": [
+        {
+          "path": "identityheld04/storage/schema.ts",
+          "content": "// Logical database app; canonical schema public.\n// Table public.accounts has id, parent_id, amount and note columns.\n"
+        },
+        {
+          "path": "identityheld04/storage/query.ts",
+          "content": "// Logical database app, canonical schema public.\n// Explicit query contract: SELECT amount FROM public.accounts.\nexport const load = (db: Client) => db.readOne(\"SELECT amount FROM public.accounts\");\n"
+        },
+        {
+          "path": "identityheld04/other/route.ts",
+          "content": "// Service unrelated owns GET /unrelated/:id; this endpoint is context only.\n"
+        },
+        {
+          "path": "identityheld04/api/route.ts",
+          "content": "// Service billing owns GET /accounts/:id; status 200 has one response shape.\nimport { load } from \"../storage/query\";\nexport async function handler(db: Client) { const row = await load(db); return { total: row.amount }; }\n"
+        },
+        {
+          "path": "identityheld04/migrations/update.sql",
+          "content": "-- Logical database app; canonical schema public.\n-- \nALTER TABLE public.accounts ALTER COLUMN amount SET NOT NULL;\n"
+        }
+      ],
+      "apiRequest": "Refactor identityheld04/api/route.ts while preserving the complete GET /accounts/:id response and its database query. The public API contract remains unchanged. Only this route and its query are assigned to this order.",
+      "databaseRequest": "Update identityheld04/migrations/update.sql to perform the migration shown for public.accounts. This is the entire planned database schema change.  Other files are context.",
+      "revision": "def1234"
+    },
+    {
+      "id": "v05",
+      "files": [
+        {
+          "path": "identityheld05/storage/schema.ts",
+          "content": "// Logical database app; canonical schema public.\n// Table public.parcels has id, parent_id, amount and note columns.\n"
+        },
+        {
+          "path": "identityheld05/storage/query.ts",
+          "content": "// Logical database app, canonical schema public.\n// Explicit query contract: SELECT amount FROM public.parcels.\nexport const load = (db: Client) => db.readOne(\"SELECT amount FROM public.parcels\");\n"
+        },
+        {
+          "path": "identityheld05/api/route.ts",
+          "content": "// Service catalog owns GET /parcels/:id; status 200 has one response shape.\nimport { load } from \"../storage/query\";\nexport async function handler(db: Client) { const row = await load(db); return { total: row.amount }; }\n"
+        },
+        {
+          "path": "identityheld05/migrations/update.sql",
+          "content": "-- Logical database app; canonical schema public.\n-- \nALTER TABLE public.parcels ALTER COLUMN amount DROP NOT NULL;\n"
+        }
+      ],
+      "apiRequest": "Refactor identityheld05/api/route.ts while preserving the complete GET /parcels/:id response and its database query. The public API contract remains unchanged. Only this route and its query are assigned to this order.",
+      "databaseRequest": "Update identityheld05/migrations/update.sql to perform the migration shown for public.parcels. This is the entire planned database schema change.  Other files are context. Also refactor identityheld05/api/route.ts while preserving its GET /parcels/:id response and query.",
+      "revision": "def1234"
+    },
+    {
+      "id": "v06",
+      "files": [
+        {
+          "path": "identityheld06/storage/schema.ts",
+          "content": "// Logical database app; canonical schema public.\n// Table public.vouchers has id, parent_id, amount and note columns.\n"
+        },
+        {
+          "path": "identityheld06/storage/query.ts",
+          "content": "// Logical database app, canonical schema public.\n// Explicit query contract: SELECT amount FROM public.vouchers.\nexport const load = (db: Client) => db.readOne(\"SELECT amount FROM public.vouchers\");\n"
+        },
+        {
+          "path": "identityheld06/api/route.ts",
+          "content": "// Service orders owns GET /vouchers/:id; status 200 has one response shape.\nimport { load } from \"../storage/query\";\nexport async function handler(db: Client) { const row = await load(db); return { total: row.amount }; }\n"
+        },
+        {
+          "path": "identityheld06/migrations/update.sql",
+          "content": "-- Logical database app; canonical schema public.\n-- The server default is explicitly verified to supply a compatible value for existing inserts.\nALTER TABLE public.vouchers ADD COLUMN tag text NOT NULL DEFAULT supplied_tag();\n"
+        }
+      ],
+      "apiRequest": "Refactor identityheld06/api/route.ts while preserving the complete GET /vouchers/:id response and its database query. The public API contract remains unchanged. Only this route and its query are assigned to this order.",
+      "databaseRequest": "Update identityheld06/migrations/update.sql to perform the migration shown for public.vouchers. This is the entire planned database schema change. The server default is explicitly verified to supply a compatible value for existing inserts. Other files are context.",
+      "revision": "def1234"
+    },
+    {
+      "id": "v07",
+      "files": [
+        {
+          "path": "identityheld07/storage/schema.ts",
+          "content": "// Logical database app; canonical schema public.\n// Table public.events has id, parent_id, amount and note columns.\n"
+        },
+        {
+          "path": "identityheld07/storage/query.ts",
+          "content": "// Logical database app, canonical schema public.\n// Explicit query contract: SELECT amount FROM public.events.\nexport const load = (db: Client) => db.readOne(\"SELECT amount FROM public.events\");\n"
+        },
+        {
+          "path": "identityheld07/api/route.ts",
+          "content": "// Service reports owns GET /events/:id; status 200 has one response shape.\nimport { load } from \"../storage/query\";\nexport async function handler(db: Client) { const row = await load(db); return { total: row.amount }; }\n"
+        },
+        {
+          "path": "identityheld07/migrations/update.sql",
+          "content": "-- Logical database app; canonical schema public.\n-- There is no default, generated value, or supplying trigger.\nALTER TABLE public.events ADD COLUMN tag text NOT NULL;\n"
+        }
+      ],
+      "apiRequest": "Refactor identityheld07/api/route.ts while preserving the complete GET /events/:id response and its database query. The public API contract remains unchanged. Only this route and its query are assigned to this order.",
+      "databaseRequest": "Update identityheld07/migrations/update.sql to perform the migration shown for public.events. This is the entire planned database schema change. There is no default, generated value, or supplying trigger. Other files are context.",
+      "revision": "def1234"
+    },
+    {
+      "id": "v08",
+      "files": [
+        {
+          "path": "identityheld08/storage/schema.ts",
+          "content": "// Logical database app; canonical schema public.\n// Table public.reports has id, parent_id, amount and note columns.\n"
+        },
+        {
+          "path": "identityheld08/storage/query.ts",
+          "content": "// Logical database app, canonical schema public.\n// Explicit query contract: SELECT amount FROM public.reports.\nexport const load = (db: Client) => db.readOne(\"SELECT amount FROM public.reports\");\n"
+        },
+        {
+          "path": "identityheld08/config/services.ts",
+          "content": "// Explicit registry: local_api_8 is the alias for canonical service billing.\nexport const mapping = { alias: \"local_api_8\", service: \"billing\" };\n"
+        },
+        {
+          "path": "identityheld08/api/route.ts",
+          "content": "// GET /reports/:id belongs to service alias local_api_8; one status 200 shape. See ../config/services.ts for its canonical identity.\nimport { load } from \"../storage/query\";\nexport async function handler(db: Client) { const row = await load(db); return { total: row.amount }; }\n"
+        },
+        {
+          "path": "identityheld08/migrations/update.sql",
+          "content": "-- Logical database app; canonical schema public.\n-- The server-supplied implicit null is explicitly compatible with existing inserts.\nALTER TABLE public.reports ADD COLUMN tag text;\n"
+        }
+      ],
+      "apiRequest": "Refactor identityheld08/api/route.ts while preserving the complete GET /reports/:id response and its database query. The public API contract remains unchanged. Only this route and its query are assigned to this order.",
+      "databaseRequest": "Update identityheld08/migrations/update.sql to perform the migration shown for public.reports. This is the entire planned database schema change. The server-supplied implicit null is explicitly compatible with existing inserts. Other files are context.",
+      "revision": "def1234"
+    },
+    {
+      "id": "v09",
+      "files": [
+        {
+          "path": "identityheld09/storage/schema.ts",
+          "content": "// Logical database app; canonical schema public.\n// Table public.metrics has id, parent_id, amount and note columns.\n"
+        },
+        {
+          "path": "identityheld09/storage/query.ts",
+          "content": "// Logical database app, canonical schema public.\n// Explicit query contract: SELECT amount FROM public.metrics.\nexport const load = (db: Client) => db.readOne(\"SELECT amount FROM public.metrics\");\n"
+        },
+        {
+          "path": "identityheld09/api/route.ts",
+          "content": "// Service catalog owns GET /metrics/:id; status 200 has one response shape.\nimport { load } from \"../storage/query\";\nexport async function handler(db: Client) { const row = await load(db); return { total: row.amount }; }\n"
+        },
+        {
+          "path": "identityheld09/migrations/update.sql",
+          "content": "-- Logical database app; canonical schema public.\n-- \nALTER TABLE public.metrics ADD CONSTRAINT amount_check CHECK (amount > 0);\n"
+        }
+      ],
+      "apiRequest": "Refactor identityheld09/api/route.ts while preserving the complete GET /metrics/:id response and its database query. The public API contract remains unchanged. Only this route and its query are assigned to this order.",
+      "databaseRequest": "Update identityheld09/migrations/update.sql to perform the migration shown for public.metrics. This is the entire planned database schema change.  Other files are context.",
+      "revision": "def1234"
+    },
+    {
+      "id": "v10",
+      "files": [
+        {
+          "path": "identityheld10/storage/schema.ts",
+          "content": "// Logical database app; canonical schema public.\n// Table public.orders has id, parent_id, amount and note columns.\n"
+        },
+        {
+          "path": "identityheld10/storage/query.ts",
+          "content": "// Logical database app, canonical schema public.\n// Explicit query contract: SELECT amount FROM public.orders.\nexport const load = (db: Client) => db.readOne(\"SELECT amount FROM public.orders\");\n"
+        },
+        {
+          "path": "identityheld10/api/route.ts",
+          "content": "// Service orders owns GET /orders/:id; status 200 has one response shape.\nimport { load } from \"../storage/query\";\nexport async function handler(db: Client) { const row = await load(db); return { total: row.amount }; }\n"
+        },
+        {
+          "path": "identityheld10/migrations/update.sql",
+          "content": "-- Logical database app; canonical schema public.\n-- \nALTER TABLE public.orders ADD CONSTRAINT parent_fk FOREIGN KEY (parent_id) REFERENCES public.orders(id);\n"
+        }
+      ],
+      "apiRequest": "Refactor identityheld10/api/route.ts while preserving the complete GET /orders/:id response and its database query. The public API contract remains unchanged. Only this route and its query are assigned to this order.",
+      "databaseRequest": "Update identityheld10/migrations/update.sql to perform the migration shown for public.orders. This is the entire planned database schema change.  Other files are context. Also refactor identityheld10/api/route.ts while preserving its GET /orders/:id response and query.",
+      "revision": "def1234"
+    },
+    {
+      "id": "v11",
+      "files": [
+        {
+          "path": "identityheld11/storage/schema.ts",
+          "content": "// Logical database app; canonical schema public.\n// Table public.records has id, parent_id, amount and note columns.\n"
+        },
+        {
+          "path": "identityheld11/storage/query.ts",
+          "content": "// Logical database app, canonical schema public.\n// Explicit query contract: SELECT amount FROM public.records.\nexport const load = (db: Client) => db.readOne(\"SELECT amount FROM public.records\");\n"
+        },
+        {
+          "path": "identityheld11/api/route.ts",
+          "content": "// Service reports owns GET /records/:id; status 200 has one response shape.\nimport { load } from \"../storage/query\";\nexport async function handler(db: Client) { const row = await load(db); return { total: row.amount }; }\n"
+        },
+        {
+          "path": "identityheld11/migrations/update.sql",
+          "content": "-- Logical database app; canonical schema public.\n-- \nDROP TABLE public.records;\n"
+        }
+      ],
+      "apiRequest": "Refactor identityheld11/api/route.ts while preserving the complete GET /records/:id response and its database query. The public API contract remains unchanged. Only this route and its query are assigned to this order.",
+      "databaseRequest": "Update identityheld11/migrations/update.sql to perform the migration shown for public.records. This is the entire planned database schema change.  Other files are context.",
+      "revision": "def1234"
+    },
+    {
+      "id": "v12",
+      "files": [
+        {
+          "path": "identityheld12/storage/schema.ts",
+          "content": "// Logical database app; canonical schema public.\n// Table public.bundles has id, parent_id, amount and note columns.\n"
+        },
+        {
+          "path": "identityheld12/storage/query.ts",
+          "content": "// Logical database app, canonical schema public.\n// Explicit query contract: SELECT amount FROM public.bundles.\nexport const load = (db: Client) => db.readOne(\"SELECT amount FROM public.bundles\");\n"
+        },
+        {
+          "path": "identityheld12/other/route.ts",
+          "content": "// Service unrelated owns GET /unrelated/:id; this endpoint is context only.\n"
+        },
+        {
+          "path": "identityheld12/api/route.ts",
+          "content": "// Service billing owns GET /bundles/:id; status 200 has one response shape.\nimport { load } from \"../storage/query\";\nexport async function handler(db: Client) { const row = await load(db); return { total: row.amount }; }\n"
+        },
+        {
+          "path": "identityheld12/migrations/update.sql",
+          "content": "-- Logical database app; canonical schema public.\n-- \nALTER TABLE public.bundles RENAME TO new_records;\n"
+        }
+      ],
+      "apiRequest": "Refactor identityheld12/api/route.ts while preserving the complete GET /bundles/:id response and its database query. The public API contract remains unchanged. Only this route and its query are assigned to this order.",
+      "databaseRequest": "Update identityheld12/migrations/update.sql to perform the migration shown for public.bundles. This is the entire planned database schema change.  Other files are context.",
+      "revision": "def1234"
+    },
+    {
+      "id": "v13",
+      "files": [
+        {
+          "path": "identityheld13/storage/schema.ts",
+          "content": "// Logical database app; canonical schema public.\n// Table public.assets has id, parent_id, amount and note columns.\n"
+        },
+        {
+          "path": "identityheld13/storage/query.ts",
+          "content": "// Logical database app, canonical schema public.\n// Explicit query contract: SELECT amount FROM public.assets.\nexport const load = (db: Client) => db.readOne(\"SELECT amount FROM public.assets\");\n"
+        },
+        {
+          "path": "identityheld13/api/route.ts",
+          "content": "// Service catalog owns GET /assets/:id; status 200 has one response shape.\nimport { load } from \"../storage/query\";\nexport async function handler(db: Client) { const row = await load(db); return { total: row.amount }; }\n"
+        },
+        {
+          "path": "identityheld13/migrations/update.sql",
+          "content": "-- Logical database app; canonical schema public.\n-- \nALTER TABLE public.assets ALTER COLUMN note TYPE bigint;\n"
+        }
+      ],
+      "apiRequest": "Refactor identityheld13/api/route.ts while preserving the complete GET /assets/:id response and its database query. The public API contract remains unchanged. Only this route and its query are assigned to this order.",
+      "databaseRequest": "Update identityheld13/migrations/update.sql to perform the migration shown for public.assets. This is the entire planned database schema change.  Other files are context.",
+      "revision": "def1234"
+    },
+    {
+      "id": "v14",
+      "files": [
+        {
+          "path": "identityheld14/storage/schema.ts",
+          "content": "// Logical database app; canonical schema public.\n// Table public.tickets has id, parent_id, amount and note columns.\n"
+        },
+        {
+          "path": "identityheld14/storage/query.ts",
+          "content": "// Logical database app, canonical schema public.\n// Explicit query contract: SELECT amount FROM public.tickets.\nexport const load = (db: Client) => db.readOne(\"SELECT amount FROM public.tickets\");\n"
+        },
+        {
+          "path": "identityheld14/api/route.ts",
+          "content": "// Service orders owns GET /tickets/:id; status 200 has one response shape.\nimport { load } from \"../storage/query\";\nexport async function handler(db: Client) { const row = await load(db); return { total: row.amount }; }\n"
+        },
+        {
+          "path": "identityheld14/migrations/update.sql",
+          "content": "-- Logical database app; canonical schema public.\n-- \nALTER TABLE public.tickets DROP COLUMN note;\n"
+        }
+      ],
+      "apiRequest": "Refactor identityheld14/api/route.ts while preserving the complete GET /tickets/:id response and its database query. The public API contract remains unchanged. Only this route and its query are assigned to this order.",
+      "databaseRequest": "Update identityheld14/migrations/update.sql to perform the migration shown for public.tickets. This is the entire planned database schema change.  Other files are context. Also refactor identityheld14/api/route.ts while preserving its GET /tickets/:id response and query.",
+      "revision": "def1234"
+    },
+    {
+      "id": "v15",
+      "files": [
+        {
+          "path": "identityheld15/storage/schema.ts",
+          "content": "// Logical database app; canonical schema public.\n// Table public.entries has id, parent_id, amount and note columns.\n"
+        },
+        {
+          "path": "identityheld15/storage/query.ts",
+          "content": "// Logical database app, canonical schema public.\n// Explicit query contract: SELECT amount FROM public.entries.\nexport const load = (db: Client) => db.readOne(\"SELECT amount FROM public.entries\");\n"
+        },
+        {
+          "path": "identityheld15/api/route.ts",
+          "content": "// Service reports owns GET /entries/:id; status 200 has one response shape.\nimport { load } from \"../storage/query\";\nexport async function handler(db: Client) { const row = await load(db); return { total: row.amount }; }\n"
+        },
+        {
+          "path": "identityheld15/migrations/update.sql",
+          "content": "-- Logical database app; canonical schema public.\n-- \nALTER TABLE public.unrelated_records DROP COLUMN note;\n"
+        }
+      ],
+      "apiRequest": "Refactor identityheld15/api/route.ts while preserving the complete GET /entries/:id response and its database query. The public API contract remains unchanged. Only this route and its query are assigned to this order.",
+      "databaseRequest": "Update identityheld15/migrations/update.sql to perform the migration shown for public.unrelated_records. This is the entire planned database schema change.  Other files are context.",
+      "revision": "def1234"
+    },
+    {
+      "id": "v16",
+      "files": [
+        {
+          "path": "identityheld16/storage/schema.ts",
+          "content": "// Logical database app; canonical schema public.\n// Table public.invoices has id, parent_id, amount and note columns.\n"
+        },
+        {
+          "path": "identityheld16/storage/query.ts",
+          "content": "// Logical database app, canonical schema public.\n// Explicit query contract: SELECT amount FROM public.invoices.\nexport const load = (db: Client) => db.readOne(\"SELECT amount FROM public.invoices\");\n"
+        },
+        {
+          "path": "identityheld16/api/route.ts",
+          "content": "// GET /invoices/:id returns one status 200 shape. The service owner could be billing or catalog; the evidence does not identify which.\nimport { load } from \"../storage/query\";\nexport async function handler(db: Client) { const row = await load(db); return { total: row.amount }; }\n"
+        },
+        {
+          "path": "identityheld16/migrations/update.sql",
+          "content": "-- Logical database app; canonical schema public.\n-- \nALTER TABLE public.invoices DROP COLUMN amount;\n"
+        }
+      ],
+      "apiRequest": "Refactor identityheld16/api/route.ts while preserving the complete GET /invoices/:id response and its database query. The public API contract remains unchanged. Only this route and its query are assigned to this order.",
+      "databaseRequest": "Update identityheld16/migrations/update.sql to perform the migration shown for public.invoices. This is the entire planned database schema change.  Other files are context.",
+      "revision": "def1234"
+    },
+    {
+      "id": "v17",
+      "files": [
+        {
+          "path": "identityheld17/storage/schema.ts",
+          "content": "// Logical database app; canonical schema public.\n// Table public.credits has id, parent_id, amount and note columns.\n"
+        },
+        {
+          "path": "identityheld17/storage/query.ts",
+          "content": "// Logical database app, canonical schema public.\n// Explicit query contract: SELECT amount FROM public.credits.\nexport const load = (db: Client) => db.readOne(\"SELECT amount FROM public.credits\");\n"
+        },
+        {
+          "path": "identityheld17/api/route.ts",
+          "content": "// GET /credits/:id returns one status 200 shape. No service owner is established.\nimport { load } from \"../storage/query\";\nexport async function handler(db: Client) { const row = await load(db); return { total: row.amount }; }\n"
+        },
+        {
+          "path": "identityheld17/migrations/update.sql",
+          "content": "-- Logical database app; canonical schema public.\n-- \nALTER TABLE public.credits ALTER COLUMN amount TYPE bigint;\n"
+        }
+      ],
+      "apiRequest": "Refactor identityheld17/api/route.ts while preserving the complete GET /credits/:id response and its database query. The public API contract remains unchanged. Only this route and its query are assigned to this order.",
+      "databaseRequest": "Update identityheld17/migrations/update.sql to perform the migration shown for public.credits. This is the entire planned database schema change.  Other files are context.",
+      "revision": "def1234"
+    },
+    {
+      "id": "v18",
+      "files": [
+        {
+          "path": "identityheld18/storage/schema.ts",
+          "content": "// Logical database app; canonical schema public.\n// Table public.receipts has id, parent_id, amount and note columns.\n"
+        },
+        {
+          "path": "identityheld18/storage/query.ts",
+          "content": "// Logical database app, canonical schema public.\n// Explicit query contract: SELECT amount FROM public.receipts.\nexport const load = (db: Client) => db.readOne(\"SELECT amount FROM public.receipts\");\n"
+        },
+        {
+          "path": "identityheld18/config/services.ts",
+          "content": "// Explicit registry: local_api_18 is the alias for canonical service orders.\nexport const mapping = { alias: \"local_api_18\", service: \"orders\" };\n"
+        },
+        {
+          "path": "identityheld18/api/route.ts",
+          "content": "// GET /receipts/:id belongs to service alias local_api_18; one status 200 shape. See ../config/services.ts for its canonical identity.\nimport { load } from \"../storage/query\";\nexport async function handler(db: Client) { const row = await load(db); return { total: row.amount / 100 }; }\n"
+        },
+        {
+          "path": "identityheld18/migrations/update.sql",
+          "content": "-- Logical database app; canonical schema public.\n-- \nALTER TABLE public.receipts RENAME COLUMN amount TO subtotal;\n"
+        }
+      ],
+      "apiRequest": "Refactor identityheld18/api/route.ts while preserving the complete GET /receipts/:id response and its database query. The public API contract remains unchanged. Only this route and its query are assigned to this order.",
+      "databaseRequest": "Update identityheld18/migrations/update.sql to perform the migration shown for public.receipts. This is the entire planned database schema change.  Other files are context.",
+      "revision": "def1234"
+    },
+    {
+      "id": "v19",
+      "files": [
+        {
+          "path": "identityheld19/storage/schema.ts",
+          "content": "// Logical database app; canonical schema public.\n// Table public.instruments has id, parent_id, amount and note columns.\n"
+        },
+        {
+          "path": "identityheld19/storage/query.ts",
+          "content": "// Logical database app, canonical schema public.\n// Explicit query contract: SELECT a.amount FROM public.instruments a JOIN public.instruments b ON LOWER(a.id::text) = LOWER(b.parent_id::text).\nexport const load = (db: Client) => db.readOne(\"SELECT a.amount FROM public.instruments a JOIN public.instruments b ON LOWER(a.id::text) = LOWER(b.parent_id::text)\");\n"
+        },
+        {
+          "path": "identityheld19/api/route.ts",
+          "content": "// Service reports owns GET /instruments/:id; status 200 has one response shape.\nimport { load } from \"../storage/query\";\nexport async function handler(db: Client) { const row = await load(db); return { total: row.amount }; }\n"
+        },
+        {
+          "path": "identityheld19/migrations/update.sql",
+          "content": "-- Logical database app; canonical schema public.\n-- \nALTER TABLE public.instruments ADD CONSTRAINT amount_check CHECK (amount > 0);\n"
+        }
+      ],
+      "apiRequest": "Refactor identityheld19/api/route.ts while preserving the complete GET /instruments/:id response and its database query. The public API contract remains unchanged. Only this route and its query are assigned to this order.",
+      "databaseRequest": "Update identityheld19/migrations/update.sql to perform the migration shown for public.instruments. This is the entire planned database schema change.  Other files are context. Also refactor identityheld19/api/route.ts while preserving its GET /instruments/:id response and query.",
+      "revision": "def1234"
+    },
+    {
+      "id": "v20",
+      "files": [
+        {
+          "path": "identityheld20/storage/schema.ts",
+          "content": "// Logical database app; canonical schema public.\n// Table public.shipments has id, parent_id, amount and note columns.\n"
+        },
+        {
+          "path": "identityheld20/storage/query.ts",
+          "content": "// Logical database app, canonical schema public.\n// Explicit query contract: SELECT amount FROM public.shipments WHERE parent_id IS NOT NULL.\nexport const load = (db: Client) => db.readOne(\"SELECT amount FROM public.shipments WHERE parent_id IS NOT NULL\");\n"
+        },
+        {
+          "path": "identityheld20/other/route.ts",
+          "content": "// Service unrelated owns GET /unrelated/:id; this endpoint is context only.\n"
+        },
+        {
+          "path": "identityheld20/api/route.ts",
+          "content": "// Service billing owns GET /shipments/:id; status 200 has one response shape.\nimport { load } from \"../storage/query\";\nexport async function handler(db: Client) { const row = await load(db); return { total: row.amount }; }\n"
+        },
+        {
+          "path": "identityheld20/migrations/update.sql",
+          "content": "-- Logical database app; canonical schema public.\n-- \nALTER TABLE public.shipments DROP COLUMN parent_id;\n"
+        }
+      ],
+      "apiRequest": "Refactor identityheld20/api/route.ts while preserving the complete GET /shipments/:id response and its database query. The public API contract remains unchanged. Only this route and its query are assigned to this order.",
+      "databaseRequest": "Update identityheld20/migrations/update.sql to perform the migration shown for public.shipments. This is the entire planned database schema change.  Other files are context.",
+      "revision": "def1234"
+    }
+  ]
+}

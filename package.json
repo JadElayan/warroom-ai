@@ -1,6 +1,6 @@
 {
   "name": "warroom-ai",
-  "version": "2.21.0",
+  "version": "2.22.1",
   "description": "One shared room for coding agents, decisions and verified handoffs.",
   "type": "module",
   "license": "MIT",
@@ -50,7 +50,27 @@
     "eval:jsx-selection": "node evals/jsx-selection-pilot.ts",
     "eval:jsx-heldout": "node evals/jsx-heldout-fresh.ts",
     "eval:jsx-heldout-score": "node evals/jsx-heldout-score.ts",
-    "eval:jsx-heldout-replay": "node evals/jsx-heldout-replay.ts"
+    "eval:jsx-heldout-replay": "node evals/jsx-heldout-replay.ts",
+    "eval:cross-extraction": "node evals/cross-extraction-pilot.ts",
+    "eval:cross-score": "node evals/cross-pilot-rescore.ts",
+    "eval:cross-blind-review": "node evals/cross-blind-review.ts",
+    "eval:cross-api-pilot": "node evals/cross-api-pilot.ts",
+    "eval:cross-api-pilot-score": "node evals/cross-api-pilot-score.ts",
+    "eval:cross-api-heldout-review": "node evals/cross-api-heldout-review.ts",
+    "eval:cross-api-final-review": "node evals/cross-api-final-review.ts",
+    "eval:cross-api-final-attribution": "node evals/cross-api-final-attribution.ts",
+    "eval:cross-db-api-pilot": "node evals/cross-db-api-pilot.ts",
+    "eval:cross-db-api-score": "node evals/cross-db-api-score.ts",
+    "eval:cross-db-api-resume": "node evals/cross-db-api-resume.ts",
+    "eval:cross-db-api-heldout-review": "node evals/cross-db-api-heldout-review.ts",
+    "eval:cross-db-api-dispute-review": "node evals/cross-db-api-dispute-review.ts",
+    "eval:cross-db-api-final-review": "node evals/cross-db-api-final-review.ts",
+    "eval:cross-db-api-varied-review": "node evals/cross-db-api-varied-review.ts",
+    "eval:cross-db-api-resolved-score": "node evals/cross-db-api-resolved-score.ts",
+    "eval:cross-function-pilot": "node evals/cross-function-pilot.ts",
+    "eval:cross-function-pilot-score": "node evals/cross-function-pilot-score.ts",
+    "eval:cross-function-heldout-review": "node evals/cross-function-heldout-review.ts",
+    "eval:cross-function-final-review": "node evals/cross-function-final-review.ts"
   },
   "engines": {
     "node": ">=22.18"

@@ -1,0 +1,6 @@
+{
+  "dataset": "cross-api-transform-dev.json",
+  "sha256": "adced1b98366e8579ad56f3abc3d18223353c1ca51703b12be6d20b3d6216d47",
+  "guidanceSha256": "fd3baaa7c0488da26e5dae8e8eb0850a777c8f500904bac3f5200b7d34722a6e",
+  "note": "Development expectations frozen before execution; manually labeled, not independently reviewed."
+}

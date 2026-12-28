@@ -1,6 +1,6 @@
 import * as z from "zod/v4";
 import { scrub } from "../src/privacy.ts";
-import { evidencePath } from "./contracts.ts";
+import { evidencePath, propertyPath, httpMethod, route, serviceIdentity, responseStatus } from "./contracts.ts";
 import type { Order } from "./types.ts";
 const symbol = z
   .string()
@@ -10,7 +10,7 @@ const symbol = z
   .refine((s) => scrub(s) === s);
 const revision = z.string().regex(/^[a-f0-9]{7,64}$/);
 const location = { line: z.number().int().min(1).max(1000000), column: z.number().int().min(1).max(1000000) };
-const identity = z.discriminatedUnion("resolution", [
+export const functionIdentity = z.discriminatedUnion("resolution", [
   z.strictObject({
     resolution: z.literal("resolved"),
     declaration: evidencePath,
@@ -84,11 +84,38 @@ const change = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.enum(["parameter-type", "default-change", "rest-change"]), position, ...common }),
   z.strictObject({ kind: z.enum(["return-change", "sync-to-async", "overload-change"]), ...common }),
 ]);
+const returnLink = z
+  .strictObject({
+    method: httpMethod,
+    route,
+    service: serviceIdentity,
+    responseStatus,
+    revision,
+    mappings: z
+      .array(
+        z.strictObject({
+          returnPath: propertyPath.optional(),
+          response: propertyPath,
+          relation: z.enum(["direct", "transformed", "unknown"]),
+        }),
+      )
+      .min(1)
+      .max(10),
+    complete: z.boolean(),
+    evidenceFile: evidencePath,
+  })
+  .refine(
+    (link) =>
+      link.method.toUpperCase() !== "HEAD" &&
+      link.responseStatus >= 200 &&
+      ![204, 205, 304].includes(link.responseStatus),
+  );
 const ref = z.discriminatedUnion("role", [
   z
     .strictObject({
       role: z.literal("calls"),
-      identity,
+      identity: functionIdentity,
+      returnLinks: z.array(returnLink).max(10).optional(),
       site: z.strictObject(location),
       ...callFacts.shape,
       evidenceFile: evidencePath,
@@ -104,7 +131,7 @@ const ref = z.discriminatedUnion("role", [
     }),
   z.strictObject({
     role: z.literal("changes"),
-    identity,
+    identity: functionIdentity,
     changes: z.array(change).min(1).max(10),
     overload,
     rest: z.enum(["none", "present", "unknown"]),

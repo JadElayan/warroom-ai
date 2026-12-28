@@ -1,0 +1,5 @@
+{
+  "dataset": "cross-api-evidence-dev.json",
+  "sha256": "8aaac9341c9ed7e97b6907260dd4097b9b77ce32eb1ff3d4fe58fff58e5e5c63",
+  "note": "Development labels frozen before execution; no independent review."
+}

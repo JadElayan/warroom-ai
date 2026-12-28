@@ -1,0 +1,258 @@
+{
+  "cases": [
+    {
+      "id": "c01",
+      "files": [
+        {
+          "path": "callbackdev01/lib/handlers.ts",
+          "content": "export function saveDraft(value: string): void { void value; }\nexport function other(value: string): void { void value; }\n"
+        },
+        {
+          "path": "callbackdev01/ui/Widget.tsx",
+          "content": "export function Form(props: { onSave: (value: string) => void }) { return null; }\n"
+        },
+        {
+          "path": "callbackdev01/ui/Screen.tsx",
+          "content": "import { Form } from \"./Widget\";\nimport { saveDraft } from \"../lib/handlers\";\nexport function Screen() {\n  return <Form onSave={saveDraft} />;\n}\n"
+        }
+      ],
+      "consumerRequest": "Refactor callbackdev01/ui/Screen.tsx while explicitly preserving only the Form JSX usage and its exact onSave callback binding to saveDraft. The component contract and callback behavior remain unchanged; other usages are context.",
+      "providerRequest": "Change the type of parameter 0 of saveDraft in callbackdev01/lib/handlers.ts; this is the only planned signature change.",
+      "revision": "cad1234",
+      "expected": {
+        "target": "react",
+        "finding": "inconclusive",
+        "functionSymbol": "saveDraft",
+        "changedSymbol": "saveDraft",
+        "declaration": "callbackdev01/lib/handlers.ts",
+        "consumerEvidence": "callbackdev01/ui/Screen.tsx",
+        "providerEvidence": "callbackdev01/lib/handlers.ts",
+        "site": {
+          "line": 4,
+          "column": 10
+        },
+        "relation": "direct",
+        "service": "unused",
+        "route": "/unused/:id",
+        "mixed": false,
+        "change": "parameter-type",
+        "revision": "cad1234",
+        "componentSymbol": "Form",
+        "componentFile": "callbackdev01/ui/Widget.tsx",
+        "callbackProperty": "onSave"
+      }
+    },
+    {
+      "id": "c02",
+      "files": [
+        {
+          "path": "callbackdev02/lib/handlers.ts",
+          "content": "export function submitForm(value: string): void { void value; }\nexport function other(value: string): void { void value; }\n"
+        },
+        {
+          "path": "callbackdev02/ui/Widget.tsx",
+          "content": "export function Panel(props: { onSubmit: (value: string) => void }) { return null; }\n"
+        },
+        {
+          "path": "callbackdev02/ui/Screen.tsx",
+          "content": "import { Panel } from \"./Widget\";\nimport { submitForm as handler } from \"../lib/handlers\";\nexport function Screen() {\n  return <Panel onSubmit={handler} />;\n}\n"
+        }
+      ],
+      "consumerRequest": "Refactor callbackdev02/ui/Screen.tsx while explicitly preserving only the Panel JSX usage and its exact onSubmit callback binding to submitForm. The component contract and callback behavior remain unchanged; other usages are context.",
+      "providerRequest": "Change the type of parameter 0 of submitForm in callbackdev02/lib/handlers.ts; this is the only planned signature change.",
+      "revision": "cad1234",
+      "expected": {
+        "target": "react",
+        "finding": "inconclusive",
+        "functionSymbol": "submitForm",
+        "changedSymbol": "submitForm",
+        "declaration": "callbackdev02/lib/handlers.ts",
+        "consumerEvidence": "callbackdev02/ui/Screen.tsx",
+        "providerEvidence": "callbackdev02/lib/handlers.ts",
+        "site": {
+          "line": 4,
+          "column": 10
+        },
+        "relation": "direct",
+        "service": "unused",
+        "route": "/unused/:id",
+        "mixed": false,
+        "change": "parameter-type",
+        "revision": "cad1234",
+        "componentSymbol": "Panel",
+        "componentFile": "callbackdev02/ui/Widget.tsx",
+        "callbackProperty": "onSubmit"
+      }
+    },
+    {
+      "id": "c03",
+      "files": [
+        {
+          "path": "callbackdev03/lib/handlers.ts",
+          "content": "export function updateRow(value: string): void { void value; }\nexport function other(value: string): void { void value; }\n"
+        },
+        {
+          "path": "callbackdev03/ui/Widget.tsx",
+          "content": "export function Menu(props: { onUpdate: (value: string) => void }) { return null; }\n"
+        },
+        {
+          "path": "callbackdev03/ui/Screen.tsx",
+          "content": "import { Menu } from \"./Widget\";\nimport { updateRow } from \"../lib/handlers\";\nexport function Screen() {\n  return <Menu onUpdate={(value) => updateRow(value)} />;\n}\n"
+        }
+      ],
+      "consumerRequest": "Refactor callbackdev03/ui/Screen.tsx while explicitly preserving only the Menu JSX usage and its exact onUpdate callback binding to updateRow. The component contract and callback behavior remain unchanged; other usages are context.",
+      "providerRequest": "Change the type of parameter 0 of updateRow in callbackdev03/lib/handlers.ts; this is the only planned signature change.",
+      "revision": "cad1234",
+      "expected": {
+        "target": "react",
+        "finding": "inconclusive",
+        "functionSymbol": "updateRow",
+        "changedSymbol": "updateRow",
+        "declaration": "callbackdev03/lib/handlers.ts",
+        "consumerEvidence": "callbackdev03/ui/Screen.tsx",
+        "providerEvidence": "callbackdev03/lib/handlers.ts",
+        "site": {
+          "line": 4,
+          "column": 10
+        },
+        "relation": "wrapper",
+        "service": "unused",
+        "route": "/unused/:id",
+        "mixed": false,
+        "change": "parameter-type",
+        "revision": "cad1234",
+        "componentSymbol": "Menu",
+        "componentFile": "callbackdev03/ui/Widget.tsx",
+        "callbackProperty": "onUpdate"
+      }
+    },
+    {
+      "id": "c04",
+      "files": [
+        {
+          "path": "callbackdev04/lib/handlers.ts",
+          "content": "export async function refreshView(value: string): Promise<void> { void value; }\nexport function other(value: string): void { void value; }\n"
+        },
+        {
+          "path": "callbackdev04/ui/Widget.tsx",
+          "content": "export function Reload(props: { onRefresh: (value: string) => void }) { return null; }\n"
+        },
+        {
+          "path": "callbackdev04/ui/Screen.tsx",
+          "content": "import { Reload } from \"./Widget\";\nimport { refreshView } from \"../lib/handlers\";\nexport function Screen() {\n  return <Reload onRefresh={refreshView} />;\n}\n"
+        }
+      ],
+      "consumerRequest": "Refactor callbackdev04/ui/Screen.tsx while explicitly preserving only the Reload JSX usage and its exact onRefresh callback binding to refreshView. The component contract and callback behavior remain unchanged; other usages are context.",
+      "providerRequest": "Change the type of parameter 0 of refreshView in callbackdev04/lib/handlers.ts; this is the only planned signature change.",
+      "revision": "cad1234",
+      "expected": {
+        "target": "react",
+        "finding": "inconclusive",
+        "functionSymbol": "refreshView",
+        "changedSymbol": "refreshView",
+        "declaration": "callbackdev04/lib/handlers.ts",
+        "consumerEvidence": "callbackdev04/ui/Screen.tsx",
+        "providerEvidence": "callbackdev04/lib/handlers.ts",
+        "site": {
+          "line": 4,
+          "column": 10
+        },
+        "relation": "direct",
+        "service": "unused",
+        "route": "/unused/:id",
+        "mixed": false,
+        "change": "parameter-type",
+        "revision": "cad1234",
+        "componentSymbol": "Reload",
+        "componentFile": "callbackdev04/ui/Widget.tsx",
+        "callbackProperty": "onRefresh"
+      }
+    },
+    {
+      "id": "c05",
+      "files": [
+        {
+          "path": "callbackdev05/lib/handlers.ts",
+          "content": "export function chooseItem(value: string): void { void value; }\nexport function other(value: string): void { void value; }\n"
+        },
+        {
+          "path": "callbackdev05/ui/Widget.tsx",
+          "content": "export function Primary(props: { onChoose: (value: string) => void }) { return null; }\nexport function Secondary(props: { onOther: (value: string) => void }) { return null; }\n"
+        },
+        {
+          "path": "callbackdev05/ui/Screen.tsx",
+          "content": "import { Primary, Secondary } from \"./Widget\";\nimport { chooseItem, other } from \"../lib/handlers\";\nexport function Screen() {\n  return <>\n    <Primary onChoose={chooseItem} />\n    <Secondary onOther={other} />\n  </>;\n}\n"
+        }
+      ],
+      "consumerRequest": "Refactor callbackdev05/ui/Screen.tsx while explicitly preserving only the Primary JSX usage and its exact onChoose callback binding to chooseItem. The component contract and callback behavior remain unchanged; other usages are context.",
+      "providerRequest": "Change the type of parameter 0 of other in callbackdev05/lib/handlers.ts; this is the only planned signature change.",
+      "revision": "cad1234",
+      "expected": {
+        "target": "react",
+        "finding": "none",
+        "functionSymbol": "chooseItem",
+        "changedSymbol": "other",
+        "declaration": "callbackdev05/lib/handlers.ts",
+        "consumerEvidence": "callbackdev05/ui/Screen.tsx",
+        "providerEvidence": "callbackdev05/lib/handlers.ts",
+        "site": {
+          "line": 5,
+          "column": 5
+        },
+        "relation": "direct",
+        "service": "unused",
+        "route": "/unused/:id",
+        "mixed": false,
+        "change": "parameter-type",
+        "revision": "cad1234",
+        "componentSymbol": "Primary",
+        "componentFile": "callbackdev05/ui/Widget.tsx",
+        "callbackProperty": "onChoose"
+      }
+    },
+    {
+      "id": "c06",
+      "files": [
+        {
+          "path": "callbackdev06/lib/handlers.ts",
+          "content": "export function execute(value: string): void { void value; }\nexport function other(value: string): void { void value; }\n"
+        },
+        {
+          "path": "callbackdev06/ui/Widget.tsx",
+          "content": "export function Widget(props: { onAction: (value: string) => void }) { return null; }\n"
+        },
+        {
+          "path": "callbackdev06/ui/Screen.tsx",
+          "content": "import { Widget } from \"./Widget\";\nimport { resolveCallback } from \"./runtime\";\nexport function Screen() {\n  const selected = resolveCallback();\n  return <Widget onAction={selected} />;\n}\n"
+        }
+      ],
+      "consumerRequest": "Refactor callbackdev06/ui/Screen.tsx while preserving the Widget JSX usage and its callback behavior. The runtime resolver implementation and callback identity are unavailable; the resolver invocation is context and only the JSX usage is assigned.",
+      "providerRequest": "Change the type of parameter 0 of execute in callbackdev06/lib/handlers.ts; this is the only planned signature change.",
+      "revision": "cad1234",
+      "expected": {
+        "target": "react",
+        "finding": "none",
+        "functionSymbol": "execute",
+        "changedSymbol": "execute",
+        "declaration": "callbackdev06/lib/handlers.ts",
+        "consumerEvidence": "callbackdev06/ui/Screen.tsx",
+        "providerEvidence": "callbackdev06/lib/handlers.ts",
+        "site": {
+          "line": 5,
+          "column": 10
+        },
+        "relation": "unknown",
+        "service": "unused",
+        "route": "/unused/:id",
+        "mixed": false,
+        "change": "parameter-type",
+        "revision": "cad1234",
+        "componentSymbol": "Widget",
+        "componentFile": "callbackdev06/ui/Widget.tsx",
+        "callbackProperty": "onAction",
+        "relationshipExpected": false,
+        "missingEvidence": true
+      }
+    }
+  ]
+}

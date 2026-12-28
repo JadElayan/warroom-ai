@@ -2,6 +2,7 @@ import * as z from "zod/v4";
 import { scrub } from "../src/privacy.ts";
 import { evidencePath, propertyPath, pathsOverlap } from "./contracts.ts";
 import type { Order } from "./types.ts";
+import { functionIdentity } from "./function-contracts.ts";
 
 const symbol = z
   .string()
@@ -77,6 +78,17 @@ const ref = z.discriminatedUnion("role", [
       role: z.literal("uses"),
       identity,
       propsType: identity.optional(),
+      callbackLinks: z
+        .array(
+          z.strictObject({
+            identity: functionIdentity,
+            property: propertyPath,
+            binding: z.enum(["direct", "wrapper", "unknown"]),
+            evidenceFile: evidencePath,
+          }),
+        )
+        .max(10)
+        .optional(),
       equivalentTypeUse: z.boolean().optional(),
       site: z.strictObject(location),
       ...facts.shape,
@@ -91,7 +103,16 @@ const ref = z.discriminatedUnion("role", [
           children: v.children,
           ref: v.ref,
           complete: v.complete,
-        }).success,
+        }).success &&
+        (v.callbackLinks ?? []).every((link) => {
+          if (link.property === "children" || link.property === "ref") {
+            const presence = link.property === "children" ? v.children : v.ref;
+            return presence !== "absent" && presence !== "undefined";
+          }
+          const prop = v.props.find((item) => item.name === link.property);
+          if (prop?.state === "undefined") return false;
+          return Boolean(prop) || !v.complete || v.spread === "unknown" || v.spread === "partial";
+        }),
     ),
   z.strictObject({
     role: z.literal("changes"),

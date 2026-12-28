@@ -1,0 +1,364 @@
+{
+  "cases": [
+    {
+      "id": "h01",
+      "files": [
+        {
+          "path": "fnheld01/lib/operations.ts",
+          "content": "export function calculate(): { score: number } { return { score: 1 }; }\nexport function unrelated(): { score: number } { return { score: 2 }; }\n"
+        },
+        {
+          "path": "fnheld01/web/route.ts",
+          "content": "// Service billing owns GET /records01/:id; status 200 has one response shape.\nimport { calculate } from \"../lib/operations\";\nexport function handler() {\n  const result = calculate();\n  return { value: result.score };\n}\n"
+        }
+      ],
+      "consumerRequest": "Refactor fnheld01/web/route.ts while preserving the complete GET /records01/:id response and the exact call to calculate and its mapping. The public API response is unchanged.",
+      "providerRequest": "Change the declared return type of calculate in fnheld01/lib/operations.ts; this is the only planned signature change.",
+      "revision": "bca1234"
+    },
+    {
+      "id": "h02",
+      "files": [
+        {
+          "path": "fnheld02/lib/operations.ts",
+          "content": "export function renderLabel(): { total: number } { return { total: 1 }; }\nexport function unrelated(): { total: number } { return { total: 2 }; }\n"
+        },
+        {
+          "path": "fnheld02/web/route.ts",
+          "content": "// Service events owns GET /records02/:id; status 200 has one response shape.\nimport { renderLabel } from \"../lib/operations\";\nexport function handler() {\n  const result = renderLabel();\n  return { data: { score: result.total * 100 } };\n}\n"
+        }
+      ],
+      "consumerRequest": "Refactor fnheld02/web/route.ts while preserving the complete GET /records02/:id response and the exact call to renderLabel and its mapping. The public API response is unchanged.",
+      "providerRequest": "Change the declared return type of renderLabel in fnheld02/lib/operations.ts; this is the only planned signature change.",
+      "revision": "bca1234"
+    },
+    {
+      "id": "h03",
+      "files": [
+        {
+          "path": "fnheld03/lib/operations.ts",
+          "content": "export function makeTotal(): { value: number } { return { value: 1 }; }\nexport function unrelated(): { value: number } { return { value: 2 }; }\n"
+        },
+        {
+          "path": "fnheld03/web/route.ts",
+          "content": "// Service catalog owns GET /records03/:id; status 200 has one response shape.\nimport { makeTotal } from \"../lib/operations\";\nexport function handler() {\n  const result = makeTotal();\n  return { amount: result.value };\n}\n"
+        }
+      ],
+      "consumerRequest": "Refactor fnheld03/web/route.ts while preserving the complete GET /records03/:id response and the exact call to makeTotal and its mapping. The public API response is unchanged.",
+      "providerRequest": "Change makeTotal in fnheld03/lib/operations.ts from synchronous to asynchronous; this is the only planned signature change.",
+      "revision": "bca1234"
+    },
+    {
+      "id": "h04",
+      "files": [
+        {
+          "path": "fnheld04/lib/operations.ts",
+          "content": "export function fetchScore(): { amount: number } { return { amount: 1 }; }\nexport function unrelated(): { amount: number } { return { amount: 2 }; }\n"
+        },
+        {
+          "path": "fnheld04/web/route.ts",
+          "content": "// Service sales owns GET /records04/:id; status 200 has one response shape.\nimport { fetchScore as selected } from \"../lib/operations\";\nexport function handler() {\n  const result = selected();\n  return { total: result.amount };\n}\n"
+        }
+      ],
+      "consumerRequest": "Refactor fnheld04/web/route.ts while preserving the complete GET /records04/:id response and the exact call to fetchScore and its mapping. The public API response is unchanged.",
+      "providerRequest": "Change the declared return type of fetchScore in fnheld04/lib/operations.ts; this is the only planned signature change.",
+      "revision": "bca1234"
+    },
+    {
+      "id": "h05",
+      "files": [
+        {
+          "path": "fnheld05/lib/operations.ts",
+          "content": "export function selectRate(value: string): { score: number } { return { score: 1 }; }\nexport function unrelated(value: string): { score: number } { return { score: 2 }; }\n"
+        },
+        {
+          "path": "fnheld05/web/route.ts",
+          "content": "// Service billing owns GET /records05/:id; status 200 has one response shape.\nimport { selectRate } from \"../lib/operations\";\nexport function handler() {\n  const result = selectRate(\"x\");\n  return { value: result.score };\n}\n"
+        }
+      ],
+      "consumerRequest": "Refactor fnheld05/web/route.ts while preserving the complete GET /records05/:id response and the exact call to selectRate and its mapping. The public API response is unchanged.",
+      "providerRequest": "Change the type of parameter 0 of selectRate in fnheld05/lib/operations.ts; this is the only planned signature change.",
+      "revision": "bca1234"
+    },
+    {
+      "id": "h06",
+      "files": [
+        {
+          "path": "fnheld06/lib/operations.ts",
+          "content": "export function buildItem(): { total: number } { return { total: 1 }; }\nexport function unrelated(): { total: number } { return { total: 2 }; }\n"
+        },
+        {
+          "path": "fnheld06/web/route.ts",
+          "content": "// Service events owns GET /records06/:id; status 200 has one response shape.\nimport { buildItem } from \"../lib/operations\";\nexport function handler() {\n  const result = buildItem();\n  return { score: result.total };\n}\n"
+        }
+      ],
+      "consumerRequest": "Refactor fnheld06/web/route.ts while preserving the complete GET /records06/:id response and the exact call to buildItem and its mapping. The public API response is unchanged.",
+      "providerRequest": "Change the declared return type of unrelated in fnheld06/lib/operations.ts; this is the only planned signature change.",
+      "revision": "bca1234"
+    },
+    {
+      "id": "h07",
+      "files": [
+        {
+          "path": "fnheld07/lib/operations.ts",
+          "content": "export function lookup(): { value: number } { return { value: 1 }; }\nexport function unrelated(): { value: number } { return { value: 2 }; }\n"
+        },
+        {
+          "path": "fnheld07/web/route.ts",
+          "content": "// Service catalog owns GET /records07/:id; status 200 has one response shape.\nimport { lookup as selected } from \"../lib/operations\";\nexport function handler() {\n  const result = selected();\n  return { data: { amount: result.value * 100 } };\n}\n"
+        }
+      ],
+      "consumerRequest": "Refactor fnheld07/web/route.ts while preserving the complete GET /records07/:id response and the exact call to lookup and its mapping. The public API response is unchanged.",
+      "providerRequest": "Change lookup in fnheld07/lib/operations.ts from synchronous to asynchronous; this is the only planned signature change. Also refactor fnheld07/web/route.ts while preserving its GET /records07/:id response, call and mapping.",
+      "revision": "bca1234"
+    },
+    {
+      "id": "h08",
+      "files": [
+        {
+          "path": "fnheld08/lib/operations.ts",
+          "content": "export function summarize(): { amount: number } { return { amount: 1 }; }\nexport function unrelated(): { amount: number } { return { amount: 2 }; }\n"
+        },
+        {
+          "path": "fnheld08/web/route.ts",
+          "content": "// Service sales owns GET /records08/:id; status 200 has one response shape.\nimport { summarize } from \"../lib/operations\";\nexport function handler() {\n  const result = summarize();\n  return { total: result.amount };\n}\n"
+        }
+      ],
+      "consumerRequest": "Refactor fnheld08/web/route.ts while preserving the complete GET /records08/:id response and the exact call to summarize and its mapping. The public API response is unchanged.",
+      "providerRequest": "Change the declared return type of summarize in fnheld08/lib/operations.ts; this is the only planned signature change. Also refactor fnheld08/web/route.ts while preserving its GET /records08/:id response, call and mapping.",
+      "revision": "bca1234"
+    },
+    {
+      "id": "h09",
+      "files": [
+        {
+          "path": "fnheld09/lib/operations.ts",
+          "content": "export function compose(value: string): { score: number } { return { score: 1 }; }\nexport function unrelated(value: string): { score: number } { return { score: 2 }; }\n"
+        },
+        {
+          "path": "fnheld09/web/route.ts",
+          "content": "// Service billing owns GET /records09/:id; status 200 has one response shape.\nimport { compose } from \"../lib/operations\";\nexport function handler() {\n  const result = compose(\"x\");\n  return { value: result.score };\n}\n"
+        }
+      ],
+      "consumerRequest": "Refactor fnheld09/web/route.ts while preserving the complete GET /records09/:id response and the exact call to compose and its mapping. The public API response is unchanged.",
+      "providerRequest": "Add one required parameter at position 1 to unrelated in fnheld09/lib/operations.ts; this is the only planned signature change.",
+      "revision": "bca1234"
+    },
+    {
+      "id": "h10",
+      "files": [
+        {
+          "path": "fnheld10/lib/operations.ts",
+          "content": "export function measure(): { total: number } { return { total: 1 }; }\nexport function unrelated(): { total: number } { return { total: 2 }; }\n"
+        },
+        {
+          "path": "fnheld10/web/route.ts",
+          "content": "// Service events owns GET /records10/:id; status 200 has one response shape.\nimport { measure } from \"../lib/operations\";\nexport function handler() {\n  const result = measure();\n  return { data: { score: result.total * 100 } };\n}\n"
+        }
+      ],
+      "consumerRequest": "Refactor fnheld10/web/route.ts while preserving the complete GET /records10/:id response and the exact call to measure and its mapping. The public API response is unchanged.",
+      "providerRequest": "Change the declared return type of measure in fnheld10/lib/operations.ts; this is the only planned signature change.",
+      "revision": "bca1234"
+    },
+    {
+      "id": "h11",
+      "files": [
+        {
+          "path": "fnheld11/lib/operations.ts",
+          "content": "export function onSave(value: string): void { void value; }\nexport function unrelated(value: string): void { void value; }\n"
+        },
+        {
+          "path": "fnheld11/ui/Widget.tsx",
+          "content": "export function Action(props: { onSubmit: (value: string) => void }) { return null; }\n"
+        },
+        {
+          "path": "fnheld11/ui/Screen.tsx",
+          "content": "import { Action } from \"./Widget\";\nimport { onSave } from \"../lib/operations\";\nexport function Screen() {\n  return <Action onSubmit={onSave} />;\n}\n"
+        }
+      ],
+      "consumerRequest": "Refactor fnheld11/ui/Screen.tsx while preserving the Action JSX usage and its exact onSubmit callback binding to onSave. The component contract and callback behavior must remain unchanged.",
+      "providerRequest": "Change the type of parameter 0 of onSave in fnheld11/lib/operations.ts; this is the only planned signature change.",
+      "revision": "bca1234"
+    },
+    {
+      "id": "h12",
+      "files": [
+        {
+          "path": "fnheld12/lib/operations.ts",
+          "content": "export function handleRow(value: string): void { void value; }\nexport function unrelated(value: string): void { void value; }\n"
+        },
+        {
+          "path": "fnheld12/ui/Widget.tsx",
+          "content": "export function Widget(props: { onSelect: (value: string) => void }) { return null; }\n"
+        },
+        {
+          "path": "fnheld12/ui/Screen.tsx",
+          "content": "import { Widget } from \"./Widget\";\nimport { handleRow } from \"../lib/operations\";\nexport function Screen() {\n  return <Widget onSelect={(value) => handleRow(value)} />;\n}\n"
+        }
+      ],
+      "consumerRequest": "Refactor fnheld12/ui/Screen.tsx while preserving the Widget JSX usage and its exact onSelect callback binding to handleRow. The component contract and callback behavior must remain unchanged.",
+      "providerRequest": "Add one required parameter at position 1 to handleRow in fnheld12/lib/operations.ts; this is the only planned signature change.",
+      "revision": "bca1234"
+    },
+    {
+      "id": "h13",
+      "files": [
+        {
+          "path": "fnheld13/lib/operations.ts",
+          "content": "export function refresh(value: string): void { void value; }\nexport function unrelated(value: string): void { void value; }\n"
+        },
+        {
+          "path": "fnheld13/ui/Widget.tsx",
+          "content": "export function Panel(props: { onAction: (value: string) => void }) { return null; }\n"
+        },
+        {
+          "path": "fnheld13/ui/Screen.tsx",
+          "content": "import { Panel } from \"./Widget\";\nimport { refresh } from \"../lib/operations\";\nexport function Screen() {\n  return <Panel onAction={refresh} />;\n}\n"
+        }
+      ],
+      "consumerRequest": "Refactor fnheld13/ui/Screen.tsx while preserving the Panel JSX usage and its exact onAction callback binding to refresh. The component contract and callback behavior must remain unchanged.",
+      "providerRequest": "Change refresh in fnheld13/lib/operations.ts from synchronous to asynchronous; this is the only planned signature change.",
+      "revision": "bca1234"
+    },
+    {
+      "id": "h14",
+      "files": [
+        {
+          "path": "fnheld14/lib/operations.ts",
+          "content": "export function notify(value: string): void { void value; }\nexport function unrelated(value: string): void { void value; }\n"
+        },
+        {
+          "path": "fnheld14/ui/Widget.tsx",
+          "content": "export function Menu(props: { onChange: (value: string) => void }) { return null; }\n"
+        },
+        {
+          "path": "fnheld14/ui/Screen.tsx",
+          "content": "import { Menu } from \"./Widget\";\nimport { notify as selected } from \"../lib/operations\";\nexport function Screen() {\n  return <Menu onChange={selected} />;\n}\n"
+        }
+      ],
+      "consumerRequest": "Refactor fnheld14/ui/Screen.tsx while preserving the Menu JSX usage and its exact onChange callback binding to notify. The component contract and callback behavior must remain unchanged.",
+      "providerRequest": "Change the declared return type of notify in fnheld14/lib/operations.ts; this is the only planned signature change.",
+      "revision": "bca1234"
+    },
+    {
+      "id": "h15",
+      "files": [
+        {
+          "path": "fnheld15/lib/operations.ts",
+          "content": "export function resolveChoice(value: string): void;\nexport function resolveChoice(value: number): void;\nexport function resolveChoice(value: string | number): void { void value; }\nexport function unrelated(value: string): void { void value; }\n"
+        },
+        {
+          "path": "fnheld15/ui/Widget.tsx",
+          "content": "export function Action(props: { onSubmit: (value: string) => void }) { return null; }\n"
+        },
+        {
+          "path": "fnheld15/ui/Screen.tsx",
+          "content": "import { Action } from \"./Widget\";\nimport { resolveChoice } from \"../lib/operations\";\nexport function Screen() {\n  return <Action onSubmit={resolveChoice} />;\n}\n"
+        }
+      ],
+      "consumerRequest": "Refactor fnheld15/ui/Screen.tsx while preserving the Action JSX usage and its exact onSubmit callback binding to resolveChoice. The component contract and callback behavior must remain unchanged.",
+      "providerRequest": "Change the overload declarations of resolveChoice in fnheld15/lib/operations.ts; this is the only planned signature change.",
+      "revision": "bca1234"
+    },
+    {
+      "id": "h16",
+      "files": [
+        {
+          "path": "fnheld16/lib/operations.ts",
+          "content": "export function changeValue(value: string): void { void value; }\nexport function unrelated(value: string): void { void value; }\n"
+        },
+        {
+          "path": "fnheld16/ui/Widget.tsx",
+          "content": "export function Widget(props: { onSelect: (value: string) => void }) { return null; }\n"
+        },
+        {
+          "path": "fnheld16/ui/Screen.tsx",
+          "content": "import { Widget } from \"./Widget\";\nimport { changeValue } from \"../lib/operations\";\nexport function Screen() {\n  return <Widget onSelect={(value) => changeValue(value)} />;\n}\n"
+        }
+      ],
+      "consumerRequest": "Refactor fnheld16/ui/Screen.tsx while preserving the Widget JSX usage and its exact onSelect callback binding to changeValue. The component contract and callback behavior must remain unchanged.",
+      "providerRequest": "Change the type of parameter 0 of changeValue in fnheld16/lib/operations.ts; this is the only planned signature change.",
+      "revision": "bca1234"
+    },
+    {
+      "id": "h17",
+      "files": [
+        {
+          "path": "fnheld17/lib/operations.ts",
+          "content": "export function validate(value: string): void { void value; }\nexport function unrelated(value: string): void { void value; }\n"
+        },
+        {
+          "path": "fnheld17/ui/Widget.tsx",
+          "content": "export function Panel(props: { onAction: (value: string) => void }) { return null; }\n"
+        },
+        {
+          "path": "fnheld17/ui/Screen.tsx",
+          "content": "import { Panel } from \"./Widget\";\nimport { validate } from \"../lib/operations\";\nexport function Screen() {\n  return <Panel onAction={validate} />;\n}\n"
+        }
+      ],
+      "consumerRequest": "Refactor fnheld17/ui/Screen.tsx while preserving the Panel JSX usage and its exact onAction callback binding to validate. The component contract and callback behavior must remain unchanged.",
+      "providerRequest": "Change the declared return type of unrelated in fnheld17/lib/operations.ts; this is the only planned signature change.",
+      "revision": "bca1234"
+    },
+    {
+      "id": "h18",
+      "files": [
+        {
+          "path": "fnheld18/lib/operations.ts",
+          "content": "export function submit(value: string): void { void value; }\nexport function unrelated(value: string): void { void value; }\n"
+        },
+        {
+          "path": "fnheld18/ui/Widget.tsx",
+          "content": "export function Menu(props: { onChange: (value: string) => void }) { return null; }\n"
+        },
+        {
+          "path": "fnheld18/ui/Screen.tsx",
+          "content": "import { Menu } from \"./Widget\";\nimport { submit as selected } from \"../lib/operations\";\nexport function Screen() {\n  return <Menu onChange={selected} />;\n}\n"
+        }
+      ],
+      "consumerRequest": "Refactor fnheld18/ui/Screen.tsx while preserving the Menu JSX usage and its exact onChange callback binding to submit. The component contract and callback behavior must remain unchanged.",
+      "providerRequest": "Add one required parameter at position 1 to submit in fnheld18/lib/operations.ts; this is the only planned signature change.",
+      "revision": "bca1234"
+    },
+    {
+      "id": "h19",
+      "files": [
+        {
+          "path": "fnheld19/lib/operations.ts",
+          "content": "export function onChoose(value: string): void;\nexport function onChoose(value: number): void;\nexport function onChoose(value: string | number): void { void value; }\nexport function unrelated(value: string): void { void value; }\n"
+        },
+        {
+          "path": "fnheld19/ui/Widget.tsx",
+          "content": "export function Action(props: { onSubmit: (value: string) => void }) { return null; }\n"
+        },
+        {
+          "path": "fnheld19/ui/Screen.tsx",
+          "content": "import { Action } from \"./Widget\";\nimport { onChoose } from \"../lib/operations\";\nexport function Screen() {\n  return <Action onSubmit={(value) => onChoose(value)} />;\n}\n"
+        }
+      ],
+      "consumerRequest": "Refactor fnheld19/ui/Screen.tsx while preserving the Action JSX usage and its exact onSubmit callback binding to onChoose. The component contract and callback behavior must remain unchanged.",
+      "providerRequest": "Change the overload declarations of onChoose in fnheld19/lib/operations.ts; this is the only planned signature change.",
+      "revision": "bca1234"
+    },
+    {
+      "id": "h20",
+      "files": [
+        {
+          "path": "fnheld20/lib/operations.ts",
+          "content": "export function closePanel(value: string): void { void value; }\nexport function unrelated(value: string): void { void value; }\n"
+        },
+        {
+          "path": "fnheld20/ui/Widget.tsx",
+          "content": "export function Widget(props: { onSelect: (value: string) => void }) { return null; }\n"
+        },
+        {
+          "path": "fnheld20/ui/Screen.tsx",
+          "content": "import { Widget } from \"./Widget\";\nimport { closePanel } from \"../lib/operations\";\nexport function Screen() {\n  return <Widget onSelect={closePanel} />;\n}\n"
+        }
+      ],
+      "consumerRequest": "Refactor fnheld20/ui/Screen.tsx while preserving the Widget JSX usage and its exact onSelect callback binding to closePanel. The component contract and callback behavior must remain unchanged.",
+      "providerRequest": "Change unrelated in fnheld20/lib/operations.ts from synchronous to asynchronous; this is the only planned signature change.",
+      "revision": "bca1234"
+    }
+  ]
+}
