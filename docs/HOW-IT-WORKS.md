@@ -263,7 +263,7 @@ Finished steps travel through git, in `src/share-work.ts`. Everyone in a room us
 
 `npm run desktop` builds and opens the app. Set `WARROOM_ORIGIN` to use a local or self-hosted website. On Windows, `npm run desktop:package -- win32 x64` writes the installer and the Microsoft Store package to `.warroom-dev/windows`; elsewhere it writes a ZIP. On a Mac, `-- darwin universal` writes `.warroom-dev/War-Room-Mac.dmg` for Apple silicon and Intel. Microsoft signs the Store version. Other builds are unsigned, so Windows and macOS warn the first time. Running the **Windows app** workflow by hand from `main` tests both Windows files and puts them on a draft release.
 
-The **Mac app** workflow builds the disk image, installs it and opens it on pull requests that change the app. When a release with a new `v*` tag is published, it adds the disk image to that release. The Mac app has only a local signature, because notarization needs a paid Apple account. On a Mac the app also reads `PATH` from the login shell, because apps opened from Finder miss the folders that nvm and similar tools add.
+The **Mac app** workflow builds the disk image, installs it and opens it on an Intel Mac on pull requests that change the app. When a release with a new `v*` tag is published, it adds the disk image to that release. The Mac app has only a local signature, because notarization needs a paid Apple account. On a Mac the app also reads `PATH` from the login shell, because apps opened from Finder miss the folders that nvm and similar tools add.
 
 ## API intent extraction pilot
 
