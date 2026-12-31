@@ -1,0 +1,227 @@
+[
+  {
+    "id": "d01",
+    "scenario": "start_approved",
+    "expected": 200
+  },
+  {
+    "id": "d02",
+    "scenario": "start_pending",
+    "expected": 409
+  },
+  {
+    "id": "d03",
+    "scenario": "start_rejected",
+    "expected": 409
+  },
+  {
+    "id": "d04",
+    "scenario": "start_nonowner",
+    "expected": 403
+  },
+  {
+    "id": "d05",
+    "scenario": "start_agent",
+    "expected": 403
+  },
+  {
+    "id": "d06",
+    "scenario": "start_stale",
+    "expected": 409
+  },
+  {
+    "id": "d07",
+    "scenario": "start_plan_missing",
+    "expected": 404
+  },
+  {
+    "id": "d08",
+    "scenario": "start_bad_context",
+    "expected": 409
+  },
+  {
+    "id": "d09",
+    "scenario": "start_stale_review",
+    "expected": 409
+  },
+  {
+    "id": "d10",
+    "scenario": "start_duplicate",
+    "expected": 409
+  },
+  {
+    "id": "d11",
+    "scenario": "start_duplicate_retry",
+    "expected": 200
+  },
+  {
+    "id": "d12",
+    "scenario": "start_reused_id",
+    "expected": 409
+  },
+  {
+    "id": "d13",
+    "scenario": "start_multiple_options",
+    "expected": 409
+  },
+  {
+    "id": "d14",
+    "scenario": "start_truncated",
+    "expected": 409
+  },
+  {
+    "id": "d15",
+    "scenario": "start_no_atomic",
+    "expected": 409
+  },
+  {
+    "id": "d16",
+    "scenario": "start_room_limit",
+    "expected": 409
+  },
+  {
+    "id": "d17",
+    "scenario": "complete_active",
+    "expected": 200
+  },
+  {
+    "id": "d18",
+    "scenario": "fail_active",
+    "expected": 200
+  },
+  {
+    "id": "d19",
+    "scenario": "retry_failed",
+    "expected": 200
+  },
+  {
+    "id": "d20",
+    "scenario": "retry_before_failed",
+    "expected": 409
+  },
+  {
+    "id": "d21",
+    "scenario": "retry_limit",
+    "expected": 409
+  },
+  {
+    "id": "d22",
+    "scenario": "complete_failed",
+    "expected": 409
+  },
+  {
+    "id": "d23",
+    "scenario": "cancel_active",
+    "expected": 200
+  },
+  {
+    "id": "d24",
+    "scenario": "cancel_stale",
+    "expected": 200
+  },
+  {
+    "id": "d25",
+    "scenario": "cancel_nonowner",
+    "expected": 403
+  },
+  {
+    "id": "d26",
+    "scenario": "cancel_duplicate",
+    "expected": 200
+  },
+  {
+    "id": "d27",
+    "scenario": "cancel_terminal",
+    "expected": 409
+  },
+  {
+    "id": "d28",
+    "scenario": "completed_terminal",
+    "expected": 409
+  },
+  {
+    "id": "d29",
+    "scenario": "unknown_operation",
+    "expected": 400
+  },
+  {
+    "id": "d30",
+    "scenario": "unknown_step",
+    "expected": 400
+  },
+  {
+    "id": "d31",
+    "scenario": "invalid_id",
+    "expected": 400
+  },
+  {
+    "id": "d32",
+    "scenario": "invalid_payload",
+    "expected": 400
+  },
+  {
+    "id": "d33",
+    "scenario": "sensitive_payload",
+    "expected": 400
+  },
+  {
+    "id": "d34",
+    "scenario": "concurrent_start",
+    "expected": 200
+  },
+  {
+    "id": "d35",
+    "scenario": "concurrent_complete",
+    "expected": 200
+  },
+  {
+    "id": "d36",
+    "scenario": "concurrent_cancel_complete",
+    "expected": 200
+  },
+  {
+    "id": "d37",
+    "scenario": "lost_response_start",
+    "expected": 200
+  },
+  {
+    "id": "d38",
+    "scenario": "lost_response_complete",
+    "expected": 200
+  },
+  {
+    "id": "d39",
+    "scenario": "plan_changed",
+    "expected": 409
+  },
+  {
+    "id": "d40",
+    "scenario": "owner_changed",
+    "expected": 409
+  },
+  {
+    "id": "d41",
+    "scenario": "restored_owner",
+    "expected": 409
+  },
+  {
+    "id": "d42",
+    "scenario": "scheduling",
+    "expected": 200
+  },
+  {
+    "id": "d43",
+    "scenario": "legacy_omission",
+    "expected": 200
+  },
+  {
+    "id": "d44",
+    "scenario": "history_bound",
+    "expected": 200
+  },
+  {
+    "id": "d45",
+    "scenario": "forget_active",
+    "expected": 409
+  }
+]
