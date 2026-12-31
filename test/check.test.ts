@@ -162,6 +162,19 @@ test("an API failure leaves the decision unchecked, and conflicts retries it", a
   assert.equal(pendingDecisions(loadState(dir)).length, 0);
 });
 
+test("open decision conflicts suggest comparison only until resolved", async () => {
+  const dir = fresh("Ana");
+  await tools.decide(dir, "Use one format", "format", "decide", noConflict);
+  git(dir, "config", "user.name", "Ben");
+  const result = await tools.decide(dir, "Use another format", "format", "decide", flagFirst(0.9));
+  const match = result.match(/CONFLICT (c-[0-9a-f]+)/);
+  assert.ok(match?.[1]);
+  assert.match(await tools.conflicts(dir, noConflict), /Recommendation: Compare the recorded decisions/);
+  assert.equal(loadState(dir).openConflicts.length, 1);
+  tools.resolve(dir, match[1], "A");
+  assert.doesNotMatch(await tools.conflicts(dir, noConflict), /Recommendation: Compare/);
+});
+
 test("with no API key, the agent gets a review request and its verdict is recorded", async () => {
   const dir = fresh("Ana");
   const blue = idOf(await tools.decide(dir, "Make the signup button blue", "ui"));

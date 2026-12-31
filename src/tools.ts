@@ -64,6 +64,7 @@ export async function conflicts(root: string, call?: ModelCall, maxChecks = 10):
       `${c.id} (confidence ${c.confidence}): ${c.reason}`,
       `  A (${a ? who(a) : "?"}): ${a?.text}`,
       `  B (${b ? who(b) : "?"}): ${b?.text}`,
+      "  Recommendation: Compare the recorded decisions and their evidence with the authors before choosing an outcome.",
       `  Resolve with /warroom:resolve ${c.id} A|B|other`,
     );
   }

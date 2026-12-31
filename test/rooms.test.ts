@@ -55,6 +55,47 @@ test("two members join, an agent hands off a preview, and the waiting order unlo
   const listed = await rpc("tools/list", {});
   assert.match(JSON.stringify(listed.result), /multiHopAdvisories/);
   assert.match(JSON.stringify(listed.result), /typeValueLinks/);
+  await request(
+    path + "/act",
+    {
+      action: "intent",
+      id: video.id,
+      contracts: [
+        {
+          method: "GET",
+          route: "/signup",
+          service: "app",
+          role: "provider",
+          impact: "breaking",
+          fields: ["name"],
+          evidenceFile: "src/api.ts",
+        },
+      ],
+    },
+    ben.token,
+  );
+  const planned = await rpc("tools/call", {
+    name: "room_update",
+    arguments: {
+      action: "intent",
+      id: ui.id,
+      topics: ["signup"],
+      contracts: [
+        {
+          method: "GET",
+          route: "/signup",
+          service: "app",
+          role: "consumer",
+          impact: "unknown",
+          fields: ["name"],
+          evidenceFile: "src/ui.ts",
+        },
+      ],
+    },
+  });
+  assert.match(planned.result.content[0]!.text, /"resolutionRecommendations":\[\{/);
+  assert.match(planned.result.content[0]!.text, /"kind":"coordinate-updates"/);
+  assert.match(planned.result.content[0]!.text, /"resolutionRecommendationSourcesTruncated":false/);
   const finish = await rpc("tools/call", {
     name: "room_update",
     arguments: { action: "finish", id: ui.id, message: "Signup ready", artifact: "https://example.com/ui" },

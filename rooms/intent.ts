@@ -45,6 +45,21 @@ export function updatePlan(orders: Order[], o: Order, body: Fields, now: number)
   const data = parsed.data,
     next = { ...o };
   if (
+    data.functionContracts?.some(
+      (ref) =>
+        ref.role === "changes" &&
+        ref.changes.some((change) => {
+          const assessments = "assessments" in change ? (change.assessments ?? []) : [];
+          const legacy = "assessmentFor" in change ? change.assessmentFor : undefined;
+          return (
+            legacy?.callerRevision !== undefined ||
+            assessments.some((entry) => entry.assessmentFor.callerRevision !== undefined)
+          );
+        }),
+    )
+  )
+    throw Error("Plan-bound function assessments must be submitted through function review.");
+  if (
     data.componentContracts?.some(
       (ref) => ref.role === "changes" && ref.changes.some((change) => change.assessments?.length),
     )

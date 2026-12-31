@@ -1,0 +1,206 @@
+[
+  {
+    "id": "t01",
+    "category": "type",
+    "scenario": "remove",
+    "options": ["coordinate-updates", "preserve-compatibility"]
+  },
+  {
+    "id": "t02",
+    "category": "type",
+    "scenario": "rename",
+    "options": ["coordinate-updates", "preserve-compatibility"]
+  },
+  {
+    "id": "t03",
+    "category": "type",
+    "scenario": "type-change",
+    "options": ["coordinate-updates"]
+  },
+  {
+    "id": "t04",
+    "category": "type",
+    "scenario": "add-required",
+    "options": ["coordinate-updates"]
+  },
+  {
+    "id": "t05",
+    "category": "type",
+    "scenario": "add-optional",
+    "options": []
+  },
+  {
+    "id": "t06",
+    "category": "type",
+    "scenario": "unknown",
+    "options": ["investigate"]
+  },
+  {
+    "id": "t07",
+    "category": "type",
+    "scenario": "different",
+    "options": []
+  },
+  {
+    "id": "d01",
+    "category": "database",
+    "scenario": "drop-column",
+    "options": ["coordinate-updates", "preserve-compatibility"]
+  },
+  {
+    "id": "d02",
+    "category": "database",
+    "scenario": "rename-column",
+    "options": ["coordinate-updates", "preserve-compatibility"]
+  },
+  {
+    "id": "d03",
+    "category": "database",
+    "scenario": "type-change",
+    "options": ["coordinate-updates"]
+  },
+  {
+    "id": "d04",
+    "category": "database",
+    "scenario": "drop-table",
+    "options": ["coordinate-updates"]
+  },
+  {
+    "id": "d05",
+    "category": "database",
+    "scenario": "set-not-null",
+    "options": ["investigate"]
+  },
+  {
+    "id": "d06",
+    "category": "database",
+    "scenario": "different",
+    "options": []
+  },
+  {
+    "id": "d07",
+    "category": "database",
+    "scenario": "unknown",
+    "options": ["investigate"]
+  },
+  {
+    "id": "f01",
+    "category": "function",
+    "scenario": "remove",
+    "options": ["coordinate-updates", "consider-adapter"]
+  },
+  {
+    "id": "f02",
+    "category": "function",
+    "scenario": "rename",
+    "options": ["coordinate-updates", "consider-adapter"]
+  },
+  {
+    "id": "f03",
+    "category": "function",
+    "scenario": "parameter-type",
+    "options": ["investigate"]
+  },
+  {
+    "id": "f04",
+    "category": "function",
+    "scenario": "different",
+    "options": []
+  },
+  {
+    "id": "f05",
+    "category": "function",
+    "scenario": "parameter-add",
+    "options": ["coordinate-updates", "consider-adapter"]
+  },
+  {
+    "id": "f06",
+    "category": "function",
+    "scenario": "unknown",
+    "options": ["investigate"]
+  },
+  {
+    "id": "f07",
+    "category": "function",
+    "scenario": "sync-to-async",
+    "options": ["coordinate-updates", "consider-adapter"]
+  },
+  {
+    "id": "c01",
+    "category": "component",
+    "scenario": "remove",
+    "options": ["coordinate-updates", "preserve-compatibility"]
+  },
+  {
+    "id": "c02",
+    "category": "component",
+    "scenario": "rename",
+    "options": ["coordinate-updates", "preserve-compatibility"]
+  },
+  {
+    "id": "c03",
+    "category": "component",
+    "scenario": "type-change",
+    "options": ["investigate"]
+  },
+  {
+    "id": "c04",
+    "category": "component",
+    "scenario": "add-required",
+    "options": ["coordinate-updates"]
+  },
+  {
+    "id": "c05",
+    "category": "component",
+    "scenario": "add-optional",
+    "options": []
+  },
+  {
+    "id": "c06",
+    "category": "component",
+    "scenario": "different",
+    "options": []
+  },
+  {
+    "id": "c07",
+    "category": "component",
+    "scenario": "spread",
+    "options": ["investigate"]
+  },
+  {
+    "id": "m01",
+    "category": "multi-hop",
+    "scenario": "p01",
+    "options": ["investigate"]
+  },
+  {
+    "id": "m02",
+    "category": "multi-hop",
+    "scenario": "p04",
+    "options": ["investigate"]
+  },
+  {
+    "id": "m03",
+    "category": "multi-hop",
+    "scenario": "p13",
+    "options": ["investigate"]
+  },
+  {
+    "id": "m04",
+    "category": "multi-hop",
+    "scenario": "p21",
+    "options": []
+  },
+  {
+    "id": "s01",
+    "category": "semantic",
+    "scenario": "open",
+    "options": ["compare-decisions"]
+  },
+  {
+    "id": "s02",
+    "category": "semantic",
+    "scenario": "resolved",
+    "options": []
+  }
+]

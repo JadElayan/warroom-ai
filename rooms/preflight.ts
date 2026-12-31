@@ -4,6 +4,7 @@ import { componentAdvisories, uniqueComponentAdvisories } from "./component-cont
 import { databaseAdvisories } from "./database-contracts.ts";
 import { typeAdvisories } from "./type-contracts.ts";
 import { contractAdvisories } from "./contracts.ts";
+import { resolutionRecommendations } from "./recommendations.ts";
 import { databaseFix, declaredCodeFix, declaredDatabaseFix, declaredEndpointFix, withFix } from "./resolutions.ts";
 import { workflow } from "./workflow.ts";
 import { recall } from "./memory.ts";
@@ -175,6 +176,7 @@ export function preflight(room: Board, member: string, id: unknown, now = Date.n
   const { contracts, types, databases, functions } = checks;
   const { components } = checks;
   const { crossContracts } = checks;
+  const resolutions = resolutionRecommendations(room.orders, o, checks);
   return {
     order: o.id,
     mayStart: item.status === "Working now",
@@ -182,6 +184,9 @@ export function preflight(room: Board, member: string, id: unknown, now = Date.n
     waitsFor: graph.pending(o),
     warnings,
     integrationNotes: [...personal(room, graph.integration.get(o.id) ?? []), ...describe(room, checks)],
+    resolutionRecommendations: resolutions.recommendations,
+    resolutionRecommendationsTruncated: resolutions.truncated,
+    resolutionRecommendationSourcesTruncated: resolutions.sourceTruncated,
     contractAdvisories: contracts.findings,
     contractAdvisoriesTruncated: contracts.truncated,
     typeAdvisories: types.findings,

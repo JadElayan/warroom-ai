@@ -165,7 +165,7 @@ function snapshot(use: Use) {
   const { language, props, spread, children, ref, complete } = use;
   return { language, props: [...props].sort((a, b) => a.name.localeCompare(b.name)), spread, children, ref, complete };
 }
-function scoped(
+export function componentAssessmentScoped(
   use: Use,
   changed: Change,
   proof: z.infer<typeof assessment>,
@@ -210,7 +210,7 @@ function impact(
       c.renamedTo && use.props.some((p) => pathsOverlap(p.name, c.renamedTo ?? "") && p.state !== "unknown");
     const unknownProp = use.props.some((p) => pathsOverlap(p.name, c.property) && p.state === "unknown");
     const matches = (c.assessments ?? []).filter((a) =>
-      scoped(use, changed, a.assessmentFor, caller, callerRevision, providerRevision),
+      componentAssessmentScoped(use, changed, a.assessmentFor, caller, callerRevision, providerRevision),
     );
     const verdicts = new Set(matches.map((a) => a.compatibility));
     const assessed = verdicts.size === 1 ? matches[0]?.compatibility : "unknown";

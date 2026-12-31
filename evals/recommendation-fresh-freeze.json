@@ -1,0 +1,8 @@
+{
+  "packetSha256": "23ce4615f2aa823aecb9480c8b02a391f8fe9e174ea385b1bd009e4b27c398cd",
+  "reviewAuditSha256": "4e480b5521fb4100fc88f987b38ed49c877800bd439a404576b122a766afa700",
+  "labelsSha256": "1a5c0ca9b362d92f1a0ae5590257e116d4568e350b7c1d774c861ab42ab57fab",
+  "review": "Blinded AI review, not independent human validation",
+  "caseCount": 24,
+  "scoring": "Required minimum action families; optional conditional compatibility family; no ground-truth labels sent to reviewer."
+}
