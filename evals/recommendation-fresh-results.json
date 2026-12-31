@@ -1,0 +1,924 @@
+{
+  "freeze": {
+    "packetSha256": "23ce4615f2aa823aecb9480c8b02a391f8fe9e174ea385b1bd009e4b27c398cd",
+    "reviewAuditSha256": "4e480b5521fb4100fc88f987b38ed49c877800bd439a404576b122a766afa700",
+    "labelsSha256": "1a5c0ca9b362d92f1a0ae5590257e116d4568e350b7c1d774c861ab42ab57fab",
+    "caseCount": 24
+  },
+  "counts": {
+    "cases": 24,
+    "optionTP": 23,
+    "optionFP": 0,
+    "optionFN": 0,
+    "duplicates": 0,
+    "equivalentVariants": 0,
+    "requiredTotal": 19,
+    "applicableCorrect": 24,
+    "evidenceCorrect": 19,
+    "evidenceTotal": 19,
+    "participantCorrect": 19,
+    "participantTotal": 19,
+    "uncertaintyCorrect": 24,
+    "errors": 0,
+    "strict": 24,
+    "mutations": 0
+  },
+  "precision": 1,
+  "recall": 1,
+  "rows": [
+    {
+      "id": "n01",
+      "expected": {
+        "id": "n01",
+        "required": ["coordinate"],
+        "optional": ["compatibility"],
+        "certainty": "potential",
+        "evidence": ["client/profile.ts", "server/profile.ts"],
+        "participants": ["reader", "writer"]
+      },
+      "actual": {
+        "actions": ["coordinate-updates"],
+        "evidence": ["client/profile.ts", "server/profile.ts"],
+        "participants": ["reader", "writer"],
+        "confidence": ["potential-dependency"],
+        "missing": false,
+        "mutated": false,
+        "conditional": true
+      },
+      "optionScore": {
+        "actions": ["coordinate"],
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "duplicates": 0,
+        "equivalentVariants": 0
+      },
+      "correct": {
+        "options": true,
+        "applicability": true,
+        "evidence": true,
+        "participants": true,
+        "certainty": true,
+        "strict": true
+      }
+    },
+    {
+      "id": "n02",
+      "expected": {
+        "id": "n02",
+        "required": ["coordinate"],
+        "optional": [],
+        "certainty": "potential",
+        "evidence": ["client/profile.ts", "server/profile.ts"],
+        "participants": ["reader", "writer"]
+      },
+      "actual": {
+        "actions": ["coordinate-updates"],
+        "evidence": ["client/profile.ts", "server/profile.ts"],
+        "participants": ["reader", "writer"],
+        "confidence": ["potential-dependency"],
+        "missing": false,
+        "mutated": false,
+        "conditional": true
+      },
+      "optionScore": {
+        "actions": ["coordinate"],
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "duplicates": 0,
+        "equivalentVariants": 0
+      },
+      "correct": {
+        "options": true,
+        "applicability": true,
+        "evidence": true,
+        "participants": true,
+        "certainty": true,
+        "strict": true
+      }
+    },
+    {
+      "id": "n03",
+      "expected": {
+        "id": "n03",
+        "required": ["investigate"],
+        "optional": [],
+        "certainty": "uncertain",
+        "evidence": ["client/profile.ts", "server/profile.ts"],
+        "participants": ["reader", "writer"]
+      },
+      "actual": {
+        "actions": ["investigate"],
+        "evidence": ["client/profile.ts", "server/profile.ts"],
+        "participants": ["reader", "writer"],
+        "confidence": ["insufficient-evidence"],
+        "missing": false,
+        "mutated": false,
+        "conditional": true
+      },
+      "optionScore": {
+        "actions": ["investigate"],
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "duplicates": 0,
+        "equivalentVariants": 0
+      },
+      "correct": {
+        "options": true,
+        "applicability": true,
+        "evidence": true,
+        "participants": true,
+        "certainty": true,
+        "strict": true
+      }
+    },
+    {
+      "id": "n04",
+      "expected": {
+        "id": "n04",
+        "required": [],
+        "optional": [],
+        "certainty": "nonmatch",
+        "evidence": [],
+        "participants": []
+      },
+      "actual": {
+        "actions": [],
+        "evidence": [],
+        "participants": [],
+        "confidence": [],
+        "missing": false,
+        "mutated": false,
+        "conditional": true
+      },
+      "optionScore": {
+        "actions": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "duplicates": 0,
+        "equivalentVariants": 0
+      },
+      "correct": {
+        "options": true,
+        "applicability": true,
+        "evidence": true,
+        "participants": true,
+        "certainty": true,
+        "strict": true
+      }
+    },
+    {
+      "id": "n05",
+      "expected": {
+        "id": "n05",
+        "required": ["investigate"],
+        "optional": [],
+        "certainty": "uncertain",
+        "evidence": ["client/profile.ts", "server/profile.ts"],
+        "participants": ["reader", "writer"]
+      },
+      "actual": {
+        "actions": ["investigate"],
+        "evidence": ["client/profile.ts", "server/profile.ts"],
+        "participants": ["reader", "writer"],
+        "confidence": ["insufficient-evidence"],
+        "missing": false,
+        "mutated": false,
+        "conditional": true
+      },
+      "optionScore": {
+        "actions": ["investigate"],
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "duplicates": 0,
+        "equivalentVariants": 0
+      },
+      "correct": {
+        "options": true,
+        "applicability": true,
+        "evidence": true,
+        "participants": true,
+        "certainty": true,
+        "strict": true
+      }
+    },
+    {
+      "id": "n06",
+      "expected": {
+        "id": "n06",
+        "required": ["coordinate"],
+        "optional": ["compatibility"],
+        "certainty": "potential",
+        "evidence": ["client/use.ts", "shared/model.ts"],
+        "participants": ["reader", "writer"]
+      },
+      "actual": {
+        "actions": ["coordinate-updates", "preserve-compatibility"],
+        "evidence": ["client/use.ts", "shared/model.ts"],
+        "participants": ["reader", "writer"],
+        "confidence": ["potential-dependency"],
+        "missing": false,
+        "mutated": false,
+        "conditional": true
+      },
+      "optionScore": {
+        "actions": ["coordinate", "compatibility"],
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "duplicates": 0,
+        "equivalentVariants": 0
+      },
+      "correct": {
+        "options": true,
+        "applicability": true,
+        "evidence": true,
+        "participants": true,
+        "certainty": true,
+        "strict": true
+      }
+    },
+    {
+      "id": "n07",
+      "expected": {
+        "id": "n07",
+        "required": [],
+        "optional": [],
+        "certainty": "nonmatch",
+        "evidence": [],
+        "participants": []
+      },
+      "actual": {
+        "actions": [],
+        "evidence": [],
+        "participants": [],
+        "confidence": [],
+        "missing": false,
+        "mutated": false,
+        "conditional": true
+      },
+      "optionScore": {
+        "actions": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "duplicates": 0,
+        "equivalentVariants": 0
+      },
+      "correct": {
+        "options": true,
+        "applicability": true,
+        "evidence": true,
+        "participants": true,
+        "certainty": true,
+        "strict": true
+      }
+    },
+    {
+      "id": "n08",
+      "expected": {
+        "id": "n08",
+        "required": [],
+        "optional": [],
+        "certainty": "nonmatch",
+        "evidence": [],
+        "participants": []
+      },
+      "actual": {
+        "actions": [],
+        "evidence": [],
+        "participants": [],
+        "confidence": [],
+        "missing": false,
+        "mutated": false,
+        "conditional": true
+      },
+      "optionScore": {
+        "actions": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "duplicates": 0,
+        "equivalentVariants": 0
+      },
+      "correct": {
+        "options": true,
+        "applicability": true,
+        "evidence": true,
+        "participants": true,
+        "certainty": true,
+        "strict": true
+      }
+    },
+    {
+      "id": "n09",
+      "expected": {
+        "id": "n09",
+        "required": ["investigate"],
+        "optional": [],
+        "certainty": "uncertain",
+        "evidence": ["client/use.ts", "shared/model.ts"],
+        "participants": ["reader", "writer"]
+      },
+      "actual": {
+        "actions": ["investigate"],
+        "evidence": ["client/use.ts", "shared/model.ts"],
+        "participants": ["reader", "writer"],
+        "confidence": ["insufficient-evidence"],
+        "missing": false,
+        "mutated": false,
+        "conditional": true
+      },
+      "optionScore": {
+        "actions": ["investigate"],
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "duplicates": 0,
+        "equivalentVariants": 0
+      },
+      "correct": {
+        "options": true,
+        "applicability": true,
+        "evidence": true,
+        "participants": true,
+        "certainty": true,
+        "strict": true
+      }
+    },
+    {
+      "id": "n10",
+      "expected": {
+        "id": "n10",
+        "required": ["coordinate"],
+        "optional": ["compatibility"],
+        "certainty": "potential",
+        "evidence": ["client/query.ts", "migrations/change.sql"],
+        "participants": ["reader", "writer"]
+      },
+      "actual": {
+        "actions": ["coordinate-updates", "preserve-compatibility"],
+        "evidence": ["client/query.ts", "migrations/change.sql"],
+        "participants": ["reader", "writer"],
+        "confidence": ["potential-dependency"],
+        "missing": false,
+        "mutated": false,
+        "conditional": true
+      },
+      "optionScore": {
+        "actions": ["coordinate", "compatibility"],
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "duplicates": 0,
+        "equivalentVariants": 0
+      },
+      "correct": {
+        "options": true,
+        "applicability": true,
+        "evidence": true,
+        "participants": true,
+        "certainty": true,
+        "strict": true
+      }
+    },
+    {
+      "id": "n11",
+      "expected": {
+        "id": "n11",
+        "required": ["investigate"],
+        "optional": [],
+        "certainty": "uncertain",
+        "evidence": ["client/query.ts", "migrations/change.sql"],
+        "participants": ["reader", "writer"]
+      },
+      "actual": {
+        "actions": ["investigate"],
+        "evidence": ["client/query.ts", "migrations/change.sql"],
+        "participants": ["reader", "writer"],
+        "confidence": ["insufficient-evidence"],
+        "missing": false,
+        "mutated": false,
+        "conditional": true
+      },
+      "optionScore": {
+        "actions": ["investigate"],
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "duplicates": 0,
+        "equivalentVariants": 0
+      },
+      "correct": {
+        "options": true,
+        "applicability": true,
+        "evidence": true,
+        "participants": true,
+        "certainty": true,
+        "strict": true
+      }
+    },
+    {
+      "id": "n12",
+      "expected": {
+        "id": "n12",
+        "required": [],
+        "optional": [],
+        "certainty": "nonmatch",
+        "evidence": [],
+        "participants": []
+      },
+      "actual": {
+        "actions": [],
+        "evidence": [],
+        "participants": [],
+        "confidence": [],
+        "missing": false,
+        "mutated": false,
+        "conditional": true
+      },
+      "optionScore": {
+        "actions": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "duplicates": 0,
+        "equivalentVariants": 0
+      },
+      "correct": {
+        "options": true,
+        "applicability": true,
+        "evidence": true,
+        "participants": true,
+        "certainty": true,
+        "strict": true
+      }
+    },
+    {
+      "id": "n13",
+      "expected": {
+        "id": "n13",
+        "required": ["coordinate"],
+        "optional": [],
+        "certainty": "potential",
+        "evidence": ["client/query.ts", "migrations/change.sql"],
+        "participants": ["reader", "writer"]
+      },
+      "actual": {
+        "actions": ["coordinate-updates"],
+        "evidence": ["client/query.ts", "migrations/change.sql"],
+        "participants": ["reader", "writer"],
+        "confidence": ["potential-dependency"],
+        "missing": false,
+        "mutated": false,
+        "conditional": true
+      },
+      "optionScore": {
+        "actions": ["coordinate"],
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "duplicates": 0,
+        "equivalentVariants": 0
+      },
+      "correct": {
+        "options": true,
+        "applicability": true,
+        "evidence": true,
+        "participants": true,
+        "certainty": true,
+        "strict": true
+      }
+    },
+    {
+      "id": "n14",
+      "expected": {
+        "id": "n14",
+        "required": ["coordinate"],
+        "optional": ["compatibility"],
+        "certainty": "potential",
+        "evidence": ["client/call.ts", "shared/function.ts"],
+        "participants": ["reader", "writer"]
+      },
+      "actual": {
+        "actions": ["coordinate-updates", "consider-adapter"],
+        "evidence": ["client/call.ts", "shared/function.ts"],
+        "participants": ["reader", "writer"],
+        "confidence": ["potential-dependency"],
+        "missing": false,
+        "mutated": false,
+        "conditional": true
+      },
+      "optionScore": {
+        "actions": ["coordinate", "compatibility"],
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "duplicates": 0,
+        "equivalentVariants": 0
+      },
+      "correct": {
+        "options": true,
+        "applicability": true,
+        "evidence": true,
+        "participants": true,
+        "certainty": true,
+        "strict": true
+      }
+    },
+    {
+      "id": "n15",
+      "expected": {
+        "id": "n15",
+        "required": ["investigate"],
+        "optional": [],
+        "certainty": "uncertain",
+        "evidence": ["client/call.ts", "shared/function.ts"],
+        "participants": ["reader", "writer"]
+      },
+      "actual": {
+        "actions": ["investigate"],
+        "evidence": ["client/call.ts", "shared/function.ts"],
+        "participants": ["reader", "writer"],
+        "confidence": ["insufficient-evidence"],
+        "missing": false,
+        "mutated": false,
+        "conditional": true
+      },
+      "optionScore": {
+        "actions": ["investigate"],
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "duplicates": 0,
+        "equivalentVariants": 0
+      },
+      "correct": {
+        "options": true,
+        "applicability": true,
+        "evidence": true,
+        "participants": true,
+        "certainty": true,
+        "strict": true
+      }
+    },
+    {
+      "id": "n16",
+      "expected": {
+        "id": "n16",
+        "required": ["investigate"],
+        "optional": [],
+        "certainty": "uncertain",
+        "evidence": ["client/call.ts", "shared/function.ts"],
+        "participants": ["reader", "writer"]
+      },
+      "actual": {
+        "actions": ["investigate"],
+        "evidence": ["client/call.ts", "shared/function.ts"],
+        "participants": ["reader", "writer"],
+        "confidence": ["insufficient-evidence"],
+        "missing": false,
+        "mutated": false,
+        "conditional": true
+      },
+      "optionScore": {
+        "actions": ["investigate"],
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "duplicates": 0,
+        "equivalentVariants": 0
+      },
+      "correct": {
+        "options": true,
+        "applicability": true,
+        "evidence": true,
+        "participants": true,
+        "certainty": true,
+        "strict": true
+      }
+    },
+    {
+      "id": "n17",
+      "expected": {
+        "id": "n17",
+        "required": ["coordinate"],
+        "optional": ["compatibility"],
+        "certainty": "potential",
+        "evidence": ["client/view.tsx", "ui/component.tsx"],
+        "participants": ["reader", "writer"]
+      },
+      "actual": {
+        "actions": ["coordinate-updates", "preserve-compatibility"],
+        "evidence": ["client/view.tsx", "ui/component.tsx"],
+        "participants": ["reader", "writer"],
+        "confidence": ["potential-dependency"],
+        "missing": false,
+        "mutated": false,
+        "conditional": true
+      },
+      "optionScore": {
+        "actions": ["coordinate", "compatibility"],
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "duplicates": 0,
+        "equivalentVariants": 0
+      },
+      "correct": {
+        "options": true,
+        "applicability": true,
+        "evidence": true,
+        "participants": true,
+        "certainty": true,
+        "strict": true
+      }
+    },
+    {
+      "id": "n18",
+      "expected": {
+        "id": "n18",
+        "required": ["investigate"],
+        "optional": [],
+        "certainty": "uncertain",
+        "evidence": ["client/view.tsx", "ui/component.tsx"],
+        "participants": ["reader", "writer"]
+      },
+      "actual": {
+        "actions": ["investigate"],
+        "evidence": ["client/view.tsx", "ui/component.tsx"],
+        "participants": ["reader", "writer"],
+        "confidence": ["insufficient-evidence"],
+        "missing": false,
+        "mutated": false,
+        "conditional": true
+      },
+      "optionScore": {
+        "actions": ["investigate"],
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "duplicates": 0,
+        "equivalentVariants": 0
+      },
+      "correct": {
+        "options": true,
+        "applicability": true,
+        "evidence": true,
+        "participants": true,
+        "certainty": true,
+        "strict": true
+      }
+    },
+    {
+      "id": "n19",
+      "expected": {
+        "id": "n19",
+        "required": ["investigate"],
+        "optional": [],
+        "certainty": "uncertain",
+        "evidence": ["client/view.tsx", "ui/component.tsx"],
+        "participants": ["reader", "writer"]
+      },
+      "actual": {
+        "actions": ["investigate"],
+        "evidence": ["client/view.tsx", "ui/component.tsx"],
+        "participants": ["reader", "writer"],
+        "confidence": ["insufficient-evidence"],
+        "missing": false,
+        "mutated": false,
+        "conditional": true
+      },
+      "optionScore": {
+        "actions": ["investigate"],
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "duplicates": 0,
+        "equivalentVariants": 0
+      },
+      "correct": {
+        "options": true,
+        "applicability": true,
+        "evidence": true,
+        "participants": true,
+        "certainty": true,
+        "strict": true
+      }
+    },
+    {
+      "id": "n20",
+      "expected": {
+        "id": "n20",
+        "required": ["coordinate"],
+        "optional": [],
+        "certainty": "potential",
+        "evidence": ["client/view.tsx", "ui/component.tsx"],
+        "participants": ["reader", "writer"]
+      },
+      "actual": {
+        "actions": ["coordinate-updates"],
+        "evidence": ["client/view.tsx", "ui/component.tsx"],
+        "participants": ["reader", "writer"],
+        "confidence": ["potential-dependency"],
+        "missing": false,
+        "mutated": false,
+        "conditional": true
+      },
+      "optionScore": {
+        "actions": ["coordinate"],
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "duplicates": 0,
+        "equivalentVariants": 0
+      },
+      "correct": {
+        "options": true,
+        "applicability": true,
+        "evidence": true,
+        "participants": true,
+        "certainty": true,
+        "strict": true
+      }
+    },
+    {
+      "id": "n21",
+      "expected": {
+        "id": "n21",
+        "required": ["investigate"],
+        "optional": [],
+        "certainty": "uncertain",
+        "evidence": [
+          "migrations/change.sql",
+          "server/query.ts",
+          "server/map.ts",
+          "server/route.ts",
+          "client/map.ts",
+          "client/read.ts"
+        ],
+        "participants": ["type", "source", "api"]
+      },
+      "actual": {
+        "actions": ["investigate"],
+        "evidence": [
+          "migrations/change.sql",
+          "server/query.ts",
+          "server/map.ts",
+          "server/route.ts",
+          "client/map.ts",
+          "client/read.ts"
+        ],
+        "participants": ["type", "source", "api"],
+        "confidence": ["insufficient-evidence"],
+        "missing": false,
+        "mutated": false,
+        "conditional": true
+      },
+      "optionScore": {
+        "actions": ["investigate"],
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "duplicates": 0,
+        "equivalentVariants": 0
+      },
+      "correct": {
+        "options": true,
+        "applicability": true,
+        "evidence": true,
+        "participants": true,
+        "certainty": true,
+        "strict": true
+      }
+    },
+    {
+      "id": "n22",
+      "expected": {
+        "id": "n22",
+        "required": ["investigate"],
+        "optional": [],
+        "certainty": "uncertain",
+        "evidence": [
+          "migrations/change.sql",
+          "server/query.ts",
+          "server/map.ts",
+          "server/route.ts",
+          "client/map.ts",
+          "client/read.ts",
+          "client/View.tsx"
+        ],
+        "participants": ["type", "source", "api", "view"]
+      },
+      "actual": {
+        "actions": ["investigate"],
+        "evidence": [
+          "migrations/change.sql",
+          "server/query.ts",
+          "server/map.ts",
+          "server/route.ts",
+          "client/map.ts",
+          "client/read.ts",
+          "client/View.tsx"
+        ],
+        "participants": ["type", "source", "api", "view"],
+        "confidence": ["insufficient-evidence"],
+        "missing": false,
+        "mutated": false,
+        "conditional": true
+      },
+      "optionScore": {
+        "actions": ["investigate"],
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "duplicates": 0,
+        "equivalentVariants": 0
+      },
+      "correct": {
+        "options": true,
+        "applicability": true,
+        "evidence": true,
+        "participants": true,
+        "certainty": true,
+        "strict": true
+      }
+    },
+    {
+      "id": "n23",
+      "expected": {
+        "id": "n23",
+        "required": [],
+        "optional": [],
+        "certainty": "missing",
+        "evidence": [],
+        "participants": []
+      },
+      "actual": {
+        "actions": [],
+        "evidence": [],
+        "participants": [],
+        "confidence": [],
+        "missing": true,
+        "mutated": false,
+        "conditional": true
+      },
+      "optionScore": {
+        "actions": [],
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "duplicates": 0,
+        "equivalentVariants": 0
+      },
+      "correct": {
+        "options": true,
+        "applicability": true,
+        "evidence": true,
+        "participants": true,
+        "certainty": true,
+        "strict": true
+      }
+    },
+    {
+      "id": "n24",
+      "expected": {
+        "id": "n24",
+        "required": ["compare"],
+        "optional": [],
+        "certainty": "recorded",
+        "evidence": ["Use a blue button", "Use a green button"],
+        "participants": ["Ana", "Ben"]
+      },
+      "actual": {
+        "actions": ["compare"],
+        "evidence": ["Use a blue button", "Use a green button"],
+        "participants": ["Ana", "Ben"],
+        "confidence": ["recorded"],
+        "missing": false,
+        "mutated": false,
+        "conditional": true
+      },
+      "optionScore": {
+        "actions": ["compare"],
+        "tp": 1,
+        "fp": 0,
+        "fn": 0,
+        "duplicates": 0,
+        "equivalentVariants": 0
+      },
+      "correct": {
+        "options": true,
+        "applicability": true,
+        "evidence": true,
+        "participants": true,
+        "certainty": true,
+        "strict": true
+      }
+    }
+  ]
+}

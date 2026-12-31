@@ -152,7 +152,14 @@ export function recordFunctionAssessment(room: Room, member: PrivateMember, cand
   if (!candidate) throw Error("Review context is stale or unavailable.");
   const change = candidate.providerRef.changes[candidate.index];
   if (!change || !assessable(change)) throw Error("Review context is stale or unavailable.");
-  const assessmentFor = proof(candidate.caller, candidate.call);
+  const caller = room.orders.find((order) => order.id === candidate.caller);
+  const provider = room.orders.find((order) => order.id === candidate.provider);
+  if (!caller || !provider) throw Error("Review context is stale or unavailable.");
+  const assessmentFor = {
+    ...proof(candidate.caller, candidate.call),
+    callerRevision: caller.intent?.functionRevision ?? 0,
+    providerRevision: provider.intent?.functionRevision ?? 0,
+  };
   const entries = change.assessments ?? [];
   const matches = entries.filter(
     (entry) =>

@@ -285,6 +285,7 @@ test("a selected changed overload does not exclude other accepting overloads", (
     now + 1,
   );
   assert.equal(preflight(r, "a", "a1", now + 1).functionAdvisories[0]?.result, "inconclusive");
+  assert.ok(!preflight(r, "a", "a1", now + 1).resolutionRecommendations.some((entry) => entry.reviews?.length));
 });
 
 test("a scoped compatibility assessment becomes inconclusive when the planned call changes", () => {
@@ -299,6 +300,7 @@ test("a scoped compatibility assessment becomes inconclusive when the planned ca
     now + 1,
   );
   assert.equal(preflight(r, "a", "a1", now + 1).functionAdvisories[0]?.result, "inconclusive");
+  assert.ok(!preflight(r, "a", "a1", now + 1).resolutionRecommendations.some((entry) => entry.reviews?.length));
 });
 
 test("legacy assessment without a call snapshot remains valid but inconclusive", () => {
@@ -339,10 +341,32 @@ test("multi-caller assessments retain independent verdicts and conflicts remain 
   act(r, c, { action: "intent", id: "p1", functionContracts: [multi] }, now);
   assert.deepEqual(preflight(r, "a", "a1", now).functionAdvisories, []);
   assert.equal(preflight(r, "b", "b1", now).functionAdvisories[0]?.result, "advisory");
+  const recommendation = preflight(r, "b", "b1", now).resolutionRecommendations.find((entry) =>
+    entry.sources.some((source) => source.kind === "function"),
+  );
+  assert.ok(recommendation);
+  assert.deepEqual(
+    recommendation.reviews?.map((review) => [review.caller, review.verdict]),
+    [["b1", "unknown"]],
+  );
+  const scopedReview = recommendation.reviews[0];
+  assert.ok(scopedReview);
+  assert.equal(scopedReview.freshness, "snapshot-only");
+  assert.equal(recommendation.confidence, "insufficient-evidence");
+  assert.deepEqual(
+    recommendation.options.map((option) => option.kind),
+    ["investigate"],
+  );
+  assert.doesNotMatch(JSON.stringify(recommendation), /"order":"a1"/);
   const conflicting = structuredClone(multi);
   conflicting.changes[0]?.assessments.push({ assessmentFor: proof, compatibility: "incompatible" });
   act(r, c, { action: "intent", id: "p1", functionContracts: [conflicting] }, now + 1);
   assert.equal(preflight(r, "a", "a1", now + 1).functionAdvisories[0]?.result, "inconclusive");
+  assert.ok(
+    !preflight(r, "a", "a1", now + 1).resolutionRecommendations.some((entry) =>
+      entry.reviews?.some((review) => review.verdict === "incompatible"),
+    ),
+  );
   assert.equal(preflight(r, "b", "b1", now + 1).functionAdvisories[0]?.result, "advisory");
 });
 
@@ -383,6 +407,184 @@ test("review candidates bind separate callers and reject stale or duplicate subm
   assert.throws(() => {
     act(r, c, { action: "function-assess", candidate: "bad", verdict: "compatible" }, now);
   }, /Invalid/);
+});
+
+test("recommendations reject function reviews after the caller plan changes and returns to its old facts", () => {
+  const r = room();
+  act(r, a, { action: "intent", id: "a1", functionContracts: [call] }, now);
+  act(
+    r,
+    c,
+    {
+      action: "intent",
+      id: "p1",
+      functionContracts: [{ ...changed, changes: [{ kind: "parameter-type", position: 0 }] }],
+    },
+    now,
+  );
+  const candidate = functionReviewCandidates(r, c).candidates[0];
+  assert.ok(candidate);
+  act(r, c, { action: "function-assess", candidate: candidate.id, verdict: "incompatible" }, now);
+  const initial = preflight(r, "a", "a1", now).resolutionRecommendations.find((entry) =>
+    entry.sources.some((s) => s.kind === "function"),
+  );
+  const initialReview = initial?.reviews?.[0];
+  assert.ok(initialReview);
+  assert.equal(initialReview.freshness, "plan-bound");
+  assert.equal(initialReview.verdict, "incompatible");
+  act(
+    r,
+    a,
+    { action: "intent", id: "a1", functionContracts: [{ ...call, arguments: [{ position: 0, state: "undefined" }] }] },
+    now + 1,
+  );
+  act(r, a, { action: "intent", id: "a1", functionContracts: [call] }, now + 2);
+  const restored = preflight(r, "a", "a1", now + 2).resolutionRecommendations.find((entry) =>
+    entry.sources.some((s) => s.kind === "function"),
+  );
+  assert.ok(restored);
+  assert.equal(restored.confidence, "insufficient-evidence");
+  assert.deepEqual(
+    restored.options.map((option) => option.kind),
+    ["investigate"],
+  );
+  assert.ok(!restored.reviews?.some((review) => review.verdict === "incompatible"));
+});
+
+test("plan-bound function review evidence cannot be forged through intent", () => {
+  const r = room();
+  const before = structuredClone(r);
+  assert.throws(() => {
+    act(
+      r,
+      c,
+      {
+        action: "intent",
+        id: "p1",
+        functionContracts: [
+          {
+            ...changed,
+            changes: [{ ...changed.changes[0], assessmentFor: { ...proof, callerRevision: 1, providerRevision: 1 } }],
+          },
+        ],
+      },
+      now,
+    );
+  }, /submitted through function review/);
+  assert.deepEqual(r, before);
+});
+
+test("a stale compatible plan-bound review cannot suppress a finding after restored call facts", () => {
+  const r = room();
+  act(r, a, { action: "intent", id: "a1", functionContracts: [call] }, now);
+  act(
+    r,
+    c,
+    {
+      action: "intent",
+      id: "p1",
+      functionContracts: [{ ...changed, changes: [{ kind: "parameter-type", position: 0 }] }],
+    },
+    now,
+  );
+  const candidate = functionReviewCandidates(r, c).candidates[0];
+  assert.ok(candidate);
+  act(r, c, { action: "function-assess", candidate: candidate.id, verdict: "compatible" }, now);
+  assert.deepEqual(preflight(r, "a", "a1", now).functionAdvisories, []);
+  act(
+    r,
+    a,
+    { action: "intent", id: "a1", functionContracts: [{ ...call, arguments: [{ position: 0, state: "undefined" }] }] },
+    now + 1,
+  );
+  act(r, a, { action: "intent", id: "a1", functionContracts: [call] }, now + 2);
+  const result = preflight(r, "a", "a1", now + 2);
+  assert.equal(result.functionAdvisories[0]?.result, "inconclusive");
+  assert.deepEqual(
+    result.resolutionRecommendations
+      .find((entry) => entry.sources.some((source) => source.kind === "function"))
+      ?.options.map((option) => option.kind),
+    ["investigate"],
+  );
+});
+
+test("snapshot-only compatible reviews cannot hide uncertain recommendations", () => {
+  const r = room();
+  act(r, a, { action: "intent", id: "a1", functionContracts: [call] }, now);
+  act(r, c, { action: "intent", id: "p1", functionContracts: [changed] }, now);
+  const result = preflight(r, "a", "a1", now);
+  assert.deepEqual(result.functionAdvisories, []);
+  const recommendation = result.resolutionRecommendations.find((entry) =>
+    entry.sources.some((source) => source.kind === "function"),
+  );
+  assert.ok(recommendation);
+  assert.equal(recommendation.confidence, "insufficient-evidence");
+  assert.deepEqual(
+    recommendation.options.map((option) => option.kind),
+    ["investigate"],
+  );
+  const provider = preflight(r, "c", "p1", now);
+  assert.deepEqual(provider.functionAdvisories, []);
+  assert.deepEqual(
+    provider.resolutionRecommendations
+      .find((entry) => entry.sources.some((source) => source.kind === "function"))
+      ?.options.map((option) => option.kind),
+    ["investigate"],
+  );
+});
+
+test("legacy recommendation fallback reports its own comparison truncation", () => {
+  const r = room();
+  act(r, a, { action: "intent", id: "a1", functionContracts: [call] }, now);
+  for (let i = 0; i < 21; i++) {
+    const owner = { ...c, id: `extra${i}`, credential: `extra${i}` };
+    const id = `p${i + 2}`;
+    r.members.push(owner);
+    r.orders.push(order(id, owner.id));
+    act(r, owner, { action: "intent", id, functionContracts: [changed] }, now);
+  }
+  const check = preflight(r, "a", "a1", now);
+  assert.equal(check.functionAdvisories.length, 0);
+  assert.equal(check.functionAdvisoriesTruncated, false);
+  assert.equal(check.resolutionRecommendationSourcesTruncated, true);
+  assert.equal(check.resolutionRecommendations.length, 20);
+});
+
+test("legacy fallback keeps separate callers and does not duplicate existing findings", () => {
+  const r = room();
+  act(r, a, { action: "intent", id: "a1", functionContracts: [call] }, now);
+  act(r, b, { action: "intent", id: "b1", functionContracts: [{ ...call, site: { line: 2, column: 1 } }] }, now);
+  act(r, c, { action: "intent", id: "p1", functionContracts: [changed] }, now);
+  const check = preflight(r, "c", "p1", now);
+  assert.equal(check.functionAdvisories.length, 1);
+  const recommendations = check.resolutionRecommendations.filter((entry) =>
+    entry.sources.some((source) => source.kind === "function"),
+  );
+  assert.equal(recommendations.length, 2);
+  assert.ok(recommendations.every((entry) => entry.confidence === "insufficient-evidence"));
+  assert.deepEqual(
+    recommendations
+      .flatMap((entry) => entry.participants.map((participant) => participant.orderId))
+      .filter((id) => id !== "p1")
+      .sort(),
+    ["a1", "b1"],
+  );
+});
+
+test("legacy fallback does not suppress a different function at the same reported site", () => {
+  const r = room();
+  const otherIdentity = { ...identity, symbol: "different" };
+  const otherCall = { ...call, identity: otherIdentity };
+  const otherChange = { ...changed, identity: otherIdentity, changes: [{ kind: "parameter-type", position: 0 }] };
+  act(r, a, { action: "intent", id: "a1", functionContracts: [call, otherCall] }, now);
+  act(r, c, { action: "intent", id: "p1", functionContracts: [changed, otherChange] }, now);
+  const check = preflight(r, "a", "a1", now);
+  assert.equal(check.functionAdvisories.length, 1);
+  assert.equal(
+    check.resolutionRecommendations.filter((entry) => entry.sources.some((source) => source.kind === "function"))
+      .length,
+    2,
+  );
 });
 
 test("review context rejects provider replacement, including change and restore", () => {

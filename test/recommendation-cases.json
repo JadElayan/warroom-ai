@@ -1,0 +1,61 @@
+[
+  { "id": "r01", "description": "breaking response field", "impact": "breaking", "expected": "coordinate-updates" },
+  { "id": "r02", "description": "additive response field", "impact": "additive", "expected": "coordinate-updates" },
+  { "id": "r03", "description": "unknown response impact", "impact": "unknown", "expected": "investigate" },
+  { "id": "r04", "description": "unchanged response", "impact": "unchanged", "expected": "none" },
+  { "id": "r05", "description": "different method", "impact": "breaking", "method": "POST", "expected": "none" },
+  { "id": "r06", "description": "different route", "impact": "breaking", "route": "/orders", "expected": "none" },
+  {
+    "id": "r07",
+    "description": "different service is uncertain",
+    "impact": "breaking",
+    "service": "other",
+    "expected": "investigate"
+  },
+  {
+    "id": "r08",
+    "description": "missing service is uncertain",
+    "impact": "breaking",
+    "missingService": true,
+    "expected": "investigate"
+  },
+  {
+    "id": "r09",
+    "description": "complete unrelated fields",
+    "impact": "breaking",
+    "field": "other",
+    "complete": true,
+    "expected": "none"
+  },
+  {
+    "id": "r10",
+    "description": "incomplete unrelated fields",
+    "impact": "breaking",
+    "field": "other",
+    "complete": false,
+    "expected": "investigate"
+  },
+  { "id": "r11", "description": "completed provider", "impact": "breaking", "completed": true, "expected": "none" },
+  {
+    "id": "r12",
+    "description": "cleared provider references",
+    "impact": "breaking",
+    "cleared": true,
+    "expected": "none"
+  },
+  {
+    "id": "r13",
+    "description": "nested field overlap",
+    "impact": "breaking",
+    "field": "profile.name",
+    "consumerField": "profile",
+    "expected": "coordinate-updates"
+  },
+  {
+    "id": "r14",
+    "description": "missing field scope",
+    "impact": "breaking",
+    "emptyFields": true,
+    "expected": "investigate"
+  }
+]

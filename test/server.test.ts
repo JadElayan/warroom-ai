@@ -365,18 +365,39 @@ test("Claude plugin connects a checkout, reads repository activity and delivers 
       ["owner", { area: "UI", person: "Ana" }],
       ["decide", { text: "Use the existing War Room colors" }],
       ["room_update", { action: "note", message: "Preview ready" }],
+      ["room_update", { action: "add", title: "Plan API", acceptance: "Check it" }],
+      ["room_brief", {}],
+      [
+        "room_update",
+        (previous) => ({
+          action: "claim",
+          id: (JSON.parse(previous[5]?.result.content[0]?.text ?? "{}") as import("./host.ts").TestResult).orders.at(-1)
+            ?.id,
+        }),
+      ],
+      [
+        "room_update",
+        (previous) => ({
+          action: "intent",
+          id: (JSON.parse(previous[5]?.result.content[0]?.text ?? "{}") as import("./host.ts").TestResult).orders.at(-1)
+            ?.id,
+          topics: ["api"],
+        }),
+      ],
       ["room_context", { query: "colors" }],
       ["room_brief", {}],
     ],
     { client: "Claude Code", env },
   );
   const state = JSON.parse(result.results.at(-1)!.result.content[0]!.text) as import("./host.ts").TestResult;
+  assert.match(result.results[7]?.result.content[0]?.text ?? "", /"resolutionRecommendations":\[\]/);
   assert.equal(state.feed.find((e) => e.type === "owner")?.person, "Ana");
   const match = result.results.at(-2)?.result.content[0]?.text ?? "";
   assert.match(match, /Use the existing War Room colors/);
   assert.doesNotMatch(match, /Preview ready|credential|invite/);
   assert.match(JSON.stringify(state.feed), /Use the existing War Room colors/);
-  assert.equal(state.events.at(-1)!.message, "Preview ready");
+  assert.ok(state.events.some((event) => event.message === "Preview ready"));
+  assert.equal(state.events.at(-1)!.message, "intent · Plan API");
 });
 
 test("browser pairing uses one seat, expires on use, and acknowledges a teammate's probe", async (t) => {

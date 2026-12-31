@@ -175,6 +175,18 @@ test("scoped component reviews isolate callers, reject stale context, and do not
   const after = preflight(r, "a", "a1", 3);
   assert.deepEqual(after.componentAdvisories, []);
   assert.equal(preflight(r, "b", "b1", 3).componentAdvisories[0]?.result, "advisory");
+  const recommendation = preflight(r, "b", "b1", 3).resolutionRecommendations.find((entry) =>
+    entry.sources.some((source) => source.kind === "component"),
+  );
+  assert.ok(recommendation);
+  assert.deepEqual(
+    recommendation.reviews?.map((review) => [review.caller, review.verdict]),
+    [["b1", "incompatible"]],
+  );
+  const scopedReview = recommendation.reviews[0];
+  assert.ok(scopedReview);
+  assert.equal(scopedReview.freshness, "plan-bound");
+  assert.doesNotMatch(JSON.stringify(recommendation), /"order":"a1"/);
   assert.equal(after.mayStart, before.mayStart);
   assert.deepEqual(after.waitsFor, before.waitsFor);
   assert.deepEqual([...schedule(r.orders, 3).reservations], [...graph.reservations]);
@@ -184,6 +196,7 @@ test("scoped component reviews isolate callers, reject stale context, and do not
   const fresh = componentReviewCandidates(r, c).candidates.find((x) => x.caller === "a1");
   assert.ok(fresh);
   act(r, a, { action: "intent", id: "a1", componentContracts: [{ ...use, site: { line: 2, column: 1 } }] }, 4);
+  assert.ok(!preflight(r, "a", "a1", 4).resolutionRecommendations.some((entry) => entry.reviews?.length));
   assert.throws(() => {
     act(r, c, { action: "component-assess", candidate: fresh.id, verdict: "unknown" }, 4);
   }, /stale/);
@@ -218,6 +231,7 @@ test("an assessment remains stale after caller facts change and are restored", (
   act(r, a, { action: "intent", id: "a1", componentContracts: [{ ...use, site: { line: 2, column: 1 } }] }, 3);
   act(r, a, { action: "intent", id: "a1", componentContracts: [use] }, 4);
   assert.equal(preflight(r, "a", "a1", 5).componentAdvisories[0]?.result, "inconclusive");
+  assert.ok(!preflight(r, "a", "a1", 5).resolutionRecommendations.some((entry) => entry.reviews?.length));
 });
 test("provider plan replacement and restoration reject an old review candidate", () => {
   const r = room();
@@ -385,6 +399,11 @@ test("contradictory duplicate component assessments remain inconclusive", () => 
   const findings = preflight(r, "a", "a1", 4).componentAdvisories;
   assert.equal(findings.length, 1);
   assert.equal(findings[0]?.result, "inconclusive");
+  const advice = preflight(r, "a", "a1", 4).resolutionRecommendations.find((entry) =>
+    entry.sources.some((source) => source.kind === "component"),
+  );
+  assert.ok(advice);
+  assert.ok(!advice.reviews?.some((review) => review.verdict !== "unknown"));
 });
 
 test("ref removals and unknown spreads remain conservative", () => {

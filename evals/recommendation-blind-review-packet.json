@@ -1,0 +1,2667 @@
+{
+  "cases": [
+    {
+      "id": "r01",
+      "category": "api",
+      "current": "caller",
+      "orders": [
+        {
+          "id": "caller",
+          "owner": "caller",
+          "reference": {
+            "role": "consumer",
+            "method": "GET",
+            "route": "/users",
+            "service": "accounts",
+            "impact": "unknown",
+            "fields": ["name"],
+            "fieldsComplete": true,
+            "evidenceFile": "src/client.ts"
+          }
+        },
+        {
+          "id": "provider",
+          "owner": "provider",
+          "done": false,
+          "reference": {
+            "role": "provider",
+            "method": "GET",
+            "route": "/users",
+            "service": "accounts",
+            "impact": "breaking",
+            "fields": ["name"],
+            "fieldsComplete": true,
+            "evidenceFile": "src/server.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "r02",
+      "category": "api",
+      "current": "caller",
+      "orders": [
+        {
+          "id": "caller",
+          "owner": "caller",
+          "reference": {
+            "role": "consumer",
+            "method": "GET",
+            "route": "/users",
+            "service": "accounts",
+            "impact": "unknown",
+            "fields": ["name"],
+            "fieldsComplete": true,
+            "evidenceFile": "src/client.ts"
+          }
+        },
+        {
+          "id": "provider",
+          "owner": "provider",
+          "done": false,
+          "reference": {
+            "role": "provider",
+            "method": "GET",
+            "route": "/users",
+            "service": "accounts",
+            "impact": "additive",
+            "fields": ["name"],
+            "fieldsComplete": true,
+            "evidenceFile": "src/server.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "r03",
+      "category": "api",
+      "current": "caller",
+      "orders": [
+        {
+          "id": "caller",
+          "owner": "caller",
+          "reference": {
+            "role": "consumer",
+            "method": "GET",
+            "route": "/users",
+            "service": "accounts",
+            "impact": "unknown",
+            "fields": ["name"],
+            "fieldsComplete": true,
+            "evidenceFile": "src/client.ts"
+          }
+        },
+        {
+          "id": "provider",
+          "owner": "provider",
+          "done": false,
+          "reference": {
+            "role": "provider",
+            "method": "GET",
+            "route": "/users",
+            "service": "accounts",
+            "impact": "unknown",
+            "fields": ["name"],
+            "fieldsComplete": true,
+            "evidenceFile": "src/server.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "r04",
+      "category": "api",
+      "current": "caller",
+      "orders": [
+        {
+          "id": "caller",
+          "owner": "caller",
+          "reference": {
+            "role": "consumer",
+            "method": "GET",
+            "route": "/users",
+            "service": "accounts",
+            "impact": "unknown",
+            "fields": ["name"],
+            "fieldsComplete": true,
+            "evidenceFile": "src/client.ts"
+          }
+        },
+        {
+          "id": "provider",
+          "owner": "provider",
+          "done": false,
+          "reference": {
+            "role": "provider",
+            "method": "GET",
+            "route": "/users",
+            "service": "accounts",
+            "impact": "unchanged",
+            "fields": ["name"],
+            "fieldsComplete": true,
+            "evidenceFile": "src/server.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "r05",
+      "category": "api",
+      "current": "caller",
+      "orders": [
+        {
+          "id": "caller",
+          "owner": "caller",
+          "reference": {
+            "role": "consumer",
+            "method": "GET",
+            "route": "/users",
+            "service": "accounts",
+            "impact": "unknown",
+            "fields": ["name"],
+            "fieldsComplete": true,
+            "evidenceFile": "src/client.ts"
+          }
+        },
+        {
+          "id": "provider",
+          "owner": "provider",
+          "done": false,
+          "reference": {
+            "role": "provider",
+            "method": "POST",
+            "route": "/users",
+            "service": "accounts",
+            "impact": "breaking",
+            "fields": ["name"],
+            "fieldsComplete": true,
+            "evidenceFile": "src/server.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "r06",
+      "category": "api",
+      "current": "caller",
+      "orders": [
+        {
+          "id": "caller",
+          "owner": "caller",
+          "reference": {
+            "role": "consumer",
+            "method": "GET",
+            "route": "/users",
+            "service": "accounts",
+            "impact": "unknown",
+            "fields": ["name"],
+            "fieldsComplete": true,
+            "evidenceFile": "src/client.ts"
+          }
+        },
+        {
+          "id": "provider",
+          "owner": "provider",
+          "done": false,
+          "reference": {
+            "role": "provider",
+            "method": "GET",
+            "route": "/orders",
+            "service": "accounts",
+            "impact": "breaking",
+            "fields": ["name"],
+            "fieldsComplete": true,
+            "evidenceFile": "src/server.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "r07",
+      "category": "api",
+      "current": "caller",
+      "orders": [
+        {
+          "id": "caller",
+          "owner": "caller",
+          "reference": {
+            "role": "consumer",
+            "method": "GET",
+            "route": "/users",
+            "service": "accounts",
+            "impact": "unknown",
+            "fields": ["name"],
+            "fieldsComplete": true,
+            "evidenceFile": "src/client.ts"
+          }
+        },
+        {
+          "id": "provider",
+          "owner": "provider",
+          "done": false,
+          "reference": {
+            "role": "provider",
+            "method": "GET",
+            "route": "/users",
+            "service": "other",
+            "impact": "breaking",
+            "fields": ["name"],
+            "fieldsComplete": true,
+            "evidenceFile": "src/server.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "r08",
+      "category": "api",
+      "current": "caller",
+      "orders": [
+        {
+          "id": "caller",
+          "owner": "caller",
+          "reference": {
+            "role": "consumer",
+            "method": "GET",
+            "route": "/users",
+            "service": "accounts",
+            "impact": "unknown",
+            "fields": ["name"],
+            "fieldsComplete": true,
+            "evidenceFile": "src/client.ts"
+          }
+        },
+        {
+          "id": "provider",
+          "owner": "provider",
+          "done": false,
+          "reference": {
+            "role": "provider",
+            "method": "GET",
+            "route": "/users",
+            "impact": "breaking",
+            "fields": ["name"],
+            "fieldsComplete": true,
+            "evidenceFile": "src/server.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "r09",
+      "category": "api",
+      "current": "caller",
+      "orders": [
+        {
+          "id": "caller",
+          "owner": "caller",
+          "reference": {
+            "role": "consumer",
+            "method": "GET",
+            "route": "/users",
+            "service": "accounts",
+            "impact": "unknown",
+            "fields": ["name"],
+            "fieldsComplete": true,
+            "evidenceFile": "src/client.ts"
+          }
+        },
+        {
+          "id": "provider",
+          "owner": "provider",
+          "done": false,
+          "reference": {
+            "role": "provider",
+            "method": "GET",
+            "route": "/users",
+            "service": "accounts",
+            "impact": "breaking",
+            "fields": ["other"],
+            "fieldsComplete": true,
+            "evidenceFile": "src/server.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "r10",
+      "category": "api",
+      "current": "caller",
+      "orders": [
+        {
+          "id": "caller",
+          "owner": "caller",
+          "reference": {
+            "role": "consumer",
+            "method": "GET",
+            "route": "/users",
+            "service": "accounts",
+            "impact": "unknown",
+            "fields": ["name"],
+            "fieldsComplete": true,
+            "evidenceFile": "src/client.ts"
+          }
+        },
+        {
+          "id": "provider",
+          "owner": "provider",
+          "done": false,
+          "reference": {
+            "role": "provider",
+            "method": "GET",
+            "route": "/users",
+            "service": "accounts",
+            "impact": "breaking",
+            "fields": ["other"],
+            "fieldsComplete": false,
+            "evidenceFile": "src/server.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "r11",
+      "category": "api",
+      "current": "caller",
+      "orders": [
+        {
+          "id": "caller",
+          "owner": "caller",
+          "reference": {
+            "role": "consumer",
+            "method": "GET",
+            "route": "/users",
+            "service": "accounts",
+            "impact": "unknown",
+            "fields": ["name"],
+            "fieldsComplete": true,
+            "evidenceFile": "src/client.ts"
+          }
+        },
+        {
+          "id": "provider",
+          "owner": "provider",
+          "done": true,
+          "reference": {
+            "role": "provider",
+            "method": "GET",
+            "route": "/users",
+            "service": "accounts",
+            "impact": "breaking",
+            "fields": ["name"],
+            "fieldsComplete": true,
+            "evidenceFile": "src/server.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "r12",
+      "category": "api",
+      "current": "caller",
+      "orders": [
+        {
+          "id": "caller",
+          "owner": "caller",
+          "reference": {
+            "role": "consumer",
+            "method": "GET",
+            "route": "/users",
+            "service": "accounts",
+            "impact": "unknown",
+            "fields": ["name"],
+            "fieldsComplete": true,
+            "evidenceFile": "src/client.ts"
+          }
+        },
+        {
+          "id": "provider",
+          "owner": "provider",
+          "done": false,
+          "reference": null
+        }
+      ]
+    },
+    {
+      "id": "r13",
+      "category": "api",
+      "current": "caller",
+      "orders": [
+        {
+          "id": "caller",
+          "owner": "caller",
+          "reference": {
+            "role": "consumer",
+            "method": "GET",
+            "route": "/users",
+            "service": "accounts",
+            "impact": "unknown",
+            "fields": ["profile"],
+            "fieldsComplete": true,
+            "evidenceFile": "src/client.ts"
+          }
+        },
+        {
+          "id": "provider",
+          "owner": "provider",
+          "done": false,
+          "reference": {
+            "role": "provider",
+            "method": "GET",
+            "route": "/users",
+            "service": "accounts",
+            "impact": "breaking",
+            "fields": ["profile.name"],
+            "fieldsComplete": true,
+            "evidenceFile": "src/server.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "r14",
+      "category": "api",
+      "current": "caller",
+      "orders": [
+        {
+          "id": "caller",
+          "owner": "caller",
+          "reference": {
+            "role": "consumer",
+            "method": "GET",
+            "route": "/users",
+            "service": "accounts",
+            "impact": "unknown",
+            "fields": ["name"],
+            "fieldsComplete": true,
+            "evidenceFile": "src/client.ts"
+          }
+        },
+        {
+          "id": "provider",
+          "owner": "provider",
+          "done": false,
+          "reference": {
+            "role": "provider",
+            "method": "GET",
+            "route": "/users",
+            "service": "accounts",
+            "impact": "breaking",
+            "fields": [],
+            "fieldsComplete": true,
+            "evidenceFile": "src/server.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "t01",
+      "category": "type",
+      "current": "caller",
+      "orders": [
+        {
+          "id": "caller",
+          "owner": "caller",
+          "reference": {
+            "role": "uses",
+            "identity": {
+              "resolution": "resolved",
+              "declaration": "src/shared.ts",
+              "symbol": "Item",
+              "revision": "abcdef1"
+            },
+            "mode": "read",
+            "properties": ["name"],
+            "complete": true,
+            "evidenceFile": "src/use.ts"
+          }
+        },
+        {
+          "id": "provider",
+          "owner": "provider",
+          "reference": {
+            "role": "changes",
+            "identity": {
+              "resolution": "resolved",
+              "declaration": "src/shared.ts",
+              "symbol": "Item",
+              "revision": "abcdef1"
+            },
+            "changes": [
+              {
+                "kind": "remove",
+                "property": "name"
+              }
+            ],
+            "complete": true,
+            "evidenceFile": "src/provider.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "t02",
+      "category": "type",
+      "current": "caller",
+      "orders": [
+        {
+          "id": "caller",
+          "owner": "caller",
+          "reference": {
+            "role": "uses",
+            "identity": {
+              "resolution": "resolved",
+              "declaration": "src/shared.ts",
+              "symbol": "Item",
+              "revision": "abcdef1"
+            },
+            "mode": "read",
+            "properties": ["name"],
+            "complete": true,
+            "evidenceFile": "src/use.ts"
+          }
+        },
+        {
+          "id": "provider",
+          "owner": "provider",
+          "reference": {
+            "role": "changes",
+            "identity": {
+              "resolution": "resolved",
+              "declaration": "src/shared.ts",
+              "symbol": "Item",
+              "revision": "abcdef1"
+            },
+            "changes": [
+              {
+                "kind": "rename",
+                "property": "name",
+                "renamedTo": "title"
+              }
+            ],
+            "complete": true,
+            "evidenceFile": "src/provider.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "t03",
+      "category": "type",
+      "current": "caller",
+      "orders": [
+        {
+          "id": "caller",
+          "owner": "caller",
+          "reference": {
+            "role": "uses",
+            "identity": {
+              "resolution": "resolved",
+              "declaration": "src/shared.ts",
+              "symbol": "Item",
+              "revision": "abcdef1"
+            },
+            "mode": "read",
+            "properties": ["name"],
+            "complete": true,
+            "evidenceFile": "src/use.ts"
+          }
+        },
+        {
+          "id": "provider",
+          "owner": "provider",
+          "reference": {
+            "role": "changes",
+            "identity": {
+              "resolution": "resolved",
+              "declaration": "src/shared.ts",
+              "symbol": "Item",
+              "revision": "abcdef1"
+            },
+            "changes": [
+              {
+                "kind": "type-change",
+                "property": "name"
+              }
+            ],
+            "complete": true,
+            "evidenceFile": "src/provider.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "t04",
+      "category": "type",
+      "current": "caller",
+      "orders": [
+        {
+          "id": "caller",
+          "owner": "caller",
+          "reference": {
+            "role": "uses",
+            "identity": {
+              "resolution": "resolved",
+              "declaration": "src/shared.ts",
+              "symbol": "Item",
+              "revision": "abcdef1"
+            },
+            "mode": "construct",
+            "properties": ["name"],
+            "complete": true,
+            "evidenceFile": "src/use.ts"
+          }
+        },
+        {
+          "id": "provider",
+          "owner": "provider",
+          "reference": {
+            "role": "changes",
+            "identity": {
+              "resolution": "resolved",
+              "declaration": "src/shared.ts",
+              "symbol": "Item",
+              "revision": "abcdef1"
+            },
+            "changes": [
+              {
+                "kind": "add-required",
+                "property": "name"
+              }
+            ],
+            "complete": true,
+            "evidenceFile": "src/provider.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "t05",
+      "category": "type",
+      "current": "caller",
+      "orders": [
+        {
+          "id": "caller",
+          "owner": "caller",
+          "reference": {
+            "role": "uses",
+            "identity": {
+              "resolution": "resolved",
+              "declaration": "src/shared.ts",
+              "symbol": "Item",
+              "revision": "abcdef1"
+            },
+            "mode": "read",
+            "properties": ["name"],
+            "complete": true,
+            "evidenceFile": "src/use.ts"
+          }
+        },
+        {
+          "id": "provider",
+          "owner": "provider",
+          "reference": {
+            "role": "changes",
+            "identity": {
+              "resolution": "resolved",
+              "declaration": "src/shared.ts",
+              "symbol": "Item",
+              "revision": "abcdef1"
+            },
+            "changes": [
+              {
+                "kind": "add-optional",
+                "property": "extra"
+              }
+            ],
+            "complete": true,
+            "evidenceFile": "src/provider.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "t06",
+      "category": "type",
+      "current": "caller",
+      "orders": [
+        {
+          "id": "caller",
+          "owner": "caller",
+          "reference": {
+            "role": "uses",
+            "identity": {
+              "resolution": "resolved",
+              "declaration": "src/shared.ts",
+              "symbol": "Item",
+              "revision": "abcdef1"
+            },
+            "mode": "read",
+            "properties": ["name"],
+            "complete": true,
+            "evidenceFile": "src/use.ts"
+          }
+        },
+        {
+          "id": "provider",
+          "owner": "provider",
+          "reference": {
+            "role": "changes",
+            "identity": {
+              "resolution": "resolved",
+              "declaration": "src/shared.ts",
+              "symbol": "Item",
+              "revision": "abcdef1"
+            },
+            "changes": [
+              {
+                "kind": "unknown",
+                "property": "name"
+              }
+            ],
+            "complete": true,
+            "evidenceFile": "src/provider.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "t07",
+      "category": "type",
+      "current": "caller",
+      "orders": [
+        {
+          "id": "caller",
+          "owner": "caller",
+          "reference": {
+            "role": "uses",
+            "identity": {
+              "resolution": "resolved",
+              "declaration": "src/shared.ts",
+              "symbol": "Item",
+              "revision": "abcdef1"
+            },
+            "mode": "read",
+            "properties": ["name"],
+            "complete": true,
+            "evidenceFile": "src/use.ts"
+          }
+        },
+        {
+          "id": "provider",
+          "owner": "provider",
+          "reference": {
+            "role": "changes",
+            "identity": {
+              "resolution": "resolved",
+              "declaration": "src/other.ts",
+              "symbol": "Item",
+              "revision": "abcdef1"
+            },
+            "changes": [
+              {
+                "kind": "remove",
+                "property": "name"
+              }
+            ],
+            "complete": true,
+            "evidenceFile": "src/provider.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "d01",
+      "category": "database",
+      "current": "caller",
+      "orders": [
+        {
+          "id": "caller",
+          "owner": "caller",
+          "reference": {
+            "role": "uses",
+            "identity": {
+              "resolution": "resolved",
+              "database": "app",
+              "schema": "public",
+              "table": "items",
+              "revision": "abcdef1"
+            },
+            "operation": "select",
+            "columns": ["name"],
+            "coverage": "complete",
+            "evidenceFile": "src/use.ts"
+          }
+        },
+        {
+          "id": "provider",
+          "owner": "provider",
+          "reference": {
+            "role": "changes",
+            "identity": {
+              "resolution": "resolved",
+              "database": "app",
+              "schema": "public",
+              "table": "items",
+              "revision": "abcdef1"
+            },
+            "changes": [
+              {
+                "kind": "drop-column",
+                "column": "name"
+              }
+            ],
+            "complete": true,
+            "evidenceFile": "src/provider.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "d02",
+      "category": "database",
+      "current": "caller",
+      "orders": [
+        {
+          "id": "caller",
+          "owner": "caller",
+          "reference": {
+            "role": "uses",
+            "identity": {
+              "resolution": "resolved",
+              "database": "app",
+              "schema": "public",
+              "table": "items",
+              "revision": "abcdef1"
+            },
+            "operation": "select",
+            "columns": ["name"],
+            "coverage": "complete",
+            "evidenceFile": "src/use.ts"
+          }
+        },
+        {
+          "id": "provider",
+          "owner": "provider",
+          "reference": {
+            "role": "changes",
+            "identity": {
+              "resolution": "resolved",
+              "database": "app",
+              "schema": "public",
+              "table": "items",
+              "revision": "abcdef1"
+            },
+            "changes": [
+              {
+                "kind": "rename-column",
+                "column": "name",
+                "renamedTo": "title"
+              }
+            ],
+            "complete": true,
+            "evidenceFile": "src/provider.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "d03",
+      "category": "database",
+      "current": "caller",
+      "orders": [
+        {
+          "id": "caller",
+          "owner": "caller",
+          "reference": {
+            "role": "uses",
+            "identity": {
+              "resolution": "resolved",
+              "database": "app",
+              "schema": "public",
+              "table": "items",
+              "revision": "abcdef1"
+            },
+            "operation": "select",
+            "columns": ["name"],
+            "coverage": "complete",
+            "evidenceFile": "src/use.ts"
+          }
+        },
+        {
+          "id": "provider",
+          "owner": "provider",
+          "reference": {
+            "role": "changes",
+            "identity": {
+              "resolution": "resolved",
+              "database": "app",
+              "schema": "public",
+              "table": "items",
+              "revision": "abcdef1"
+            },
+            "changes": [
+              {
+                "kind": "type-change",
+                "column": "name"
+              }
+            ],
+            "complete": true,
+            "evidenceFile": "src/provider.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "d04",
+      "category": "database",
+      "current": "caller",
+      "orders": [
+        {
+          "id": "caller",
+          "owner": "caller",
+          "reference": {
+            "role": "uses",
+            "identity": {
+              "resolution": "resolved",
+              "database": "app",
+              "schema": "public",
+              "table": "items",
+              "revision": "abcdef1"
+            },
+            "operation": "select",
+            "columns": ["name"],
+            "coverage": "complete",
+            "evidenceFile": "src/use.ts"
+          }
+        },
+        {
+          "id": "provider",
+          "owner": "provider",
+          "reference": {
+            "role": "changes",
+            "identity": {
+              "resolution": "resolved",
+              "database": "app",
+              "schema": "public",
+              "table": "items",
+              "revision": "abcdef1"
+            },
+            "changes": [
+              {
+                "kind": "drop-table"
+              }
+            ],
+            "complete": true,
+            "evidenceFile": "src/provider.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "d05",
+      "category": "database",
+      "current": "caller",
+      "orders": [
+        {
+          "id": "caller",
+          "owner": "caller",
+          "reference": {
+            "role": "uses",
+            "identity": {
+              "resolution": "resolved",
+              "database": "app",
+              "schema": "public",
+              "table": "items",
+              "revision": "abcdef1"
+            },
+            "operation": "select",
+            "columns": ["name"],
+            "coverage": "complete",
+            "evidenceFile": "src/use.ts"
+          }
+        },
+        {
+          "id": "provider",
+          "owner": "provider",
+          "reference": {
+            "role": "changes",
+            "identity": {
+              "resolution": "resolved",
+              "database": "app",
+              "schema": "public",
+              "table": "items",
+              "revision": "abcdef1"
+            },
+            "changes": [
+              {
+                "kind": "set-not-null",
+                "column": "name"
+              }
+            ],
+            "complete": true,
+            "evidenceFile": "src/provider.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "d06",
+      "category": "database",
+      "current": "caller",
+      "orders": [
+        {
+          "id": "caller",
+          "owner": "caller",
+          "reference": {
+            "role": "uses",
+            "identity": {
+              "resolution": "resolved",
+              "database": "app",
+              "schema": "public",
+              "table": "items",
+              "revision": "abcdef1"
+            },
+            "operation": "select",
+            "columns": ["name"],
+            "coverage": "complete",
+            "evidenceFile": "src/use.ts"
+          }
+        },
+        {
+          "id": "provider",
+          "owner": "provider",
+          "reference": {
+            "role": "changes",
+            "identity": {
+              "resolution": "resolved",
+              "database": "app",
+              "schema": "other",
+              "table": "items",
+              "revision": "abcdef1"
+            },
+            "changes": [
+              {
+                "kind": "drop-column",
+                "column": "name"
+              }
+            ],
+            "complete": true,
+            "evidenceFile": "src/provider.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "d07",
+      "category": "database",
+      "current": "caller",
+      "orders": [
+        {
+          "id": "caller",
+          "owner": "caller",
+          "reference": {
+            "role": "uses",
+            "identity": {
+              "resolution": "resolved",
+              "database": "app",
+              "schema": "public",
+              "table": "items",
+              "revision": "abcdef1"
+            },
+            "operation": "select",
+            "columns": ["name"],
+            "coverage": "complete",
+            "evidenceFile": "src/use.ts"
+          }
+        },
+        {
+          "id": "provider",
+          "owner": "provider",
+          "reference": {
+            "role": "changes",
+            "identity": {
+              "resolution": "resolved",
+              "database": "app",
+              "schema": "public",
+              "table": "items",
+              "revision": "abcdef1"
+            },
+            "changes": [
+              {
+                "kind": "unknown"
+              }
+            ],
+            "complete": true,
+            "evidenceFile": "src/provider.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "f01",
+      "category": "function",
+      "current": "caller",
+      "orders": [
+        {
+          "id": "caller",
+          "owner": "caller",
+          "reference": {
+            "role": "calls",
+            "identity": {
+              "resolution": "resolved",
+              "declaration": "src/shared.ts",
+              "symbol": "Item",
+              "revision": "abcdef1"
+            },
+            "language": "typescript",
+            "site": {
+              "line": 1,
+              "column": 1
+            },
+            "argumentCount": 1,
+            "spread": "none",
+            "arguments": [
+              {
+                "position": 0,
+                "state": "present"
+              }
+            ],
+            "returnUse": "sync-value",
+            "overload": {
+              "resolution": "single"
+            },
+            "complete": true,
+            "evidenceFile": "src/use.ts"
+          }
+        },
+        {
+          "id": "provider",
+          "owner": "provider",
+          "reference": {
+            "role": "changes",
+            "identity": {
+              "resolution": "resolved",
+              "declaration": "src/shared.ts",
+              "symbol": "Item",
+              "revision": "abcdef1"
+            },
+            "changes": [
+              {
+                "kind": "remove"
+              }
+            ],
+            "overload": {
+              "resolution": "single"
+            },
+            "rest": "none",
+            "complete": true,
+            "evidenceFile": "src/provider.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "f02",
+      "category": "function",
+      "current": "caller",
+      "orders": [
+        {
+          "id": "caller",
+          "owner": "caller",
+          "reference": {
+            "role": "calls",
+            "identity": {
+              "resolution": "resolved",
+              "declaration": "src/shared.ts",
+              "symbol": "Item",
+              "revision": "abcdef1"
+            },
+            "language": "typescript",
+            "site": {
+              "line": 1,
+              "column": 1
+            },
+            "argumentCount": 1,
+            "spread": "none",
+            "arguments": [
+              {
+                "position": 0,
+                "state": "present"
+              }
+            ],
+            "returnUse": "sync-value",
+            "overload": {
+              "resolution": "single"
+            },
+            "complete": true,
+            "evidenceFile": "src/use.ts"
+          }
+        },
+        {
+          "id": "provider",
+          "owner": "provider",
+          "reference": {
+            "role": "changes",
+            "identity": {
+              "resolution": "resolved",
+              "declaration": "src/shared.ts",
+              "symbol": "Item",
+              "revision": "abcdef1"
+            },
+            "changes": [
+              {
+                "kind": "rename",
+                "renamedTo": "Renamed"
+              }
+            ],
+            "overload": {
+              "resolution": "single"
+            },
+            "rest": "none",
+            "complete": true,
+            "evidenceFile": "src/provider.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "f03",
+      "category": "function",
+      "current": "caller",
+      "orders": [
+        {
+          "id": "caller",
+          "owner": "caller",
+          "reference": {
+            "role": "calls",
+            "identity": {
+              "resolution": "resolved",
+              "declaration": "src/shared.ts",
+              "symbol": "Item",
+              "revision": "abcdef1"
+            },
+            "language": "typescript",
+            "site": {
+              "line": 1,
+              "column": 1
+            },
+            "argumentCount": 1,
+            "spread": "none",
+            "arguments": [
+              {
+                "position": 0,
+                "state": "present"
+              }
+            ],
+            "returnUse": "sync-value",
+            "overload": {
+              "resolution": "single"
+            },
+            "complete": true,
+            "evidenceFile": "src/use.ts"
+          }
+        },
+        {
+          "id": "provider",
+          "owner": "provider",
+          "reference": {
+            "role": "changes",
+            "identity": {
+              "resolution": "resolved",
+              "declaration": "src/shared.ts",
+              "symbol": "Item",
+              "revision": "abcdef1"
+            },
+            "changes": [
+              {
+                "kind": "parameter-type",
+                "position": 0
+              }
+            ],
+            "overload": {
+              "resolution": "single"
+            },
+            "rest": "none",
+            "complete": true,
+            "evidenceFile": "src/provider.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "f04",
+      "category": "function",
+      "current": "caller",
+      "orders": [
+        {
+          "id": "caller",
+          "owner": "caller",
+          "reference": {
+            "role": "calls",
+            "identity": {
+              "resolution": "resolved",
+              "declaration": "src/shared.ts",
+              "symbol": "Item",
+              "revision": "abcdef1"
+            },
+            "language": "typescript",
+            "site": {
+              "line": 1,
+              "column": 1
+            },
+            "argumentCount": 1,
+            "spread": "none",
+            "arguments": [
+              {
+                "position": 0,
+                "state": "present"
+              }
+            ],
+            "returnUse": "sync-value",
+            "overload": {
+              "resolution": "single"
+            },
+            "complete": true,
+            "evidenceFile": "src/use.ts"
+          }
+        },
+        {
+          "id": "provider",
+          "owner": "provider",
+          "reference": {
+            "role": "changes",
+            "identity": {
+              "resolution": "resolved",
+              "declaration": "src/other.ts",
+              "symbol": "Item",
+              "revision": "abcdef1"
+            },
+            "changes": [
+              {
+                "kind": "remove"
+              }
+            ],
+            "overload": {
+              "resolution": "single"
+            },
+            "rest": "none",
+            "complete": true,
+            "evidenceFile": "src/provider.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "f05",
+      "category": "function",
+      "current": "caller",
+      "orders": [
+        {
+          "id": "caller",
+          "owner": "caller",
+          "reference": {
+            "role": "calls",
+            "identity": {
+              "resolution": "resolved",
+              "declaration": "src/shared.ts",
+              "symbol": "Item",
+              "revision": "abcdef1"
+            },
+            "language": "typescript",
+            "site": {
+              "line": 1,
+              "column": 1
+            },
+            "argumentCount": 1,
+            "spread": "none",
+            "arguments": [
+              {
+                "position": 0,
+                "state": "present"
+              }
+            ],
+            "returnUse": "sync-value",
+            "overload": {
+              "resolution": "single"
+            },
+            "complete": true,
+            "evidenceFile": "src/use.ts"
+          }
+        },
+        {
+          "id": "provider",
+          "owner": "provider",
+          "reference": {
+            "role": "changes",
+            "identity": {
+              "resolution": "resolved",
+              "declaration": "src/shared.ts",
+              "symbol": "Item",
+              "revision": "abcdef1"
+            },
+            "changes": [
+              {
+                "kind": "parameter-add",
+                "position": 1,
+                "requirement": "required"
+              }
+            ],
+            "overload": {
+              "resolution": "single"
+            },
+            "rest": "none",
+            "complete": true,
+            "evidenceFile": "src/provider.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "f06",
+      "category": "function",
+      "current": "caller",
+      "orders": [
+        {
+          "id": "caller",
+          "owner": "caller",
+          "reference": {
+            "role": "calls",
+            "identity": {
+              "resolution": "resolved",
+              "declaration": "src/shared.ts",
+              "symbol": "Item",
+              "revision": "abcdef1"
+            },
+            "language": "typescript",
+            "site": {
+              "line": 1,
+              "column": 1
+            },
+            "argumentCount": 1,
+            "spread": "none",
+            "arguments": [
+              {
+                "position": 0,
+                "state": "present"
+              }
+            ],
+            "returnUse": "sync-value",
+            "overload": {
+              "resolution": "single"
+            },
+            "complete": true,
+            "evidenceFile": "src/use.ts"
+          }
+        },
+        {
+          "id": "provider",
+          "owner": "provider",
+          "reference": {
+            "role": "changes",
+            "identity": {
+              "resolution": "resolved",
+              "declaration": "src/shared.ts",
+              "symbol": "Item",
+              "revision": "abcdef1"
+            },
+            "changes": [
+              {
+                "kind": "unknown"
+              }
+            ],
+            "overload": {
+              "resolution": "single"
+            },
+            "rest": "none",
+            "complete": true,
+            "evidenceFile": "src/provider.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "f07",
+      "category": "function",
+      "current": "caller",
+      "orders": [
+        {
+          "id": "caller",
+          "owner": "caller",
+          "reference": {
+            "role": "calls",
+            "identity": {
+              "resolution": "resolved",
+              "declaration": "src/shared.ts",
+              "symbol": "Item",
+              "revision": "abcdef1"
+            },
+            "language": "typescript",
+            "site": {
+              "line": 1,
+              "column": 1
+            },
+            "argumentCount": 1,
+            "spread": "none",
+            "arguments": [
+              {
+                "position": 0,
+                "state": "present"
+              }
+            ],
+            "returnUse": "sync-value",
+            "overload": {
+              "resolution": "single"
+            },
+            "complete": true,
+            "evidenceFile": "src/use.ts"
+          }
+        },
+        {
+          "id": "provider",
+          "owner": "provider",
+          "reference": {
+            "role": "changes",
+            "identity": {
+              "resolution": "resolved",
+              "declaration": "src/shared.ts",
+              "symbol": "Item",
+              "revision": "abcdef1"
+            },
+            "changes": [
+              {
+                "kind": "sync-to-async"
+              }
+            ],
+            "overload": {
+              "resolution": "single"
+            },
+            "rest": "none",
+            "complete": true,
+            "evidenceFile": "src/provider.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c01",
+      "category": "component",
+      "current": "caller",
+      "orders": [
+        {
+          "id": "caller",
+          "owner": "caller",
+          "reference": {
+            "role": "uses",
+            "identity": {
+              "resolution": "resolved",
+              "declaration": "src/shared.ts",
+              "symbol": "Item",
+              "revision": "abcdef1"
+            },
+            "site": {
+              "line": 1,
+              "column": 1
+            },
+            "language": "typescript",
+            "props": [
+              {
+                "name": "name",
+                "state": "present"
+              }
+            ],
+            "spread": "none",
+            "children": "absent",
+            "ref": "absent",
+            "complete": true,
+            "evidenceFile": "src/use.ts"
+          }
+        },
+        {
+          "id": "provider",
+          "owner": "provider",
+          "reference": {
+            "role": "changes",
+            "identity": {
+              "resolution": "resolved",
+              "declaration": "src/shared.ts",
+              "symbol": "Item",
+              "revision": "abcdef1"
+            },
+            "changes": [
+              {
+                "kind": "remove",
+                "property": "name"
+              }
+            ],
+            "acceptsExtra": "no",
+            "complete": true,
+            "evidenceFile": "src/provider.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c02",
+      "category": "component",
+      "current": "caller",
+      "orders": [
+        {
+          "id": "caller",
+          "owner": "caller",
+          "reference": {
+            "role": "uses",
+            "identity": {
+              "resolution": "resolved",
+              "declaration": "src/shared.ts",
+              "symbol": "Item",
+              "revision": "abcdef1"
+            },
+            "site": {
+              "line": 1,
+              "column": 1
+            },
+            "language": "typescript",
+            "props": [
+              {
+                "name": "name",
+                "state": "present"
+              }
+            ],
+            "spread": "none",
+            "children": "absent",
+            "ref": "absent",
+            "complete": true,
+            "evidenceFile": "src/use.ts"
+          }
+        },
+        {
+          "id": "provider",
+          "owner": "provider",
+          "reference": {
+            "role": "changes",
+            "identity": {
+              "resolution": "resolved",
+              "declaration": "src/shared.ts",
+              "symbol": "Item",
+              "revision": "abcdef1"
+            },
+            "changes": [
+              {
+                "kind": "rename",
+                "property": "name",
+                "renamedTo": "title"
+              }
+            ],
+            "acceptsExtra": "no",
+            "complete": true,
+            "evidenceFile": "src/provider.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c03",
+      "category": "component",
+      "current": "caller",
+      "orders": [
+        {
+          "id": "caller",
+          "owner": "caller",
+          "reference": {
+            "role": "uses",
+            "identity": {
+              "resolution": "resolved",
+              "declaration": "src/shared.ts",
+              "symbol": "Item",
+              "revision": "abcdef1"
+            },
+            "site": {
+              "line": 1,
+              "column": 1
+            },
+            "language": "typescript",
+            "props": [
+              {
+                "name": "name",
+                "state": "present"
+              }
+            ],
+            "spread": "none",
+            "children": "absent",
+            "ref": "absent",
+            "complete": true,
+            "evidenceFile": "src/use.ts"
+          }
+        },
+        {
+          "id": "provider",
+          "owner": "provider",
+          "reference": {
+            "role": "changes",
+            "identity": {
+              "resolution": "resolved",
+              "declaration": "src/shared.ts",
+              "symbol": "Item",
+              "revision": "abcdef1"
+            },
+            "changes": [
+              {
+                "kind": "type-change",
+                "property": "name"
+              }
+            ],
+            "acceptsExtra": "no",
+            "complete": true,
+            "evidenceFile": "src/provider.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c04",
+      "category": "component",
+      "current": "caller",
+      "orders": [
+        {
+          "id": "caller",
+          "owner": "caller",
+          "reference": {
+            "role": "uses",
+            "identity": {
+              "resolution": "resolved",
+              "declaration": "src/shared.ts",
+              "symbol": "Item",
+              "revision": "abcdef1"
+            },
+            "site": {
+              "line": 1,
+              "column": 1
+            },
+            "language": "typescript",
+            "props": [
+              {
+                "name": "name",
+                "state": "present"
+              }
+            ],
+            "spread": "none",
+            "children": "absent",
+            "ref": "absent",
+            "complete": true,
+            "evidenceFile": "src/use.ts"
+          }
+        },
+        {
+          "id": "provider",
+          "owner": "provider",
+          "reference": {
+            "role": "changes",
+            "identity": {
+              "resolution": "resolved",
+              "declaration": "src/shared.ts",
+              "symbol": "Item",
+              "revision": "abcdef1"
+            },
+            "changes": [
+              {
+                "kind": "add-required",
+                "property": "extra",
+                "externallyRequired": "yes"
+              }
+            ],
+            "acceptsExtra": "no",
+            "complete": true,
+            "evidenceFile": "src/provider.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c05",
+      "category": "component",
+      "current": "caller",
+      "orders": [
+        {
+          "id": "caller",
+          "owner": "caller",
+          "reference": {
+            "role": "uses",
+            "identity": {
+              "resolution": "resolved",
+              "declaration": "src/shared.ts",
+              "symbol": "Item",
+              "revision": "abcdef1"
+            },
+            "site": {
+              "line": 1,
+              "column": 1
+            },
+            "language": "typescript",
+            "props": [
+              {
+                "name": "name",
+                "state": "present"
+              }
+            ],
+            "spread": "none",
+            "children": "absent",
+            "ref": "absent",
+            "complete": true,
+            "evidenceFile": "src/use.ts"
+          }
+        },
+        {
+          "id": "provider",
+          "owner": "provider",
+          "reference": {
+            "role": "changes",
+            "identity": {
+              "resolution": "resolved",
+              "declaration": "src/shared.ts",
+              "symbol": "Item",
+              "revision": "abcdef1"
+            },
+            "changes": [
+              {
+                "kind": "add-optional",
+                "property": "extra"
+              }
+            ],
+            "acceptsExtra": "no",
+            "complete": true,
+            "evidenceFile": "src/provider.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c06",
+      "category": "component",
+      "current": "caller",
+      "orders": [
+        {
+          "id": "caller",
+          "owner": "caller",
+          "reference": {
+            "role": "uses",
+            "identity": {
+              "resolution": "resolved",
+              "declaration": "src/shared.ts",
+              "symbol": "Item",
+              "revision": "abcdef1"
+            },
+            "site": {
+              "line": 1,
+              "column": 1
+            },
+            "language": "typescript",
+            "props": [
+              {
+                "name": "name",
+                "state": "present"
+              }
+            ],
+            "spread": "none",
+            "children": "absent",
+            "ref": "absent",
+            "complete": true,
+            "evidenceFile": "src/use.ts"
+          }
+        },
+        {
+          "id": "provider",
+          "owner": "provider",
+          "reference": {
+            "role": "changes",
+            "identity": {
+              "resolution": "resolved",
+              "declaration": "src/other.ts",
+              "symbol": "Item",
+              "revision": "abcdef1"
+            },
+            "changes": [
+              {
+                "kind": "remove",
+                "property": "name"
+              }
+            ],
+            "acceptsExtra": "no",
+            "complete": true,
+            "evidenceFile": "src/provider.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "c07",
+      "category": "component",
+      "current": "caller",
+      "orders": [
+        {
+          "id": "caller",
+          "owner": "caller",
+          "reference": {
+            "role": "uses",
+            "identity": {
+              "resolution": "resolved",
+              "declaration": "src/shared.ts",
+              "symbol": "Item",
+              "revision": "abcdef1"
+            },
+            "site": {
+              "line": 1,
+              "column": 1
+            },
+            "language": "typescript",
+            "props": [
+              {
+                "name": "name",
+                "state": "present"
+              }
+            ],
+            "spread": "unknown",
+            "children": "absent",
+            "ref": "absent",
+            "complete": true,
+            "evidenceFile": "src/use.ts"
+          }
+        },
+        {
+          "id": "provider",
+          "owner": "provider",
+          "reference": {
+            "role": "changes",
+            "identity": {
+              "resolution": "resolved",
+              "declaration": "src/shared.ts",
+              "symbol": "Item",
+              "revision": "abcdef1"
+            },
+            "changes": [
+              {
+                "kind": "remove",
+                "property": "name"
+              }
+            ],
+            "acceptsExtra": "no",
+            "complete": true,
+            "evidenceFile": "src/provider.ts"
+          }
+        }
+      ]
+    },
+    {
+      "id": "m01",
+      "category": "multi-hop",
+      "current": "type",
+      "target": "type",
+      "orders": [
+        {
+          "id": "source",
+          "owner": "source",
+          "done": false,
+          "intent": {
+            "files": [],
+            "topics": [],
+            "needs": [],
+            "provides": [],
+            "databaseContracts": [
+              {
+                "role": "changes",
+                "identity": {
+                  "resolution": "resolved",
+                  "database": "app",
+                  "schema": "public",
+                  "table": "orders",
+                  "revision": "abcdef1"
+                },
+                "changes": [
+                  {
+                    "kind": "drop-column",
+                    "column": "amount"
+                  }
+                ],
+                "complete": true,
+                "evidenceFile": "migrations/change.sql"
+              }
+            ],
+            "until": 1800001,
+            "priority": {}
+          }
+        },
+        {
+          "id": "api",
+          "owner": "api",
+          "done": false,
+          "intent": {
+            "files": [],
+            "topics": [],
+            "needs": [],
+            "provides": [],
+            "contracts": [
+              {
+                "method": "GET",
+                "route": "/orders/:id",
+                "service": "orders",
+                "revision": "abcdef1",
+                "responseStatus": 200,
+                "databaseLinks": [
+                  {
+                    "identity": {
+                      "resolution": "resolved",
+                      "database": "app",
+                      "schema": "public",
+                      "table": "orders",
+                      "revision": "abcdef1"
+                    },
+                    "operation": "select",
+                    "coverage": "complete",
+                    "complete": true,
+                    "dependencies": [
+                      {
+                        "use": "output",
+                        "column": "amount",
+                        "response": "order.total",
+                        "relation": "direct"
+                      }
+                    ],
+                    "queryEvidenceFile": "server/query.ts",
+                    "mappingEvidenceFile": "server/map.ts"
+                  }
+                ],
+                "role": "provider",
+                "impact": "unchanged",
+                "fields": [],
+                "evidenceFile": "server/route.ts"
+              }
+            ],
+            "until": 1800001,
+            "priority": {}
+          }
+        },
+        {
+          "id": "type",
+          "owner": "type",
+          "done": false,
+          "intent": {
+            "files": [],
+            "topics": [],
+            "needs": [],
+            "provides": [],
+            "typeContracts": [
+              {
+                "role": "uses",
+                "identity": {
+                  "resolution": "resolved",
+                  "declaration": "shared/types.ts",
+                  "symbol": "Item",
+                  "revision": "abcdef1"
+                },
+                "mode": "read",
+                "properties": ["total"],
+                "responseLinks": [
+                  {
+                    "method": "GET",
+                    "route": "/orders/:id",
+                    "service": "orders",
+                    "responseStatus": 200,
+                    "revision": "abcdef1",
+                    "mappings": [
+                      {
+                        "response": "order.total",
+                        "property": "total",
+                        "relation": "direct"
+                      }
+                    ],
+                    "complete": true,
+                    "evidenceFile": "client/map.ts"
+                  }
+                ],
+                "complete": true,
+                "evidenceFile": "client/read.ts"
+              }
+            ],
+            "until": 1800001,
+            "priority": {}
+          }
+        },
+        {
+          "id": "view",
+          "owner": "view",
+          "done": false
+        }
+      ]
+    },
+    {
+      "id": "m02",
+      "category": "multi-hop",
+      "current": "type",
+      "target": "react",
+      "orders": [
+        {
+          "id": "source",
+          "owner": "source",
+          "done": false,
+          "intent": {
+            "files": [],
+            "topics": [],
+            "needs": [],
+            "provides": [],
+            "functionContracts": [
+              {
+                "role": "changes",
+                "identity": {
+                  "resolution": "resolved",
+                  "declaration": "shared/fn.ts",
+                  "symbol": "compute",
+                  "revision": "abcdef1"
+                },
+                "changes": [
+                  {
+                    "kind": "return-change"
+                  }
+                ],
+                "overload": {
+                  "resolution": "single"
+                },
+                "rest": "none",
+                "complete": true,
+                "evidenceFile": "shared/fn.ts"
+              }
+            ],
+            "functionRevision": 1,
+            "until": 1800001,
+            "priority": {}
+          }
+        },
+        {
+          "id": "api",
+          "owner": "api",
+          "done": false,
+          "intent": {
+            "files": [],
+            "topics": [],
+            "needs": [],
+            "provides": [],
+            "contracts": [
+              {
+                "method": "GET",
+                "route": "/orders/:id",
+                "service": "orders",
+                "revision": "abcdef1",
+                "responseStatus": 200,
+                "role": "provider",
+                "impact": "unchanged",
+                "fields": [],
+                "evidenceFile": "server/route.ts"
+              }
+            ],
+            "until": 1800001,
+            "priority": {},
+            "functionContracts": [
+              {
+                "role": "calls",
+                "identity": {
+                  "resolution": "resolved",
+                  "declaration": "shared/fn.ts",
+                  "symbol": "compute",
+                  "revision": "abcdef1"
+                },
+                "returnLinks": [
+                  {
+                    "method": "GET",
+                    "route": "/orders/:id",
+                    "service": "orders",
+                    "responseStatus": 200,
+                    "revision": "abcdef1",
+                    "mappings": [
+                      {
+                        "returnPath": "amount",
+                        "response": "order.total",
+                        "relation": "direct"
+                      }
+                    ],
+                    "complete": true,
+                    "evidenceFile": "server/map.ts"
+                  }
+                ],
+                "site": {
+                  "line": 5,
+                  "column": 2
+                },
+                "language": "typescript",
+                "argumentCount": 0,
+                "spread": "none",
+                "arguments": [],
+                "returnUse": "sync-value",
+                "overload": {
+                  "resolution": "single"
+                },
+                "complete": true,
+                "evidenceFile": "server/route.ts"
+              }
+            ],
+            "functionRevision": 1
+          }
+        },
+        {
+          "id": "type",
+          "owner": "type",
+          "done": false,
+          "intent": {
+            "files": [],
+            "topics": [],
+            "needs": [],
+            "provides": [],
+            "typeContracts": [
+              {
+                "role": "uses",
+                "identity": {
+                  "resolution": "resolved",
+                  "declaration": "shared/types.ts",
+                  "symbol": "Item",
+                  "revision": "abcdef1"
+                },
+                "mode": "read",
+                "properties": ["total"],
+                "responseLinks": [
+                  {
+                    "method": "GET",
+                    "route": "/orders/:id",
+                    "service": "orders",
+                    "responseStatus": 200,
+                    "revision": "abcdef1",
+                    "mappings": [
+                      {
+                        "response": "order.total",
+                        "property": "total",
+                        "relation": "direct"
+                      }
+                    ],
+                    "complete": true,
+                    "evidenceFile": "client/map.ts"
+                  }
+                ],
+                "complete": true,
+                "evidenceFile": "client/read.ts"
+              }
+            ],
+            "until": 1800001,
+            "priority": {}
+          }
+        },
+        {
+          "id": "view",
+          "owner": "view",
+          "done": false,
+          "intent": {
+            "files": [],
+            "topics": [],
+            "needs": [],
+            "provides": [],
+            "componentContracts": [
+              {
+                "role": "uses",
+                "identity": {
+                  "resolution": "resolved",
+                  "declaration": "client/Card.tsx",
+                  "symbol": "Card",
+                  "revision": "abcdef1"
+                },
+                "typeValueLinks": [
+                  {
+                    "type": {
+                      "resolution": "resolved",
+                      "declaration": "shared/types.ts",
+                      "symbol": "Item",
+                      "revision": "abcdef1"
+                    },
+                    "property": "total",
+                    "prop": "label",
+                    "relation": "direct",
+                    "evidenceFile": "client/View.tsx"
+                  }
+                ],
+                "site": {
+                  "line": 3,
+                  "column": 1
+                },
+                "language": "typescript",
+                "props": [
+                  {
+                    "name": "label",
+                    "state": "present"
+                  }
+                ],
+                "spread": "none",
+                "children": "absent",
+                "ref": "absent",
+                "complete": true,
+                "evidenceFile": "client/View.tsx"
+              }
+            ],
+            "componentRevision": 1,
+            "until": 1800001,
+            "priority": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "m03",
+      "category": "multi-hop",
+      "current": "type",
+      "target": "type",
+      "orders": [
+        {
+          "id": "source",
+          "owner": "source",
+          "done": false,
+          "intent": {
+            "files": [],
+            "topics": [],
+            "needs": [],
+            "provides": [],
+            "databaseContracts": [
+              {
+                "role": "changes",
+                "identity": {
+                  "resolution": "resolved",
+                  "database": "app",
+                  "schema": "public",
+                  "table": "orders",
+                  "revision": "abcdef1"
+                },
+                "changes": [
+                  {
+                    "kind": "drop-column",
+                    "column": "amount"
+                  }
+                ],
+                "complete": true,
+                "evidenceFile": "migrations/change.sql"
+              }
+            ],
+            "until": 1800001,
+            "priority": {}
+          }
+        },
+        {
+          "id": "api",
+          "owner": "api",
+          "done": false,
+          "intent": {
+            "files": [],
+            "topics": [],
+            "needs": [],
+            "provides": [],
+            "contracts": [
+              {
+                "method": "GET",
+                "route": "/orders/:id",
+                "service": "orders",
+                "revision": "abcdef1",
+                "responseStatus": 200,
+                "databaseLinks": [
+                  {
+                    "identity": {
+                      "resolution": "resolved",
+                      "database": "app",
+                      "schema": "public",
+                      "table": "orders",
+                      "revision": "abcdef1"
+                    },
+                    "operation": "select",
+                    "coverage": "complete",
+                    "complete": true,
+                    "dependencies": [
+                      {
+                        "use": "join",
+                        "column": "amount",
+                        "relation": "direct"
+                      }
+                    ],
+                    "queryEvidenceFile": "server/query.ts",
+                    "mappingEvidenceFile": "server/map.ts"
+                  }
+                ],
+                "role": "provider",
+                "impact": "unchanged",
+                "fields": [],
+                "evidenceFile": "server/route.ts"
+              }
+            ],
+            "until": 1800001,
+            "priority": {}
+          }
+        },
+        {
+          "id": "type",
+          "owner": "type",
+          "done": false,
+          "intent": {
+            "files": [],
+            "topics": [],
+            "needs": [],
+            "provides": [],
+            "typeContracts": [
+              {
+                "role": "uses",
+                "identity": {
+                  "resolution": "resolved",
+                  "declaration": "shared/types.ts",
+                  "symbol": "Item",
+                  "revision": "abcdef1"
+                },
+                "mode": "read",
+                "properties": ["total"],
+                "responseLinks": [
+                  {
+                    "method": "GET",
+                    "route": "/orders/:id",
+                    "service": "orders",
+                    "responseStatus": 200,
+                    "revision": "abcdef1",
+                    "mappings": [
+                      {
+                        "response": "order.total",
+                        "property": "total",
+                        "relation": "direct"
+                      }
+                    ],
+                    "complete": true,
+                    "evidenceFile": "client/map.ts"
+                  }
+                ],
+                "complete": true,
+                "evidenceFile": "client/read.ts"
+              }
+            ],
+            "until": 1800001,
+            "priority": {}
+          }
+        },
+        {
+          "id": "view",
+          "owner": "view",
+          "done": false
+        }
+      ]
+    },
+    {
+      "id": "m04",
+      "category": "multi-hop",
+      "current": "type",
+      "target": "type",
+      "orders": [
+        {
+          "id": "source",
+          "owner": "source",
+          "done": false,
+          "intent": {
+            "files": [],
+            "topics": [],
+            "needs": [],
+            "provides": [],
+            "databaseContracts": [
+              {
+                "role": "changes",
+                "identity": {
+                  "resolution": "resolved",
+                  "database": "app",
+                  "schema": "public",
+                  "table": "orders",
+                  "revision": "abcdef1"
+                },
+                "changes": [
+                  {
+                    "kind": "drop-column",
+                    "column": "unrelated"
+                  }
+                ],
+                "complete": true,
+                "evidenceFile": "migrations/change.sql"
+              }
+            ],
+            "until": 1800001,
+            "priority": {}
+          }
+        },
+        {
+          "id": "api",
+          "owner": "api",
+          "done": false,
+          "intent": {
+            "files": [],
+            "topics": [],
+            "needs": [],
+            "provides": [],
+            "contracts": [
+              {
+                "method": "GET",
+                "route": "/orders/:id",
+                "service": "orders",
+                "revision": "abcdef1",
+                "responseStatus": 200,
+                "databaseLinks": [
+                  {
+                    "identity": {
+                      "resolution": "resolved",
+                      "database": "app",
+                      "schema": "public",
+                      "table": "orders",
+                      "revision": "abcdef1"
+                    },
+                    "operation": "select",
+                    "coverage": "complete",
+                    "complete": true,
+                    "dependencies": [
+                      {
+                        "use": "output",
+                        "column": "amount",
+                        "response": "order.total",
+                        "relation": "direct"
+                      }
+                    ],
+                    "queryEvidenceFile": "server/query.ts",
+                    "mappingEvidenceFile": "server/map.ts"
+                  }
+                ],
+                "role": "provider",
+                "impact": "unchanged",
+                "fields": [],
+                "evidenceFile": "server/route.ts"
+              }
+            ],
+            "until": 1800001,
+            "priority": {}
+          }
+        },
+        {
+          "id": "type",
+          "owner": "type",
+          "done": false,
+          "intent": {
+            "files": [],
+            "topics": [],
+            "needs": [],
+            "provides": [],
+            "typeContracts": [
+              {
+                "role": "uses",
+                "identity": {
+                  "resolution": "resolved",
+                  "declaration": "shared/types.ts",
+                  "symbol": "Item",
+                  "revision": "abcdef1"
+                },
+                "mode": "read",
+                "properties": ["total"],
+                "responseLinks": [
+                  {
+                    "method": "GET",
+                    "route": "/orders/:id",
+                    "service": "orders",
+                    "responseStatus": 200,
+                    "revision": "abcdef1",
+                    "mappings": [
+                      {
+                        "response": "order.total",
+                        "property": "total",
+                        "relation": "direct"
+                      }
+                    ],
+                    "complete": true,
+                    "evidenceFile": "client/map.ts"
+                  }
+                ],
+                "complete": true,
+                "evidenceFile": "client/read.ts"
+              }
+            ],
+            "until": 1800001,
+            "priority": {}
+          }
+        },
+        {
+          "id": "view",
+          "owner": "view",
+          "done": false
+        }
+      ]
+    },
+    {
+      "id": "s01",
+      "category": "semantic",
+      "recordedConflict": true,
+      "decisions": [
+        {
+          "author": "A",
+          "text": "First decision"
+        },
+        {
+          "author": "B",
+          "text": "Second decision"
+        }
+      ],
+      "reason": "different"
+    },
+    {
+      "id": "s02",
+      "category": "semantic",
+      "recordedConflict": false,
+      "decisions": [
+        {
+          "author": "A",
+          "text": "First decision"
+        },
+        {
+          "author": "B",
+          "text": "Second decision"
+        }
+      ],
+      "reason": "different"
+    }
+  ]
+}

@@ -1,0 +1,395 @@
+{
+  "description": "Expectations reconciled after blinded AI review and before matcher execution. Optional compatibility is one family and is not required.",
+  "cases": [
+    {
+      "id": "n01",
+      "required": [
+        "coordinate"
+      ],
+      "optional": [
+        "compatibility"
+      ],
+      "certainty": "potential",
+      "evidence": [
+        "client/profile.ts",
+        "server/profile.ts"
+      ],
+      "participants": [
+        "reader",
+        "writer"
+      ],
+      "reason": "Same service and field with a reported breaking change; compatibility is conditional."
+    },
+    {
+      "id": "n02",
+      "required": [
+        "coordinate"
+      ],
+      "optional": [],
+      "certainty": "potential",
+      "evidence": [
+        "client/profile.ts",
+        "server/profile.ts"
+      ],
+      "participants": [
+        "reader",
+        "writer"
+      ],
+      "reason": "The consumer uses the newly added field, so availability needs coordination; the addition is not labeled breaking."
+    },
+    {
+      "id": "n03",
+      "required": [
+        "investigate"
+      ],
+      "optional": [],
+      "certainty": "uncertain",
+      "evidence": [
+        "client/profile.ts",
+        "server/profile.ts"
+      ],
+      "participants": [
+        "reader",
+        "writer"
+      ],
+      "reason": "Unknown impact cannot establish compatibility."
+    },
+    {
+      "id": "n04",
+      "required": [],
+      "optional": [],
+      "certainty": "nonmatch",
+      "evidence": [],
+      "participants": [],
+      "reason": "Different HTTP methods."
+    },
+    {
+      "id": "n05",
+      "required": [
+        "investigate"
+      ],
+      "optional": [],
+      "certainty": "uncertain",
+      "evidence": [
+        "client/profile.ts",
+        "server/profile.ts"
+      ],
+      "participants": [
+        "reader",
+        "writer"
+      ],
+      "reason": "Missing service identity leaves the endpoint relationship unresolved."
+    },
+    {
+      "id": "n06",
+      "required": [
+        "coordinate"
+      ],
+      "optional": [
+        "compatibility"
+      ],
+      "certainty": "potential",
+      "evidence": [
+        "client/use.ts",
+        "shared/model.ts"
+      ],
+      "participants": [
+        "reader",
+        "writer"
+      ],
+      "reason": "A read of the renamed nested property is evidenced; an alias or adapter is conditional."
+    },
+    {
+      "id": "n07",
+      "required": [],
+      "optional": [],
+      "certainty": "nonmatch",
+      "evidence": [],
+      "participants": [],
+      "reason": "Complete use and change lists name different sibling properties."
+    },
+    {
+      "id": "n08",
+      "required": [],
+      "optional": [],
+      "certainty": "nonmatch",
+      "evidence": [],
+      "participants": [],
+      "reason": "An unrelated optional addition does not require this complete read to change."
+    },
+    {
+      "id": "n09",
+      "required": [
+        "investigate"
+      ],
+      "optional": [],
+      "certainty": "uncertain",
+      "evidence": [
+        "client/use.ts",
+        "shared/model.ts"
+      ],
+      "participants": [
+        "reader",
+        "writer"
+      ],
+      "reason": "Whole-type use can depend on shape, but the specific type-level operation is unknown."
+    },
+    {
+      "id": "n10",
+      "required": [
+        "coordinate"
+      ],
+      "optional": [
+        "compatibility"
+      ],
+      "certainty": "potential",
+      "evidence": [
+        "client/query.ts",
+        "migrations/change.sql"
+      ],
+      "participants": [
+        "reader",
+        "writer"
+      ],
+      "reason": "The query selects a column planned for removal; preservation is conditional."
+    },
+    {
+      "id": "n11",
+      "required": [
+        "investigate"
+      ],
+      "optional": [],
+      "certainty": "uncertain",
+      "evidence": [
+        "client/query.ts",
+        "migrations/change.sql"
+      ],
+      "participants": [
+        "reader",
+        "writer"
+      ],
+      "reason": "Wildcard coverage does not establish which selected values the consumer actually uses."
+    },
+    {
+      "id": "n12",
+      "required": [],
+      "optional": [],
+      "certainty": "nonmatch",
+      "evidence": [],
+      "participants": [],
+      "reason": "Resolved schemas differ."
+    },
+    {
+      "id": "n13",
+      "required": [
+        "coordinate"
+      ],
+      "optional": [],
+      "certainty": "potential",
+      "evidence": [
+        "client/query.ts",
+        "migrations/change.sql"
+      ],
+      "participants": [
+        "reader",
+        "writer"
+      ],
+      "reason": "The update writes null to the column being made non-null; exact runtime effects still require verification."
+    },
+    {
+      "id": "n14",
+      "required": [
+        "coordinate"
+      ],
+      "optional": [
+        "compatibility"
+      ],
+      "certainty": "potential",
+      "evidence": [
+        "client/call.ts",
+        "shared/function.ts"
+      ],
+      "participants": [
+        "reader",
+        "writer"
+      ],
+      "reason": "A complete TypeScript call omits the new required parameter; an adapter is conditional."
+    },
+    {
+      "id": "n15",
+      "required": [
+        "investigate"
+      ],
+      "optional": [],
+      "certainty": "uncertain",
+      "evidence": [
+        "client/call.ts",
+        "shared/function.ts"
+      ],
+      "participants": [
+        "reader",
+        "writer"
+      ],
+      "reason": "A JavaScript extra argument need not fail; behavior is not established."
+    },
+    {
+      "id": "n16",
+      "required": [
+        "investigate"
+      ],
+      "optional": [],
+      "certainty": "uncertain",
+      "evidence": [
+        "client/call.ts",
+        "shared/function.ts"
+      ],
+      "participants": [
+        "reader",
+        "writer"
+      ],
+      "reason": "Overload applicability is unknown."
+    },
+    {
+      "id": "n17",
+      "required": [
+        "coordinate"
+      ],
+      "optional": [
+        "compatibility"
+      ],
+      "certainty": "potential",
+      "evidence": [
+        "client/view.tsx",
+        "ui/component.tsx"
+      ],
+      "participants": [
+        "reader",
+        "writer"
+      ],
+      "reason": "A closed TypeScript component use supplies the removed prop; preserving the old interface is conditional."
+    },
+    {
+      "id": "n18",
+      "required": [
+        "investigate"
+      ],
+      "optional": [],
+      "certainty": "uncertain",
+      "evidence": [
+        "client/view.tsx",
+        "ui/component.tsx"
+      ],
+      "participants": [
+        "reader",
+        "writer"
+      ],
+      "reason": "An unknown spread can alter effective prop evidence."
+    },
+    {
+      "id": "n19",
+      "required": [
+        "investigate"
+      ],
+      "optional": [],
+      "certainty": "uncertain",
+      "evidence": [
+        "client/view.tsx",
+        "ui/component.tsx"
+      ],
+      "participants": [
+        "reader",
+        "writer"
+      ],
+      "reason": "Callback shapes and caller requirements are not established."
+    },
+    {
+      "id": "n20",
+      "required": [
+        "coordinate"
+      ],
+      "optional": [],
+      "certainty": "potential",
+      "evidence": [
+        "client/view.tsx",
+        "ui/component.tsx"
+      ],
+      "participants": [
+        "reader",
+        "writer"
+      ],
+      "reason": "The complete use omits an externally required new prop; a default is not evidenced."
+    },
+    {
+      "id": "n21",
+      "required": [
+        "investigate"
+      ],
+      "optional": [],
+      "certainty": "uncertain",
+      "evidence": [
+        "migrations/change.sql",
+        "server/query.ts",
+        "server/map.ts",
+        "server/route.ts",
+        "client/map.ts",
+        "client/read.ts"
+      ],
+      "participants": [
+        "type",
+        "source",
+        "api"
+      ],
+      "reason": "A database to API to type chain is potential only; changed types are unspecified."
+    },
+    {
+      "id": "n22",
+      "required": [
+        "investigate"
+      ],
+      "optional": [],
+      "certainty": "uncertain",
+      "evidence": [
+        "migrations/change.sql",
+        "server/query.ts",
+        "server/map.ts",
+        "server/route.ts",
+        "client/map.ts",
+        "client/read.ts",
+        "client/View.tsx"
+      ],
+      "participants": [
+        "type",
+        "source",
+        "api",
+        "view"
+      ],
+      "reason": "The transformed chain does not establish downstream incompatibility."
+    },
+    {
+      "id": "n23",
+      "required": [],
+      "optional": [],
+      "certainty": "missing",
+      "evidence": [],
+      "participants": [],
+      "reason": "An unresolved function identity does not establish a chain; missing evidence is not a non-match."
+    },
+    {
+      "id": "n24",
+      "required": [
+        "compare"
+      ],
+      "optional": [],
+      "certainty": "recorded",
+      "evidence": [
+        "Use a blue button",
+        "Use a green button"
+      ],
+      "participants": [
+        "Ana",
+        "Ben"
+      ],
+      "reason": "Compare the recorded decisions with both authors without choosing a winner."
+    }
+  ]
+}

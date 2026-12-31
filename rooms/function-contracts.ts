@@ -39,18 +39,22 @@ const callFacts = z.strictObject({
   overload,
   complete: z.boolean(),
 });
-const assessment = z.strictObject({
-  order: z
-    .string()
-    .min(1)
-    .max(64)
-    .regex(/^[A-Za-z0-9_-]+$/)
-    .refine((s) => scrub(s) === s),
-  evidenceFile: evidencePath,
-  ...location,
-  revision,
-  call: callFacts.optional(),
-});
+const assessment = z
+  .strictObject({
+    order: z
+      .string()
+      .min(1)
+      .max(64)
+      .regex(/^[A-Za-z0-9_-]+$/)
+      .refine((s) => scrub(s) === s),
+    evidenceFile: evidencePath,
+    ...location,
+    revision,
+    callerRevision: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER).optional(),
+    providerRevision: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER).optional(),
+    call: callFacts.optional(),
+  })
+  .refine((value) => (value.callerRevision === undefined) === (value.providerRevision === undefined));
 const compatibility = z.enum(["incompatible", "compatible", "unknown"]).optional();
 const assessments = z
   .array(
@@ -145,6 +149,7 @@ type Call = Extract<FunctionReference, { role: "calls" }>;
 type Changes = Extract<FunctionReference, { role: "changes" }>;
 export type FunctionAdvisory = {
   order: string;
+  identity: Call["identity"];
   result: "advisory" | "inconclusive";
   changes: Changes["changes"];
   evidence: string[];
@@ -181,7 +186,12 @@ function facts({
     complete,
   ]);
 }
-function scoped(call: Call, changed: Changes, proof: z.infer<typeof assessment> | undefined, callerOrder: string) {
+export function functionAssessmentScoped(
+  call: Call,
+  changed: Changes,
+  proof: z.infer<typeof assessment> | undefined,
+  callerOrder: string,
+) {
   return Boolean(
     proof &&
     proof.call &&
@@ -208,8 +218,21 @@ function matchingOverload(call: Call, changed: Changes) {
     call.overload.column === changed.overload.column
   );
 }
-function impact(call: Call, changed: Changes, callerOrder: string): "advisory" | "inconclusive" | "none" {
+function impact(
+  call: Call,
+  changed: Changes,
+  callerOrder: string,
+  callerRevision: number,
+  providerRevision: number,
+  ignoreLegacy: boolean,
+): "advisory" | "inconclusive" | "none" {
   let uncertain = !call.complete || !changed.complete;
+  const fresh = (proof: z.infer<typeof assessment> | undefined) =>
+    Boolean(
+      proof &&
+      ((proof.callerRevision === undefined && !ignoreLegacy) ||
+        (proof.callerRevision === callerRevision && proof.providerRevision === providerRevision)),
+    );
   for (const c of changed.changes) {
     if (c.kind === "remove" || c.kind === "rename") return "advisory";
     if (c.kind === "unknown") {
@@ -223,10 +246,15 @@ function impact(call: Call, changed: Changes, callerOrder: string): "advisory" |
     if (c.kind === "sync-to-async") {
       if (call.returnUse === "sync-value") return "advisory";
     }
-    const proof = "assessmentFor" in c && scoped(call, changed, c.assessmentFor, callerOrder);
+    const proof =
+      "assessmentFor" in c &&
+      functionAssessmentScoped(call, changed, c.assessmentFor, callerOrder) &&
+      fresh(c.assessmentFor);
     const applicable =
       "assessments" in c
-        ? (c.assessments ?? []).filter((a) => scoped(call, changed, a.assessmentFor, callerOrder))
+        ? (c.assessments ?? []).filter(
+            (a) => functionAssessmentScoped(call, changed, a.assessmentFor, callerOrder) && fresh(a.assessmentFor),
+          )
         : [];
     const verdicts = new Set(applicable.map((a) => a.compatibility));
     const verdict =
@@ -286,6 +314,7 @@ function impact(call: Call, changed: Changes, callerOrder: string): "advisory" |
 export function functionAdvisories(
   orders: Order[],
   current: Order,
+  options: { ignoreLegacy?: boolean } = {},
 ): { findings: FunctionAdvisory[]; truncated: boolean } {
   if (current.done) return { findings: [], truncated: false };
   const found = new Map<
@@ -315,10 +344,22 @@ export function functionAdvisories(
         )
           match = "same";
         if (match === "different") continue;
+        const callerOrder = a.role === "calls" ? current : other;
+        const providerOrder = a.role === "changes" ? current : other;
         const result =
-          match === "unknown" ? "inconclusive" : impact(call, changed, a.role === "calls" ? current.id : other.id);
+          match === "unknown"
+            ? "inconclusive"
+            : impact(
+                call,
+                changed,
+                callerOrder.id,
+                callerOrder.intent?.functionRevision ?? 0,
+                providerOrder.intent?.functionRevision ?? 0,
+                options.ignoreLegacy === true,
+              );
         const entry = {
           order: other.id,
+          identity: call.identity,
           changes: changed.changes,
           evidence: [a.evidenceFile, b.evidenceFile],
           site: call.site,
