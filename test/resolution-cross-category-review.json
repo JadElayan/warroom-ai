@@ -1,0 +1,1589 @@
+{
+  "review": {
+    "scope": "Independently authored deterministic structured-reference applicability expectations, frozen before execution.",
+    "limitations": "AI reviewer had implementation and prior labels visible. Cases are modified combinations of existing synthetic fixtures, not blinded independent repositories; no source facts or semantic judgments are independently verified.",
+    "outcomes": "Candidate is a proposal eligible for review, not proof of incompatibility. Missing or ambiguous identity is not a confirmed match."
+  },
+  "cases": [
+    {
+      "id": "x01",
+      "description": "Nested property removal affects an explicitly read leaf.",
+      "category": "type",
+      "current": "reader",
+      "orders": [
+        {
+          "id": "reader",
+          "owner": "reader",
+          "title": "reader",
+          "acceptance": "",
+          "after": "",
+          "done": false,
+          "artifact": "",
+          "intent": {
+            "files": [],
+            "topics": [],
+            "needs": [],
+            "provides": [],
+            "typeContracts": [
+              {
+                "role": "uses",
+                "identity": {
+                  "resolution": "resolved",
+                  "declaration": "src/domain/model.ts",
+                  "symbol": "Record",
+                  "revision": "cab1234"
+                },
+                "mode": "read",
+                "properties": ["details.name"],
+                "complete": true,
+                "evidenceFile": "client/use.ts"
+              }
+            ],
+            "until": 1800001,
+            "priority": {}
+          },
+          "focus": true
+        },
+        {
+          "id": "writer",
+          "owner": "writer",
+          "title": "writer",
+          "acceptance": "",
+          "after": "",
+          "done": false,
+          "artifact": "",
+          "intent": {
+            "files": [],
+            "topics": [],
+            "needs": [],
+            "provides": [],
+            "typeContracts": [
+              {
+                "role": "changes",
+                "identity": {
+                  "resolution": "resolved",
+                  "declaration": "src/domain/model.ts",
+                  "symbol": "Record",
+                  "revision": "cab1234"
+                },
+                "changes": [
+                  {
+                    "kind": "remove",
+                    "property": "details.name"
+                  }
+                ],
+                "complete": true,
+                "evidenceFile": "shared/model.ts"
+              }
+            ],
+            "until": 1800001,
+            "priority": {}
+          },
+          "focus": true
+        }
+      ],
+      "expected": "candidate",
+      "evidence": ["client/use.ts", "shared/model.ts"],
+      "participants": ["reader", "writer"],
+      "origin": "n06",
+      "reuse": "Constructed from an earlier synthetic fixture and modified before execution."
+    },
+    {
+      "id": "x02",
+      "description": "Same type symbol and leaf from different declaration modules.",
+      "category": "type",
+      "current": "reader",
+      "orders": [
+        {
+          "id": "reader",
+          "owner": "reader",
+          "title": "reader",
+          "acceptance": "",
+          "after": "",
+          "done": false,
+          "artifact": "",
+          "intent": {
+            "files": [],
+            "topics": [],
+            "needs": [],
+            "provides": [],
+            "typeContracts": [
+              {
+                "role": "uses",
+                "identity": {
+                  "resolution": "resolved",
+                  "declaration": "src/domain/model.ts",
+                  "symbol": "Record",
+                  "revision": "cab1234"
+                },
+                "mode": "read",
+                "properties": ["details.name"],
+                "complete": true,
+                "evidenceFile": "client/use.ts"
+              }
+            ],
+            "until": 1800001,
+            "priority": {}
+          },
+          "focus": true
+        },
+        {
+          "id": "writer",
+          "owner": "writer",
+          "title": "writer",
+          "acceptance": "",
+          "after": "",
+          "done": false,
+          "artifact": "",
+          "intent": {
+            "files": [],
+            "topics": [],
+            "needs": [],
+            "provides": [],
+            "typeContracts": [
+              {
+                "role": "changes",
+                "identity": {
+                  "resolution": "resolved",
+                  "declaration": "src/other/model.ts",
+                  "symbol": "Record",
+                  "revision": "cab1234"
+                },
+                "changes": [
+                  {
+                    "kind": "rename",
+                    "property": "details.name",
+                    "renamedTo": "details.title"
+                  }
+                ],
+                "complete": true,
+                "evidenceFile": "shared/model.ts"
+              }
+            ],
+            "until": 1800001,
+            "priority": {}
+          },
+          "focus": true
+        }
+      ],
+      "expected": "no-candidate",
+      "origin": "n06",
+      "reuse": "Constructed from an earlier synthetic fixture and modified before execution."
+    },
+    {
+      "id": "x03",
+      "description": "Unresolved type identity with overlapping property names.",
+      "category": "type",
+      "current": "reader",
+      "orders": [
+        {
+          "id": "reader",
+          "owner": "reader",
+          "title": "reader",
+          "acceptance": "",
+          "after": "",
+          "done": false,
+          "artifact": "",
+          "intent": {
+            "files": [],
+            "topics": [],
+            "needs": [],
+            "provides": [],
+            "typeContracts": [
+              {
+                "role": "uses",
+                "identity": {
+                  "resolution": "unresolved",
+                  "symbol": "Record"
+                },
+                "mode": "read",
+                "properties": ["details.name"],
+                "complete": true,
+                "evidenceFile": "client/use.ts"
+              }
+            ],
+            "until": 1800001,
+            "priority": {}
+          },
+          "focus": true
+        },
+        {
+          "id": "writer",
+          "owner": "writer",
+          "title": "writer",
+          "acceptance": "",
+          "after": "",
+          "done": false,
+          "artifact": "",
+          "intent": {
+            "files": [],
+            "topics": [],
+            "needs": [],
+            "provides": [],
+            "typeContracts": [
+              {
+                "role": "changes",
+                "identity": {
+                  "resolution": "resolved",
+                  "declaration": "src/domain/model.ts",
+                  "symbol": "Record",
+                  "revision": "cab1234"
+                },
+                "changes": [
+                  {
+                    "kind": "rename",
+                    "property": "details.name",
+                    "renamedTo": "details.title"
+                  }
+                ],
+                "complete": true,
+                "evidenceFile": "shared/model.ts"
+              }
+            ],
+            "until": 1800001,
+            "priority": {}
+          },
+          "focus": true
+        }
+      ],
+      "expected": "no-candidate",
+      "origin": "n06",
+      "reuse": "Constructed from an earlier synthetic fixture and modified before execution."
+    },
+    {
+      "id": "x04",
+      "description": "A selected database column changes type.",
+      "category": "database",
+      "current": "reader",
+      "orders": [
+        {
+          "id": "reader",
+          "owner": "reader",
+          "title": "reader",
+          "acceptance": "",
+          "after": "",
+          "done": false,
+          "artifact": "",
+          "intent": {
+            "files": [],
+            "topics": [],
+            "needs": [],
+            "provides": [],
+            "databaseContracts": [
+              {
+                "role": "uses",
+                "identity": {
+                  "resolution": "resolved",
+                  "database": "inventory",
+                  "schema": "sales",
+                  "table": "items",
+                  "revision": "cab1234"
+                },
+                "operation": "select",
+                "columns": ["price"],
+                "coverage": "complete",
+                "evidenceFile": "client/query.ts"
+              }
+            ],
+            "until": 1800001,
+            "priority": {}
+          },
+          "focus": true
+        },
+        {
+          "id": "writer",
+          "owner": "writer",
+          "title": "writer",
+          "acceptance": "",
+          "after": "",
+          "done": false,
+          "artifact": "",
+          "intent": {
+            "files": [],
+            "topics": [],
+            "needs": [],
+            "provides": [],
+            "databaseContracts": [
+              {
+                "role": "changes",
+                "identity": {
+                  "resolution": "resolved",
+                  "database": "inventory",
+                  "schema": "sales",
+                  "table": "items",
+                  "revision": "cab1234"
+                },
+                "changes": [
+                  {
+                    "kind": "type-change",
+                    "column": "price"
+                  }
+                ],
+                "complete": true,
+                "evidenceFile": "migrations/change.sql"
+              }
+            ],
+            "until": 1800001,
+            "priority": {}
+          },
+          "focus": true
+        }
+      ],
+      "expected": "candidate",
+      "evidence": ["client/query.ts", "migrations/change.sql"],
+      "participants": ["reader", "writer"],
+      "origin": "n10",
+      "reuse": "Constructed from an earlier synthetic fixture and modified before execution."
+    },
+    {
+      "id": "x05",
+      "description": "Same table and column appear in another PostgreSQL schema.",
+      "category": "database",
+      "current": "reader",
+      "orders": [
+        {
+          "id": "reader",
+          "owner": "reader",
+          "title": "reader",
+          "acceptance": "",
+          "after": "",
+          "done": false,
+          "artifact": "",
+          "intent": {
+            "files": [],
+            "topics": [],
+            "needs": [],
+            "provides": [],
+            "databaseContracts": [
+              {
+                "role": "uses",
+                "identity": {
+                  "resolution": "resolved",
+                  "database": "inventory",
+                  "schema": "sales",
+                  "table": "items",
+                  "revision": "cab1234"
+                },
+                "operation": "select",
+                "columns": ["price"],
+                "coverage": "complete",
+                "evidenceFile": "client/query.ts"
+              }
+            ],
+            "until": 1800001,
+            "priority": {}
+          },
+          "focus": true
+        },
+        {
+          "id": "writer",
+          "owner": "writer",
+          "title": "writer",
+          "acceptance": "",
+          "after": "",
+          "done": false,
+          "artifact": "",
+          "intent": {
+            "files": [],
+            "topics": [],
+            "needs": [],
+            "provides": [],
+            "databaseContracts": [
+              {
+                "role": "changes",
+                "identity": {
+                  "resolution": "resolved",
+                  "database": "inventory",
+                  "schema": "shipping",
+                  "table": "items",
+                  "revision": "cab1234"
+                },
+                "changes": [
+                  {
+                    "kind": "drop-column",
+                    "column": "price"
+                  }
+                ],
+                "complete": true,
+                "evidenceFile": "migrations/change.sql"
+              }
+            ],
+            "until": 1800001,
+            "priority": {}
+          },
+          "focus": true
+        }
+      ],
+      "expected": "no-candidate",
+      "origin": "n10",
+      "reuse": "Constructed from an earlier synthetic fixture and modified before execution."
+    },
+    {
+      "id": "x06",
+      "description": "A consumed synchronous result becomes asynchronous.",
+      "category": "function",
+      "current": "reader",
+      "orders": [
+        {
+          "id": "reader",
+          "owner": "reader",
+          "title": "reader",
+          "acceptance": "",
+          "after": "",
+          "done": false,
+          "artifact": "",
+          "intent": {
+            "files": [],
+            "topics": [],
+            "needs": [],
+            "provides": [],
+            "functionContracts": [
+              {
+                "role": "calls",
+                "identity": {
+                  "resolution": "resolved",
+                  "declaration": "src/domain/model.ts",
+                  "symbol": "Record",
+                  "revision": "cab1234"
+                },
+                "site": {
+                  "line": 2,
+                  "column": 3
+                },
+                "language": "typescript",
+                "argumentCount": 1,
+                "spread": "none",
+                "arguments": [
+                  {
+                    "position": 0,
+                    "state": "present"
+                  }
+                ],
+                "returnUse": "sync-value",
+                "overload": {
+                  "resolution": "single"
+                },
+                "complete": true,
+                "evidenceFile": "client/call.ts"
+              }
+            ],
+            "functionRevision": 1,
+            "until": 1800001,
+            "priority": {}
+          },
+          "focus": true
+        },
+        {
+          "id": "writer",
+          "owner": "writer",
+          "title": "writer",
+          "acceptance": "",
+          "after": "",
+          "done": false,
+          "artifact": "",
+          "intent": {
+            "files": [],
+            "topics": [],
+            "needs": [],
+            "provides": [],
+            "functionContracts": [
+              {
+                "role": "changes",
+                "identity": {
+                  "resolution": "resolved",
+                  "declaration": "src/domain/model.ts",
+                  "symbol": "Record",
+                  "revision": "cab1234"
+                },
+                "changes": [
+                  {
+                    "kind": "sync-to-async"
+                  }
+                ],
+                "overload": {
+                  "resolution": "single"
+                },
+                "rest": "none",
+                "complete": true,
+                "evidenceFile": "shared/function.ts"
+              }
+            ],
+            "functionRevision": 1,
+            "until": 1800001,
+            "priority": {}
+          },
+          "focus": true
+        }
+      ],
+      "expected": "candidate",
+      "evidence": ["client/call.ts", "shared/function.ts"],
+      "participants": ["reader", "writer"],
+      "origin": "n14",
+      "reuse": "Constructed from an earlier synthetic fixture and modified before execution."
+    },
+    {
+      "id": "x07",
+      "description": "Functions share a symbol but have distinct declaration modules.",
+      "category": "function",
+      "current": "reader",
+      "orders": [
+        {
+          "id": "reader",
+          "owner": "reader",
+          "title": "reader",
+          "acceptance": "",
+          "after": "",
+          "done": false,
+          "artifact": "",
+          "intent": {
+            "files": [],
+            "topics": [],
+            "needs": [],
+            "provides": [],
+            "functionContracts": [
+              {
+                "role": "calls",
+                "identity": {
+                  "resolution": "resolved",
+                  "declaration": "src/domain/model.ts",
+                  "symbol": "Record",
+                  "revision": "cab1234"
+                },
+                "site": {
+                  "line": 2,
+                  "column": 3
+                },
+                "language": "typescript",
+                "argumentCount": 1,
+                "spread": "none",
+                "arguments": [
+                  {
+                    "position": 0,
+                    "state": "present"
+                  }
+                ],
+                "returnUse": "sync-value",
+                "overload": {
+                  "resolution": "single"
+                },
+                "complete": true,
+                "evidenceFile": "client/call.ts"
+              }
+            ],
+            "functionRevision": 1,
+            "until": 1800001,
+            "priority": {}
+          },
+          "focus": true
+        },
+        {
+          "id": "writer",
+          "owner": "writer",
+          "title": "writer",
+          "acceptance": "",
+          "after": "",
+          "done": false,
+          "artifact": "",
+          "intent": {
+            "files": [],
+            "topics": [],
+            "needs": [],
+            "provides": [],
+            "functionContracts": [
+              {
+                "role": "changes",
+                "identity": {
+                  "resolution": "resolved",
+                  "declaration": "src/other/model.ts",
+                  "symbol": "Record",
+                  "revision": "cab1234"
+                },
+                "changes": [
+                  {
+                    "kind": "parameter-add",
+                    "position": 1,
+                    "requirement": "required"
+                  }
+                ],
+                "overload": {
+                  "resolution": "single"
+                },
+                "rest": "none",
+                "complete": true,
+                "evidenceFile": "shared/function.ts"
+              }
+            ],
+            "functionRevision": 1,
+            "until": 1800001,
+            "priority": {}
+          },
+          "focus": true
+        }
+      ],
+      "expected": "no-candidate",
+      "origin": "n14",
+      "reuse": "Constructed from an earlier synthetic fixture and modified before execution."
+    },
+    {
+      "id": "x08",
+      "description": "A closed React component removes an explicitly supplied prop.",
+      "category": "component",
+      "current": "reader",
+      "orders": [
+        {
+          "id": "reader",
+          "owner": "reader",
+          "title": "reader",
+          "acceptance": "",
+          "after": "",
+          "done": false,
+          "artifact": "",
+          "intent": {
+            "files": [],
+            "topics": [],
+            "needs": [],
+            "provides": [],
+            "componentContracts": [
+              {
+                "role": "uses",
+                "identity": {
+                  "resolution": "resolved",
+                  "declaration": "src/domain/model.ts",
+                  "symbol": "Record",
+                  "revision": "cab1234"
+                },
+                "site": {
+                  "line": 3,
+                  "column": 2
+                },
+                "language": "typescript",
+                "props": [
+                  {
+                    "name": "value",
+                    "state": "present"
+                  }
+                ],
+                "spread": "none",
+                "children": "absent",
+                "ref": "absent",
+                "complete": true,
+                "evidenceFile": "client/view.tsx"
+              }
+            ],
+            "componentRevision": 1,
+            "until": 1800001,
+            "priority": {}
+          },
+          "focus": true
+        },
+        {
+          "id": "writer",
+          "owner": "writer",
+          "title": "writer",
+          "acceptance": "",
+          "after": "",
+          "done": false,
+          "artifact": "",
+          "intent": {
+            "files": [],
+            "topics": [],
+            "needs": [],
+            "provides": [],
+            "componentContracts": [
+              {
+                "role": "changes",
+                "identity": {
+                  "resolution": "resolved",
+                  "declaration": "src/domain/model.ts",
+                  "symbol": "Record",
+                  "revision": "cab1234"
+                },
+                "changes": [
+                  {
+                    "kind": "remove",
+                    "property": "value"
+                  }
+                ],
+                "acceptsExtra": "no",
+                "complete": true,
+                "evidenceFile": "ui/component.tsx"
+              }
+            ],
+            "componentRevision": 1,
+            "until": 1800001,
+            "priority": {}
+          },
+          "focus": true
+        }
+      ],
+      "expected": "candidate",
+      "evidence": ["client/view.tsx", "ui/component.tsx"],
+      "participants": ["reader", "writer"],
+      "origin": "n17",
+      "reuse": "Constructed from an earlier synthetic fixture and modified before execution."
+    },
+    {
+      "id": "x09",
+      "description": "Same React component symbol in two distinct declaration modules.",
+      "category": "component",
+      "current": "reader",
+      "orders": [
+        {
+          "id": "reader",
+          "owner": "reader",
+          "title": "reader",
+          "acceptance": "",
+          "after": "",
+          "done": false,
+          "artifact": "",
+          "intent": {
+            "files": [],
+            "topics": [],
+            "needs": [],
+            "provides": [],
+            "componentContracts": [
+              {
+                "role": "uses",
+                "identity": {
+                  "resolution": "resolved",
+                  "declaration": "src/domain/model.ts",
+                  "symbol": "Record",
+                  "revision": "cab1234"
+                },
+                "site": {
+                  "line": 3,
+                  "column": 2
+                },
+                "language": "typescript",
+                "props": [
+                  {
+                    "name": "label",
+                    "state": "present"
+                  }
+                ],
+                "spread": "none",
+                "children": "absent",
+                "ref": "absent",
+                "complete": true,
+                "evidenceFile": "client/view.tsx"
+              }
+            ],
+            "componentRevision": 1,
+            "until": 1800001,
+            "priority": {}
+          },
+          "focus": true
+        },
+        {
+          "id": "writer",
+          "owner": "writer",
+          "title": "writer",
+          "acceptance": "",
+          "after": "",
+          "done": false,
+          "artifact": "",
+          "intent": {
+            "files": [],
+            "topics": [],
+            "needs": [],
+            "provides": [],
+            "componentContracts": [
+              {
+                "role": "changes",
+                "identity": {
+                  "resolution": "resolved",
+                  "declaration": "src/other/model.ts",
+                  "symbol": "Record",
+                  "revision": "cab1234"
+                },
+                "changes": [
+                  {
+                    "kind": "remove",
+                    "property": "label"
+                  }
+                ],
+                "acceptsExtra": "no",
+                "complete": true,
+                "evidenceFile": "ui/component.tsx"
+              }
+            ],
+            "componentRevision": 1,
+            "until": 1800001,
+            "priority": {}
+          },
+          "focus": true
+        }
+      ],
+      "expected": "no-candidate",
+      "origin": "n17",
+      "reuse": "Constructed from an earlier synthetic fixture and modified before execution."
+    },
+    {
+      "id": "x10",
+      "description": "Database-to-API-to-TypeScript chain has direct field-level evidence.",
+      "category": "multi-hop",
+      "current": "type",
+      "target": "type",
+      "orders": [
+        {
+          "id": "source",
+          "owner": "source",
+          "title": "source",
+          "acceptance": "",
+          "after": "",
+          "done": false,
+          "artifact": "",
+          "intent": {
+            "files": [],
+            "topics": [],
+            "needs": [],
+            "provides": [],
+            "databaseContracts": [
+              {
+                "role": "changes",
+                "identity": {
+                  "resolution": "resolved",
+                  "database": "app",
+                  "schema": "public",
+                  "table": "orders",
+                  "revision": "abcdef1"
+                },
+                "changes": [
+                  {
+                    "kind": "drop-column",
+                    "column": "amount"
+                  }
+                ],
+                "complete": true,
+                "evidenceFile": "migrations/change.sql"
+              }
+            ],
+            "until": 1800001,
+            "priority": {}
+          },
+          "focus": true
+        },
+        {
+          "id": "api",
+          "owner": "api",
+          "title": "api",
+          "acceptance": "",
+          "after": "",
+          "done": false,
+          "artifact": "",
+          "intent": {
+            "files": [],
+            "topics": [],
+            "needs": [],
+            "provides": [],
+            "contracts": [
+              {
+                "method": "GET",
+                "route": "/orders/:id",
+                "service": "orders",
+                "revision": "abcdef1",
+                "responseStatus": 200,
+                "databaseLinks": [
+                  {
+                    "identity": {
+                      "resolution": "resolved",
+                      "database": "app",
+                      "schema": "public",
+                      "table": "orders",
+                      "revision": "abcdef1"
+                    },
+                    "operation": "select",
+                    "coverage": "complete",
+                    "complete": true,
+                    "dependencies": [
+                      {
+                        "use": "output",
+                        "column": "amount",
+                        "response": "catalog.amount",
+                        "relation": "direct"
+                      }
+                    ],
+                    "queryEvidenceFile": "server/query.ts",
+                    "mappingEvidenceFile": "server/map.ts"
+                  }
+                ],
+                "role": "provider",
+                "impact": "unchanged",
+                "fields": [],
+                "evidenceFile": "server/route.ts"
+              }
+            ],
+            "until": 1800001,
+            "priority": {}
+          },
+          "focus": true
+        },
+        {
+          "id": "type",
+          "owner": "type",
+          "title": "type",
+          "acceptance": "",
+          "after": "",
+          "done": false,
+          "artifact": "",
+          "intent": {
+            "files": [],
+            "topics": [],
+            "needs": [],
+            "provides": [],
+            "typeContracts": [
+              {
+                "role": "uses",
+                "identity": {
+                  "resolution": "resolved",
+                  "declaration": "shared/types.ts",
+                  "symbol": "Item",
+                  "revision": "abcdef1"
+                },
+                "mode": "read",
+                "properties": ["price"],
+                "responseLinks": [
+                  {
+                    "method": "GET",
+                    "route": "/orders/:id",
+                    "service": "orders",
+                    "responseStatus": 200,
+                    "revision": "abcdef1",
+                    "mappings": [
+                      {
+                        "response": "catalog.amount",
+                        "property": "price",
+                        "relation": "direct"
+                      }
+                    ],
+                    "complete": true,
+                    "evidenceFile": "client/map.ts"
+                  }
+                ],
+                "complete": true,
+                "evidenceFile": "client/read.ts"
+              }
+            ],
+            "until": 1800001,
+            "priority": {}
+          },
+          "focus": true
+        },
+        {
+          "id": "view",
+          "owner": "view",
+          "title": "view",
+          "acceptance": "",
+          "after": "",
+          "done": false,
+          "artifact": ""
+        }
+      ],
+      "expected": "candidate",
+      "evidence": [
+        "migrations/change.sql",
+        "server/query.ts",
+        "server/map.ts",
+        "server/route.ts",
+        "client/map.ts",
+        "client/read.ts"
+      ],
+      "participants": ["type", "source", "api"],
+      "origin": "n21",
+      "reuse": "Constructed from an earlier synthetic fixture and modified before execution."
+    },
+    {
+      "id": "x11",
+      "description": "A transformed database-to-API-to-type-to-React value chain needs investigation.",
+      "category": "multi-hop",
+      "current": "type",
+      "target": "react",
+      "orders": [
+        {
+          "id": "source",
+          "owner": "source",
+          "title": "source",
+          "acceptance": "",
+          "after": "",
+          "done": false,
+          "artifact": "",
+          "intent": {
+            "files": [],
+            "topics": [],
+            "needs": [],
+            "provides": [],
+            "databaseContracts": [
+              {
+                "role": "changes",
+                "identity": {
+                  "resolution": "resolved",
+                  "database": "app",
+                  "schema": "public",
+                  "table": "orders",
+                  "revision": "abcdef1"
+                },
+                "changes": [
+                  {
+                    "kind": "type-change",
+                    "column": "amount"
+                  }
+                ],
+                "complete": true,
+                "evidenceFile": "migrations/change.sql"
+              }
+            ],
+            "until": 1800001,
+            "priority": {}
+          },
+          "focus": true
+        },
+        {
+          "id": "api",
+          "owner": "api",
+          "title": "api",
+          "acceptance": "",
+          "after": "",
+          "done": false,
+          "artifact": "",
+          "intent": {
+            "files": [],
+            "topics": [],
+            "needs": [],
+            "provides": [],
+            "contracts": [
+              {
+                "method": "GET",
+                "route": "/orders/:id",
+                "service": "orders",
+                "revision": "abcdef1",
+                "responseStatus": 200,
+                "databaseLinks": [
+                  {
+                    "identity": {
+                      "resolution": "resolved",
+                      "database": "app",
+                      "schema": "public",
+                      "table": "orders",
+                      "revision": "abcdef1"
+                    },
+                    "operation": "select",
+                    "coverage": "complete",
+                    "complete": true,
+                    "dependencies": [
+                      {
+                        "use": "output",
+                        "column": "amount",
+                        "response": "profile.score",
+                        "relation": "transformed"
+                      }
+                    ],
+                    "queryEvidenceFile": "server/query.ts",
+                    "mappingEvidenceFile": "server/map.ts"
+                  }
+                ],
+                "role": "provider",
+                "impact": "unchanged",
+                "fields": [],
+                "evidenceFile": "server/route.ts"
+              }
+            ],
+            "until": 1800001,
+            "priority": {}
+          },
+          "focus": true
+        },
+        {
+          "id": "type",
+          "owner": "type",
+          "title": "type",
+          "acceptance": "",
+          "after": "",
+          "done": false,
+          "artifact": "",
+          "intent": {
+            "files": [],
+            "topics": [],
+            "needs": [],
+            "provides": [],
+            "typeContracts": [
+              {
+                "role": "uses",
+                "identity": {
+                  "resolution": "resolved",
+                  "declaration": "shared/types.ts",
+                  "symbol": "Item",
+                  "revision": "abcdef1"
+                },
+                "mode": "read",
+                "properties": ["score"],
+                "responseLinks": [
+                  {
+                    "method": "GET",
+                    "route": "/orders/:id",
+                    "service": "orders",
+                    "responseStatus": 200,
+                    "revision": "abcdef1",
+                    "mappings": [
+                      {
+                        "response": "profile.score",
+                        "property": "score",
+                        "relation": "direct"
+                      }
+                    ],
+                    "complete": true,
+                    "evidenceFile": "client/map.ts"
+                  }
+                ],
+                "complete": true,
+                "evidenceFile": "client/read.ts"
+              }
+            ],
+            "until": 1800001,
+            "priority": {}
+          },
+          "focus": true
+        },
+        {
+          "id": "view",
+          "owner": "view",
+          "title": "view",
+          "acceptance": "",
+          "after": "",
+          "done": false,
+          "artifact": "",
+          "intent": {
+            "files": [],
+            "topics": [],
+            "needs": [],
+            "provides": [],
+            "componentContracts": [
+              {
+                "role": "uses",
+                "identity": {
+                  "resolution": "resolved",
+                  "declaration": "client/Card.tsx",
+                  "symbol": "Card",
+                  "revision": "abcdef1"
+                },
+                "typeValueLinks": [
+                  {
+                    "type": {
+                      "resolution": "resolved",
+                      "declaration": "shared/types.ts",
+                      "symbol": "Item",
+                      "revision": "abcdef1"
+                    },
+                    "property": "score",
+                    "prop": "rating",
+                    "relation": "direct",
+                    "evidenceFile": "client/View.tsx"
+                  }
+                ],
+                "site": {
+                  "line": 3,
+                  "column": 1
+                },
+                "language": "typescript",
+                "props": [
+                  {
+                    "name": "rating",
+                    "state": "present"
+                  }
+                ],
+                "spread": "none",
+                "children": "absent",
+                "ref": "absent",
+                "complete": true,
+                "evidenceFile": "client/View.tsx"
+              }
+            ],
+            "componentRevision": 1,
+            "until": 1800001,
+            "priority": {}
+          },
+          "focus": true
+        }
+      ],
+      "expected": "candidate",
+      "evidence": [
+        "migrations/change.sql",
+        "server/query.ts",
+        "server/map.ts",
+        "server/route.ts",
+        "client/map.ts",
+        "client/read.ts",
+        "client/View.tsx"
+      ],
+      "participants": ["type", "source", "api", "view"],
+      "origin": "n22",
+      "reuse": "Constructed from an earlier synthetic fixture and modified before execution."
+    },
+    {
+      "id": "x12",
+      "description": "A React usage without a value-link does not establish the final chain.",
+      "category": "multi-hop",
+      "current": "type",
+      "target": "react",
+      "orders": [
+        {
+          "id": "source",
+          "owner": "source",
+          "title": "source",
+          "acceptance": "",
+          "after": "",
+          "done": false,
+          "artifact": "",
+          "intent": {
+            "files": [],
+            "topics": [],
+            "needs": [],
+            "provides": [],
+            "databaseContracts": [
+              {
+                "role": "changes",
+                "identity": {
+                  "resolution": "resolved",
+                  "database": "app",
+                  "schema": "public",
+                  "table": "orders",
+                  "revision": "abcdef1"
+                },
+                "changes": [
+                  {
+                    "kind": "drop-column",
+                    "column": "amount"
+                  }
+                ],
+                "complete": true,
+                "evidenceFile": "migrations/change.sql"
+              }
+            ],
+            "until": 1800001,
+            "priority": {}
+          },
+          "focus": true
+        },
+        {
+          "id": "api",
+          "owner": "api",
+          "title": "api",
+          "acceptance": "",
+          "after": "",
+          "done": false,
+          "artifact": "",
+          "intent": {
+            "files": [],
+            "topics": [],
+            "needs": [],
+            "provides": [],
+            "contracts": [
+              {
+                "method": "GET",
+                "route": "/orders/:id",
+                "service": "orders",
+                "revision": "abcdef1",
+                "responseStatus": 200,
+                "databaseLinks": [
+                  {
+                    "identity": {
+                      "resolution": "resolved",
+                      "database": "app",
+                      "schema": "public",
+                      "table": "orders",
+                      "revision": "abcdef1"
+                    },
+                    "operation": "select",
+                    "coverage": "complete",
+                    "complete": true,
+                    "dependencies": [
+                      {
+                        "use": "output",
+                        "column": "amount",
+                        "response": "profile.score",
+                        "relation": "transformed"
+                      }
+                    ],
+                    "queryEvidenceFile": "server/query.ts",
+                    "mappingEvidenceFile": "server/map.ts"
+                  }
+                ],
+                "role": "provider",
+                "impact": "unchanged",
+                "fields": [],
+                "evidenceFile": "server/route.ts"
+              }
+            ],
+            "until": 1800001,
+            "priority": {}
+          },
+          "focus": true
+        },
+        {
+          "id": "type",
+          "owner": "type",
+          "title": "type",
+          "acceptance": "",
+          "after": "",
+          "done": false,
+          "artifact": "",
+          "intent": {
+            "files": [],
+            "topics": [],
+            "needs": [],
+            "provides": [],
+            "typeContracts": [
+              {
+                "role": "uses",
+                "identity": {
+                  "resolution": "resolved",
+                  "declaration": "shared/types.ts",
+                  "symbol": "Item",
+                  "revision": "abcdef1"
+                },
+                "mode": "read",
+                "properties": ["score"],
+                "responseLinks": [
+                  {
+                    "method": "GET",
+                    "route": "/orders/:id",
+                    "service": "orders",
+                    "responseStatus": 200,
+                    "revision": "abcdef1",
+                    "mappings": [
+                      {
+                        "response": "profile.score",
+                        "property": "score",
+                        "relation": "direct"
+                      }
+                    ],
+                    "complete": true,
+                    "evidenceFile": "client/map.ts"
+                  }
+                ],
+                "complete": true,
+                "evidenceFile": "client/read.ts"
+              }
+            ],
+            "until": 1800001,
+            "priority": {}
+          },
+          "focus": true
+        },
+        {
+          "id": "view",
+          "owner": "view",
+          "title": "view",
+          "acceptance": "",
+          "after": "",
+          "done": false,
+          "artifact": "",
+          "intent": {
+            "files": [],
+            "topics": [],
+            "needs": [],
+            "provides": [],
+            "componentContracts": [
+              {
+                "role": "uses",
+                "identity": {
+                  "resolution": "resolved",
+                  "declaration": "client/Card.tsx",
+                  "symbol": "Card",
+                  "revision": "abcdef1"
+                },
+                "site": {
+                  "line": 3,
+                  "column": 1
+                },
+                "language": "typescript",
+                "props": [
+                  {
+                    "name": "rating",
+                    "state": "present"
+                  }
+                ],
+                "spread": "none",
+                "children": "absent",
+                "ref": "absent",
+                "complete": true,
+                "evidenceFile": "client/View.tsx"
+              }
+            ],
+            "componentRevision": 1,
+            "until": 1800001,
+            "priority": {}
+          },
+          "focus": true
+        }
+      ],
+      "expected": "no-candidate",
+      "origin": "n22",
+      "reuse": "Constructed from an earlier synthetic fixture and modified before execution."
+    },
+    {
+      "id": "x13",
+      "description": "A reported database revision differs from the mapping revision.",
+      "category": "multi-hop",
+      "current": "type",
+      "target": "type",
+      "orders": [
+        {
+          "id": "source",
+          "owner": "source",
+          "title": "source",
+          "acceptance": "",
+          "after": "",
+          "done": false,
+          "artifact": "",
+          "intent": {
+            "files": [],
+            "topics": [],
+            "needs": [],
+            "provides": [],
+            "databaseContracts": [
+              {
+                "role": "changes",
+                "identity": {
+                  "resolution": "resolved",
+                  "database": "app",
+                  "schema": "public",
+                  "table": "orders",
+                  "revision": "abc9999"
+                },
+                "changes": [
+                  {
+                    "kind": "type-change",
+                    "column": "amount"
+                  }
+                ],
+                "complete": true,
+                "evidenceFile": "migrations/change.sql"
+              }
+            ],
+            "until": 1800001,
+            "priority": {}
+          },
+          "focus": true
+        },
+        {
+          "id": "api",
+          "owner": "api",
+          "title": "api",
+          "acceptance": "",
+          "after": "",
+          "done": false,
+          "artifact": "",
+          "intent": {
+            "files": [],
+            "topics": [],
+            "needs": [],
+            "provides": [],
+            "contracts": [
+              {
+                "method": "GET",
+                "route": "/orders/:id",
+                "service": "orders",
+                "revision": "abcdef1",
+                "responseStatus": 200,
+                "databaseLinks": [
+                  {
+                    "identity": {
+                      "resolution": "resolved",
+                      "database": "app",
+                      "schema": "public",
+                      "table": "orders",
+                      "revision": "abcdef1"
+                    },
+                    "operation": "select",
+                    "coverage": "complete",
+                    "complete": true,
+                    "dependencies": [
+                      {
+                        "use": "output",
+                        "column": "amount",
+                        "response": "catalog.amount",
+                        "relation": "direct"
+                      }
+                    ],
+                    "queryEvidenceFile": "server/query.ts",
+                    "mappingEvidenceFile": "server/map.ts"
+                  }
+                ],
+                "role": "provider",
+                "impact": "unchanged",
+                "fields": [],
+                "evidenceFile": "server/route.ts"
+              }
+            ],
+            "until": 1800001,
+            "priority": {}
+          },
+          "focus": true
+        },
+        {
+          "id": "type",
+          "owner": "type",
+          "title": "type",
+          "acceptance": "",
+          "after": "",
+          "done": false,
+          "artifact": "",
+          "intent": {
+            "files": [],
+            "topics": [],
+            "needs": [],
+            "provides": [],
+            "typeContracts": [
+              {
+                "role": "uses",
+                "identity": {
+                  "resolution": "resolved",
+                  "declaration": "shared/types.ts",
+                  "symbol": "Item",
+                  "revision": "abcdef1"
+                },
+                "mode": "read",
+                "properties": ["price"],
+                "responseLinks": [
+                  {
+                    "method": "GET",
+                    "route": "/orders/:id",
+                    "service": "orders",
+                    "responseStatus": 200,
+                    "revision": "abcdef1",
+                    "mappings": [
+                      {
+                        "response": "catalog.amount",
+                        "property": "price",
+                        "relation": "direct"
+                      }
+                    ],
+                    "complete": true,
+                    "evidenceFile": "client/map.ts"
+                  }
+                ],
+                "complete": true,
+                "evidenceFile": "client/read.ts"
+              }
+            ],
+            "until": 1800001,
+            "priority": {}
+          },
+          "focus": true
+        },
+        {
+          "id": "view",
+          "owner": "view",
+          "title": "view",
+          "acceptance": "",
+          "after": "",
+          "done": false,
+          "artifact": ""
+        }
+      ],
+      "expected": "no-candidate",
+      "origin": "n21",
+      "reuse": "Constructed from an earlier synthetic fixture and modified before execution."
+    }
+  ]
+}

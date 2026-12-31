@@ -53,6 +53,7 @@ test("two members join, an agent hands off a preview, and the waiting order unlo
   });
   assert.ok(init.result.serverInfo);
   const listed = await rpc("tools/list", {});
+  assert.match(JSON.stringify(listed.result), /room_resolution/);
   assert.match(JSON.stringify(listed.result), /multiHopAdvisories/);
   assert.match(JSON.stringify(listed.result), /typeValueLinks/);
   await request(

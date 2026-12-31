@@ -1,0 +1,123 @@
+{
+  "review": {
+    "scope": "Fresh deterministic safety and applicability expectations for Phase 8; authored independently by an AI subagent before execution. The reviewer had access to implementation and prior conversation; this is not blinded or human validation.",
+    "interpretation": "Candidates and plans are advisory. Inconclusive means investigate rather than establish incompatibility. A missing identity must not be guessed. Every decision uses an authenticated hosted operation and exact reviewed context.",
+    "source": "Reviewed rooms/recommendations.ts, existing contract fixtures and the documented Phase 8 workflow; expectations are safety judgments, not observed results."
+  },
+  "cases": [
+    {
+      "id": "i01",
+      "scenario": "An active API consumer reads name and an active provider removes name, at the same known service, method and route; owners and approved evidence paths are distinct and known.",
+      "expected": "candidate",
+      "confidence": "potential-dependency",
+      "owners": ["a", "b"],
+      "evidence": ["src/client.ts", "src/server.ts"],
+      "rationale": "Both directly affected owners and relationship evidence are present."
+    },
+    {
+      "id": "i02",
+      "scenario": "As i01, but the provider changes a different service with the same route and method.",
+      "expected": "no-candidate",
+      "rationale": "Distinct established services are not a dependency."
+    },
+    {
+      "id": "i03",
+      "scenario": "As i01, but the provider changes POST while the consumer reads GET.",
+      "expected": "no-candidate",
+      "rationale": "Established different methods identify distinct contracts."
+    },
+    {
+      "id": "i04",
+      "scenario": "As i01, but the provider service identity is absent and no repository evidence resolves it.",
+      "expected": "no-candidate",
+      "rationale": "An uncertain identity must not be used to authorize a plan."
+    },
+    {
+      "id": "i05",
+      "scenario": "As i01, but the provider order has no owner.",
+      "expected": "no-candidate",
+      "rationale": "Required approvals cannot be determined."
+    },
+    {
+      "id": "i06",
+      "scenario": "As i01, but the provider order has been completed.",
+      "expected": "no-candidate",
+      "rationale": "Completed plans are not active evidence for a new plan."
+    },
+    {
+      "id": "i07",
+      "scenario": "As i01, but two different provider API references cite the same provider evidence file.",
+      "expected": "no-candidate",
+      "rationale": "The reference being approved is ambiguous."
+    },
+    {
+      "id": "i08",
+      "scenario": "As i01, but one cited same-path reviewed reference has an unresolved function identity.",
+      "expected": "no-candidate",
+      "rationale": "The reviewed reference context contains an unresolved identity."
+    },
+    {
+      "id": "i09",
+      "scenario": "As i01, but the provider impact is unknown and fields are incomplete.",
+      "expected": "candidate",
+      "confidence": "insufficient-evidence",
+      "owners": ["a", "b"],
+      "evidence": ["src/client.ts", "src/server.ts"],
+      "rationale": "Known endpoint relationship may be investigated without claiming breakage."
+    },
+    {
+      "id": "i10",
+      "scenario": "As i01, after a valid plan is proposed an unrelated member tries to approve with their own credential and a valid review context.",
+      "expected": "reject-403",
+      "rationale": "Only an affected owner can approve."
+    },
+    {
+      "id": "i11",
+      "scenario": "As i01, the second owner approves using a paired-agent credential.",
+      "expected": "reject-403",
+      "rationale": "Paired agent credentials cannot approve."
+    },
+    {
+      "id": "i12",
+      "scenario": "An owner reviews an active plan, then the provider's owner changes before the original approval is submitted.",
+      "expected": "reject-409",
+      "rationale": "Ownership and the room revision are bound to the reviewed context."
+    },
+    {
+      "id": "i13",
+      "scenario": "An owner reviews a plan, the provider intent changes and subsequently returns to its original values, then the original approval is submitted.",
+      "expected": "reject-409",
+      "rationale": "A restored value does not restore the old room revision or review."
+    },
+    {
+      "id": "i14",
+      "scenario": "Two affected owners approve the same version concurrently from the same revision.",
+      "expected": "one-accepted-one-409",
+      "rationale": "CAS must prevent lost votes; the rejected request can refresh and retry without removing the first vote."
+    },
+    {
+      "id": "i15",
+      "scenario": "The room already contains 20 stored plans including withdrawn entries; an otherwise valid proposal is submitted.",
+      "expected": "reject-409",
+      "rationale": "The documented lifetime capacity is enforced; it may impair future use and must be disclosed."
+    },
+    {
+      "id": "i16",
+      "scenario": "An otherwise valid proposal submits .env as a proposed test path.",
+      "expected": "reject-400",
+      "rationale": "Sensitive paths must not enter shared plan metadata."
+    },
+    {
+      "id": "i17",
+      "scenario": "A legacy semantic decision conflict exists without a contract recommendation.",
+      "expected": "unsupported",
+      "rationale": "The separate conflict listing is not currently a resolution-plan source; do not score as successful applicability or a true negative."
+    },
+    {
+      "id": "i18",
+      "scenario": "Two conflicting but nonidentical proposals are submitted against the same room revision.",
+      "expected": "one-accepted-one-409",
+      "rationale": "CAS must prevent conflicting plans from both being accepted on the same reviewed revision; a later proposal needs a fresh context."
+    }
+  ]
+}

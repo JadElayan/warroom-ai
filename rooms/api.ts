@@ -5,6 +5,7 @@ import { activeDesktop, chat } from "./chat.ts";
 import { checkEdit, integrationNotes, preflight, staleFiles } from "./preflight.ts";
 import { visibleFunctionReviewCandidates } from "./function-review.ts";
 import { visibleComponentReviewCandidates } from "./component-review.ts";
+import { resolutionOperation } from "./resolution-plans.ts";
 import { handleAgent } from "./agent.ts";
 import type { Store } from "./types.ts";
 import { ingest, remember } from "./updates.ts";
@@ -157,6 +158,10 @@ export async function roomApi(
     else if (action === "sync") {
       requireValue(!body.importHistory || !agent, "Member access required.", 403);
       ingest(room, member, body);
+    } else if (action === "act" && typeof body.action === "string" && body.action.startsWith("resolution-")) {
+      const result = resolutionOperation(room, member, body, db.revision?.(id), db.atomicRevision === true, agent);
+      if (result.changed) db.save(room);
+      return json(result.data);
     } else if (action === "act" && body.action === "component-site-context") {
       const order = room.orders.find((item) => item.id === body.id);
       requireValue(
