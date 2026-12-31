@@ -11,6 +11,7 @@ import { DetectionChoice } from "./detection.tsx";
 import { DesktopBar, useDesktop } from "./desktop.tsx";
 import { RoomHeader } from "./room-header.tsx";
 import { RoomMemory } from "./memory.tsx";
+import { ResolutionPlans } from "./resolution-plans.tsx";
 import { Copy, Form, Modal, api, Details } from "./ui.tsx";
 import { subscribe } from "../../../rooms/realtime.ts";
 import { advise, plan } from "../../../rooms/coordinator.ts";
@@ -379,6 +380,7 @@ export function Workspace({ session, update }: { session: Session; update: (titl
           }}
           warnings={
             <>
+              <ResolutionPlans session={session} refresh={refresh} />
               {uncovered.length > 0 && (
                 <article className="notice">
                   <strong>Conflicts can be missed</strong>

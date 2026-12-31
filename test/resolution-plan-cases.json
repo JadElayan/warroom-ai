@@ -1,0 +1,222 @@
+[
+  {
+    "id": "p01",
+    "scenario": "valid_candidate",
+    "expected": "candidate"
+  },
+  {
+    "id": "p02",
+    "scenario": "valid_proposal",
+    "expected": "proposed"
+  },
+  {
+    "id": "p03",
+    "scenario": "candidate_bad_id",
+    "expected": "rejected"
+  },
+  {
+    "id": "p04",
+    "scenario": "candidate_stale",
+    "expected": "rejected"
+  },
+  {
+    "id": "p05",
+    "scenario": "candidate_wrong_owner",
+    "expected": "rejected"
+  },
+  {
+    "id": "p06",
+    "scenario": "candidate_unassigned",
+    "expected": "rejected"
+  },
+  {
+    "id": "p07",
+    "scenario": "candidate_truncated",
+    "expected": "rejected"
+  },
+  {
+    "id": "p08",
+    "scenario": "candidate_ambiguous",
+    "expected": "rejected"
+  },
+  {
+    "id": "p09",
+    "scenario": "first_approval",
+    "expected": "pending"
+  },
+  {
+    "id": "p10",
+    "scenario": "all_approve",
+    "expected": "approved"
+  },
+  {
+    "id": "p11",
+    "scenario": "approve_agent",
+    "expected": "rejected"
+  },
+  {
+    "id": "p12",
+    "scenario": "approve_outsider",
+    "expected": "rejected"
+  },
+  {
+    "id": "p13",
+    "scenario": "approve_unknown_plan",
+    "expected": "rejected"
+  },
+  {
+    "id": "p14",
+    "scenario": "approve_invalid_version",
+    "expected": "rejected"
+  },
+  {
+    "id": "p15",
+    "scenario": "approve_invalid_context",
+    "expected": "rejected"
+  },
+  {
+    "id": "p16",
+    "scenario": "approve_repeat",
+    "expected": "idempotent"
+  },
+  {
+    "id": "p17",
+    "scenario": "reject_owner",
+    "expected": "rejected-plan"
+  },
+  {
+    "id": "p18",
+    "scenario": "reject_other_owner",
+    "expected": "rejected-plan"
+  },
+  {
+    "id": "p19",
+    "scenario": "reject_outsider",
+    "expected": "rejected"
+  },
+  {
+    "id": "p20",
+    "scenario": "reject_after_approval",
+    "expected": "rejected-plan"
+  },
+  {
+    "id": "p21",
+    "scenario": "revise_proposer",
+    "expected": "revised"
+  },
+  {
+    "id": "p22",
+    "scenario": "revise_other",
+    "expected": "rejected"
+  },
+  {
+    "id": "p23",
+    "scenario": "revise_stale_candidate",
+    "expected": "rejected"
+  },
+  {
+    "id": "p24",
+    "scenario": "revise_clears_votes",
+    "expected": "pending"
+  },
+  {
+    "id": "p25",
+    "scenario": "withdraw_proposer",
+    "expected": "withdrawn"
+  },
+  {
+    "id": "p26",
+    "scenario": "withdraw_other",
+    "expected": "rejected"
+  },
+  {
+    "id": "p27",
+    "scenario": "withdraw_approved",
+    "expected": "withdrawn"
+  },
+  {
+    "id": "p28",
+    "scenario": "withdraw_twice",
+    "expected": "rejected"
+  },
+  {
+    "id": "p29",
+    "scenario": "room_change_stales",
+    "expected": "stale"
+  },
+  {
+    "id": "p30",
+    "scenario": "plan_change_stales",
+    "expected": "stale"
+  },
+  {
+    "id": "p31",
+    "scenario": "plan_restore_stales",
+    "expected": "stale"
+  },
+  {
+    "id": "p32",
+    "scenario": "owner_change_stales",
+    "expected": "stale"
+  },
+  {
+    "id": "p33",
+    "scenario": "completion_stales",
+    "expected": "stale"
+  },
+  {
+    "id": "p34",
+    "scenario": "evidence_change_stales",
+    "expected": "stale"
+  },
+  {
+    "id": "p35",
+    "scenario": "concurrent_owners",
+    "expected": "no-lost-votes"
+  },
+  {
+    "id": "p36",
+    "scenario": "concurrent_conflicting_vote",
+    "expected": "one-accepted"
+  },
+  {
+    "id": "p37",
+    "scenario": "concurrent_proposals",
+    "expected": "one-accepted"
+  },
+  {
+    "id": "p38",
+    "scenario": "vote_only_preserves",
+    "expected": "approved"
+  },
+  {
+    "id": "p39",
+    "scenario": "different_plan_vote_stales",
+    "expected": "stale"
+  },
+  {
+    "id": "p40",
+    "scenario": "no_atomic_store",
+    "expected": "rejected"
+  },
+  {
+    "id": "p41",
+    "scenario": "plan_cap",
+    "expected": "rejected"
+  },
+  {
+    "id": "p42",
+    "scenario": "history_cap",
+    "expected": "bounded"
+  },
+  {
+    "id": "p43",
+    "scenario": "reject_secret",
+    "expected": "rejected"
+  },
+  {
+    "id": "p44",
+    "scenario": "scheduling_invariant",
+    "expected": "unchanged"
+  }
+]

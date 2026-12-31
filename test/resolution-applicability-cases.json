@@ -1,0 +1,98 @@
+[
+  {
+    "id": "n01",
+    "expected": "candidate"
+  },
+  {
+    "id": "n02",
+    "expected": "candidate"
+  },
+  {
+    "id": "n03",
+    "expected": "candidate"
+  },
+  {
+    "id": "n04",
+    "expected": "none"
+  },
+  {
+    "id": "n05",
+    "expected": "ambiguous"
+  },
+  {
+    "id": "n06",
+    "expected": "candidate"
+  },
+  {
+    "id": "n07",
+    "expected": "none"
+  },
+  {
+    "id": "n08",
+    "expected": "none"
+  },
+  {
+    "id": "n09",
+    "expected": "candidate"
+  },
+  {
+    "id": "n10",
+    "expected": "candidate"
+  },
+  {
+    "id": "n11",
+    "expected": "candidate"
+  },
+  {
+    "id": "n12",
+    "expected": "none"
+  },
+  {
+    "id": "n13",
+    "expected": "candidate"
+  },
+  {
+    "id": "n14",
+    "expected": "candidate"
+  },
+  {
+    "id": "n15",
+    "expected": "candidate"
+  },
+  {
+    "id": "n16",
+    "expected": "candidate"
+  },
+  {
+    "id": "n17",
+    "expected": "candidate"
+  },
+  {
+    "id": "n18",
+    "expected": "candidate"
+  },
+  {
+    "id": "n19",
+    "expected": "candidate"
+  },
+  {
+    "id": "n20",
+    "expected": "candidate"
+  },
+  {
+    "id": "n21",
+    "expected": "candidate"
+  },
+  {
+    "id": "n22",
+    "expected": "candidate"
+  },
+  {
+    "id": "n23",
+    "expected": "missing"
+  },
+  {
+    "id": "n24",
+    "expected": "unsupported"
+  }
+]

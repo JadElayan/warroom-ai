@@ -4,6 +4,7 @@ import type { ComponentReference } from "./component-contracts.ts";
 import type { DatabaseReference } from "./database-contracts.ts";
 import type { ContractReference } from "./contracts.ts";
 import type { TypeReference } from "./type-contracts.ts";
+import type { ResolutionPlan } from "./resolution-plans.ts";
 export type Session = { group?: string; room: string; member: string; token: string; name?: string };
 export type Member = {
   id: string;
@@ -92,6 +93,7 @@ export type Message = {
   at: number;
 };
 export type Room = {
+  resolutionPlans?: ResolutionPlan[];
   group?: string;
   id: string;
   name: string;
@@ -125,6 +127,7 @@ export type Board = Omit<Room, "members" | "invite"> & {
 };
 export type Realtime = { url: string; key: string; topic: string };
 export type Store = {
+  atomicRevision?: boolean;
   revision?: (id: string) => number | undefined;
   findRecovery: (digest: string) => string[];
   read: (key: string) => Room;

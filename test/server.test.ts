@@ -103,6 +103,7 @@ test(
       "room_jsx_discover",
       "room_jsx_submit",
       "room_message",
+      "room_resolution",
       "room_resources",
       "room_subagent",
       "room_update",
