@@ -1,6 +1,7 @@
 import { checkoutMap, checkShape, integrationBrief } from "./project-map.ts";
 import { planningFields } from "../rooms/intent.ts";
 import { evidencePath } from "../rooms/contracts.ts";
+import { resolutionSequence } from "../rooms/resolution-sequence.ts";
 import { componentReferences } from "../rooms/component-contracts.ts";
 import { LocalJsxSites } from "./jsx-sites.ts";
 import { registerResources } from "./attachments.ts";
@@ -356,7 +357,7 @@ export function registerRooms(server: McpServer, root: () => string) {
     "room_resolution",
     {
       description:
-        "Inspect or propose advisory resolution plans; approvals require an affected member and never execute work or change scheduling.",
+        "Inspect or propose advisory resolution plans. To propose an ordered dry-run sequence, select exactly one recommendation and supply the sequence of supported review steps; owners must approve the exact plan version. Approvals require an affected member and never execute work or change scheduling.",
       inputSchema: z.strictObject({
         action: z.enum([
           "resolution-candidates",
@@ -378,6 +379,7 @@ export function registerRooms(server: McpServer, root: () => string) {
         files: z.array(evidencePath).max(10).optional(),
         testFiles: z.array(evidencePath).max(5).optional(),
         rollback: z.enum(["unknown", "manual-review"]).optional(),
+        sequence: resolutionSequence.optional(),
       }),
     },
     async (args) => {

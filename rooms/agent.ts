@@ -3,6 +3,7 @@ import { visibleFunctionReviewCandidates } from "./function-review.ts";
 import { visibleComponentReviewCandidates } from "./component-review.ts";
 import { resolutionOperation } from "./resolution-plans.ts";
 import { evidencePath } from "./contracts.ts";
+import { resolutionSequence } from "./resolution-sequence.ts";
 import { planningFields } from "./intent.ts";
 import { registerRecall } from "./recall.ts";
 import { agentNotices } from "./workflow.ts";
@@ -88,7 +89,7 @@ export async function handleAgent(request: Request, db: Store, id: string, token
     "room_resolution",
     {
       description:
-        "Inspect or propose advisory resolution plans. Approvals and rejections require an affected member in the dashboard; proposals never execute work or change scheduling.",
+        "Inspect or propose advisory resolution plans. To propose an ordered dry-run sequence, select exactly one recommendation and supply the sequence of supported review steps; owners must approve the exact plan version. Approvals and rejections require an affected member in the dashboard; proposals never execute work or change scheduling.",
       inputSchema: z.strictObject({
         action: z.enum([
           "resolution-candidates",
@@ -110,6 +111,7 @@ export async function handleAgent(request: Request, db: Store, id: string, token
         files: z.array(evidencePath).max(10).optional(),
         testFiles: z.array(evidencePath).max(5).optional(),
         rollback: z.enum(["unknown", "manual-review"]).optional(),
+        sequence: resolutionSequence.optional(),
       }),
     },
     (body) => {

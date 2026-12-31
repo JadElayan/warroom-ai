@@ -1,5 +1,8 @@
 import { preflight } from "./preflight.ts";
+import { createHash } from "node:crypto";
+import { scrub } from "../src/privacy.ts";
 import { evidencePath } from "./contracts.ts";
+import { resolutionSequence } from "./resolution-sequence.ts";
 import * as z from "zod/v4";
 import { reviewCandidateId } from "./review-context.ts";
 import { requireValue, view } from "./model.ts";
@@ -7,6 +10,14 @@ import type { Fields, PrivateMember, Room } from "./types.ts";
 
 type Recommendation = ReturnType<typeof preflight>["resolutionRecommendations"][number];
 type Vote = { member: string; decision: "approve" | "reject" };
+type DryRun = {
+  planVersion: number;
+  status: "active" | "failed" | "completed" | "cancelled";
+  attempts: number;
+  sequenceSnapshot?: { id: string; kind: string; after: string[] }[];
+  steps?: { id: string; status: "pending" | "active" | "failed" | "completed"; attempts: number }[];
+  history: { action: string; member: string; requestId: string; fingerprint: string; step?: string }[];
+};
 export type ResolutionPlan = {
   id: string;
   version: number;
@@ -27,10 +38,12 @@ export type ResolutionPlan = {
     files: string[];
     condition: string;
   }[];
+  simulationSteps?: { id: string; kind: string; after: string[] }[];
   verification: string;
   rollback: string;
   votes: Vote[];
   history: { version: number; status: string }[];
+  dryRuns?: DryRun[];
 };
 const limit = 20;
 const id = (body: Fields, field: string) => {
@@ -152,6 +165,12 @@ function canRetire(room: Room, member: PrivateMember, plan: ResolutionPlan) {
     (!room.members.some((m) => m.id === plan.creator) && room.members[0]?.id === member.id)
   );
 }
+function canCancelSimulation(room: Room, member: PrivateMember, plan: ResolutionPlan) {
+  return (
+    plan.owners.includes(member.id) ||
+    (room.members[0]?.id === member.id && !room.members.some((item) => plan.owners.includes(item.id)))
+  );
+}
 function candidate(room: Room, member: PrivateMember, orderId: string, candidateId: string, rev: number) {
   const result = available(room, member, orderId, rev);
   const found = result.candidates.filter((item) => item.id === candidateId);
@@ -177,6 +196,7 @@ function draft(
       files: z.array(evidencePath).max(10).refine(unique).optional(),
       testFiles: z.array(evidencePath).max(5).refine(unique).optional(),
       rollback: z.enum(["unknown", "manual-review"]).optional(),
+      sequence: resolutionSequence.optional(),
     })
     .safeParse(body);
   requireValue(parsed.success, "Invalid resolution plan details.", 400);
@@ -187,6 +207,11 @@ function draft(
   requireValue(
     options.every((option) => option !== undefined),
     "Resolution option is not supported by this finding.",
+    400,
+  );
+  requireValue(
+    !details.sequence || options.length === 1,
+    "Select exactly one recommendation for an explicit sequence.",
     400,
   );
   requireValue(
@@ -216,6 +241,15 @@ function draft(
     source: selected.source,
     references: selected.references,
     steps,
+    ...(details.sequence
+      ? {
+          simulationSteps: details.sequence.map((kind, index) => ({
+            id: `s${index + 1}`,
+            kind,
+            after: index ? [`s${index}`] : [],
+          })),
+        }
+      : {}),
     verification: details.testFiles?.length
       ? `Proposed test files: ${details.testFiles.join(", ")}. Verify relevance before running manually.`
       : "No specific tests are established; identify and run tests for the affected contracts.",
@@ -235,6 +269,205 @@ function withinSize(room: Room) {
   );
   requireValue(Buffer.byteLength(JSON.stringify(room), "utf8") <= 950000, "Room is too large for another plan.", 409);
 }
+function simulation(room: Room, member: PrivateMember, body: Fields, rev: number, agent: boolean) {
+  const action = id(body, "action");
+  fields(body, ["action", "id", "version", "candidate", "expectedRoomRevision", "requestId", "step"]);
+  requireValue(
+    [
+      "resolution-sim-start",
+      "resolution-sim-complete",
+      "resolution-sim-fail",
+      "resolution-sim-retry",
+      "resolution-sim-cancel",
+    ].includes(action),
+    "Unknown simulation operation.",
+    400,
+  );
+  const plan = selectPlan(room, id(body, "id"));
+  requireValue(
+    !agent &&
+      (plan.owners.includes(member.id) ||
+        (action === "resolution-sim-cancel" && canCancelSimulation(room, member, plan))),
+    "Only an affected member may update a simulation.",
+    403,
+  );
+  const requestId = id(body, "requestId");
+  requireValue(
+    /^[A-Za-z0-9_-]{1,40}$/.test(requestId) && scrub(requestId) === requestId,
+    "Invalid simulation request ID.",
+    400,
+  );
+  const simulationSteps =
+    plan.simulationSteps ?? (plan.steps.length === 1 ? [{ id: "s1", kind: "recommendation", after: [] }] : []);
+  requireValue(
+    action === "resolution-sim-start" || action === "resolution-sim-cancel"
+      ? body.step === undefined
+      : typeof body.step === "string" && simulationSteps.some((step) => step.id === body.step),
+    "Invalid simulation step.",
+    400,
+  );
+  const fingerprint = createHash("sha256")
+    .update(
+      JSON.stringify([
+        action,
+        body.id,
+        body.version,
+        body.candidate,
+        body.expectedRoomRevision,
+        requestId,
+        body.step ?? null,
+      ]),
+    )
+    .digest("hex");
+  const old = (plan.dryRuns ?? []).flatMap((entry) => entry.history).find((entry) => entry.requestId === requestId);
+  if (old) {
+    requireValue(
+      old.member === member.id && old.fingerprint === fingerprint,
+      "Simulation request ID was already used.",
+      409,
+    );
+    return { data: { ok: true, replayed: true }, changed: false };
+  }
+  checkRevision(body, rev);
+  requireValue(
+    body.version === plan.version && body.candidate === reviewToken(room, member, plan, rev),
+    "Simulation review is stale.",
+    409,
+  );
+  const runs = (plan.dryRuns ??= []);
+  let run = runs.find((entry) => entry.planVersion === plan.version);
+  const isCancel = action === "resolution-sim-cancel";
+  const validSequence =
+    plan.steps.length === 1 &&
+    plan.steps[0]?.id === "s1" &&
+    plan.steps[0].after.length === 0 &&
+    simulationSteps.length >= 1 &&
+    simulationSteps.length <= 4 &&
+    (!plan.simulationSteps || resolutionSequence.safeParse(simulationSteps.map((step) => step.kind)).success) &&
+    simulationSteps.every(
+      (step, index) =>
+        step.id === `s${index + 1}` && JSON.stringify(step.after) === JSON.stringify(index ? [`s${index}`] : []),
+    );
+  if (!isCancel) requireValue(validSequence, "Select one unambiguous recommendation before simulation.", 409);
+  const sameSequence =
+    !run ||
+    (run.sequenceSnapshot
+      ? JSON.stringify(run.sequenceSnapshot) === JSON.stringify(simulationSteps)
+      : !plan.simulationSteps);
+  if (!isCancel) requireValue(sameSequence, "Simulation sequence changed; obtain fresh approvals.", 409);
+  const current = plan.validRevision === rev && !plan.withdrawn;
+  const approved = current && status(plan, rev) === "approved";
+  if (!isCancel || approved) {
+    requireValue(approved, "An approved current plan is required.", 409);
+    const owner = room.orders.find((order) => order.id === plan.order);
+    requireValue(
+      owner && owner.owner === plan.creator && !owner.done && validSource(room, plan.source),
+      "Simulation context is stale.",
+      409,
+    );
+    const check = preflight(view(room), plan.creator, plan.order);
+    requireValue(
+      !check.resolutionRecommendationsTruncated &&
+        !check.resolutionRecommendationSourcesTruncated &&
+        check.resolutionRecommendations.some((source) => JSON.stringify(source) === JSON.stringify(plan.source)) &&
+        JSON.stringify(references(room, plan.source)) === JSON.stringify(plan.references),
+      "Simulation evidence is stale or ambiguous.",
+      409,
+    );
+  }
+  if (action === "resolution-sim-start") {
+    requireValue(!run && runs.length < 5, "A simulation already exists or history is full.", 409);
+    requireValue(
+      !(room.resolutionPlans ?? []).some((other) =>
+        other.dryRuns?.some((entry) => entry.status === "active" || entry.status === "failed"),
+      ),
+      "Another simulation is active.",
+      409,
+    );
+    requireValue(Buffer.byteLength(JSON.stringify(room), "utf8") <= 940000, "Room lacks simulation capacity.", 409);
+    run = {
+      planVersion: plan.version,
+      status: "active",
+      attempts: 1,
+      sequenceSnapshot: structuredClone(simulationSteps),
+      steps: simulationSteps.map((step, index) => ({
+        id: step.id,
+        status: index ? "pending" : "active",
+        attempts: index ? 0 : 1,
+      })),
+      history: [],
+    };
+    runs.push(run);
+  } else {
+    requireValue(run, "Simulation not found.", 409);
+    requireValue(run.history.length < 32, "Simulation history is full.", 409);
+    if (!run.steps && simulationSteps.length === 1) {
+      run.steps = [{ id: "s1", status: run.status === "cancelled" ? "failed" : run.status, attempts: run.attempts }];
+    }
+    if (!isCancel) {
+      requireValue(
+        run.steps &&
+          run.steps.length === simulationSteps.length &&
+          run.steps.every((step, index) => step.id === simulationSteps[index]?.id),
+        "Simulation steps are invalid.",
+        409,
+      );
+      const frontier = run.steps.findIndex((item) => item.status !== "completed");
+      const runStatus = run.status;
+      requireValue(
+        frontier >= 0 &&
+          run.steps.every((item, index) =>
+            index < frontier
+              ? item.status === "completed"
+              : index === frontier
+                ? item.status === runStatus
+                : item.status === "pending",
+          ),
+        "Simulation step order is invalid.",
+        409,
+      );
+    }
+    const step = run.steps?.find((item) => item.id === body.step);
+    if (action === "resolution-sim-complete" || action === "resolution-sim-fail") {
+      requireValue(run.status === "active" && step?.status === "active", "Simulation step is not active.", 409);
+      if (action === "resolution-sim-fail") {
+        step.status = "failed";
+        run.status = "failed";
+      } else {
+        step.status = "completed";
+        const next = run.steps?.find((item) => item.status === "pending");
+        if (next) {
+          next.status = "active";
+          next.attempts = 1;
+          run.attempts = 1;
+        } else run.status = "completed";
+      }
+    } else if (action === "resolution-sim-retry") {
+      requireValue(
+        run.status === "failed" && step?.status === "failed" && step.attempts < 3,
+        "Simulation cannot be retried.",
+        409,
+      );
+      run.status = "active";
+      step.status = "active";
+      step.attempts++;
+      run.attempts = step.attempts;
+    } else {
+      requireValue(run.status === "active" || run.status === "failed", "Simulation is already finished.", 409);
+      run.status = "cancelled";
+    }
+  }
+  run.history.push({
+    action,
+    member: member.id,
+    requestId,
+    fingerprint,
+    ...(typeof body.step === "string" ? { step: body.step } : {}),
+  });
+  if (approved && validSequence && sameSequence) plan.validRevision = rev + 1;
+  if (!isCancel) withinSize(room);
+  return { data: { ok: true, simulated: true }, changed: true };
+}
 export function resolutionOperation(
   room: Room,
   member: PrivateMember,
@@ -246,6 +479,7 @@ export function resolutionOperation(
   requireValue(atomic, "Atomic room revision unavailable.", 409);
   const rev = revision(roomRevision);
   const action = id(body, "action");
+  if (action.startsWith("resolution-sim-")) return simulation(room, member, body, rev, agent);
   if (action === "resolution-candidates") {
     fields(body, ["action", "id"]);
     return { data: available(room, member, id(body, "id"), rev), changed: false };
@@ -269,13 +503,24 @@ export function resolutionOperation(
         version: plan.version,
         candidate: reviewToken(room, member, plan, rev),
         canRetire: canRetire(room, member, plan) && !agent,
+        canCancelSimulation: canCancelSimulation(room, member, plan) && !agent,
         plan: { ...plan, status: status(plan, rev) },
       },
       changed: false,
     };
   }
   if (action === "resolution-propose") {
-    fields(body, ["action", "id", "candidate", "expectedRoomRevision", "choices", "files", "testFiles", "rollback"]);
+    fields(body, [
+      "action",
+      "id",
+      "candidate",
+      "expectedRoomRevision",
+      "choices",
+      "files",
+      "testFiles",
+      "rollback",
+      "sequence",
+    ]);
     checkRevision(body, rev);
     requireValue((room.resolutionPlans?.length ?? 0) < limit, "Resolution plan capacity reached.", 409);
     const orderId = id(body, "id"),
@@ -312,9 +557,15 @@ export function resolutionOperation(
       "files",
       "testFiles",
       "rollback",
+      "sequence",
     ]);
     checkRevision(body, rev);
     const plan = selectPlan(room, id(body, "id"));
+    requireValue(
+      !plan.dryRuns?.some((run) => run.status === "active" || run.status === "failed"),
+      "Cancel the simulation before revising.",
+      409,
+    );
     requireValue(plan.creator === member.id, "Only the proposer can revise this plan.", 403);
     requireValue(!plan.withdrawn && body.version === plan.version, "Resolution plan changed.", 409);
     const orderId = id(body, "orderId");
@@ -327,6 +578,7 @@ export function resolutionOperation(
     );
     const next = draft(member, orderId, selected, rev, body);
     plan.history = [...plan.history, { version: plan.version, status: status(plan, rev) }].slice(-5);
+    delete plan.simulationSteps;
     Object.assign(plan, { ...next, id: plan.id, version: plan.version + 1, history: plan.history });
     withinSize(room);
     return { data: { id: plan.id, version: plan.version }, changed: true };
@@ -335,6 +587,11 @@ export function resolutionOperation(
     fields(body, ["action", "id", "version", "candidate", "expectedRoomRevision", "confirm"]);
     checkRevision(body, rev);
     const plan = selectPlan(room, id(body, "id"));
+    requireValue(
+      !plan.dryRuns?.some((run) => run.status === "active" || run.status === "failed"),
+      "Cancel the simulation before deleting the plan.",
+      409,
+    );
     requireValue(
       !agent && canRetire(room, member, plan),
       "Only the proposer or manager of an orphaned plan may forget it.",
@@ -362,6 +619,12 @@ export function resolutionOperation(
     );
     checkRevision(body, rev);
     const plan = selectPlan(room, id(body, "id"));
+    if (action === "resolution-withdraw")
+      requireValue(
+        !plan.dryRuns?.some((run) => run.status === "active" || run.status === "failed"),
+        "Cancel the simulation before withdrawing.",
+        409,
+      );
     if (action === "resolution-decide")
       requireValue(!agent && plan.owners.includes(member.id), "Only an affected member may decide.", 403);
     else

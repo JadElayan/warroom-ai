@@ -1,6 +1,6 @@
 {
   "name": "warroom-ai",
-  "version": "2.27.0",
+  "version": "2.28.0",
   "description": "One shared room for coding agents, decisions and verified handoffs.",
   "type": "module",
   "license": "MIT",
@@ -74,7 +74,9 @@
     "eval:recommendation-benchmark": "node evals/recommendation-benchmark.ts",
     "eval:recommendation-fresh": "node evals/recommendation-fresh-eval.ts",
     "eval:resolution-benchmark": "node evals/resolution-plan-benchmark.ts",
-    "eval:resolution-large": "node evals/resolution-large-benchmark.ts"
+    "eval:resolution-large": "node evals/resolution-large-benchmark.ts",
+    "eval:dry-run-benchmark": "node evals/dry-run-benchmark.ts",
+    "eval:dry-run-multistep": "node evals/dry-run-multistep-benchmark.ts"
   },
   "engines": {
     "node": ">=22.18"
